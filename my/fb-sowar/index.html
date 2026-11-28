@@ -75,6 +75,7 @@ select,input[type=text],input[type=email],input[type=password]{font:inherit;padd
     <button class="btn ok" id="zipAll">⬇️ نزّل كل الصور بالباركود (مجلد لكل نوع)</button>
     <button class="btn l" id="zip">⬇️ المعروض فقط</button>
     <button class="btn" id="add">➕ أضف المحدّدة للموقع</button>
+    <button class="btn" id="addAll" title="كل صور الشغل اللي مش بالموقع — وصور نفس المنشور (نفس العمل) بتنضم لعمل واحد">⬆️ أضف كل الناقص (نفس العمل مع بعض)</button>
     <span class="hint" id="selN"></span>
   </div>
   <div class="row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
@@ -290,6 +291,29 @@ $('#add').onclick=async()=>{const L=PH.filter(p=>p.sel&&!p.onSite&&p.cat!==X);if
   await Promise.all([worker(),worker(),worker(),worker()]);await flush();
   btn.disabled=false;btn.textContent='➕ أضف المحدّدة للموقع';render();
   toast(`✓ ${ok} صورة جاهزة — افتح «لوحة الموقع» لتكمل الإضافة`)};
+
+// ---------- كل الناقص للموقع، وصور نفس العمل = ألبوم واحد ----------
+// نفس العمل = صور من نفس القسم انرفعت على فيسبوك بنفس المنشور (خلال 3 دقائق). إذا بالمجموعة صورة موجودة بالموقع، الجديدة بتنضم لعملها.
+// مجموعة أكبر من 10 صور بنفس اللحظة = كتالوج قطع مختلفة → كل صورة لحالها.
+function workGroups(){const L=PH.filter(p=>p.cat!==X).slice().sort((a,b)=>Date.parse(a.at||0)-Date.parse(b.at||0));const G=[];
+  for(const p of L){const t=Date.parse(p.at||0);let g=G.find(g=>g.cat===p.cat&&Math.abs(t-g.t)<=180e3);if(!g){g={cat:p.cat,t,ps:[]};G.push(g)}g.ps.push(p);g.t=t}
+  return G.filter(g=>g.ps.some(p=>!p.onSite))}
+$('#addAll').onclick=async()=>{const G=workGroups();const N=G.reduce((n,g)=>n+g.ps.filter(p=>!p.onSite&&!GONE[p.id]).length,0);
+  if(!N)return toast('كل صور الشغل موجودة بالموقع ✓');
+  const alb=G.filter(g=>g.ps.length>1&&g.ps.length<=10).length;
+  if(!confirm(`إضافة ${N} صورة للموقع بالباركود؟\n${alb} عمل فيه أكثر من صورة بينعرض كبطاقة وحدة (ألبوم)، وإذا العمل موجود بالموقع الصور الجديدة بتنضم إله.\nلا تقفل الصفحة لحد ما يخلص.`))return;
+  const btn=$('#addAll');btn.disabled=true;let ok=0,done=0,buf=[];let wl=null;try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
+  const flush=async()=>{if(!buf.length)return;const add=buf;buf=[];const ref=db.collection('cesar_website').doc('fb_queue');await db.runTransaction(async t=>{const d=await t.get(ref);const old=(d.exists&&d.data().items)||[];t.set(ref,{items:[...old,...add],updatedAt:Date.now()})})};
+  const jobs=[];for(const g of G){const single=g.ps.length<2||g.ps.length>10;const anchor=single?null:(g.ps.find(p=>p.onSite&&p.siteId)||{}).siteId||'';let grp='',gi=anchor?100:0;
+    for(const p of g.ps){if(p.onSite||GONE[p.id])continue;const id='fb'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      if(!single&&!anchor&&!grp)grp=id;jobs.push({p,id,grpRef:single?'':anchor,grp:single?'':(anchor?'':grp),gi:single?null:gi++})}}
+  let idx=0;const worker=async()=>{while(idx<jobs.length){const j=jobs[idx++];try{let im;try{im=await fbImg(j.p)}catch(e){GONE[j.p.id]=1;continue}
+      const c=await makeQr(im,1600);const ref=st.ref('gallery/'+j.id+'.jpg');await ref.put(await toBlob(c),{contentType:'image/jpeg'});const url=await ref.getDownloadURL();
+      const q={id:j.id,img:url,category:j.p.cat,fbId:j.p.id,at:j.p.at||''};if(j.grpRef)q.grpRef=j.grpRef;if(j.grp)q.grp=j.grp;if(j.gi!=null)q.gi=j.gi;
+      buf.push(q);j.p.onSite=true;j.p.sel=false;ok++;if(buf.length>=20)await flush()}catch(e){console.error(e)}finally{done++;btn.textContent=`جارٍ ${done} من ${jobs.length}…`}}};
+  await Promise.all([worker(),worker(),worker(),worker()]);await flush();try{localStorage.setItem('pin_gone',JSON.stringify(GONE))}catch(e){}try{wl&&wl.release()}catch(e){}
+  btn.disabled=false;btn.textContent='⬆️ أضف كل الناقص (نفس العمل مع بعض)';render();
+  toast(`✓ ${ok} صورة جاهزة — افتح «لوحة الموقع» وهي بتكمل الإضافة لحالها`)};
 
 // ---------- Pinterest: صور فيسبوك ← دبابيس (بدون تكرار) ----------
 let PINNED={},PSTOP=false;

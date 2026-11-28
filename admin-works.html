@@ -1957,6 +1957,9 @@ async function processFbQueue(){
     try{
       if(items.some(it=>it.id===x.id||(x.fbId&&it.fbId===x.fbId))){ok++;continue}
       const newItem={id:x.id,createdAt:Date.now(),title:'',category:x.category,size:'',color:'',type:'',price:'',img:x.img,qrV1:true,wmV2:true,fbId:x.fbId||''};
+      // نفس العمل: بتنضم لعمل صورة موجودة (grpRef) أو لعمل جديد من نفس المنشور (grp)
+      if(x.grpRef){const a=items.find(it=>it.id===x.grpRef);if(a&&(a.category||'').trim()===(x.category||'').trim()){newItem.grp=a.grp||a.id;newItem.gi=x.gi??100}}
+      else if(x.grp){newItem.grp=x.grp;newItem.gi=x.gi??0}
       if(window.aiAnalyze){try{Object.assign(newItem,await Promise.race([window.aiAnalyze(newItem),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),25000))]))}catch(e){}}
       if(!newItem.title){try{const cat=(newItem.category||'').trim(),t=TT.make([...items.filter(y=>(y.category||'').trim()===cat),newItem],false)[newItem.id];if(t){newItem.title=t.title;newItem.titleV2=true}}catch(e){}}
       items.unshift(newItem);await saveNewItem(newItem);ok++;
