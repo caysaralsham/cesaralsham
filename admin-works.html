@@ -1979,7 +1979,9 @@ async function processFbQueue(){
 }
 // ---------- تحليل ألبومات العمل بالذكاء (ai-same) ----------
 (function(){
-  const $=id=>document.getElementById(id);let STOPA=false,PLAN=null;
+  const $=id=>document.getElementById(id);let STOPA=false,PLAN=null,FAILS=0,HALT='';
+  // الصور اللي انقارنت قبل (كأساس) ما بتنعاد — توفير رصيد
+  let DONE={};try{DONE=JSON.parse(localStorage.getItem('alb_done')||'{}')}catch(e){}const saveDone=()=>{try{localStorage.setItem('alb_done',JSON.stringify(DONE))}catch(e){}};
   const loadEl=u=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('img'));im.src='/img-proxy?u='+encodeURIComponent(u)});
   const FEAT={};
   async function feat(it){if(FEAT[it.id])return FEAT[it.id];const im=await loadEl(it.img);const s=Math.min(1,320/Math.max(im.naturalWidth,im.naturalHeight));
@@ -1990,8 +1992,11 @@ async function processFbQueue(){
   const tOf=it=>it.fbAt?Date.parse(it.fbAt):(it.createdAt||0);
   async function same(anchor,cands){const u=firebase.auth().currentUser;for(let t=0;t<4;t++){try{
     const r=await fetch('/api/ai-same',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(await u.getIdToken(t>0))},body:JSON.stringify({anchor:anchor.thumb,cands:cands.map(c=>c.thumb)})});
-    const d=await r.json().catch(()=>({}));if(d.ok)return d.same;if(d.error==='rate'||r.status===429){await new Promise(z=>setTimeout(z,4000*(t+1)));continue}}catch(e){}await new Promise(z=>setTimeout(z,1500))}return null}
-  async function analyse(){STOPA=false;$('albRun').disabled=true;$('albStop').style.display='';$('albApply').style.display='none';$('albPreview').innerHTML='';
+    const d=await r.json().catch(()=>({}));if(d.ok){FAILS=0;return d.same}
+    if(/gemini-(402|403)/.test(d.error||'')||/credit|spend cap|billing/i.test(d.msg||'')){STOPA=true;HALT='الرصيد أو سقف الصرف الشهري خلص — كمّل بعدين';return null}
+    if(d.error==='rate'||r.status===429){await new Promise(z=>setTimeout(z,4000*(t+1)));continue}}catch(e){}await new Promise(z=>setTimeout(z,1500))}
+    if(++FAILS>=5){STOPA=true;HALT='Gemini ما عم يرد — وقفت'}return null}
+  async function analyse(){STOPA=false;FAILS=0;HALT='';$('albRun').disabled=true;$('albStop').style.display='';$('albApply').style.display='none';$('albPreview').innerHTML='';
     const st=$('albStatus');const all=items.filter(x=>x&&x.img);const cats=[...new Set(all.map(x=>(x.category||'').trim()))];
     // الألبومات القديمة اللي انعملت بالإيد = نقطة البداية
     const par={};const find=a=>{while(par[a]&&par[a]!==a)a=par[a]=par[par[a]]||par[a];return a};const uni=(a,b)=>{a=find(a);b=find(b);if(a!==b)par[b]=a};
@@ -2001,11 +2006,11 @@ async function processFbQueue(){
     const runCat=async cat=>{const L=all.filter(x=>(x.category||'').trim()===cat).sort((a,b)=>tOf(a)-tOf(b));
       for(const x of L){if(STOPA)return;try{await feat(x)}catch(e){}done++;if(done%10===0)st.textContent=`تجهيز الصور ${done} من ${total}…`}
       const ok=L.filter(x=>FEAT[x.id]);const checked=new Set();
-      for(const a of ok){if(STOPA)return;const ra=find(a.id);if(checked.has(ra))continue;checked.add(ra);
+      for(const a of ok.slice().sort((p,q)=>(p.fbAt?0:1)-(q.fbAt?0:1))){if(STOPA)return;const ra=find(a.id);if(checked.has(ra))continue;checked.add(ra);if(DONE[a.id])continue;
         const fa=FEAT[a.id],ta=tOf(a);
         const cands=ok.filter(b=>find(b.id)!==ra).map(b=>({b,s:hd(fa.hst,FEAT[b.id].hst)-(Math.abs(tOf(b)-ta)<=36e5*24*3?0.25:0)})).sort((p,q)=>p.s-q.s).slice(0,10).map(p=>p.b);
         if(!cands.length)continue;calls++;const r=await same(fa,cands.map(b=>FEAT[b.id]));
-        if(r)r.forEach(n=>{const b=cands[n-1];if(b&&find(b.id)!==find(a.id)){uni(a.id,b.id);joined++}});
+        if(r){DONE[a.id]=1;if(calls%10===0)saveDone();r.forEach(n=>{const b=cands[n-1];if(b&&find(b.id)!==find(a.id)){uni(a.id,b.id);joined++}})}
         st.textContent=`مقارنة بالذكاء: ${calls} مقارنة — ${joined} صورة انضمت لعمل غيرها…`}};
     let ci=0;await Promise.all([0,1,2,3].map(async()=>{while(ci<cats.length&&!STOPA)await runCat(cats[ci++])}));
     // الخطة
@@ -2016,8 +2021,8 @@ async function processFbQueue(){
       albums++;inAlb+=g.length;const old=g.find(x=>x.grp)?.grp;const grp=old||g.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0].id;
       const ord=g.slice().sort((a,b)=>((a.gi??1e9)-(b.gi??1e9))||((a.createdAt||0)-(b.createdAt||0)));
       ord.forEach((x,k)=>{if(x.grp!==grp||x.gi!==k){backup[x.id]={grp:x.grp??null,gi:x.gi??null};map[x.id]={...x,grp,gi:k}}})});
-    PLAN={map,backup};$('albRun').disabled=false;$('albStop').style.display='none';
-    st.textContent=`✓ ${albums} عمل فيه أكثر من صورة (${inAlb} صورة) — ${Object.keys(map).length} صورة رح تتغيّر. ${STOPA?'(انوقف قبل ما يخلص)':''}`;
+    saveDone();PLAN={map,backup};$('albRun').disabled=false;$('albStop').style.display='none';
+    st.textContent=`✓ ${albums} عمل فيه أكثر من صورة (${inAlb} صورة) — ${Object.keys(map).length} صورة رح تتغيّر. ${STOPA?'(انوقف قبل ما يخلص'+(HALT?': '+HALT:'')+')':''}`;
     const show=Object.values(groups).filter(g=>g.length>1&&g.some(x=>map[x.id])).slice(0,12);
     $('albPreview').innerHTML=show.map(g=>`<div style="display:flex;gap:4px;align-items:center;overflow-x:auto;white-space:nowrap;border:1px solid #e6d6bc;border-radius:8px;padding:4px"><b style="font-size:12px;min-width:70px">${g.length} صور</b>${g.map(x=>`<img src="${FEAT[x.id]?FEAT[x.id].thumb:''}" style="height:64px;border-radius:4px">`).join('')}</div>`).join('');
     if(Object.keys(map).length)$('albApply').style.display='';}
