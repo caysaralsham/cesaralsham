@@ -395,6 +395,14 @@ td img{border-radius:10px;}
       <div id="ttSample" style="font-size:12.5px;margin-top:8px;line-height:1.9"></div>
     </div>
 
+    <div class="panel" id="albPanel">
+      <h2>🗂 تحليل ألبومات العمل (صور نفس القطعة)</h2>
+      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">بيقارن صور كل قسم بالذكاء الاصطناعي: صور نفس القطعة بالضبط (ولو من زاوية تانية أو من منشورين مختلفين) بتصير عمل واحد بالموقع، وصور قطع مختلفة بنفس المنشور بتضل منفصلة. الألبومات اللي عملتها بإيدك بتضل. «تراجع» برجّع آخر تطبيق.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="albRun">1) حلّل</button><button class="btn" id="albApply" style="display:none;background:#1F8F55">2) طبّق على الموقع</button><button class="btn" id="albStop" style="display:none;background:#A6453D">وقّف</button><button class="btn btn-ghost" id="albUndo">↩ تراجع</button></div>
+      <div id="albStatus" style="font-size:13px;margin-top:10px;font-weight:700"></div>
+      <div id="albPreview" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+
     <div class="panel" id="qrFixPanel">
       <h2>🔳 استبدال اللوغو بالباركود على كل الصور</h2>
       <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">بيشيل اللوغو القديم (بيقص الشريط اليمين اللي فيه) وبيحط الباركود يسار تحت مع «امسح الرمز» والرقم. الصورة القديمة بتضل محفوظة احتياط.</p>
@@ -1956,10 +1964,8 @@ async function processFbQueue(){
     if(k%10===0)toast('صور فيسبوك: '+k+' من '+q.length+'...');
     try{
       if(items.some(it=>it.id===x.id||(x.fbId&&it.fbId===x.fbId))){ok++;continue}
-      const newItem={id:x.id,createdAt:Date.now(),title:'',category:x.category,size:'',color:'',type:'',price:'',img:x.img,qrV1:true,wmV2:true,fbId:x.fbId||''};
-      // نفس العمل: بتنضم لعمل صورة موجودة (grpRef) أو لعمل جديد من نفس المنشور (grp)
-      if(x.grpRef){const a=items.find(it=>it.id===x.grpRef);if(a&&(a.category||'').trim()===(x.category||'').trim()){newItem.grp=a.grp||a.id;newItem.gi=x.gi??100}}
-      else if(x.grp){newItem.grp=x.grp;newItem.gi=x.gi??0}
+      const newItem={id:x.id,createdAt:Date.now(),title:'',category:x.category,size:'',color:'',type:'',price:'',img:x.img,qrV1:true,wmV2:true,fbId:x.fbId||'',fbAt:x.at||''};
+      // تجميع صور نفس العمل بيصير بعدين بـ«تحليل ألبومات العمل» (بالذكاء، حسب القطعة نفسها مش حسب المنشور)
       if(window.aiAnalyze){try{Object.assign(newItem,await Promise.race([window.aiAnalyze(newItem),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),25000))]))}catch(e){}}
       if(!newItem.title){try{const cat=(newItem.category||'').trim(),t=TT.make([...items.filter(y=>(y.category||'').trim()===cat),newItem],false)[newItem.id];if(t){newItem.title=t.title;newItem.titleV2=true}}catch(e){}}
       items.unshift(newItem);await saveNewItem(newItem);ok++;
@@ -1969,6 +1975,60 @@ async function processFbQueue(){
   renderItemsTable();fbQueueBusy=false;toast('✓ انضافت '+ok+' صورة من فيسبوك للموقع');
   setTimeout(()=>{try{processFbQueue()}catch(e){}},5000); // إذا انضافت صور جديدة للقائمة بالأثناء
 }
+// ---------- تحليل ألبومات العمل بالذكاء (ai-same) ----------
+(function(){
+  const $=id=>document.getElementById(id);let STOPA=false,PLAN=null;
+  const loadEl=u=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('img'));im.src='/img-proxy?u='+encodeURIComponent(u)});
+  const FEAT={};
+  async function feat(it){if(FEAT[it.id])return FEAT[it.id];const im=await loadEl(it.img);const s=Math.min(1,320/Math.max(im.naturalWidth,im.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+    const d=x.getImageData(0,0,c.width,c.height).data,hst=new Float32Array(64);let n=0;for(let i=0;i<d.length;i+=16){hst[(d[i]>>6)*16+(d[i+1]>>6)*4+(d[i+2]>>6)]++;n++}for(let i=0;i<64;i++)hst[i]/=n;
+    return FEAT[it.id]={thumb:c.toDataURL('image/jpeg',.72),hst}}
+  const hd=(a,b)=>{let s=0;for(let i=0;i<64;i++)s+=Math.abs(a[i]-b[i]);return s};
+  const tOf=it=>it.fbAt?Date.parse(it.fbAt):(it.createdAt||0);
+  async function same(anchor,cands){const u=firebase.auth().currentUser;for(let t=0;t<4;t++){try{
+    const r=await fetch('/api/ai-same',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(await u.getIdToken(t>0))},body:JSON.stringify({anchor:anchor.thumb,cands:cands.map(c=>c.thumb)})});
+    const d=await r.json().catch(()=>({}));if(d.ok)return d.same;if(d.error==='rate'||r.status===429){await new Promise(z=>setTimeout(z,4000*(t+1)));continue}}catch(e){}await new Promise(z=>setTimeout(z,1500))}return null}
+  async function analyse(){STOPA=false;$('albRun').disabled=true;$('albStop').style.display='';$('albApply').style.display='none';$('albPreview').innerHTML='';
+    const st=$('albStatus');const all=items.filter(x=>x&&x.img);const cats=[...new Set(all.map(x=>(x.category||'').trim()))];
+    // الألبومات القديمة اللي انعملت بالإيد = نقطة البداية
+    const par={};const find=a=>{while(par[a]&&par[a]!==a)a=par[a]=par[par[a]]||par[a];return a};const uni=(a,b)=>{a=find(a);b=find(b);if(a!==b)par[b]=a};
+    all.forEach(x=>par[x.id]=x.id);const byKey={};all.forEach(x=>{if(x.grp){const k=x.grp+'|'+(x.category||'').trim();(byKey[k]=byKey[k]||[]).push(x.id)}});Object.values(byKey).forEach(ids=>ids.forEach(i=>uni(ids[0],i)));
+    const allBy={};all.forEach(x=>{if(!byKey[(x.grp||'')+'|'+(x.category||'').trim()])return;const k=(x.grp)+'|'+(x.category||'').trim();});
+    let done=0,calls=0,joined=0;const total=all.length;
+    const runCat=async cat=>{const L=all.filter(x=>(x.category||'').trim()===cat).sort((a,b)=>tOf(a)-tOf(b));
+      for(const x of L){if(STOPA)return;try{await feat(x)}catch(e){}done++;if(done%10===0)st.textContent=`تجهيز الصور ${done} من ${total}…`}
+      const ok=L.filter(x=>FEAT[x.id]);const checked=new Set();
+      for(const a of ok){if(STOPA)return;const ra=find(a.id);if(checked.has(ra))continue;checked.add(ra);
+        const fa=FEAT[a.id],ta=tOf(a);
+        const cands=ok.filter(b=>find(b.id)!==ra).map(b=>({b,s:hd(fa.hst,FEAT[b.id].hst)-(Math.abs(tOf(b)-ta)<=36e5*24*3?0.25:0)})).sort((p,q)=>p.s-q.s).slice(0,10).map(p=>p.b);
+        if(!cands.length)continue;calls++;const r=await same(fa,cands.map(b=>FEAT[b.id]));
+        if(r)r.forEach(n=>{const b=cands[n-1];if(b&&find(b.id)!==find(a.id)){uni(a.id,b.id);joined++}});
+        st.textContent=`مقارنة بالذكاء: ${calls} مقارنة — ${joined} صورة انضمت لعمل غيرها…`}};
+    let ci=0;await Promise.all([0,1,2,3].map(async()=>{while(ci<cats.length&&!STOPA)await runCat(cats[ci++])}));
+    // الخطة
+    const groups={};all.forEach(x=>{const r=find(x.id);(groups[r]=groups[r]||[]).push(x)});const map={},backup={};let albums=0,inAlb=0;
+    Object.values(groups).forEach(g=>{if(g.length<2){const x=g[0];if(x.grp!=null||x.gi!=null){const u={...x};delete u.grp;delete u.gi;
+        // صورة لحالها كانت بعمل: نفكّها بس إذا العمل القديم انعمل من التجميع التلقائي (مش بالإيد) — هون كل الألبومات القديمة دخلت كنقطة بداية فما بتنفك
+        }return}
+      albums++;inAlb+=g.length;const old=g.find(x=>x.grp)?.grp;const grp=old||g.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0].id;
+      const ord=g.slice().sort((a,b)=>((a.gi??1e9)-(b.gi??1e9))||((a.createdAt||0)-(b.createdAt||0)));
+      ord.forEach((x,k)=>{if(x.grp!==grp||x.gi!==k){backup[x.id]={grp:x.grp??null,gi:x.gi??null};map[x.id]={...x,grp,gi:k}}})});
+    PLAN={map,backup};$('albRun').disabled=false;$('albStop').style.display='none';
+    st.textContent=`✓ ${albums} عمل فيه أكثر من صورة (${inAlb} صورة) — ${Object.keys(map).length} صورة رح تتغيّر. ${STOPA?'(انوقف قبل ما يخلص)':''}`;
+    const show=Object.values(groups).filter(g=>g.length>1&&g.some(x=>map[x.id])).slice(0,12);
+    $('albPreview').innerHTML=show.map(g=>`<div style="display:flex;gap:4px;align-items:center;overflow-x:auto;white-space:nowrap;border:1px solid #e6d6bc;border-radius:8px;padding:4px"><b style="font-size:12px;min-width:70px">${g.length} صور</b>${g.map(x=>`<img src="${FEAT[x.id]?FEAT[x.id].thumb:''}" style="height:64px;border-radius:4px">`).join('')}</div>`).join('');
+    if(Object.keys(map).length)$('albApply').style.display='';}
+  $('albRun').onclick=()=>analyse().catch(e=>{$('albStatus').textContent='خطأ: '+e.message;$('albRun').disabled=false});
+  $('albStop').onclick=()=>{STOPA=true};
+  $('albApply').onclick=async()=>{if(!PLAN)return;const n=Object.keys(PLAN.map).length;if(!confirm('تطبيق '+n+' تغيير على ألبومات الموقع؟ (فيك ترجع بـ«تراجع»)'))return;
+    await db.collection(FS_COLLECTION).doc('album_backup').set({at:Date.now(),items:PLAN.backup});
+    applyLocal(PLAN.map);await saveItemsBatch(PLAN.map);$('albApply').style.display='none';$('albStatus').textContent='✓ انطبق — '+n+' صورة صارت ضمن أعمالها';PLAN=null};
+  $('albUndo').onclick=async()=>{const d=await db.collection(FS_COLLECTION).doc('album_backup').get();if(!d.exists)return toast('ما في شي ترجعله');const b=d.data().items||{};
+    if(!confirm('ترجيع آخر تحليل ('+Object.keys(b).length+' صورة)؟'))return;const map={};items.forEach(x=>{if(b[x.id]){const u={...x};if(b[x.id].grp==null)delete u.grp;else u.grp=b[x.id].grp;if(b[x.id].gi==null)delete u.gi;else u.gi=b[x.id].gi;map[x.id]=u}});
+    applyLocal(map);await saveItemsBatch(map);await db.collection(FS_COLLECTION).doc('album_backup').delete();$('albStatus').textContent='↩ رجعت الألبومات متل قبل'};
+})();
+
 // ---------- استبدال اللوغو بالباركود ----------
 (function(){
   const $=id=>document.getElementById(id);let stop=false;
