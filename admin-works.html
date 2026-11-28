@@ -1316,19 +1316,30 @@ async function setAlbumCover(id){
   applyLocal(map); await saveItemsBatch(map); toast('صارت غلاف العمل 🖼');
 }
 // ضمّ الصور المحددة كعمل واحد (ألبوم): بتنضاف لعمل أول صورة محددة، وبيضل ترتيبها متل ما هو
+// ضمّ الصور المحددة لموديل واحد: أول صورة حددتها = الموديل الأساسي (تفاصيله بتضل متل ما هي).
+// باقي الصور بتنتقل لعمله ولقسمه (إذا كانت بقسم غلط أو بعمل تاني بتطلع منه)، والتفاصيل الفاضية فيها (القياس، اللون، النوع، السعر) بتنعبّى من الموديل.
 async function joinSelected(){
-  const sel=items.filter(x=>selected.has(x.id));
-  if(sel.length<2){ toast('حدّد صورتين أو أكثر لنفس العمل'); return; }
-  const cats=new Set(sel.map(x=>(x.category||'').trim()));
-  if(cats.size>1){ toast('الصور المحددة من أقسام مختلفة — انقلها لنفس القسم أولاً'); return; }
-  const cat=[...cats][0];
-  const ordered=groupWorks(sortCat(items.filter(x=>(x.category||'').trim()===cat))).flatMap(e=>e.pics);
-  const anchor=ordered.find(x=>selected.has(x.id)), g=anchor.grp||anchor.id;
-  const base=albumOf(anchor), inBase=new Set(base.map(x=>x.id));
-  const all=[...base, ...ordered.filter(x=>selected.has(x.id)&&!inBase.has(x.id))], map={};
-  all.forEach((x,k)=>{ if(x.grp!==g || x.gi!==k) map[x.id]={...x, grp:g, gi:k}; });
+  const ids=[...selected], byId=Object.fromEntries(items.map(x=>[x.id,x]));
+  const sel=ids.map(i=>byId[i]).filter(Boolean);
+  if(sel.length<2){ toast('حدّد صورتين أو أكثر لنفس الموديل'); return; }
+  const anchor=sel[0], cat=(anchor.category||'').trim();
+  const moving=sel.slice(1).filter(x=>!albumOf(anchor).some(y=>y.id===x.id));
+  const wrongCat=moving.filter(x=>(x.category||'').trim()!==cat).length;
+  const fromOther=moving.filter(x=>albumOf(x).length>1).length;
+  if(!moving.length){ toast('هالصور أصلاً بنفس الموديل'); return; }
+  if(!confirm('ضمّ '+picsAr(moving.length)+' لموديل «'+((anchor.title||'').split(' | ')[0]||'أول صورة حددتها')+'»؟'
+    +(wrongCat?'\n• '+wrongCat+' منها بقسم تاني — رح تنتقل لقسم '+cat.split('|')[0].trim():'')
+    +(fromOther?'\n• '+fromOther+' منها كانت بموديل تاني — رح تطلع منه وتنضم لهاد':'')
+    +'\nتفاصيل الموديل (السعر، القياس، اللون، النوع) بتضل، والفاضي بالصور المنضمة بيتعبّى منها.')) return;
+  const map={}, g=anchor.grp||anchor.id;
+  // صور كانت بموديل رقمه = رقم صورة عم تنتقل: الباقي منها بياخد رقم جديد حتى ما يلحقها
+  moving.forEach(x=>{ const k=(x.category||'').trim(); const rest=items.filter(y=>y.grp===x.id&&y.id!==x.id&&!selected.has(y.id)&&(y.category||'').trim()===k); if(rest.length){ const ng=uid(); rest.forEach(y=>{ map[y.id]={...y,grp:ng}; }); } });
+  const base=albumOf(anchor); let k=0;
+  base.forEach(x=>{ const u={...(map[x.id]||x),grp:g,gi:k++}; if(u.grp!==x.grp||u.gi!==x.gi) map[x.id]=u; });
+  const DET=['size','color','type','price'];
+  moving.forEach(x=>{ const u={...(map[x.id]||x),category:anchor.category,grp:g,gi:k++}; DET.forEach(f=>{ if(!String(u[f]||'').trim()&&String(anchor[f]||'').trim()) u[f]=anchor[f]; }); delete u.cover; map[x.id]=u; });
   selected.clear(); applyLocal(map); await saveItemsBatch(map);
-  toast('صارت '+picsAr(all.length)+' عملاً واحداً — تظهر في الموقع بطاقة واحدة 🗂');
+  toast('✓ صار الموديل فيه '+picsAr(base.length+moving.length)+' — بطاقة واحدة بالموقع 🗂');
 }
 // فكّ صور من عملها: بترجع كل وحدة بطاقة لحالها
 async function ungroupItems(ids){
@@ -1354,10 +1365,10 @@ function renderBulkBar(){
   if(!selected.size){ if(bar) bar.remove(); return; }
   if(!bar){ bar=document.createElement('div'); bar.id='bulkBar'; document.body.appendChild(bar); }
   const cats=[...new Set(items.map(it=>(it.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
-  bar.innerHTML=`<b>${selected.size} صورة محددة</b>
+  bar.innerHTML=`<b>${selected.size} صورة محددة</b>${selected.size>1?'<span style="font-size:11.5px;opacity:.85;white-space:nowrap">(أول صورة حددتها = الموديل الأساسي)</span>':''}
     <select id="bulkCat"><option value="">— اختار القسم —</option>${cats.map(c=>`<option value="${c.replace(/"/g,'&quot;')}">${c.split('|')[0].trim()}</option>`).join('')}<option value="__new__">➕ قسم جديد...</option></select>
     <button class="btn btn-sm" id="bulkMove">نقل للقسم</button>
-    ${selected.size>1?'<button class="btn btn-sm" id="bulkJoin" title="الصور المحددة لنفس القطعة: تظهر في الموقع بطاقة واحدة تتقلّب صورها">🗂 ضمّ كعمل واحد</button>':''}
+    ${selected.size>1?'<button class="btn btn-sm" id="bulkJoin" title="حدّد أول شي صورة من الموديل الصح، بعدين باقي الصور: بتنضم لهالموديل وبتنتقل لقسمه إذا كانت غلط، وتفاصيله بتضل">🗂 ضمّ لنفس الموديل</button>':''}
     ${items.some(x=>selected.has(x.id)&&albumOf(x).length>1)?'<button class="btn btn-ghost btn-sm" id="bulkSplit" style="color:#fff;border-color:#777">✂ فكّ من العمل</button>':''}
     <button class="btn btn-danger btn-sm" id="bulkDel">🗑 حذف</button>
     <button class="btn btn-ghost btn-sm" id="bulkClear">إلغاء التحديد</button>`;
