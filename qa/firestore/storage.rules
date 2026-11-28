@@ -21,7 +21,8 @@ service firebase.storage {
     }
     match /backups/{allFiles=**} {
       allow read: if isOwner();
-      allow create: if isOwner() && request.resource.size < 20 * 1024 * 1024;
+      // النسخ الاحتياطية تُضاف فقط: لا استبدال لنسخة موجودة ولا حذف، حتى لو سُرق حساب المالك
+      allow create: if isOwner() && resource == null && request.resource.size < 20 * 1024 * 1024;
     }
   }
 }
