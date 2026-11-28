@@ -76,6 +76,7 @@ test('لوحة الموقع: ضمّ صور كعمل واحد، تغيير الغ
     const deleg = name => new Proxy({}, { get: (t, k) => window[name] ? (typeof window[name][k] === 'function' ? window[name][k].bind(window[name]) : window[name][k]) : P });
     window.firebase = new Proxy(function () { }, { get: (t, k) => k === 'firestore' ? Object.assign(() => deleg('__db'), { FieldValue: P }) : k === 'storage' ? () => deleg('__st') : k === 'then' ? undefined : P, apply: () => P }); });
   await page.route(u => !/^http:\/\/(127\.0\.0\.1|localhost)/.test(u.href), r => r.abort());
+  page.on('dialog', d => d.accept());                                                  // «ضمّ ... لموديل؟» → موافق
   await page.goto('/admin-works.html'); await page.waitForTimeout(800);
   const r = await page.evaluate(async () => {
     const mk = (id, t, c, at) => ({ id, title: t, category: c, img: '/og-image.jpg', createdAt: at });
@@ -88,9 +89,6 @@ test('لوحة الموقع: ضمّ صور كعمل واحد، تغيير الغ
     const cloud = () => store.items_0.items.map(x => [x.id, x.grp || '', x.gi ?? '', x.order ?? ''].join(':'));
     renderItemsTable();
     const out = {};
-    // أقسام مختلفة: ممنوع
-    selected.add('a'); selected.add('e'); await joinSelected(); out.mixed = cloud().some(s => /:a:|:e:/.test(s)) || items.some(x => x.grp);
-    selected.clear();
     // ضمّ b و d (a هي الأولى بالعرض، بس مش محددة): العمل بياخد رقم b
     selected.add('b'); selected.add('d'); await joinSelected(); sync();
     out.join = cloud();
@@ -109,18 +107,22 @@ test('لوحة الموقع: ضمّ صور كعمل واحد، تغيير الغ
     await ungroupItems(['b']); sync();
     out.split = groupWorks(sortCat(items.filter(x => x.category === 'واجهات'))).map(e => e.pics.map(x => x.id).join('+')).sort();
     out.bClean = !('grp' in store.items_0.items.find(x => x.id === 'b'));
+    // صورة من قسم تاني (e شمينه) بتنضم لموديل a: بتنتقل لقسم الواجهات وبتصير بنفس العمل
+    selected.add('a'); selected.add('e'); await joinSelected(); sync();
+    const ea = store.items_0.items.find(x => x.id === 'e'), aa = store.items_0.items.find(x => x.id === 'a');
+    out.mixed = { cat: ea.category, same: !!ea.grp && ea.grp === (aa.grp || aa.id) };
     out.count = store.items_0.items.length;
     return out;
   });
   expect(errs).toEqual([]);
-  expect(r.mixed).toBe(false);
   expect(r.cards).toEqual(['a', 'b+d', 'c']);
-  expect(r.tags).toEqual(['🖼 غلاف عمل · صورتان', '🗂 2 من 2']);
+  expect(r.tags).toEqual(['🖼 غلاف عمل · صورتان']);                     // بعد الضم بتبين صورة الغلاف بس، والباقي تحتها
   expect(r.cover).toEqual(['a', 'd+b', 'c']);
   expect(r.moved).toEqual(['d+b', 'a', 'c']);
   expect(r.join3).toEqual(['d+b+c', 'a']);
   expect(r.split).toEqual(['a', 'b', 'd+c']);
   expect(r.bClean).toBe(true);
+  expect(r.mixed).toEqual({ cat: 'واجهات', same: true });
   expect(r.count).toBe(5);                                                              // ما انحذف ولا انضاف شي
 });
 
