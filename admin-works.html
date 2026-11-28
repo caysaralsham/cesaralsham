@@ -1401,6 +1401,8 @@ document.addEventListener('change',e=>{ const cb=e.target.closest&&e.target.clos
 // ---------- items table ----------
 const openCats = new Set();
 let adminSearch = '';
+const openAlbs=new Set();
+function toggleAlb(id){const it=items.find(x=>x.id===id);if(!it)return;const k=workKey(it);if(openAlbs.has(k))openAlbs.delete(k);else openAlbs.add(k);renderItemsTable()}
 function groupHTML(list, kind){
   const groups = new Map();
   list.forEach(x=>{ const c=(x.category||'').trim()||'__none__'; if(!groups.has(c)) groups.set(c,[]); groups.get(c).push(x); });
@@ -1410,14 +1412,15 @@ function groupHTML(list, kind){
   return keys.map(c=>{
     const works=kind==='img'?groupWorks(sortCat(groups.get(c))):null, al={};
     if(works) works.forEach((e,wi)=>e.pics.forEach((x,i)=>al[x.id]={n:e.pics.length,i,wi}));
-    const arr=works?works.flatMap(e=>e.pics):groups.get(c), name=c==='__none__'?'<span style="color:var(--danger);">بدون قسم</span>':c.split('|')[0].trim();
+    // صور العمل (ألبوم) مخفية تحت الغلاف — بتبين بس لما تفتح العمل أو تبحث
+    const arr=works?works.flatMap(e=>(e.pics.length>1&&!openAlbs.has(workKey(e.it))&&!adminSearch)?[e.it]:e.pics):groups.get(c), name=c==='__none__'?'<span style="color:var(--danger);">بدون قسم</span>':c.split('|')[0].trim();
     const fr=c.includes('|')?`<small style="color:var(--text-dim); font-weight:500;"> ${c.split('|')[1].trim()}</small>`:'';
     const key=kind+':'+c, open=openCats.has(key)||!!adminSearch;
     const noTitle=arr.filter(x=>!(x.title||'').trim()).length, dup=arr.filter(x=>titleCount[(x.title||'').trim()]>1).length;
     const warn=(noTitle?`<span class="tag warn">${noTitle} بلا عنوان</span>`:'')+(dup?`<span class="tag warn">${dup} عنوان مكرر</span>`:'');
     const cards=arr.map((x,k)=>`
       <div class="acard${selected.has(x.id)?' picked':''}${al[x.id]&&al[x.id].n>1?' in-alb':''}" data-card="${x.id}">
-        ${kind==='img'?`<label class="sel"><input type="checkbox" class="sel-cb" data-id="${x.id}"${selected.has(x.id)?' checked':''}></label>${x.cover?'<span class="cover-badge">⭐ صورة القسم</span>':''}${hiddenMap[x.id]?`<span class="cover-badge" style="background:#7a1f1f;color:#fff">🙈 مخفية (مكررة)</span>`:''}<div class="img-box"><img src="${x.img}" loading="lazy" decoding="async" alt=""${hiddenMap[x.id]?' data-dim="1"':''}>${al[x.id].n>1?`<span class="alb-tag${al[x.id].i?'':' c'}">${al[x.id].i?'🗂 '+(al[x.id].i+1)+' من '+al[x.id].n:'🖼 غلاف عمل · '+picsAr(al[x.id].n)}</span>`:''}</div>`:`<video src="${x.url}" muted preload="none"${x.poster?` poster="${x.poster}"`:''}></video>${x.poster?'':'<span class="cover-badge" style="background:#FCEBD9;color:#A0640C">بلا غلاف</span>'}`}
+        ${kind==='img'?`<label class="sel"><input type="checkbox" class="sel-cb" data-id="${x.id}"${selected.has(x.id)?' checked':''}></label>${x.cover?'<span class="cover-badge">⭐ صورة القسم</span>':''}${hiddenMap[x.id]?`<span class="cover-badge" style="background:#7a1f1f;color:#fff">🙈 مخفية (مكررة)</span>`:''}<div class="img-box"><img src="${x.img}" loading="lazy" decoding="async" alt=""${hiddenMap[x.id]?' data-dim="1"':''}>${al[x.id].n>1?`<span class="alb-tag${al[x.id].i?'':' c'}">${al[x.id].i?'🗂 '+(al[x.id].i+1)+' من '+al[x.id].n:'🖼 غلاف عمل · '+picsAr(al[x.id].n)}</span>`:''}${al[x.id].n>1&&!al[x.id].i?`<button type="button" class="btn btn-sm alb-open" onclick="toggleAlb('${x.id}')" style="position:absolute;top:8px;left:8px;z-index:3;padding:3px 9px;font-size:12px">${openAlbs.has(workKey(x))?'▲ سكّر العمل':'▼ افتح العمل ('+al[x.id].n+')'}</button>`:''}</div>`:`<video src="${x.url}" muted preload="none"${x.poster?` poster="${x.poster}"`:''}></video>${x.poster?'':'<span class="cover-badge" style="background:#FCEBD9;color:#A0640C">بلا غلاف</span>'}`}
         <div class="acard-b">
           <div class="acard-t">${(x.title||'').trim()||'<span style="color:var(--danger);">بلا عنوان</span>'}${(x.title||'').trim()&&titleCount[(x.title||'').trim()]>1?' <span class="tag warn">مكرر</span>':''}</div>
           <div class="row-actions">
