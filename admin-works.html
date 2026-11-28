@@ -1993,7 +1993,9 @@ async function processFbQueue(){
   const $=id=>document.getElementById(id);let STOPA=false,PLAN=null,FAILS=0,HALT='';
   // الصور اللي انقارنت قبل (كأساس) ما بتنعاد — توفير رصيد
   let DONE={};try{DONE=JSON.parse(localStorage.getItem('alb_done')||'{}')}catch(e){}const saveDone=()=>{try{localStorage.setItem('alb_done',JSON.stringify(DONE))}catch(e){}};
-  const loadEl=u=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('img'));im.src='/img-proxy?u='+encodeURIComponent(u)});
+  const loadOne=(src,co)=>new Promise((res,rej)=>{const im=new Image();if(co)im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>rej(new Error('img'));im.src=src});
+  // مباشرة من Firebase (أسرع)، وإذا ما زبط عبر /img-proxy
+  const loadEl=async u=>{try{return await loadOne(u,true)}catch(e){return loadOne('/img-proxy?u='+encodeURIComponent(u))}};
   const FEAT={};
   async function feat(it){if(FEAT[it.id])return FEAT[it.id];const im=await loadEl(it.img);const s=Math.min(1,320/Math.max(im.naturalWidth,im.naturalHeight));
     const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
@@ -2014,8 +2016,9 @@ async function processFbQueue(){
     all.forEach(x=>par[x.id]=x.id);const byKey={};all.forEach(x=>{if(x.grp){const k=x.grp+'|'+(x.category||'').trim();(byKey[k]=byKey[k]||[]).push(x.id)}});Object.values(byKey).forEach(ids=>ids.forEach(i=>uni(ids[0],i)));
     const allBy={};all.forEach(x=>{if(!byKey[(x.grp||'')+'|'+(x.category||'').trim()])return;const k=(x.grp)+'|'+(x.category||'').trim();});
     let done=0,calls=0,joined=0;const total=all.length;
+    // تجهيز كل الصور أول شي، 8 بنفس الوقت
+    {let pi=0;await Promise.all(Array.from({length:8},async()=>{while(pi<all.length&&!STOPA){const x=all[pi++];try{await feat(x)}catch(e){}done++;if(done%10===0)st.textContent=`تجهيز الصور ${done} من ${total}…`}}))}
     const runCat=async cat=>{const L=all.filter(x=>(x.category||'').trim()===cat).sort((a,b)=>tOf(a)-tOf(b));
-      for(const x of L){if(STOPA)return;try{await feat(x)}catch(e){}done++;if(done%10===0)st.textContent=`تجهيز الصور ${done} من ${total}…`}
       const ok=L.filter(x=>FEAT[x.id]);const checked=new Set();
       for(const a of ok.slice().sort((p,q)=>(p.fbAt?0:1)-(q.fbAt?0:1))){if(STOPA)return;const ra=find(a.id);if(checked.has(ra))continue;checked.add(ra);if(DONE[a.id])continue;
         const fa=FEAT[a.id],ta=tOf(a);
