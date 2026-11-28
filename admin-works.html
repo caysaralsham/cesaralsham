@@ -1960,17 +1960,19 @@ async function processFbQueue(){
   const ref=db.collection(FS_COLLECTION).doc('fb_queue');let q=[];
   try{const d=await ref.get();q=(d.exists&&d.data().items)||[]}catch(e){return}
   if(!q.length)return;fbQueueBusy=true;toast('عم ضيف '+q.length+' صورة من فيسبوك للموقع...');let ok=0;
-  for(const [k,x] of q.entries()){
-    if(k%10===0)toast('صور فيسبوك: '+k+' من '+q.length+'...');
+  let qi=0,qd=0;const one=async x=>{
     try{
-      if(items.some(it=>it.id===x.id||(x.fbId&&it.fbId===x.fbId))){ok++;continue}
+      if(items.some(it=>it.id===x.id||(x.fbId&&it.fbId===x.fbId))){ok++;return}
       const newItem={id:x.id,createdAt:Date.now(),title:'',category:x.category,size:'',color:'',type:'',price:'',img:x.img,qrV1:true,wmV2:true,fbId:x.fbId||'',fbAt:x.at||''};
       // تجميع صور نفس العمل بيصير بعدين بـ«تحليل ألبومات العمل» (بالذكاء، حسب القطعة نفسها مش حسب المنشور)
       if(window.aiAnalyze){try{Object.assign(newItem,await Promise.race([window.aiAnalyze(newItem),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),25000))]))}catch(e){}}
       if(!newItem.title){try{const cat=(newItem.category||'').trim(),t=TT.make([...items.filter(y=>(y.category||'').trim()===cat),newItem],false)[newItem.id];if(t){newItem.title=t.title;newItem.titleV2=true}}catch(e){}}
       items.unshift(newItem);await saveNewItem(newItem);ok++;
     }catch(e){console.error('fb_queue',x.id,e)}
-  }
+    finally{qd++;if(qd%10===0)toast('صور فيسبوك: '+qd+' من '+q.length+'...')}
+  };
+  // 6 صور بنفس الوقت (العنوان بالذكاء هو الأبطأ)
+  await Promise.all(Array.from({length:6},async()=>{while(qi<q.length)await one(q[qi++])}));
   try{await db.runTransaction(async t=>{const d=await t.get(ref);const cur=(d.exists&&d.data().items)||[];const done=new Set(q.map(x=>x.id));const rest=cur.filter(x=>!done.has(x.id));if(rest.length)t.set(ref,{items:rest,updatedAt:Date.now()});else t.delete(ref)})}catch(e){}
   renderItemsTable();fbQueueBusy=false;toast('✓ انضافت '+ok+' صورة من فيسبوك للموقع');
   setTimeout(()=>{try{processFbQueue()}catch(e){}},5000); // إذا انضافت صور جديدة للقائمة بالأثناء
