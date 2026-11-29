@@ -13,6 +13,8 @@ const PAGES = [
   '/fr/', '/fr/works.html', '/fr/videos.html',
   '/links/',
   ...a3mal('.'), ...a3mal('fr'),
+  // صفحات المحتوى (tools/build-pages.mjs) وصفحة الألوان (tools/build-seo.mjs)
+  ...JSON.parse(fs.readFileSync(path.join(ROOT, 'data/static-pages.json'), 'utf8')).filter(u => fs.existsSync(path.join(ROOT, (u.endsWith('/') ? u + 'index' : u).slice(1) + '.html'))).map(u => u.endsWith('/') ? u : u + '.html'),
 ];
 
 for (const url of PAGES) {
@@ -33,7 +35,7 @@ for (const url of PAGES) {
 test.describe('على الجوال', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  const MOBILE = ['/', '/works.html', '/videos.html', '/fr/', '/links/', '/a3mal-fontaines-en-marbre.html'];
+  const MOBILE = ['/', '/works.html', '/videos.html', '/fr/', '/links/', '/a3mal-fontaines-en-marbre.html', '/kayfa-nahsib-assir.html', '/fr/comment-calculer-le-prix.html', '/maqalat/tanzif-mughasalat-rukham.html'];
   for (const w of [360, 414]) test(`لا يوجد تمرير أفقي بعرض ${w}: /`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 800 });
     await openOffline(page, '/');

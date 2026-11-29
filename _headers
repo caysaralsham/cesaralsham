@@ -25,3 +25,7 @@
 # مكتبات أداة اللوغو: نسخة ثابتة برقم بالرابط، بتنحفظ بالجهاز سنة كاملة
 /my/logo/lib/*
   Cache-Control: public, max-age=31536000, immutable
+
+# خط الموقع: ثابت، بينحفظ بالجهاز سنة
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

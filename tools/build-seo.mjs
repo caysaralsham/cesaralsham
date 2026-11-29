@@ -9,7 +9,8 @@ const SITE = 'https://cesar-alcham.com';
 const PROJECT = 'basel-7b29b';
 const COL = 'cesar_website';
 const PHONE = '0541737888', WA = '213541737888';
-const MOCK = process.env.SEO_MOCK; // ملف تجربة محلي بدل Firestore
+const MOCK = process.env.SEO_MOCK;
+const PROJECTS_BASE = 700; // عدد المشاريع قبل ما يبلّش العدّ التلقائي من ميراكوس // ملف تجربة محلي بدل Firestore
 
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const wr = (f, s) => { const p = path.join(ROOT, f); fs.mkdirSync(path.dirname(p), {recursive:true}); if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) { fs.writeFileSync(p, s); console.log('wrote', f); } };
@@ -108,7 +109,7 @@ function catPage(cat, slug, list, cats, slugs, settings){
   const others = cats.filter(c => c !== cat).map(c => `<a href="/${slugs[c]}">${esc(splitName(c).ar)}</a>`).join('');
   // عمل بعدة صور (ألبوم) = بطاقة وحدة بصورة الغلاف وعدد الصور، والضغط بيفتح كل صوره
   const cards = albums(list).map(e => e.pics.map(it => ({it, src: imgUrl(it)})).filter(x => x.src)).filter(p => p.length).map(pics => { const {it, src} = pics[0], n = pics.length, name = (it.title && splitName(it.title).ar) || ar; return `
-      <figure class="card${n > 1 ? ' alb' : ''}" data-work="${esc(name)}"${n > 1 ? ` data-al="${esc(JSON.stringify(pics.map(p => [p.src, altOf(p.it, cat)])))}"` : ''}><a href="${esc(src)}" class="lb"><img src="${esc(src)}" loading="lazy" decoding="async" width="600" height="450" alt="${esc(altOf(it, cat))}">${n > 1 ? `<span class="alb-badge">${ALB_IC}${picsAr(n)}</span>` : ''}</a>
+      <figure class="card${n > 1 ? ' alb' : ''}" data-work="${esc(name)}"${n > 1 ? ` data-al="${esc(JSON.stringify(pics.map(p => [p.src, altOf(p.it, cat)])))}"` : ''}><a href="${esc(src)}" class="lb"><img src="${esc(th(src))}" loading="lazy" decoding="async" width="600" height="450" alt="${esc(altOf(it, cat))}">${n > 1 ? `<span class="alb-badge">${ALB_IC}${picsAr(n)}</span>` : ''}</a>
         <figcaption><b>${esc(name)}</b>${[it.size, it.color, it.type].filter(Boolean).length ? `<span>${esc([it.size, it.color, it.type].filter(Boolean).join(' · '))}</span>` : ''}<a class="pb" href="${esc(waPrice(name, abs(src)))}" target="_blank" rel="nofollow noopener">💬 اطلب السعر</a></figcaption></figure>`; }).join('');
   return `<!DOCTYPE html>
 <html dir="rtl" lang="ar">
@@ -128,8 +129,7 @@ function catPage(cat, slug, list, cats, slugs, settings){
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="48x48" href="/img/site/fav-48.png"><link rel="icon" type="image/png" sizes="96x96" href="/img/site/fav-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/site/fav-192.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap"></noscript>
+<link rel="preload" href="/fonts/cairo-arabic.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/cairo.css?v=1">
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 <style>
 :root{--ink:#3B2414;--gold:#9A6A3A;--gold-deep:#6E4524;--line:#E6D6BC;--dim:#666;--bg2:#F5ECDD}
@@ -170,7 +170,7 @@ ${ALB_CSS}
   </section>
   <section class="others"><h2>أقسام أخرى من أعمالنا</h2><div><a href="/works">جميع الأعمال</a>${others}</div></section>
 </main>
-<footer><style>.gr-box{max-width:620px;margin:0 auto 16px;text-align:center}.gr-msg{margin:0 0 12px;font-size:13.5px;line-height:1.85;opacity:.92}.gr-btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#8A5A30,#5E3A1E);color:#fff!important;border:1px solid #C9A06A;padding:6px 8px;padding-inline-end:18px;border-radius:999px;font-weight:800;font-size:14.5px;line-height:1.2;text-decoration:none!important;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .2s,box-shadow .2s,border-color .2s}.gr-btn:hover,.gr-btn:focus-visible{transform:translateY(-1px);border-color:#E6C48F;box-shadow:0 8px 20px rgba(0,0,0,.3)}.gr-btn:focus-visible{outline:2px solid #E6C48F;outline-offset:3px}.gr-g{width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}.gr-g svg{display:block}.gr-star{color:#F4C152;font-size:16px;line-height:1}@media(max-width:380px){.gr-btn{font-size:13.5px;white-space:normal}}</style><div class="gr-box" data-gr lang="ar" dir="rtl"><p class="gr-msg" data-gr-msg>يسعدنا معرفة رأيكم في تجربتكم مع قيصر الشام للحجر والرخام. تقييمكم يساعدنا على تطوير خدماتنا. شكراً لثقتكم بنا.</p><a class="gr-btn" href="https://g.page/r/CfglXtcD3yGBEBM/review" target="_blank" rel="noopener" data-gr-btn lang="ar" dir="rtl" aria-label="قيّم تجربتك معنا على Google — يفتح في نافذة جديدة"><span class="gr-g"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span class="gr-t">قيّم تجربتك معنا على Google</span><span class="gr-star" aria-hidden="true">★</span></a></div><b>قيصر الشام للحجر والرخام</b> — دالي إبراهيم، الجزائر — 0541.73.78.88</footer>
+<footer><style>.gr-box{max-width:620px;margin:0 auto 16px;text-align:center}.gr-msg{margin:0 0 12px;font-size:13.5px;line-height:1.85;opacity:.92}.gr-btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#8A5A30,#5E3A1E);color:#fff!important;border:1px solid #C9A06A;padding:6px 8px;padding-inline-end:18px;border-radius:999px;font-weight:800;font-size:14.5px;line-height:1.2;text-decoration:none!important;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .2s,box-shadow .2s,border-color .2s}.gr-btn:hover,.gr-btn:focus-visible{transform:translateY(-1px);border-color:#E6C48F;box-shadow:0 8px 20px rgba(0,0,0,.3)}.gr-btn:focus-visible{outline:2px solid #E6C48F;outline-offset:3px}.gr-g{width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}.gr-g svg{display:block}.gr-star{color:#F4C152;font-size:16px;line-height:1}@media(max-width:380px){.gr-btn{font-size:13.5px;white-space:normal}}</style><div class="gr-box" data-gr lang="ar" dir="rtl"><p class="gr-msg" data-gr-msg>يسعدنا معرفة رأيكم في تجربتكم مع قيصر الشام للحجر والرخام. تقييمكم يساعدنا على تطوير خدماتنا. شكراً لثقتكم بنا.</p><a class="gr-btn" href="https://g.page/r/CfglXtcD3yGBEBM/review" target="_blank" rel="noopener" data-gr-btn lang="ar" dir="rtl" aria-label="قيّم تجربتك معنا على Google — يفتح في نافذة جديدة"><span class="gr-g"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span class="gr-t">قيّم تجربتك معنا على Google</span><span class="gr-star" aria-hidden="true">★</span></a></div><p class="flinks" style="margin:0 0 12px;line-height:2.2"><a href="/kayfa-nahsib-assir" style="color:#D9B98C">كيف نحسب السعر</a> · <a href="/alwan" style="color:#D9B98C">ألوان الرخام</a> · <a href="/manatiq-amalina" style="color:#D9B98C">مناطق عملنا</a> · <a href="/maqalat/" style="color:#D9B98C">مقالات</a></p><b>قيصر الشام للحجر والرخام</b> — دالي إبراهيم، الجزائر — 0541.73.78.88</footer>
 ${lbScript('💬 اطلب السعر على واتساب', 'السلام عليكم، أريد معرفة سعر هذا العمل: ')}
 <script src="/js/album.js" defer></script><script src="/js/my-back.js" defer></script><script src="/js/wa-count.js" defer></script><script src="/js/gads.js" defer></script><script src="/js/review-cta.js" defer></script>
 </body>
@@ -185,6 +185,30 @@ let items = [];
 for (const [id, d] of Object.entries(docs)) if (id.startsWith('items_')) items = items.concat(d.items || []);
 { const hid = new Set(((docs.site_hidden && docs.site_hidden.items) || []).map(x => x && x.id)); items = items.filter(it => !hid.has(it.id)); } // الصور المكررة المخفية
 items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+// ---------- صور مصغّرة WebP (أخف بكثير من JPG الأصلي، للبطاقات بس — الصورة الكاملة بتضل الأصلية) ----------
+const THUMB_DIR = 'img/w';
+const thumbs = new Map();
+const thumbKey = u => crypto.createHash('sha1').update(String(u).split('?')[0]).digest('hex').slice(0, 16);
+async function makeThumbs(list){
+  let sharp = null;
+  try { sharp = (await import('sharp')).default; } catch { console.log('sharp مش مثبّت — الصفحات بتستعمل الصور الأصلية'); }
+  const urls = [...new Set(list.map(imgUrl).filter(u => /^https:\/\/firebasestorage\.googleapis\.com\//.test(u)))];
+  const dir = path.join(ROOT, THUMB_DIR); fs.mkdirSync(dir, {recursive: true});
+  const want = new Set(), todo = [];
+  for (const u of urls) { const f = thumbKey(u) + '.webp'; want.add(f); if (fs.existsSync(path.join(dir, f))) thumbs.set(u, '/' + THUMB_DIR + '/' + f); else if (sharp) todo.push([u, f]); }
+  let made = 0, failed = 0;
+  const worker = async () => { while (todo.length) { const [u, f] = todo.shift();
+    try { const r = await fetch(u, {signal: AbortSignal.timeout(30000)}); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const out = await sharp(Buffer.from(await r.arrayBuffer()), {failOn: 'none'}).rotate().resize({width: 640, withoutEnlargement: true}).webp({quality: 72}).toBuffer();
+      fs.writeFileSync(path.join(dir, f), out); thumbs.set(u, '/' + THUMB_DIR + '/' + f); made++;
+    } catch (e) { failed++; console.log('مصغّرة فشلت:', u.split('?')[0].slice(-40), e.message); } } };
+  await Promise.all(Array.from({length: 8}, worker));
+  // صور انحذفت من الموقع: مصغّرتها بتنحذف كمان (بس إذا قرينا الأعمال بنجاح)
+  if (urls.length) for (const f of fs.readdirSync(dir)) if (f.endsWith('.webp') && !want.has(f)) fs.unlinkSync(path.join(dir, f));
+  console.log(`مصغّرات WebP: ${thumbs.size} جاهزة (${made} جديدة، ${failed} فشلت)`);
+}
+await makeThumbs(items);
+const th = u => thumbs.get(u) || u;
 const byCat = new Map();
 for (const it of items) { const c = String(it.category || '').trim(); if (!c) continue; if (!byCat.has(c)) byCat.set(c, []); byCat.get(c).push(it); }
 const sortCat = arr => arr.slice().sort((a, b) => (b.cover ? 1 : 0) - (a.cover ? 1 : 0) || ((a.order ?? 1e9) - (b.order ?? 1e9)) || ((b.createdAt || 0) - (a.createdAt || 0)));
@@ -249,7 +273,7 @@ function putSocial(h) {
 const waAsk = name => 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، أريد معرفة سعر هذا العمل: ' + name);
 const shortC = c => String(c).replace(/\*\*/g, '').split('|')[0].trim();
 const allCard = (c, i) => { const it = byCat.get(c)[0], src = imgUrl(it); if (!src) return ''; const s = shortC(c);
-  return `<div class="card" data-go="${esc(c)}"><a href="/${slugs[c]}" style="display:contents"><div class="img-wrap"><img src="${esc(src)}" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} alt="${esc(altOf(it, c))}"></div></a><div class="body"><div class="title">${esc(s)}</div><div class="meta">${byCat.get(c).length} صورة — اضغط لعرضها جميعًا</div><a class="price-btn" data-pi="${i}" href="${esc(waAsk(s))}" target="_blank" rel="noopener">💬 اطلب السعر</a></div></div>`; };
+  return `<div class="card" data-go="${esc(c)}"><a href="/${slugs[c]}" style="display:contents"><div class="img-wrap"><img src="${esc(th(src))}" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} alt="${esc(altOf(it, c))}"></div></a><div class="body"><div class="title">${esc(s)}</div><div class="meta">${byCat.get(c).length} صورة — اضغط لعرضها جميعًا</div><a class="price-btn" data-pi="${i}" href="${esc(waAsk(s))}" target="_blank" rel="noopener">💬 اطلب السعر</a></div></div>`; };
 let w = rd('works.html');
 w = inject(w, 'GALLERY', cats.map(allCard).join(''));
 w = inject(w, 'CATS', cats.map(c => `<li><a href="/${slugs[c]}">${esc(splitName(c).ar)}</a> <span>(${byCat.get(c).length})</span></li>`).join(''));
@@ -287,7 +311,7 @@ const shortT = t => String(t || '').replace(/\*\*/g, '').split('|')[0].trim();
 const _seen6 = new Set(), imgKey = u => String(u || '').split('?')[0];
 const latest6 = items.filter(it => String(it.category || '').trim() && imgUrl(it)).map(coverOfWork).filter(it => { const k = imgKey(imgUrl(it)), w = 'w:' + workKey(it); if (_seen6.has(k) || _seen6.has(w)) return false; _seen6.add(k); _seen6.add(w); return true; }).slice(0, 6);
 h = inject(h, 'SHOWCASE', latest6.map(it => { const c = String(it.category || '').trim(), src = imgUrl(it), t = shortT(it.title) || splitName(c).ar;
-  return `<a href="/${slugs[c]}" class="sc-item"><img src="${esc(src)}" loading="lazy" decoding="async" width="600" height="450" alt="${esc(altOf(it, c))}"><span><b>${esc(t)}</b>${t !== splitName(c).ar ? `<small>${esc(splitName(c).ar)}</small>` : ''}</span></a>`; }).join(''));
+  return `<a href="/${slugs[c]}" class="sc-item"><img src="${esc(th(src))}" loading="lazy" decoding="async" width="600" height="450" alt="${esc(altOf(it, c))}"><span><b>${esc(t)}</b>${t !== splitName(c).ar ? `<small>${esc(splitName(c).ar)}</small>` : ''}</span></a>`; }).join(''));
 // نص الواجهة نفسه الموجود في الإعدادات: حتى ما يعيد الكود كتابته بعد تحميل Firebase
 // (إعادة الكتابة كانت تؤخر "ظهور المحتوى الرئيسي" في قياس Google)
 const setHeroText = (html, id, txt) => (typeof txt === 'string' && txt.trim())
@@ -298,6 +322,30 @@ h = setHeroText(h, 'heroTitleAccent', settings.heroTitleAccent);
 h = setHeroText(h, 'heroSubtitle', arOnly(settings.heroSubtitle));
 h = putSocial(h);
 h = inject(h, 'CATLINKS', cats.map(c => `<a href="/${slugs[c]}">${esc(splitName(c).ar)}</a>`).join(''));
+// ---------- «قبل وبعد» بالصفحة الرئيسية (من لوحة الموقع: مستند before_after) — مخفي إذا ما في أعمال ----------
+const baPairs = ((docs.before_after && docs.before_after.pairs) || []).filter(p => p && p.before && p.after).slice(0, 6);
+const BA_CSS = `<style>.basec{max-width:1100px;margin:0 auto;padding:40px 20px 10px;text-align:center}.basec h2{font-size:clamp(22px,3.4vw,32px);font-weight:900;margin:0 0 6px}.basec>p{margin:0 auto 22px;color:#6F5642;max-width:60ch}
+.bagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}.bafig{margin:0;text-align:start}.bafig figcaption{font-weight:800;padding:8px 2px 0}
+.ba{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:4/3;background:#F5ECDD;--p:50%;touch-action:pan-y;user-select:none}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ba .bb{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.ba .bl{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.4);pointer-events:none}
+.ba .bl::after{content:"";position:absolute;top:50%;left:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233B2414' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E");background-size:22px;background-repeat:no-repeat;background-position:center}
+.ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.ba input:focus-visible~.bl{background:#D9B98C}
+.ba .tg{position:absolute;bottom:10px;padding:3px 12px;border-radius:999px;background:rgba(42,25,13,.72);color:#fff;font-size:13px;font-weight:800;pointer-events:none}.ba .t1{left:10px}.ba .t2{right:10px}</style>`;
+const BA_JS = `<script>document.querySelectorAll('.ba input').forEach(r=>r.addEventListener('input',()=>r.parentElement.style.setProperty('--p',r.value+'%')));</script>`;
+function baHtml(lang){
+  if (!baPairs.length) return '';
+  const fr = lang === 'fr', B = fr ? 'Avant' : 'قبل', A = fr ? 'Après' : 'بعد';
+  const figs = baPairs.map(p => `<figure class="bafig"><div class="ba" dir="ltr"><img src="${esc(p.after)}" alt="${esc((p.title || '') + ' — ' + A)}" loading="lazy"><div class="bb"><img src="${esc(p.before)}" alt="${esc((p.title || '') + ' — ' + B)}" loading="lazy"></div><span class="bl"></span><span class="tg t1">${B}</span><span class="tg t2">${A}</span><input type="range" min="0" max="100" value="50" aria-label="${fr ? 'Comparer avant et après' : 'قارن قبل وبعد'}"></div>${p.title ? `<figcaption>${esc(p.title)}</figcaption>` : ''}</figure>`).join('');
+  return `${BA_CSS}<section class="basec" id="${fr ? 'avant-apres' : 'qabl-baad'}"><h2>${fr ? 'Avant et après' : 'قبل وبعد'}</h2><p>${fr ? 'Faites glisser pour voir le même lieu avant et après nos travaux.' : 'اسحب الخط لترى نفس المكان قبل شغلنا وبعده.'}</p><div class="bagrid">${figs}</div></section>${BA_JS}`;
+}
+h = inject(h, 'BEFOREAFTER', baHtml('ar'));
+// «مشروع منجز»: الرقم الأساسي اللي كان بالموقع + كل وصل/فاتورة خلص تنفيذها ببرنامجي ميراكوس (المعرض والمعمل بيكتبوا العدد بـ site_stats)
+{ const st = docs.site_stats || {}; const done = (+st.done_main || 0) + (+st.done_factory || 0);
+  h = inject(h, 'PROJECTS', '+' + (PROJECTS_BASE + done)); }
 wr('index.html', h);
 
 // ================= النسخة الفرنسية /fr =================
@@ -334,8 +382,7 @@ function frLayout({title, desc, path: pth, arPath, og, body, schema, motion, vid
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${pth}"><meta property="og:image" content="${esc(og || SITE + '/img/site/og-card.jpg')}"><meta property="og:locale" content="fr_DZ">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/site/fav-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/img/site/fav-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap"></noscript>
+<link rel="preload" href="/fonts/cairo-arabic.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/cairo.css?v=1">
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>` : ''}
 <style>
 :root{--ink:#3B2414;--gold:#9A6A3A;--gold-deep:#6E4524;--bronze:#B8864E;--bronze-lt:#D9B98C;--line:#E6D6BC;--dim:#6F5642;--bg2:#F5ECDD;--hh:96px}
@@ -443,7 +490,7 @@ ${withVideos ? '<script src="/js/vplayer.js" defer></script>' : ''}
   <div class="hx"><a class="hph" href="tel:${PHONE}">${PHONE_SVG}<span dir="ltr">0541 73 78 88</span></a><div class="social-icons">${socialIcons('fr')}</div></div>
 </div></header>
 <main class="wrap">${body}</main>
-<footer><style>.gr-box{max-width:620px;margin:0 auto 16px;text-align:center}.gr-msg{margin:0 0 12px;font-size:13.5px;line-height:1.85;opacity:.92}.gr-btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#8A5A30,#5E3A1E);color:#fff!important;border:1px solid #C9A06A;padding:6px 8px;padding-inline-end:18px;border-radius:999px;font-weight:800;font-size:14.5px;line-height:1.2;text-decoration:none!important;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .2s,box-shadow .2s,border-color .2s}.gr-btn:hover,.gr-btn:focus-visible{transform:translateY(-1px);border-color:#E6C48F;box-shadow:0 8px 20px rgba(0,0,0,.3)}.gr-btn:focus-visible{outline:2px solid #E6C48F;outline-offset:3px}.gr-g{width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}.gr-g svg{display:block}.gr-star{color:#F4C152;font-size:16px;line-height:1}@media(max-width:380px){.gr-btn{font-size:13.5px;white-space:normal}}</style>${/rv-cta/.test(body)?'':`<div class="gr-box" data-gr lang="fr" dir="ltr"><p class="gr-msg" data-gr-msg>Votre avis compte pour nous ! Partagez votre expérience avec César Alcham sur Google. Votre évaluation nous aide à améliorer nos services. Merci pour votre confiance.</p><a class="gr-btn" href="https://g.page/r/CfglXtcD3yGBEBM/review" target="_blank" rel="noopener" data-gr-btn lang="fr" dir="ltr" aria-label="Donnez votre avis sur Google — s’ouvre dans un nouvel onglet"><span class="gr-g"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span class="gr-t">Donnez votre avis sur Google</span><span class="gr-star" aria-hidden="true">★</span></a></div>`}<b>Cesar Al Cham — Marbre et Pierre</b> — 36, Route Nationale, Dely Ibrahim, Alger — <span dir="ltr">0541 73 78 88</span></footer>
+<footer><style>.gr-box{max-width:620px;margin:0 auto 16px;text-align:center}.gr-msg{margin:0 0 12px;font-size:13.5px;line-height:1.85;opacity:.92}.gr-btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#8A5A30,#5E3A1E);color:#fff!important;border:1px solid #C9A06A;padding:6px 8px;padding-inline-end:18px;border-radius:999px;font-weight:800;font-size:14.5px;line-height:1.2;text-decoration:none!important;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .2s,box-shadow .2s,border-color .2s}.gr-btn:hover,.gr-btn:focus-visible{transform:translateY(-1px);border-color:#E6C48F;box-shadow:0 8px 20px rgba(0,0,0,.3)}.gr-btn:focus-visible{outline:2px solid #E6C48F;outline-offset:3px}.gr-g{width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}.gr-g svg{display:block}.gr-star{color:#F4C152;font-size:16px;line-height:1}@media(max-width:380px){.gr-btn{font-size:13.5px;white-space:normal}}</style>${/rv-cta/.test(body)?'':`<div class="gr-box" data-gr lang="fr" dir="ltr"><p class="gr-msg" data-gr-msg>Votre avis compte pour nous ! Partagez votre expérience avec César Alcham sur Google. Votre évaluation nous aide à améliorer nos services. Merci pour votre confiance.</p><a class="gr-btn" href="https://g.page/r/CfglXtcD3yGBEBM/review" target="_blank" rel="noopener" data-gr-btn lang="fr" dir="ltr" aria-label="Donnez votre avis sur Google — s’ouvre dans un nouvel onglet"><span class="gr-g"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span class="gr-t">Donnez votre avis sur Google</span><span class="gr-star" aria-hidden="true">★</span></a></div>`}<p class="flinks" style="margin:0 0 12px;line-height:2.2"><a href="/fr/comment-calculer-le-prix" style="color:#D9B98C">Calcul du prix</a> · <a href="/fr/couleurs" style="color:#D9B98C">Couleurs de marbre</a> · <a href="/fr/zones-d-intervention" style="color:#D9B98C">Zones d’intervention</a> · <a href="/fr/articles/" style="color:#D9B98C">Articles</a></p><b>Cesar Al Cham — Marbre et Pierre</b> — 36, Route Nationale, Dely Ibrahim, Alger — <span dir="ltr">0541 73 78 88</span></footer>
 ${lbScript('💬 Demander le prix sur WhatsApp', 'Bonjour, je voudrais connaître le prix de ce travail : ')}
 <script src="/js/album.js" defer></script>
 <script>const mb=document.getElementById('more');if(mb)mb.onclick=()=>{const h=[...document.querySelectorAll('.hidden')].slice(0,8);h.forEach(x=>x.classList.remove('hidden'));if(window.__vpScan)__vpScan();if(!document.querySelector('.hidden'))mb.remove()};
@@ -474,7 +521,7 @@ for (const c of cats) {
   const imgs = list.map(it => ({it, src: imgUrl(it)})).filter(x => x.src);
   const altFr = it => (it.aiAltFr || frTitle(it, c)) + ' - Cesar Al Cham, marbre Algérie';
   const cards = albums(list).map(e => e.pics.map(it => ({it, src: imgUrl(it)})).filter(x => x.src)).filter(p => p.length).map(pics => { const {it, src} = pics[0], n = pics.length, name = frTitle(it, c);
-    return `<figure class="card${n > 1 ? ' alb' : ''}" data-work="${esc(name)}"${n > 1 ? ` data-al="${esc(JSON.stringify(pics.map(p => [p.src, altFr(p.it)])))}"` : ''}><a href="${esc(src)}" class="lb"><img src="${esc(src)}" loading="lazy" alt="${esc(altFr(it))}">${n > 1 ? `<span class="alb-badge">${ALB_IC}${n} photos</span>` : ''}</a><figcaption><b>${esc(name)}</b>${[it.size].filter(Boolean).length ? `<span>${esc(it.size)}</span>` : ''}<a class="pb" target="_blank" rel="nofollow noopener" href="${esc(waFr('Bonjour, je voudrais connaître le prix de ce travail : ' + name + '\n' + abs(src)))}">💬 Demander le prix</a></figcaption></figure>`; }).join('');
+    return `<figure class="card${n > 1 ? ' alb' : ''}" data-work="${esc(name)}"${n > 1 ? ` data-al="${esc(JSON.stringify(pics.map(p => [p.src, altFr(p.it)])))}"` : ''}><a href="${esc(src)}" class="lb"><img src="${esc(th(src))}" loading="lazy" alt="${esc(altFr(it))}">${n > 1 ? `<span class="alb-badge">${ALB_IC}${n} photos</span>` : ''}</a><figcaption><b>${esc(name)}</b>${[it.size].filter(Boolean).length ? `<span>${esc(it.size)}</span>` : ''}<a class="pb" target="_blank" rel="nofollow noopener" href="${esc(waFr('Bonjour, je voudrais connaître le prix de ce travail : ' + name + '\n' + abs(src)))}">💬 Demander le prix</a></figcaption></figure>`; }).join('');
   const others = cats.filter(x => x !== c).map(x => `<a href="/fr/${slugs[x]}">${esc(frOf(x))}</a>`).join('');
   wr(`fr/${slug}.html`, frLayout({title: `${fr} en Algérie | Cesar Al Cham`, desc: `${fr} sur mesure : conception, fabrication et pose par Cesar Al Cham, Dely Ibrahim (Alger). Devis gratuit : 0541 73 78 88.`, path: `/fr/${slug}`, arPath: `/${slug}`, og: imgs[0] ? abs(imgs[0].src) : '',
     body: `<div class="crumbs"><a href="/fr/">Accueil</a> › <a href="/fr/works">Nos réalisations</a> › ${esc(fr)}</div><h1>${esc(fr)}</h1>
@@ -487,7 +534,7 @@ for (const c of cats) {
 // fr/works
 wr('fr/works.html', frLayout({title: 'Nos réalisations en marbre et pierre - Cesar Al Cham, Algérie', desc: 'Cheminées, fontaines, vasques, façades en pierre, tableaux de sol et colonnes en marbre : découvrez les réalisations de Cesar Al Cham en Algérie.', path: '/fr/works', arPath: '/works',
   body: `<h1 style="margin-top:22px">Nos réalisations</h1><p class="intro">Choisissez une catégorie pour voir toutes les photos.</p>
-  <section class="grid">${cats.map(c => { const it = byCat.get(c)[0], src = imgUrl(it); return src ? `<a class="card" href="/fr/${slugs[c]}"><img src="${esc(src)}" loading="lazy" alt="${esc('Réalisation Cesar Al Cham : ' + frOf(c))}"><div class="b"><b>${esc(frOf(c))}</b><div style="color:var(--dim);font-size:12px">${byCat.get(c).length} photos</div></div></a>` : ''; }).join('')}</section>`}));
+  <section class="grid">${cats.map(c => { const it = byCat.get(c)[0], src = imgUrl(it); return src ? `<a class="card" href="/fr/${slugs[c]}"><img src="${esc(th(src))}" loading="lazy" alt="${esc('Réalisation Cesar Al Cham : ' + frOf(c))}"><div class="b"><b>${esc(frOf(c))}</b><div style="color:var(--dim);font-size:12px">${byCat.get(c).length} photos</div></div></a>` : ''; }).join('')}</section>`}));
 live.add('fr/works.html');
 // fr/videos
 const vids = videos.filter(x => /^https?:\/\//.test(x.url || ''));
@@ -504,13 +551,14 @@ const FEAT_FR = [
   ['<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M11 3 8 9l4 12 4-12-3-6"/><path d="M2 9h20"/>', 'Haute qualité', 'Les meilleurs marbres et pierres']];
 const feats = FEAT_FR.map(([d, h3, p]) => `<div class="fcard"><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></i><h3>${esc(h3)}</h3><p>${esc(p)}</p></div>`).join('');
 const show = latest6.map(it => { const c = String(it.category || '').trim(), src = imgUrl(it), t = frTitle(it, c);
-  return `<a class="wk" href="/fr/${slugs[c]}"><img src="${esc(src)}" loading="lazy" decoding="async" width="600" height="450" alt="${esc((it.aiAltFr || t) + ' - Cesar Al Cham')}"><span><b>${esc(t)}</b>${t !== frOf(c) ? `<small>${esc(frOf(c))}</small>` : ''}</span></a>`; }).join('');
+  return `<a class="wk" href="/fr/${slugs[c]}"><img src="${esc(th(src))}" loading="lazy" decoding="async" width="600" height="450" alt="${esc((it.aiAltFr || t) + ' - Cesar Al Cham')}"><span><b>${esc(t)}</b>${t !== frOf(c) ? `<small>${esc(frOf(c))}</small>` : ''}</span></a>`; }).join('');
 const FLAG = '<svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><rect width="15" height="20" fill="#006233"/><rect x="15" width="15" height="20" fill="#fff"/><circle cx="15" cy="10" r="4.6" fill="#d21034"/><circle cx="16.6" cy="10" r="3.8" fill="#fff"/><path d="M17.2 7.2l.6 1.8h1.9l-1.5 1.1.6 1.8-1.6-1.1-1.5 1.1.6-1.8-1.6-1.1h1.9z" fill="#d21034"/></svg>';
 wr('fr/index.html', frLayout({motion: true, title: 'Cesar Al Cham | Marbre et pierre naturelle - Algérie', desc: 'Cesar Al Cham, Dely Ibrahim (Alger) : conception, sculpture et pose de marbre et pierre naturelle — cheminées, fontaines, vasques, façades, colonnes. Devis gratuit au 0541 73 78 88.', path: '/fr/', arPath: '/',
   schema: [{'@context':'https://schema.org','@type':'HomeAndConstructionBusiness',name:'Cesar Al Cham — Marbre et Pierre',url:SITE + '/fr/',telephone:'+213541737888',image:SITE + '/img/site/og-card.jpg',address:{'@type':'PostalAddress',streetAddress:'36, Route Nationale',addressLocality:'Dely Ibrahim',addressRegion:'Alger',addressCountry:'DZ'},aggregateRating:{'@type':'AggregateRating',ratingValue:'5.0',reviewCount:'8'}},{'@context':'https://schema.org','@type':'FAQPage',mainEntity:FAQ_FR.map(([q,a]) => ({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}],
   body: `<section class="hero" id="home"><div class="hero-inner"><div class="hero-badge">${FLAG}<span>Fabrication algérienne · Dely Ibrahim</span></div><h1><span class="hero-accent" id="heroTitleAccent">Marbre et pierre naturelle</span> d'exception</h1><p class="intro">Conception, sculpture et pose de marbre et de pierre naturelle avec savoir-faire — depuis Dely Ibrahim (Alger), partout en Algérie, pour des projets élégants et haut de gamme.</p>
   <div class="cta"><a class="btn-gold" href="${esc(waFr('Bonjour, je souhaite un devis de Cesar Al Cham.'))}" rel="nofollow">Contactez-nous et demandez un devis</a><a class="ph" href="#works">Découvrir nos réalisations</a></div></div></section>
   <section class="features" aria-label="Nos points forts">${feats}</section>
+  ${baHtml('fr')}
   <section class="sec" id="works"><h2>Nos dernières réalisations</h2><p class="lead">Photos réelles de nos projets en marbre et pierre naturelle</p><div class="works6">${show}</div>
   <div class="cats">${cats.map(c => `<a href="/fr/${slugs[c]}">${esc(frOf(c))}</a>`).join('')}</div>
   <div class="acts"><a class="btn btn-gold" href="/fr/works">Voir toutes nos réalisations</a><a class="btn btn-dark" href="/fr/videos">▶ Vidéos</a></div></section>
@@ -525,6 +573,55 @@ for (const s of Object.values(saved)) if (!live.has(`fr/${s}.html`) && fs.exists
 
 // sitemap مع الصور
 const today = new Date().toISOString().slice(0, 10);
+// ---------- صفحة «اختر لونك» (/alwan و /fr/couleurs): أعمال حقيقية مقسومة على الألوان الثلاثة ----------
+const COLORS = [
+  {ar: 'بيج فاتح', fr: 'Beige clair', re: /بيج|كريم|عاجي|ترافرتين|beige|cr[eè]me|ivoire|travertin/i,
+   arTxt: 'لون هادئ ودافئ، يناسب الواجهات الكبيرة والأرضيات ويعطي المكان إضاءة.', frTxt: 'Une teinte douce et chaleureuse, idéale pour les grandes façades et les sols lumineux.'},
+  {ar: 'بني غامق إلى أسود بعروق بيج', fr: 'Brun foncé à noir veiné de beige', re: /أسود|اسود|سوداء|بني غامق|بني داكن|غامق|ماروني|إمبرادور|noir|marron|brun|emperador/i,
+   arTxt: 'لون فخم بعروق بيج واضحة، يبرز في الشمينيه والمغاسل والتفاصيل المنحوتة.', frTxt: 'Une teinte luxueuse aux veines beige marquées, qui met en valeur cheminées, vasques et détails sculptés.'},
+  {ar: 'رمادي على أبيض', fr: 'Gris sur blanc', re: /أبيض|ابيض|بيضاء|رمادي|رمادية|كرارا|blanc|gris|carrara/i,
+   arTxt: 'أبيض بعروق رمادية، لون نظيف وعصري للحمامات والمطابخ والطاولات.', frTxt: 'Un blanc veiné de gris, propre et contemporain pour salles de bains, cuisines et tables.'},
+];
+const colorOf = it => {
+  const own = String(it.color || ''); for (let i = 0; i < COLORS.length; i++) if (COLORS[i].re.test(own)) return i;
+  const t = [it.aiAltAr, it.aiAltFr, it.title].filter(Boolean).join(' '); let best = -1, at = 1e9;
+  for (let i = 0; i < COLORS.length; i++) { const m = t.match(COLORS[i].re); if (m && m.index < at) { at = m.index; best = i; } }
+  return best;
+};
+const byColor = COLORS.map(() => []);
+{ const seen = new Set(); for (const e of albums(items.filter(it => String(it.category || '').trim() && imgUrl(it)))) { const k = workKey(e.it); if (seen.has(k)) continue; seen.add(k); const ci = colorOf(e.it); if (ci >= 0) byColor[ci].push(e); } }
+const colorCards = (ci, lang) => byColor[ci].slice(0, 12).map(e => { const it = e.it, src = imgUrl(it), c = String(it.category || '').trim();
+  const name = lang === 'fr' ? frTitle(it, c) : ((it.title && splitName(it.title).ar) || splitName(c).ar);
+  const alt = lang === 'fr' ? (it.aiAltFr || name) + ' - Cesar Al Cham' : altOf(it, c);
+  const href = (lang === 'fr' ? '/fr/' : '/') + slugs[c];
+  return `<a class="card" href="${href}"><img src="${esc(th(src))}" loading="lazy" decoding="async" width="600" height="450" alt="${esc(alt)}"><div class="b"><b>${esc(name)}</b></div></a>`; }).join('');
+const COLOR_CSS = `<style>.colsec{margin:26px 0 8px}.colsec h2{display:flex;align-items:center;gap:10px;font-size:21px;margin:0 0 4px}.colsec>p{margin:0 0 12px;color:#5b4636}.sw{width:26px;height:26px;border-radius:50%;border:1px solid #cbb89b;flex-shrink:0}
+.sw0{background:radial-gradient(circle at 30% 30%,#F3E6CF,#DCC6A0)}.sw1{background:linear-gradient(135deg,#2B1E16 40%,#C9A878 45%,#3A2A1F 50%,#1C130E)}.sw2{background:linear-gradient(135deg,#FAFAF8 40%,#9A9A9A 44%,#F2F2EF 48%,#E6E6E2)}
+.colgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.colgrid .card{display:block;margin:0;background:#fff;border:1px solid #E6D6BC;border-radius:14px;overflow:hidden}.colgrid img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}.colgrid .b{padding:8px 12px;font-size:13px}
+@media(max-width:900px){.colgrid{grid-template-columns:repeat(2,1fr)}}</style>`;
+const colorBody = lang => COLORS.map((c, i) => byColor[i].length >= 2 ? `<section class="colsec"><h2><span class="sw sw${i}" aria-hidden="true"></span>${esc(lang === 'fr' ? c.fr : c.ar)}</h2><p>${esc(lang === 'fr' ? c.frTxt : c.arTxt)}</p><div class="colgrid">${colorCards(i, lang)}</div></section>` : '').join('');
+{
+  const t = 'ألوان الرخام والحجر: اختر لونك | قيصر الشام', d = 'ثلاثة ألوان رئيسية للرخام والحجر مع صور أعمال حقيقية: بيج فاتح، بني غامق إلى أسود بعروق بيج، ورمادي على أبيض. قيصر الشام، دالي إبراهيم.';
+  let h = catPage('ألوان الرخام | Couleurs', 'alwan', [], cats, slugs, settings);
+  h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(t)}</title>`).replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(d)}">`)
+    .replace(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(t)}">`).replace(/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${esc(d)}">`)
+    .replace(/<link rel="alternate" hreflang="fr" href="[^"]*">/, `<link rel="alternate" hreflang="fr" href="${SITE}/fr/couleurs">`).replace('href="/fr/alwan"', 'href="/fr/couleurs"')
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',name:t,description:d,url:SITE + '/alwan',inLanguage:'ar'})}</script>`)
+    .replace('</head>', COLOR_CSS + '\n</head>')
+    .replace(/<div class="crumbs">[\s\S]*?<\/div>/, '<div class="crumbs"><a href="/">الرئيسية</a> › <a href="/works">أعمالنا</a> › ألوان الرخام</div>')
+    .replace(/<h1>[\s\S]*?<\/h1>/, '<h1>اختر لون الرخام</h1>')
+    .replace(/<p class="intro">[\s\S]*?<\/p>/, '<p class="intro">نشتغل بثلاثة ألوان رئيسية. هذه صور من أعمالنا المنفّذة بكل لون، اضغط على أي صورة لترى القسم كاملاً.</p>')
+    .replace(/<section class="grid">[\s\S]*?<\/section>/, () => colorBody('ar') || '<p>ستُضاف الصور قريباً.</p>')
+    .replace(/<script>document\.querySelectorAll\('a\.lb'\)[\s\S]*?<\/script>/, '');
+  wr('alwan.html', h);
+  wr('fr/couleurs.html', frLayout({title: 'Couleurs de marbre et de pierre : choisissez la vôtre | Cesar Al Cham', desc: 'Nos trois couleurs principales de marbre et de pierre, avec des photos de réalisations : beige clair, brun foncé à noir veiné de beige, gris sur blanc.', path: '/fr/couleurs', arPath: '/alwan',
+    body: `${COLOR_CSS}<div class="crumbs"><a href="/fr/">Accueil</a> › <a href="/fr/works">Nos réalisations</a> › Couleurs</div><h1>Choisissez la couleur de votre marbre</h1>
+    <p class="intro">Nous travaillons trois couleurs principales. Voici des réalisations dans chaque couleur ; cliquez sur une photo pour voir toute la catégorie.</p>${colorBody('fr') || '<p>Photos bientôt disponibles.</p>'}`}));
+  console.log('ألوان:', byColor.map((l, i) => COLORS[i].ar + '=' + l.length).join('، '));
+}
+// صفحات المحتوى الثابتة (tools/build-pages.mjs) بالـ sitemap
+const staticPages = fs.existsSync(path.join(ROOT, 'data/static-pages.json')) ? JSON.parse(rd('data/static-pages.json')) : [];
+
 const day = t => t ? new Date(t).toISOString().slice(0, 10) : today;
 const lastOf = list => day(Math.max(0, ...list.map(it => it.createdAt || 0)) || 0);
 const urlE = (loc, lm, pr, imgs = []) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lm}</lastmod>\n    <priority>${pr}</priority>\n${imgs.slice(0, 50).map(x => `    <image:image><image:loc>${esc(abs(x.src))}</image:loc><image:title>${esc(x.title)}</image:title></image:image>\n`).join('')}  </url>`;
@@ -534,7 +631,8 @@ const sm = `<?xml version="1.0" encoding="UTF-8"?>
 ${[urlE(SITE + '/', lastOf(items), '1.0'), urlE(SITE + '/works', lastOf(items), '0.9', items.slice(0, 50).map(it => ({src: imgUrl(it), title: altOf(it, String(it.category || '').trim())})).filter(x => x.src)), urlE(SITE + '/videos', today, '0.7'), urlE(SITE + '/taghlif-wajihat-hajar', '2026-10-31', '0.9'), urlE(SITE + '/pret', '2026-11-07', '0.9', Array.from({length:10},(_, i) => ({src: `/img/ads/2026-11-pret/pret-${String(i+1).padStart(2,'0')}.jpg`, title: 'قطع رخامية جاهزة للتسليم - قيصر الشام'}))), urlE(SITE + '/fr/pret', '2026-11-07', '0.8'),
   ...cats.map(c => urlE(`${SITE}/${slugs[c]}`, lastOf(byCat.get(c)), '0.8', imgsOf(byCat.get(c), c))),
   urlE(SITE + '/fr/', lastOf(items), '0.9'), urlE(SITE + '/fr/works', lastOf(items), '0.8'), urlE(SITE + '/fr/videos', today, '0.6'),
-  ...cats.map(c => urlE(`${SITE}/fr/${slugs[c]}`, lastOf(byCat.get(c)), '0.7', imgsOf(byCat.get(c), c)))].join('\n')}
+  ...cats.map(c => urlE(`${SITE}/fr/${slugs[c]}`, lastOf(byCat.get(c)), '0.7', imgsOf(byCat.get(c), c))),
+  ...staticPages.map(u => urlE(SITE + u, '2026-11-29', u.includes('/maqalat/') || u.includes('/articles/') ? '0.6' : '0.7'))].join('\n')}
 </urlset>
 `;
 // ما منغيّر التاريخ إذا ما في شي جديد

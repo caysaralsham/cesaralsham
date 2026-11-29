@@ -199,6 +199,7 @@ header .btn-ghost:hover{background:var(--bronze-lt); color:var(--ink);}
 .tab[data-view="videos"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='5' width='15' height='14' rx='3'/%3E%3Cpath d='M17 10l5-3v10l-5-3z'/%3E%3C/svg%3E");}
 .tab[data-view="categories"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7' rx='1.5'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1.5'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1.5'/%3E%3Crect x='14' y='14' width='7' height='7' rx='1.5'/%3E%3C/svg%3E");}
 .tab[data-view="faq"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");}
+.tab[data-view="ba"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M12 4v16'/%3E%3Cpath d='M8 10l-2 2 2 2M16 10l2 2-2 2'/%3E%3C/svg%3E");}
 .tab[data-view="reviews"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/%3E%3C/svg%3E");}
 .tab[data-view="updates"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z'/%3E%3C/svg%3E");}
 .tab[data-go="settings"]{text-decoration:none; --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E");}
@@ -326,6 +327,7 @@ td img{border-radius:10px;}
     <div class="tab" data-view="categories">الأقسام</div>
     <div class="tab" data-view="faq">الأسئلة الشائعة</div>
     <div class="tab" data-view="reviews">آراء الزبائن</div>
+    <div class="tab" data-view="ba">قبل وبعد</div>
     <div class="tab" data-view="updates">تحديثات الموقع</div>
     <a class="tab" data-go="settings" href="/links/admin-settings.html" title="النصوص، الشعار، النسخة الاحتياطية">الإعدادات العامة</a>
   </div>
@@ -491,6 +493,21 @@ td img{border-radius:10px;}
       <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">انسخ الآراء الحقيقية من صفحتك على غوغل (<a href="https://www.google.com/maps?cid=9304963512715322872" target="_blank">افتح صفحة غوغل</a>) وحطّها هون: الاسم والنجوم والكلام. بتطلع بالصفحة الرئيسية فورًا، وبالنسخة الفرنسية خلال يوم.</div>
       <div id="revList"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"><button class="btn btn-ghost" id="revAdd">+ رأي جديد</button><button class="btn" id="revSave">حفظ الآراء</button><span id="revMsg" style="align-self:center; font-size:13px; color:var(--text-dim);"></span></div>
+    </div>
+  </section>
+
+  <!-- ================= قبل وبعد ================= -->
+  <section class="view" id="view-ba">
+    <div class="panel" style="max-width:820px;">
+      <h2>قبل وبعد</h2>
+      <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">صورتين لنفس المكان: قبل الشغل وبعده (من نفس الزاوية قدر الإمكان). بتطلع بالصفحة الرئيسية كشريط بيسحبه الزائر يمين وشمال. القسم مخفي بالموقع لحد ما تضيف أول عمل، وبيتحدّث خلال 3 ساعات.</div>
+      <div class="ba-add" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end;">
+        <label style="grid-column:1/-1; font-size:13px; font-weight:700;">اسم العمل<input id="baTitle" type="text" placeholder="مثلاً: تغليف واجهة فيلا بالحجر البيج" style="width:100%; margin-top:4px;"></label>
+        <label style="font-size:13px; font-weight:700;">صورة قبل<input id="baBefore" type="file" accept="image/*" style="width:100%; margin-top:4px;"></label>
+        <label style="font-size:13px; font-weight:700;">صورة بعد<input id="baAfter" type="file" accept="image/*" style="width:100%; margin-top:4px;"></label>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"><button class="btn" id="baAddBtn">+ أضف العمل</button><span id="baMsg" style="align-self:center; font-size:13px; color:var(--text-dim);"></span></div>
+      <div id="baList" style="margin-top:18px; display:grid; gap:10px;"></div>
     </div>
   </section>
 
@@ -833,6 +850,52 @@ document.getElementById('faqSave').addEventListener('click', async ()=>{
   try{ await db.collection(FS_COLLECTION).doc('site_faq').set({items:clean, updatedAt:Date.now()}); faqItems=clean; faqDirty=false; renderFaqAdmin(); document.getElementById('faqMsg').textContent='✓ انحفظت — بتبيّن بالموقع فورًا'; }
   catch(err){ console.error(err); alert('ما انحفظت: '+(err.message||err)); }
   btn.disabled=false;
+});
+// ===== قبل وبعد: أزواج صور بتطلع بالصفحة الرئيسية (مستند before_after، حقل pairs) =====
+let baPairs = null;
+async function baUpload(file, name){
+  const u = URL.createObjectURL(file), img = new Image();
+  await new Promise((res, rej)=>{ img.onload = res; img.onerror = () => rej(new Error('تعذر فتح الصورة')); img.src = u; });
+  const sc = Math.min(1, 1600 / img.naturalWidth), w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(u);
+  await drawWatermark(ctx, w, h);
+  const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.88));
+  const ref = storage.ref('gallery/ba/' + name + '.jpg'); await ref.put(blob, {contentType: 'image/jpeg'}); return ref.getDownloadURL();
+}
+function renderBa(){
+  const el = document.getElementById('baList'); if(!el) return;
+  el.innerHTML = (baPairs || []).map((p, i) => `<div style="display:flex; gap:10px; align-items:center; border:1px solid var(--line); border-radius:12px; padding:8px; background:#fff;">
+    <img src="${faqEsc(p.before)}" alt="" style="width:72px; height:54px; object-fit:cover; border-radius:8px;"><img src="${faqEsc(p.after)}" alt="" style="width:72px; height:54px; object-fit:cover; border-radius:8px;">
+    <b style="flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${faqEsc(p.title || 'بدون اسم')}</b>
+    <button class="btn btn-ghost" data-ba="${i}">حذف</button></div>`).join('') || '<div style="color:var(--text-dim); font-size:13px;">لسا ما في أعمال قبل وبعد.</div>';
+}
+async function saveBa(){ await db.collection(FS_COLLECTION).doc('before_after').set({pairs: baPairs, updatedAt: Date.now()}); }
+document.querySelector('.tab[data-view="ba"]').addEventListener('click', async ()=>{
+  if(baPairs) return;
+  try{ const d = await db.collection(FS_COLLECTION).doc('before_after').get(); baPairs = (d.exists && Array.isArray(d.data().pairs)) ? d.data().pairs : []; }
+  catch(err){ console.error(err); baPairs = []; }
+  renderBa();
+});
+document.getElementById('baList').addEventListener('click', async e=>{
+  const b = e.target.closest('[data-ba]'); if(!b) return;
+  if(!confirm('حذف هذا العمل من «قبل وبعد»؟ (الصور بتضل بالتخزين)')) return;
+  baPairs.splice(+b.dataset.ba, 1);
+  try{ await saveBa(); renderBa(); toast('✓ انحذف'); }catch(err){ alert('ما انحذف: ' + (err.message || err)); }
+});
+document.getElementById('baAddBtn').addEventListener('click', async ()=>{
+  const fb = document.getElementById('baBefore').files[0], fa = document.getElementById('baAfter').files[0], title = document.getElementById('baTitle').value.trim();
+  if(!fb || !fa){ alert('اختار صورة «قبل» وصورة «بعد».'); return; }
+  const btn = document.getElementById('baAddBtn'), msg = document.getElementById('baMsg'); btn.disabled = true; msg.textContent = 'عم ترفع الصور...';
+  try{
+    if(!baPairs){ const d = await db.collection(FS_COLLECTION).doc('before_after').get(); baPairs = (d.exists && Array.isArray(d.data().pairs)) ? d.data().pairs : []; }
+    const id = uid();
+    const before = await baUpload(fb, id + '-before'), after = await baUpload(fa, id + '-after');
+    baPairs.unshift({id, title, before, after, createdAt: Date.now()});
+    await saveBa(); renderBa();
+    document.getElementById('baTitle').value = ''; document.getElementById('baBefore').value = ''; document.getElementById('baAfter').value = '';
+    msg.textContent = '✓ انضاف — بيطلع بالصفحة الرئيسية خلال 3 ساعات';
+  }catch(err){ console.error(err); msg.textContent = ''; alert('ما انضاف: ' + (err.message || err)); }
+  btn.disabled = false;
 });
 async function loadFaqAdmin(){
   try{ const d = await db.collection(FS_COLLECTION).doc('site_faq').get(); faqItems = (d.exists && Array.isArray(d.data().items) && d.data().items.length) ? d.data().items.map(x=>({q:x.q||'',a:x.a||''})) : FAQ_DEFAULT.map(x=>({...x})); }

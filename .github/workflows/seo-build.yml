@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: تثبيت sharp (لصنع صور WebP المصغّرة)
+        run: npm install --no-save --no-package-lock --prefix tools sharp@0.34
       - name: بناء صفحات الأقسام من Firestore
         run: node tools/build-seo.mjs
       - name: حفظ التغييرات
