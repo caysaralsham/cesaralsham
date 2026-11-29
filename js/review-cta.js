@@ -1,7 +1,6 @@
-// رسالة وزر «قيّمنا على Google»: اللغة تتغير تلقائياً
-// 1) إذا الزائر اختار لغة الموقع بنفسه (زر العربية / FR) بنحترم اختياره
-// 2) غير هيك حسب لغة الهاتف أو المتصفح: عربي → عربي، فرنسي → فرنسي
-// 3) أي لغة تانية → فرنسي
+// رسالة وزر «قيّمنا على Google»: بنفس لغة الصفحة
+// 1) صفحة عربية → عربي، صفحة فرنسية → فرنسي
+// 2) صفحة بدون لغة واضحة: اختيار الزائر (زر العربية / FR)، وإلا لغة الهاتف أو المتصفح، وأي لغة تانية → فرنسي
 (function () {
   var KEY = 'cesar_lang';
   var T = {
@@ -11,6 +10,9 @@
       msg: 'Votre avis compte pour nous ! Partagez votre expérience avec César Alcham sur Google. Votre évaluation nous aide à améliorer nos services. Merci pour votre confiance.' }
   };
   function pick() {
+    // لغة الصفحة أولاً: صفحة عربية = عربي، صفحة فرنسية = فرنسي
+    var pg = String(document.documentElement.getAttribute('lang') || '').toLowerCase().slice(0, 2);
+    if (pg === 'ar' || pg === 'fr') return pg;
     var s = '';
     try { s = localStorage.getItem(KEY) || ''; } catch (e) {}
     if (s === 'ar' || s === 'fr') return s;
