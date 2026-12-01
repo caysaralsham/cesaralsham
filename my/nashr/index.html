@@ -117,6 +117,7 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
 .trend .tplay{font:inherit;font-size:12px;font-weight:700;color:var(--br);background:#fff;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:3px 9px;flex-shrink:0;cursor:pointer}
 .trend .tpl{padding:8px 12px;border-bottom:1px solid #F1E8DA;background:#FBF5EA}.trend .tpl iframe{display:block;width:min(100%,300px);aspect-ratio:9/16;max-height:60vh;margin:0 auto;border:0;border-radius:10px;background:#000}
 .trend .tpl .tn{border:0;text-align:center}
+.mdsteps{margin:6px 0 10px;padding-inline-start:20px;font-size:13.5px;line-height:1.9}
 .drm{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:#FFFCF6;font-size:13.5px;cursor:pointer;white-space:nowrap;overflow:hidden}.drm span{overflow:hidden;text-overflow:ellipsis}.drm input{width:18px;height:18px;flex-shrink:0;accent-color:var(--br)}
 .appsh{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;background:#FFFCF6;padding:10px 12px}
 .appsh .ah{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}.appsh .ah small{color:var(--deep);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
@@ -241,6 +242,13 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
         <div class="aguide" id="appGuide" hidden role="status"></div>
         <button type="button" id="igShare" hidden></button></div>
       <div class="upp" id="upProg" hidden role="status"></div><div class="st" id="status" style="margin-top:12px"></div><button type="button" class="btn ghost retry" id="cancelPub" hidden>⛔ إلغاء النشر</button><button type="button" class="btn retry" id="retry" hidden>🔁 أعِد المحاولة على المنصات التي فشلت فقط</button>
+      <div class="tkafter" id="mdAfter" hidden role="status">
+        <b>فيسبوك وإنستغرام: الفيديو جاهز لتنشره بأغنيتك</b>
+        <p>فيسبوك وإنستغرام لا يقبلان مسودة من أداة خارجية، لذلك لن تجدها داخل التطبيقين. احفظ الفيديو في هاتفك ثم انشره من التطبيق:</p>
+        <ol class="mdsteps"><li>اضغط «💾 حفظ الفيديو في الهاتف» ثم اختر <b>«حفظ الفيديو»</b> من القائمة.</li><li>اضغط «📋 نص فيسبوك».</li><li>افتح فيسبوك ← ➕ ← <b>ريلز</b> ← اختر الفيديو من الصور ← 🎵 أضف الأغنية ← الصق النص ← نشر.</li><li>اضغط «📋 نص إنستغرام» وافعل الشيء نفسه في إنستغرام ← ➕ ← <b>ريلز</b>.</li></ol>
+        <div class="acts"><button type="button" class="btn" id="mdSave">💾 حفظ الفيديو في الهاتف</button></div>
+        <div class="acts" style="margin-top:8px"><button type="button" class="btn ghost" id="mdFb">📋 نص فيسبوك</button><button type="button" class="btn ghost" id="mdIg">📋 نص إنستغرام</button></div>
+      </div>
       <div class="tkafter" id="tkAfter" hidden role="status"><div class="trend-pick" id="tkTrendPick" hidden></div>
         <b>تيك توك: الفيديو وصل مسودةً بدون نص</b>
         <p>تيك توك لا يستقبل النص مع المسودة. افتح إشعار تيك توك في الهاتف، والصق هذا النص في خانة الوصف قبل النشر.</p>
@@ -690,7 +698,7 @@ async function publish(ks){
   // تيك توك بياخد الفيديو مسودة بلا نص: منجهّز النص (المكتوب أو المشتق من النص الرئيسي) لينسخه بعد الرفع
   const tkTxt=ks.includes('tk')?((custom.tk&&String(custom.tk).trim())?String(custom.tk).trim():tkFromMain()):'';
   if(tkTxt){try{navigator.clipboard.writeText(tkTxt).catch(()=>{})}catch(e){}}
-  $('tkAfter').hidden=true;
+  $('tkAfter').hidden=true;$('mdAfter').hidden=true;
   busy=true;['pubAll','pubSel','check'].forEach(b=>$(b).disabled=true);for(const k in S)delete S[k];$('retry').hidden=true;
   // الشاشة تبقى شغّالة أثناء الرفع (قفل الشاشة على الهاتف بيقطع الرفع)
   let wl=null;try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
@@ -719,7 +727,7 @@ async function publish(ks){
     // وضع المسودة: فيسبوك وإنستغرام لا يُرسلان آلياً (Meta لا تسمح بمسودة تُضاف لها أغنية) — تنشرهما من التطبيق بأغنيتك
     const metaD=DR?run.filter(k=>k==='fb'||k==='ig'):[];
     for(const k of metaD){results[k]={status:'ok',draft:true,manual:true,link:''};row(k,'ok','مسودة — انشره من التطبيق تحت وأضف الأغنية')}
-    if(metaD.length){await saveRes();try{$('appSh').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+    if(metaD.length){await saveRes();$('mdAfter').hidden=false;try{$('mdAfter').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
     const meta=DR?[]:run.filter(k=>k==='fb'||k==='ig');
     const jobs=[];
     if(meta.length){meta.forEach(k=>row(k,'run','جارٍ النشر…'));jobs.push((async()=>{
@@ -747,6 +755,22 @@ async function publish(ks){
 $('cancelPub').onclick=()=>{if(!busy||CANCEL)return;CANCEL=true;$('cancelPub').disabled=true;toast('جارٍ الإلغاء…');try{CUR&&CUR.abort()}catch(e){}
   // إيقاف دمج الموسيقى/التحويل إن كان شغّالاً
   if(FF){try{FF.terminate()}catch(e){}FF=null}};
+// حفظ ملف المسودة في الهاتف (بالباركود إن كان مفعّلاً) — من قائمة المشاركة ← «حفظ الفيديو»
+let mdCache={key:'',fl:null};
+$('mdSave').onclick=async()=>{if(!files.length){toast(kind==='image'?'اختر الصور أولاً':'اختر الفيديو أولاً');return}
+  const b=$('mdSave');if(b.disabled)return;const vq=kind==='video'&&vqrOn();
+  const key=kind+'|'+files.map(x=>x.hash).join(',')+'|'+(kind==='image'&&$('wm').checked?1:0)+'|'+(vq?1:0);
+  try{
+    if(mdCache.key!==key){let fl=[];
+      if(kind==='image'){const wm=$('wm').checked;for(let i=0;i<files.length;i++)fl.push(new File([await processImage(files[i],wm)],'cesar-alcham-'+(i+1)+'.jpg',{type:'image/jpeg'}))}
+      else if(vq){b.disabled=true;stopMus();try{fl=[await addQr(files[0].f,m=>toast(m,120000))]}catch(x){toast((x&&x.message)||'فشل تجهيز الفيديو',6000);return}finally{b.disabled=false}}
+      else fl=[files[0].f];
+      mdCache={key,fl};if(vq){toast('الفيديو جاهز — اضغط «حفظ الفيديو في الهاتف» مرة ثانية',6000);return}}
+    if(!navigator.canShare||!navigator.canShare({files:mdCache.fl})){const a=document.createElement('a');a.href=URL.createObjectURL(mdCache.fl[0]);a.download=mdCache.fl[0].name||'cesar-alcham.mp4';document.body.appendChild(a);a.click();a.remove();toast('تم تنزيل الملف',5000);return}
+    await navigator.share({files:mdCache.fl});toast('إذا اخترت «حفظ الفيديو» فهو الآن في الصور — افتح فيسبوك ← ➕ ← ريلز',8000)
+  }catch(e){if(e&&e.name==='AbortError')return;toast(e&&e.name==='NotAllowedError'?'الملف جاهز — اضغط الزر مرة ثانية':'تعذر الحفظ — '+((e&&e.message)||e),6000)}};
+$('mdFb').onclick=()=>{copyT(appTxt('fb'));toast('نص فيسبوك منسوخ — الصقه في الوصف')};
+$('mdIg').onclick=()=>{copyT(appTxt('ig'));toast('نص إنستغرام منسوخ — الصقه في الوصف')};
 let RETRY=[];
 $('retry').onclick=()=>{const ks=RETRY.filter(k=>P[k].ready&&P[k].kinds.includes(kind));if(!ks.length||!files.length){toast('اختر نفس الملفات أولاً');return}
   ks.forEach(k=>sel.add(k));render();toast('إعادة المحاولة على: '+ks.map(k=>P[k].name).join('، ')+' — الملفات المرفوعة سابقاً لن تُرفع من جديد',5000);publish(ks)};
