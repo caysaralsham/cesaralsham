@@ -128,16 +128,17 @@ async function pubYouTube(env, b) {
   const t = await getTok(env, 'youtube');
   const v = (b.items || []).find(x => x.type === 'video'); if (!v) throw new Error('يوتيوب يقبل الفيديو فقط');
   const src = await source(v.url);
-  const meta = { snippet: { title: String(b.title || 'قيصر الشام للحجر والرخام').slice(0, 100), description: String(b.text || '').slice(0, 5000), categoryId: '26', defaultLanguage: 'ar' }, status: { privacyStatus: 'public', selfDeclaredMadeForKids: false } };
+  const meta = { snippet: { title: String(b.title || 'قيصر الشام للحجر والرخام').slice(0, 100), description: String(b.text || '').slice(0, 5000), categoryId: '26', defaultLanguage: 'ar' }, status: { privacyStatus: b.draft ? 'private' : 'public', selfDeclaredMadeForKids: false } };
   const init = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method: 'POST', headers: { authorization: 'Bearer ' + t.access, 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': src.type.startsWith('video/') ? src.type : 'video/mp4', 'x-upload-content-length': String(src.len) }, body: JSON.stringify(meta) });
   if (!init.ok) throw new Error('YouTube: ' + clean((await init.text()).slice(0, 300)));
   const loc = init.headers.get('location');
   const up = await fetch(loc, { method: 'PUT', headers: { 'content-length': String(src.len), 'content-type': src.type.startsWith('video/') ? src.type : 'video/mp4' }, body: fixed(src.r, src.len) });
   const d = await up.json().catch(() => ({})); if (!up.ok || !d.id) throw new Error('YouTube: ' + clean(JSON.stringify(d.error || d).slice(0, 300)));
   let note = '';
-  if (d.status && d.status.privacyStatus !== 'public') note = 'يوتيوب رفعه «' + d.status.privacyStatus + '» (خاص) لأن المشروع لم يُراجَع بعد من Google';
+  if (b.draft) note = 'مسودة خاصة — أضف الأغنية من YouTube Studio ← المحرر ← الصوت، ثم اجعله عاماً';
+  else if (d.status && d.status.privacyStatus !== 'public') note = 'يوتيوب رفعه «' + d.status.privacyStatus + '» (خاص) لأن المشروع لم يُراجَع بعد من Google';
   if (b.cover && ALLOW.test(b.cover)) { try { const c = await source(b.cover); const tr = await fetch('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=' + d.id, { method: 'POST', headers: { authorization: 'Bearer ' + t.access, 'content-type': 'image/jpeg', 'content-length': String(c.len) }, body: fixed(c.r, c.len) }); if (!tr.ok) note += (note ? ' — ' : '') + 'لم تُقبل صورة الغلاف (يوتيوب يشترط توثيق القناة للأغلفة المخصصة)'; } catch (e) {} }
-  return { id: d.id, link: 'https://youtu.be/' + d.id, privacy: d.status && d.status.privacyStatus, note };
+  return { id: d.id, link: b.draft ? 'https://studio.youtube.com/video/' + d.id + '/editor' : 'https://youtu.be/' + d.id, privacy: d.status && d.status.privacyStatus, note, draft: !!b.draft };
 }
 
 // ---------- Pinterest ----------
@@ -185,7 +186,8 @@ async function pubPinterest(env, b) {
 async function gapi(tok, url, opt = {}) {
   const r = await fetch(url, { ...opt, headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json', ...(opt.headers || {}) } });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) { const m = (d.error && (d.error.message || d.error.status)) || r.status;
+  if (!r.ok) { let m = (d.error && (d.error.message || d.error.status)) || r.status;
+    try { const det = ((d.error && d.error.details) || []).flatMap(x => (x.fieldViolations || x.errorDetails || []).map(v => [v.field, v.description || v.message].filter(Boolean).join(': '))).filter(Boolean); if (det.length) m += ' — ' + det.slice(0, 3).join(' | '); } catch (e) {}
     if (r.status === 403 || /has not been used|disabled|quota.*0|PERMISSION_DENIED/i.test(String(m))) throw new Error('Google Maps: واجهة Business Profile غير مفعّلة أو لم تُقبل بعد لمشروعك — ' + clean(m));
     throw new Error('Google Maps: ' + clean(m)); }
   return d;
@@ -204,19 +206,34 @@ async function gbpLoc(tok) { // يرجّع {name:'accounts/x/locations/y', title
   return pick;
 }
 const noPhone = s => String(s || '').replace(/(\+?\d[\d\s.\-]{7,}\d)/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); // Google يرفض المنشور إذا فيه رقم هاتف
+const noLink = s => String(s || '').replace(/https?:\/\/\S+/gi, '').replace(/\bwww\.\S+/gi, ''); // Google يرفض الروابط داخل نص المنشور (الموقع ظاهر في الملف أصلاً)
+async function gbpPhotoPost(t, loc, url, text) {
+  const summary = [...noPhone(noLink(text))].slice(0, 1450).join('').trim() || 'قيصر الشام للحجر والرخام — دالي إبراهيم';
+  const d = await gapi(t.access, `https://mybusiness.googleapis.com/v4/${loc}/localPosts`, { method: 'POST', body: JSON.stringify({ languageCode: 'ar', topicType: 'STANDARD', summary, media: [{ mediaFormat: 'PHOTO', sourceUrl: url }], callToAction: { actionType: 'CALL' } }) });
+  return { id: d.name || '', link: d.searchUrl || 'https://business.google.com/' };
+}
+async function gbpVideo(t, loc, url) { // Google لا يقبل الفيديو برابط (sourceUrl ← invalid argument): نرفع الملف نفسه ثم نسجّله
+  const ref = await gapi(t.access, `https://mybusiness.googleapis.com/v4/${loc}/media:startUpload`, { method: 'POST', body: '{}' });
+  const src = await source(url);
+  const up = await fetch(`https://mybusiness.googleapis.com/upload/v1/media/${ref.resourceName}?upload_type=media`, { method: 'POST', headers: { authorization: 'Bearer ' + t.access, 'content-type': src.type.startsWith('video/') ? src.type : 'video/mp4', 'content-length': String(src.len) }, body: fixed(src.r, src.len) });
+  if (!up.ok) throw new Error('Google Maps: تعذر رفع الفيديو (' + up.status + ')');
+  const d = await gapi(t.access, `https://mybusiness.googleapis.com/v4/${loc}/media`, { method: 'POST', body: JSON.stringify({ mediaFormat: 'VIDEO', locationAssociation: { category: 'ADDITIONAL' }, dataRef: { resourceName: ref.resourceName } }) });
+  return { id: d.name || '', link: d.googleUrl || 'https://business.google.com/', note: 'أُضيف الفيديو إلى «الصور والفيديو» في ملفك على Maps (قد يأخذ وقتاً للمراجعة)' };
+}
 async function pubGbp(env, b) {
   const t = await getTok(env, 'gbp');
   let loc = t.loc; if (!loc) { const l = await gbpLoc(t.access); loc = l.name; t.loc = loc; t.name = l.title; await env.SOCIAL_KV.put('tok:gbp', JSON.stringify(t)); }
   const items = (b.items || []).filter(x => ALLOW.test(String(x.url)));
   const v = items.find(x => x.type === 'video');
-  if (v) { // الفيديو بيروح لقسم «الصور والفيديو» (Google ما بيقبل فيديو داخل المنشور)
-    const d = await gapi(t.access, `https://mybusiness.googleapis.com/v4/${loc}/media`, { method: 'POST', body: JSON.stringify({ mediaFormat: 'VIDEO', locationAssociation: { category: 'ADDITIONAL' }, sourceUrl: v.url }) });
-    return { id: d.name || '', link: d.googleUrl || 'https://business.google.com/', note: 'أُضيف الفيديو إلى «الصور والفيديو» في ملفك على Maps (قد يأخذ وقتاً للمراجعة)' };
+  if (v) {
+    try { return await gbpVideo(t, loc, v.url); }
+    catch (e) { // إن رفض Google الفيديو: ننشر صورة الغلاف كمنشور بدل ما يفشل كلياً
+      if (b.cover && ALLOW.test(String(b.cover))) { const r = await gbpPhotoPost(t, loc, b.cover, b.text); return { ...r, note: 'Google رفض الفيديو، فنُشرت صورة الغلاف كمنشور مع زر «اتصال» — السبب: ' + clean(e.message || e).slice(0, 160) }; }
+      throw e;
+    }
   }
   const img = items.find(x => x.type !== 'video'); if (!img) throw new Error('لا توجد صورة');
-  const summary = noPhone(b.text).slice(0, 1500) || 'قيصر الشام للحجر والرخام — دالي إبراهيم';
-  const d = await gapi(t.access, `https://mybusiness.googleapis.com/v4/${loc}/localPosts`, { method: 'POST', body: JSON.stringify({ languageCode: 'ar', topicType: 'STANDARD', summary, media: [{ mediaFormat: 'PHOTO', sourceUrl: img.url }], callToAction: { actionType: 'CALL' } }) });
-  return { id: d.name || '', link: d.searchUrl || 'https://business.google.com/' };
+  return gbpPhotoPost(t, loc, img.url, b.text);
 }
 
 // ---------- TikTok ----------

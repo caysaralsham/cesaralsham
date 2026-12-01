@@ -117,6 +117,7 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
 .trend .tplay{font:inherit;font-size:12px;font-weight:700;color:var(--br);background:#fff;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:3px 9px;flex-shrink:0;cursor:pointer}
 .trend .tpl{padding:8px 12px;border-bottom:1px solid #F1E8DA;background:#FBF5EA}.trend .tpl iframe{display:block;width:min(100%,300px);aspect-ratio:9/16;max-height:60vh;margin:0 auto;border:0;border-radius:10px;background:#000}
 .trend .tpl .tn{border:0;text-align:center}
+.drm{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:#FFFCF6;font-size:13.5px;cursor:pointer;white-space:nowrap;overflow:hidden}.drm span{overflow:hidden;text-overflow:ellipsis}.drm input{width:18px;height:18px;flex-shrink:0;accent-color:var(--br)}
 .appsh{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;background:#FFFCF6;padding:10px 12px}
 .appsh .ah{display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap}.appsh .ah small{color:var(--deep);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
 .appsh .asong{display:flex;align-items:center;gap:6px;margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #EFE4D2;min-width:0}
@@ -230,6 +231,7 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
     <div class="card"><h3>معاينة</h3><div class="pvt" id="pvt"></div><div id="pv"><div class="empty">أضف ملفاً ونصاً واختر منصة لترى المعاينة</div></div></div>
     <div class="card"><h3>النشر</h3>
       <div id="checks"></div>
+      <label class="drm" title="فيسبوك وإنستغرام: لا يُنشر شيء تلقائياً — تنشره من التطبيق وتضيف الأغنية. يوتيوب: يُرفع خاصاً وتضيف الأغنية من YouTube Studio ثم تجعله عاماً"><input type="checkbox" id="draftMode"> <span>🎵 فيسبوك وإنستغرام ويوتيوب <b>مسودة</b> — أضيف الأغنية بنفسي</span></label>
       <div class="acts"><button class="btn big" id="pubAll">🚀 نشر على الجميع</button></div>
       <div class="acts" style="margin-top:8px"><button class="btn" id="pubSel">نشر على المحدد فقط</button><button class="btn ghost" id="check">فحص قبل النشر</button></div>
       <div class="acts" style="margin-top:8px"><button class="btn ghost" id="waShare" style="width:100%">واتساب: مشاركة إلى الحالة</button></div>
@@ -681,8 +683,10 @@ async function publishSite(id,prep){const cat=catVal(),title=$('siteTitle').valu
   await siteAdd('videos_',[v]);return {link:'https://cesar-alcham.com/videos?category='+encodeURIComponent(cat),msg:'الفيديو في قسم «'+cat.split('|')[0].trim()+'» — يظهر في معرض الفيديو'}}
 // ---------- النشر ----------
 const idTok=()=>A.currentUser.getIdToken();
+try{$('draftMode').checked=localStorage.getItem('nashr_draft')!=='0'}catch(e){$('draftMode').checked=true}
+$('draftMode').onchange=()=>{try{localStorage.setItem('nashr_draft',$('draftMode').checked?'1':'0')}catch(e){}toast($('draftMode').checked?'فيسبوك وإنستغرام ويوتيوب: مسودة لتضيف الأغنية':'فيسبوك وإنستغرام ويوتيوب: نشر مباشر')};
 async function publish(ks){
-  if(busy)return;const ps=problems(ks).filter(p=>p.bad);if(ps.length){$('check').click();toast('صحّح الملاحظات أولاً');return}
+  if(busy)return;const DR=$('draftMode').checked;const ps=problems(ks).filter(p=>p.bad);if(ps.length){$('check').click();toast('صحّح الملاحظات أولاً');return}
   // تيك توك بياخد الفيديو مسودة بلا نص: منجهّز النص (المكتوب أو المشتق من النص الرئيسي) لينسخه بعد الرفع
   const tkTxt=ks.includes('tk')?((custom.tk&&String(custom.tk).trim())?String(custom.tk).trim():tkFromMain()):'';
   if(tkTxt){try{navigator.clipboard.writeText(tkTxt).catch(()=>{})}catch(e){}}
@@ -707,11 +711,16 @@ async function publish(ks){
     const saveRes=async()=>{rec.results=results;saveLocalLog(id,rec);try{await ref.update({results})}catch(e){}};
     CANCEL=false;$('cancelPub').hidden=false;$('cancelPub').disabled=false;
     run.forEach(k=>row(k,'wait','بانتظار انتهاء رفع الملفات'));$('upProg').hidden=false;$('upProg').textContent='⬆️ تجهيز الملفات…';
-    let prep;try{prep=await prepare(id,m=>{if(!CANCEL)$('upProg').textContent='⬆️ '+m},run)}catch(e){if(CANCEL||(e&&e.code==='cancel')){run.forEach(k=>{results[k]={status:'skip',error:'ألغيته قبل النشر'};row(k,'skip','تم الإلغاء — لم يُنشر شيء')});await saveRes();toast('تم إلغاء النشر');return}run.forEach(k=>{results[k]={status:'fail',error:'تعذر رفع الملفات: '+(e.message||e)};row(k,'fail',results[k].error)});await saveRes();RETRY=run.slice();$('retry').hidden=false;return}
+    const upRun=run.filter(k=>!(DR&&(k==='fb'||k==='ig')));
+    let prep;try{prep=upRun.length?await prepare(id,m=>{if(!CANCEL)$('upProg').textContent='⬆️ '+m},upRun):{media:[],cover:''}}catch(e){if(CANCEL||(e&&e.code==='cancel')){run.forEach(k=>{results[k]={status:'skip',error:'ألغيته قبل النشر'};row(k,'skip','تم الإلغاء — لم يُنشر شيء')});await saveRes();toast('تم إلغاء النشر');return}run.forEach(k=>{results[k]={status:'fail',error:'تعذر رفع الملفات: '+(e.message||e)};row(k,'fail',results[k].error)});await saveRes();RETRY=run.slice();$('retry').hidden=false;return}
     $('cancelPub').hidden=true;$('upProg').hidden=true;
     if(CANCEL){run.forEach(k=>{results[k]={status:'skip',error:'ألغيته قبل النشر'};row(k,'skip','تم الإلغاء — لم يُنشر شيء')});await saveRes();toast('تم إلغاء النشر');return}
     rec.media=prep.media;rec.cover=prep.cover||'';rec.music=prep.music||'';saveLocalLog(id,rec);try{await ref.update({media:prep.media,cover:prep.cover||'',music:prep.music||''})}catch(e){}
-    const meta=run.filter(k=>k==='fb'||k==='ig');
+    // وضع المسودة: فيسبوك وإنستغرام لا يُرسلان آلياً (Meta لا تسمح بمسودة تُضاف لها أغنية) — تنشرهما من التطبيق بأغنيتك
+    const metaD=DR?run.filter(k=>k==='fb'||k==='ig'):[];
+    for(const k of metaD){results[k]={status:'ok',draft:true,manual:true,link:''};row(k,'ok','مسودة — انشره من التطبيق تحت وأضف الأغنية')}
+    if(metaD.length){await saveRes();try{$('appSh').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+    const meta=DR?[]:run.filter(k=>k==='fb'||k==='ig');
     const jobs=[];
     if(meta.length){meta.forEach(k=>row(k,'run','جارٍ النشر…'));jobs.push((async()=>{
       try{const r=await fetch('/api/meta-publish',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({platforms:meta,items:prep.media.map(m=>({url:m.url,type:m.type})),...(prep.mediaIg?{itemsIg:prep.mediaIg.map(m=>({url:m.url,type:m.type}))}:{}),captionFb:txt('fb').slice(0,60000),captionIg:txt('ig')})});
@@ -722,7 +731,7 @@ async function publish(ks){
       }catch(e){for(const k of meta){results[k]={status:'fail',error:'انقطع الاتصال: '+(e.message||e)};row(k,'fail',results[k].error)}}
       await saveRes()})())}
     for(const k of run.filter(x=>SKEY[x])){row(k,'run','جارٍ الرفع والنشر…');jobs.push((async()=>{
-      try{const r=await fetch('/api/oauth/publish/'+SKEY[k],{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:(k==='tk'&&prep.mediaTk?prep.mediaTk:prep.media).map(m=>({url:m.url,type:m.type})),text:txt(k),title:kind==='video'?vTitleEff():'',cover:prep.cover||'',board:$('board').value,boardName:$('board').value?'':pinBoardName(),link:'https://cesar-alcham.com'})});
+      try{const r=await fetch('/api/oauth/publish/'+SKEY[k],{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:(k==='tk'&&prep.mediaTk?prep.mediaTk:prep.media).map(m=>({url:m.url,type:m.type})),text:txt(k),title:kind==='video'?vTitleEff():'',cover:prep.cover||'',draft:DR&&k==='yt',board:$('board').value,boardName:$('board').value?'':pinBoardName(),link:'https://cesar-alcham.com'})});
         const d=await r.json().catch(()=>({}));
         if(d.ok&&(d.id||d.link)){results[k]={status:'ok',link:d.link||'',id:d.id||'',note:d.note||'',draft:!!d.draft};row(k,'ok',d.note?d.note:'تم النشر',d.link||'');if(k==='tk'&&d.draft)tkAfterShow(tkTxt)}
         else{results[k]={status:'fail',error:d.error||('HTTP '+r.status)};row(k,'fail',results[k].error)}
