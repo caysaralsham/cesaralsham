@@ -3,6 +3,7 @@ name: تحديث صفحات الأعمال (SEO)
 on:
   schedule:
     - cron: '17 */3 * * *'   # كل 3 ساعات (حتى العناوين الجديدة تبين بسرعة بدون ما ترجع القديمة لحظة التحميل)
+    - cron: '*/10 * * * *'   # كل 10 دقايق فحص سريع: إذا تغيّر شي من لوحة الموقع (ضمّ صور، صورة جديدة…) منبني فوراً، وإلا منوقف بثواني
   workflow_dispatch:
   push:
     branches: [main]
@@ -29,12 +30,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: هل تغيّر شي بالموقع من آخر بناء؟
+        id: chk
+        run: node tools/seo-changed.mjs
       - name: تثبيت sharp (لصنع صور WebP المصغّرة)
+        if: github.event.schedule != '*/10 * * * *' || steps.chk.outputs.changed == 'yes'
         run: npm install --no-save --no-package-lock --prefix tools sharp@0.34
       - name: بناء صفحات الأقسام من Firestore
+        if: github.event.schedule != '*/10 * * * *' || steps.chk.outputs.changed == 'yes'
         run: node tools/build-seo.mjs
       - name: حفظ التغييرات
         id: commit
+        if: github.event.schedule != '*/10 * * * *' || steps.chk.outputs.changed == 'yes'
         run: |
           git config user.name "seo-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -1525,7 +1525,7 @@ async function joinSelected(){
   const DET=['size','color','type','price'];
   moving.forEach(x=>{ const u={...(map[x.id]||x),category:anchor.category,grp:g,gi:k++}; DET.forEach(f=>{ if(!String(u[f]||'').trim()&&String(anchor[f]||'').trim()) u[f]=anchor[f]; }); delete u.cover; map[x.id]=u; });
   selected.clear(); applyLocal(map);
-  if(await saveItemsBatch(map)) toast('✓ صار الموديل فيه '+picsAr(base.length+moving.length)+' — بيبيّن بصفحات الأقسام بعد تحديثها 🗂');
+  if(await saveItemsBatch(map)) toast('✓ صار الموديل فيه '+picsAr(base.length+moving.length)+' — بيبيّن بصفحات الأقسام بالموقع خلال ربع ساعة تقريباً 🗂');
 }
 // فكّ صور من عملها: بترجع كل وحدة بطاقة لحالها
 async function ungroupItems(ids){
