@@ -13,7 +13,6 @@ const here = f => new URL(f, import.meta.url);
 const VERSIONS = {
   'القواعد الحالية': 'firestore.rules',
   'القواعد المقترحة': 'firestore.proposed.rules',
-  'قواعد للنشر الآن (الحالية + عدّاد واتساب)': 'firestore.publish-now.rules',
 };
 
 // ثغرات معروفة في القواعد الحالية فقط — تُصلح في النسخة المقترحة
@@ -26,7 +25,7 @@ for (const [label, file] of Object.entries(VERSIONS)) {
     const stranger = () => env.authenticatedContext('someone-else').firestore();
     const visitor = () => env.unauthenticatedContext().firestore();
     const seed = (path, data) => env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), path), data));
-    const gap = (id, name, fn) => test(name, { todo: (file === 'firestore.rules' || file === 'firestore.publish-now.rules') && KNOWN_GAPS_IN_CURRENT.has(id) ? 'ثغرة معروفة في القواعد الحالية' : false }, fn);
+    const gap = (id, name, fn) => test(name, { todo: file === 'firestore.rules' && KNOWN_GAPS_IN_CURRENT.has(id) ? 'ثغرة معروفة في القواعد الحالية' : false }, fn);
 
     before(async () => {
       env = await initializeTestEnvironment({

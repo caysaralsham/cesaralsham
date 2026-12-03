@@ -13,16 +13,17 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <style>
   :root{
-    --ink:#111111; --gold:#B88A2A; --gold-deep:#8F6A1F; --cream:#FFFFFF; --cream-2:#FAF9F7;
-    --stone:#1A1A1A; --text-dim:#666666; --line:#ECE8E0; --white:#FFFFFF; --danger:#A6453D; --danger-soft:#F3E2E0;
-    --radius:14px; --shadow:0 6px 20px rgba(17,17,17,.06);
+    --ink:#3B2414; --gold:#9A6A3A; --gold-deep:#6E4524; --cream:#FBF6EE; --cream-2:#F5ECDD;
+    --stone:#2E1C10; --text-dim:#6B5644; --line:#E6D6BC; --white:#FFFFFF; --danger:#A6453D; --danger-soft:#F6E4E1;
+    --radius:20px; --shadow:0 10px 30px rgba(59,36,20,.06);
   }
   *{box-sizing:border-box;}
-  body{margin:0; font-family:'Cairo','Tajawal',sans-serif; background:var(--cream-2); color:#1A1A1A; direction:rtl;}
+  body{margin:0; font-family:'Cairo','Tajawal',sans-serif; background:var(--cream); color:var(--ink); direction:rtl;}
   a{text-decoration:none; color:inherit;}
 
   header{background:var(--ink); color:#fff; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;}
-  header h1{font-size:16px; font-weight:800; margin:0; color:var(--gold);}
+  header h1{font-size:16px; font-weight:800; margin:0; color:#fff;}
+  header{background:var(--stone) !important;}
   header .right{display:flex; align-items:center; gap:12px; font-size:12.5px; flex-wrap:wrap;}
   header a.backlink{color:#cfc6ac;}
 
@@ -69,6 +70,17 @@
   }
 </style>
 <style id="sb-right">/* شريط التمرير على اليمين (كمبيوتر بس — عالجوال بيمنع التحريك يمين/يسار) */@media (min-width:900px) and (hover:hover){html{direction:ltr}body{direction:rtl}}</style>
+<script>/* داخل لوحة الموقع الموحّدة (admin-works.html#settings): بلا هيدر وبلا خلفية، واللوحة هي اللي بتعرضها */
+if(new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
+<style id="embed-mode">
+html.embed, html.embed body{background:transparent;}
+html.embed header{display:none;}
+html.embed .wrap{max-width:none; padding:0;}
+html.embed #authLoading, html.embed #loginScreen{background:transparent;}
+@media (min-width:1100px){ html.embed .wrap{display:grid; grid-template-columns:1fr 1fr; gap:0 20px; align-items:start;} }
+html.embed .panel{border-radius:20px; padding:22px 24px; margin-bottom:20px;}
+html.embed .panel h2{font-size:17px; font-weight:800;}
+</style>
 </head>
 <body>
 
@@ -87,7 +99,7 @@
   <h1>الإعدادات العامة — قيصر الشام</h1>
   <div class="right">
     <a class="backlink" href="/index.html">↩ الموقع</a>
-    <a class="backlink" href="/admin-works.html">🖼 إدارة الصور والأقسام</a>
+    <a class="backlink" href="/admin-works.html">لوحة الموقع</a>
     <span id="whoEmail"></span>
     <button class="btn btn-ghost btn-sm" id="btnLogout">خروج</button>
   </div>

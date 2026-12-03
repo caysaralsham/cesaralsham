@@ -192,8 +192,6 @@
   .reveal{opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease;}
   .reveal.in-view{opacity:1; transform:translateY(0);}
 
-  /* ---- admin trigger ---- */
-  #adminFab{display:none;}
 
   /* ---- overlay/modal (shared) ---- */
   .overlay{position:fixed; inset:0; background:rgba(20,17,12,.55); display:none; align-items:center; justify-content:center; z-index:100; padding:16px;}
@@ -505,32 +503,6 @@
   <img id="lightboxImg" src="" style="max-width:92%; max-height:88vh; border-radius:8px; box-shadow:0 10px 40px rgba(0,0,0,.5);">
 </div>
 
-<div class="overlay" id="editItemOverlay">
-  <div class="modal" style="max-width:560px;">
-    <div class="modal-head">
-      <h3>تعديل بيانات الصورة</h3>
-      <button class="close-x" data-close="editItemOverlay">×</button>
-    </div>
-    <img id="editItemPreview" style="width:100%; max-height:180px; object-fit:cover; border-radius:8px; margin-bottom:10px;">
-    <input type="file" id="watermarkFileInput" accept="image/*" style="display:none;">
-    <button class="btn-ghost btn-sm" style="width:100%; justify-content:center; display:flex; margin-bottom:6px;" id="btnAddWatermark">إضافة شعار الجزائر / قيصر الشام على هذه الصورة</button>
-    <div style="font-size:11.5px; color:var(--text-dim); margin-bottom:14px;">بيطلب منك اختيار نفس الصورة من جهازك (لتفادي مشكلة رفض المتصفح لتحميل الصورة من الرابط)، وبيرفعها بدل القديمة مع الشعار عليها.</div>
-    <div class="field"><label>عنوان (اختياري)</label><input type="text" id="editTitle"></div>
-    <div class="field">
-      <label>القسم / التصنيف *</label>
-      <select id="editCategorySelect">
-        <option value="__new__">➕ قسم جديد...</option>
-      </select>
-      <input type="text" id="editCategory" placeholder="اكتب اسم القسم الجديد" style="margin-top:8px;">
-    </div>
-    <div class="field"><label>القياس</label><input type="text" id="editSize"></div>
-    <div class="field"><label>اللون</label><input type="text" id="editColor"></div>
-    <div class="field"><label>النوع</label><input type="text" id="editType"></div>
-    <div class="field"><label>السعر</label><input type="text" id="editPrice"></div>
-    <button class="btn" style="width:100%; justify-content:center;" id="btnSaveEditItem">حفظ التعديلات</button>
-  </div>
-</div>
-
 <!--SEO:BEFOREAFTER--><!--/SEO:BEFOREAFTER-->
 <section class="section about" id="about">
   <div class="about-grid">
@@ -727,110 +699,6 @@
   <b>قيصر الشام للحجر والرخام</b> — جميع الحقوق محفوظة © 2026
 </footer>
 
-<button id="adminFab" title="لوحة الإدارة">⚙</button>
-
-<!-- ============ LOGIN MODAL ============ -->
-<div class="overlay" id="loginOverlay">
-  <div class="modal" style="max-width:360px;">
-    <div class="modal-head"><h3>دخول الإدارة</h3><button class="close-x" data-close="loginOverlay">×</button></div>
-    <div class="modal-body">
-      <div class="field"><label>البريد الإلكتروني</label><input type="email" id="loginUser" autocomplete="username"></div>
-      <div class="field"><label>كلمة السر</label><input type="password" id="loginPass" autocomplete="current-password"></div>
-      <div id="loginErr" style="color:var(--danger); font-size:12.5px; display:none; margin-bottom:8px;">البريد الإلكتروني أو كلمة السر غير صحيحة</div>
-      <button class="btn" style="width:100%; justify-content:center;" id="btnDoLogin">دخول</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ ADMIN PANEL ============ -->
-<div class="overlay" id="adminOverlay">
-  <div class="modal" style="max-width:520px;">
-    <div class="modal-head"><h3>لوحة الإدارة — إضافة صورة</h3><button class="close-x" data-close="adminOverlay">×</button></div>
-    <div class="modal-body">
-      <div id="adminStats" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:10px;"></div>
-      <div id="adminCountries" style="font-size:12px; color:var(--text-dim); margin-bottom:20px;"></div>
-      <div class="field"><label>الصورة</label><input type="file" id="upFile" accept="image/*"></div>
-      <div id="previewWrap" style="display:none; margin-bottom:14px;">
-        <div style="background:var(--cream-2); border-radius:8px; padding:10px; text-align:center; overflow:hidden;">
-          <canvas id="previewCanvas" style="max-width:100%; max-height:260px; border-radius:6px;"></canvas>
-        </div>
-        <div style="display:flex; gap:8px; margin-top:8px;">
-          <button type="button" class="btn btn-ghost btn-sm" id="btnRotateLeft" style="flex:1;">⟲ تدوير يسار</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnRotateRight" style="flex:1;">⟳ تدوير يمين</button>
-        </div>
-      </div>
-      <div class="field"><label>عنوان (اختياري)</label><input type="text" id="upTitle" placeholder="مثال: مدفأة رخام كارارا"></div>
-      <div class="field">
-        <label>القسم / التصنيف *</label>
-        <select id="upCategorySelect">
-          <option value="__new__">➕ قسم جديد...</option>
-        </select>
-        <input type="text" id="upCategory" placeholder="اكتب اسم القسم الجديد" style="margin-top:8px;">
-      </div>
-      <div class="field"><label>القياس (اختياري)</label><input type="text" id="upSize" placeholder="مثال: 2.10 × 1.20 م"></div>
-      <div class="field"><label>اللون (اختياري)</label><input type="text" id="upColor" placeholder="مثال: أبيض"></div>
-      <div class="field"><label>النوع (اختياري)</label><input type="text" id="upType" placeholder="مثال: رخام كارارا"></div>
-      <div class="field"><label>السعر (اختياري)</label><input type="text" id="upPrice" placeholder="مثال: 45000 دج"></div>
-      <button class="btn" style="width:100%; justify-content:center;" id="btnUpload">رفع الصورة</button>
-
-      <hr style="margin:22px 0; border:none; border-top:1px solid var(--line);">
-      <h4 style="margin:0 0 10px;">إدارة الأقسام</h4>
-      <div style="font-size:11.5px; color:var(--text-dim); margin-bottom:10px;">إذا كتبت اسم قسم غلط، غيّره أو احذفه من هون — التغيير بينطبق على كل الصور يلي فيها نفس القسم.</div>
-      <div id="categoryManager"></div>
-
-      <hr style="margin:22px 0; border:none; border-top:1px solid var(--line);">
-      <h4 style="margin:0 0 12px;">الصور الحالية</h4>
-      <div id="adminList"></div>
-
-      <hr style="margin:22px 0; border:none; border-top:1px solid var(--line);">
-      <h4 style="margin:0 0 12px;">عنوان الصفحة الرئيسية</h4>
-      <div class="field"><label>الجزء الأول من العنوان</label><input type="text" id="setHeroTitleMain"></div>
-      <div class="field"><label>الجزء الذهبي من العنوان</label><input type="text" id="setHeroTitleAccent"></div>
-      <div class="field"><label>الوصف تحت العنوان</label><textarea id="setHeroSubtitle" rows="2" style="width:100%; resize:vertical;"></textarea></div>
-      <button class="btn btn-ghost" style="width:100%; justify-content:center;" id="btnSaveHero">حفظ عنوان الصفحة الرئيسية</button>
-
-      <hr style="margin:22px 0; border:none; border-top:1px solid var(--line);">
-      <h4 style="margin:0 0 12px;">قسم "من نحن"</h4>
-      <div class="field"><label>عنوان القسم</label><input type="text" id="setAboutTitle"></div>
-      <div class="field"><label>نص القسم</label><textarea id="setAboutText" rows="4" style="width:100%; resize:vertical;"></textarea></div>
-      <div class="field"><label>صورة القسم</label><input type="file" id="setAboutImgFile" accept="image/*"></div>
-      <div id="aboutImgPreviewWrap" style="display:none; margin:8px 0;"><img id="aboutImgPreview" style="max-width:100%; max-height:160px; border-radius:8px;"></div>
-      <div class="field"><label>سطر التواصل (تحت "احنا هون لخدمتك")</label><input type="text" id="setContactTagline"></div>
-      <button class="btn btn-ghost" style="width:100%; justify-content:center;" id="btnSaveAbout">حفظ قسم "من نحن"</button>
-
-      <hr style="margin:22px 0; border:none; border-top:1px solid var(--line);">
-      <h4 style="margin:0 0 12px;">روابط التواصل الاجتماعي</h4>
-      <div class="field"><label>واتساب (رقم بدون + ولا أصفار، مثال: 213541737888)</label><input type="text" id="setWhatsapp" placeholder="213541737888"></div>
-      <div class="field"><label>فيسبوك</label><input type="text" id="setFacebook" placeholder="https://facebook.com/..."></div>
-      <div class="field"><label>انستغرام</label><input type="text" id="setInstagram" placeholder="https://instagram.com/..."></div>
-      <div class="field"><label>تيك توك</label><input type="text" id="setTiktok" placeholder="https://tiktok.com/@..."></div>
-      <div class="field"><label>يوتيوب</label><input type="text" id="setYoutube" placeholder="https://youtube.com/@..."></div>
-      <button class="btn btn-ghost" style="width:100%; justify-content:center;" id="btnSaveSocial">حفظ الروابط</button>
-
-      <hr style="margin:22px 0; border:none; border-top:1px solid var(--line);">
-      <h4 style="margin:0 0 12px;">تجديد الدومين (النطاق)</h4>
-      <div class="field"><label>تاريخ انتهاء الدومين</label><input type="text" id="setDomainExpiry" class="date-field" placeholder="YYYY-MM-DD" maxlength="10" inputmode="numeric" style="direction:ltr; text-align:right;"></div>
-      <div id="domainCountdown" style="font-size:13px; color:var(--text-dim); margin-bottom:10px;"></div>
-      <button class="btn btn-ghost" style="width:100%; justify-content:center;" id="btnSaveDomain">حفظ تاريخ الانتهاء</button>
-
-      <hr style="margin:22px 0; border:none; border-top:1px solid var(--line);">
-      <h4 style="margin:0 0 12px;">نسخة احتياطية (باكأب) للموقع</h4>
-      <div style="font-size:12.5px; color:var(--text-dim); margin-bottom:10px;">نزّل نسخة من كل بيانات الموقع (الأقسام، الصور، الإعدادات) واحتفظ فيها عندك. إذا صار مشكل، ارفع نفس الملف من هون لاسترجاع البيانات، أو ابعته لمن بيساعدك يفهم المشكلة فورًا.</div>
-      <button class="btn btn-ghost btn-sm" style="width:100%; justify-content:center; margin-bottom:8px;" id="btnExportBackup">⬇ تنزيل نسخة احتياطية</button>
-      <input type="file" id="importBackupFile" accept="application/json" style="display:none;">
-      <button class="btn btn-ghost btn-sm" style="width:100%; justify-content:center;" id="btnImportBackup">⬆ استرجاع من نسخة احتياطية</button>
-
-      <hr style="margin:22px 0; border:none; border-top:1px solid var(--line);">
-      <h4 style="margin:0 0 12px;">حساب الدخول</h4>
-      <div style="font-size:13px; color:var(--text-dim); margin-bottom:6px;">مسجّل دخول بالحساب: <b id="currentAdminEmail" style="color:var(--ink);"></b></div>
-      <div style="font-size:12px; color:var(--text-dim);">لتغيير كلمة السر أو إضافة حساب أدمن ثاني، هذا يصير من Firebase Console → Authentication → Users، مش من هون.</div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-ghost btn-sm" id="btnLogout">تسجيل خروج</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
@@ -860,7 +728,7 @@
 <script>
 (function(){
   var FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
-  var srcs = [FB+'firebase-app-compat.js', FB+'firebase-firestore-compat.js', FB+'firebase-auth-compat.js', FB+'firebase-storage-compat.js', '/js/home-app.js?v=5'];
+  var srcs = [FB+'firebase-app-compat.js', FB+'firebase-firestore-compat.js', '/js/home-app.js?v=6']; // الزائر ما بيحتاج تسجيل دخول ولا رفع ملفات: لوحة التحكم صارت بـ admin-works.html
   function go(){
     srcs.forEach(function(u){ var s = document.createElement('script'); s.src = u; s.async = false; document.body.appendChild(s); });
   }
