@@ -183,6 +183,7 @@ const docs = await loadDocs();
 const settings = (docs.main && docs.main.settings) || {};
 let items = [];
 for (const [id, d] of Object.entries(docs)) if (id.startsWith('items_')) items = items.concat(d.items || []);
+{ const seen = new Set(); items = items.filter(it => it && it.id && !seen.has(it.id) && seen.add(it.id)); } // صورة إلها نسختين بمقطعين: منعرض أول نسخة بس، متل لوحة التحكم (قبل كانت تطلع مرتين وتخرب الألبوم)
 { const hid = new Set(((docs.site_hidden && docs.site_hidden.items) || []).map(x => x && x.id)); items = items.filter(it => !hid.has(it.id)); } // الصور المكررة المخفية
 items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 // ---------- صور مصغّرة WebP (أخف بكثير من JPG الأصلي، للبطاقات بس — الصورة الكاملة بتضل الأصلية) ----------

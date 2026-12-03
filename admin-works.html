@@ -730,6 +730,7 @@ const LOGO_SRC = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/7QCcUGhvdG9
 let items = [];
 let chunkCache = {};
 let chunkOf = {};
+let chunksOf = {}; // id → كل المقاطع اللي فيها نسخة من الصورة (أحياناً الصورة إلها نسختين بمقطعين)
 let videos = [];
 let videoChunkCache = {};
 let videoChunkOf = {};
@@ -1075,12 +1076,8 @@ async function removeItemCloud(id){
   return n;
 }
 async function updateItemInCloud(updatedItem){
-  if(!fbReady) return;
-  const chunkId = chunkOf[updatedItem.id];
-  if(!chunkId) return;
-  const updated = (chunkCache[chunkId]||[]).map(it => it.id === updatedItem.id ? updatedItem : it);
-  try{ await db.collection(FS_COLLECTION).doc(chunkId).set({items: updated}); }
-  catch(e){ console.error(e); toast('تعذر حفظ التعديل'); }
+  const ok = await saveItemsBatch({[updatedItem.id]: updatedItem});
+  if(!ok) toast('تعذر حفظ التعديل — تأكد من الإنترنت وجرّب مرة تانية');
 }
 async function updateVideoInCloud(updatedVideo){
   if(!fbReady) return false;
@@ -1149,11 +1146,11 @@ function startSync(){
       else if(doc.id === 'site_hidden') (doc.data().items || []).forEach(x => { if(x && x.id) hiddenMap[x.id] = x; });
     });
     chunkCache = itemChunks;
-    chunkOf = {};
+    chunkOf = {}; chunksOf = {};
     let combined = [];
     const seenIds = new Set();
     Object.keys(itemChunks).forEach(cid=>{
-      itemChunks[cid].forEach(it=>{ if(!it || !it.id) return; chunkOf[it.id] = cid;
+      itemChunks[cid].forEach(it=>{ if(!it || !it.id) return; chunkOf[it.id] = cid; (chunksOf[it.id] = chunksOf[it.id] || []).includes(cid) || chunksOf[it.id].push(cid);
         if(seenIds.has(it.id) || pendingDel.has(it.id)) return;   // نسخة مكررة لنفس الصورة، أو عم تنحذف هلأ
         seenIds.add(it.id); combined.push(it); });
     });
@@ -1439,15 +1436,42 @@ async function deleteCategory(name){
 function sortCat(arr){
   return arr.slice().sort((a,b)=> (b.cover?1:0)-(a.cover?1:0) || ((a.order??1e9)-(b.order??1e9)) || ((b.createdAt||0)-(a.createdAt||0)));
 }
+// تحديث صفحات الأقسام بالموقع بعد أي تعديل (بدل ما نستنى الجدولة كل 3 ساعات).
+// بنستنى دقيقتين بعد آخر تعديل، حتى عدة تعديلات ورا بعض تعمل تحديث واحد.
+let rebuildT=0;
+function requestSiteRebuild(){
+  clearTimeout(rebuildT);
+  rebuildT=setTimeout(async()=>{
+    try{
+      const u=firebase.auth().currentUser; if(!u) return;
+      const r=await fetch('/api/rebuild',{method:'POST',headers:{authorization:'Bearer '+await u.getIdToken()}});
+      const d=await r.json().catch(()=>({}));
+      if(d.ok) toast('🔄 صفحات الأقسام عم تتحدّث — بتبيّن التعديلات بالموقع خلال 5 دقايق تقريباً');
+      else if(d.code==='no_token') console.info('تحديث صفحات الأقسام: ما في GH_TOKEN بـ Cloudflare — التحديث بيصير مع الجدولة كل 3 ساعات');
+    }catch(e){ console.warn(e); }
+  },120000);
+}
+// بيرجّع true إذا انحفظ كل شي. الصورة اللي إلها نسختين بمقطعين بتنحفظ بالنسختين —
+// قبل كان التعديل يروح لنسخة وحدة، والموقع يعرض التانية القديمة (فالضمّ ما كان يبيّن أو يرجع).
 async function saveItemsBatch(map){ // id -> item (تعديل) أو null (حذف)
-  if(!fbReady) return;
-  const byChunk={};
-  Object.keys(map).forEach(id=>{ const c=chunkOf[id]; if(c) (byChunk[c]=byChunk[c]||[]).push(id); });
+  if(!fbReady){ toast('لسا ما اتصلت اللوحة بالسحابة — استنى ثواني وجرّب'); return false; }
+  const byChunk={}, missing=[];
+  Object.keys(map).forEach(id=>{
+    let cs=chunksOf[id]||(chunkOf[id]?[chunkOf[id]]:[]);
+    if(!cs.length) cs=Object.keys(chunkCache).filter(c=>(chunkCache[c]||[]).some(it=>it&&it.id===id));
+    if(!cs.length){ missing.push(id); return; }
+    cs.forEach(c=>{ (byChunk[c]=byChunk[c]||[]).push(id); });
+  });
+  let ok=!missing.length;
   for(const c of Object.keys(byChunk)){
-    const arr=(chunkCache[c]||[]).map(it=> (it.id in map) ? map[it.id] : it).filter(Boolean);
+    const arr=(chunkCache[c]||[]).map(it=> (it && it.id in map) ? map[it.id] : it).filter(Boolean);
     try{ if(arr.length) await db.collection(FS_COLLECTION).doc(c).set({items:arr}); else await db.collection(FS_COLLECTION).doc(c).delete(); }
-    catch(e){ console.error(e); toast('تعذر الحفظ على السحابة'); }
+    catch(e){ console.error(e); ok=false; }
   }
+  if(missing.length) toast('⚠️ '+missing.length+' صورة ما لقيتها بالسحابة — حدّث الصفحة وجرّب مرة تانية');
+  else if(!ok) toast('⚠️ تعذر الحفظ على السحابة — تأكد من الإنترنت وجرّب مرة تانية');
+  if(ok) requestSiteRebuild();
+  return ok;
 }
 function applyLocal(map){
   items = items.map(it => (it.id in map) ? map[it.id] : it).filter(Boolean);
@@ -1500,8 +1524,8 @@ async function joinSelected(){
   base.forEach(x=>{ const u={...(map[x.id]||x),grp:g,gi:k++}; if(u.grp!==x.grp||u.gi!==x.gi) map[x.id]=u; });
   const DET=['size','color','type','price'];
   moving.forEach(x=>{ const u={...(map[x.id]||x),category:anchor.category,grp:g,gi:k++}; DET.forEach(f=>{ if(!String(u[f]||'').trim()&&String(anchor[f]||'').trim()) u[f]=anchor[f]; }); delete u.cover; map[x.id]=u; });
-  selected.clear(); applyLocal(map); await saveItemsBatch(map);
-  toast('✓ صار الموديل فيه '+picsAr(base.length+moving.length)+' — بطاقة واحدة بالموقع 🗂');
+  selected.clear(); applyLocal(map);
+  if(await saveItemsBatch(map)) toast('✓ صار الموديل فيه '+picsAr(base.length+moving.length)+' — بيبيّن بصفحات الأقسام بعد تحديثها 🗂');
 }
 // فكّ صور من عملها: بترجع كل وحدة بطاقة لحالها
 async function ungroupItems(ids){
