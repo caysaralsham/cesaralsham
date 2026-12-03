@@ -196,8 +196,8 @@ async function gbpLoc(tok) { // يرجّع {name:'accounts/x/locations/y', title
   const acc = await gapi(tok, 'https://mybusinessaccountmanagement.googleapis.com/v1/accounts');
   const all = [];
   for (const a of acc.accounts || []) {
-    const l = await gapi(tok, `https://mybusinessbusinessinformation.googleapis.com/v1/${a.name}/locations?readMask=name,title,storefrontAddress&pageSize=100`);
-    for (const x of l.locations || []) all.push({ name: a.name + '/' + x.name, title: x.title || '', addr: JSON.stringify(x.storefrontAddress || {}) });
+    const l = await gapi(tok, `https://mybusinessbusinessinformation.googleapis.com/v1/${a.name}/locations?readMask=name,title,storefrontAddress,metadata&pageSize=100`);
+    for (const x of l.locations || []) all.push({ name: a.name + '/' + x.name, title: x.title || '', maps: (x.metadata && x.metadata.mapsUri) || '', addr: JSON.stringify(x.storefrontAddress || {}) });
   }
   const blida = x => /blida|البليدة|بليدة/i.test(x.addr + ' ' + x.title);
   const dely = x => /d[eé]ly|ibrahim|دالي|إبراهيم/i.test(x.addr);
@@ -212,21 +212,22 @@ async function gbpPhotoPost(t, loc, url, text) {
   const d = await gapi(t.access, `https://mybusiness.googleapis.com/v4/${loc}/localPosts`, { method: 'POST', body: JSON.stringify({ languageCode: 'ar', topicType: 'STANDARD', summary, media: [{ mediaFormat: 'PHOTO', sourceUrl: url }], callToAction: { actionType: 'CALL' } }) });
   return { id: d.name || '', link: d.searchUrl || 'https://business.google.com/' };
 }
-async function gbpVideo(t, loc, url) { // Google لا يقبل الفيديو برابط (sourceUrl ← invalid argument): نرفع الملف نفسه ثم نسجّله
+async function gbpVideo(t, loc, url, maps) { // Google لا يقبل الفيديو برابط (sourceUrl ← invalid argument): نرفع الملف نفسه ثم نسجّله
   const ref = await gapi(t.access, `https://mybusiness.googleapis.com/v4/${loc}/media:startUpload`, { method: 'POST', body: '{}' });
   const src = await source(url);
   const up = await fetch(`https://mybusiness.googleapis.com/upload/v1/media/${ref.resourceName}?upload_type=media`, { method: 'POST', headers: { authorization: 'Bearer ' + t.access, 'content-type': src.type.startsWith('video/') ? src.type : 'video/mp4', 'content-length': String(src.len) }, body: fixed(src.r, src.len) });
   if (!up.ok) throw new Error('Google Maps: تعذر رفع الفيديو (' + up.status + ')');
   const d = await gapi(t.access, `https://mybusiness.googleapis.com/v4/${loc}/media`, { method: 'POST', body: JSON.stringify({ mediaFormat: 'VIDEO', locationAssociation: { category: 'ADDITIONAL' }, dataRef: { resourceName: ref.resourceName } }) });
-  return { id: d.name || '', link: d.googleUrl || 'https://business.google.com/', note: 'أُضيف الفيديو إلى «الصور والفيديو» في ملفك على Maps (قد يأخذ وقتاً للمراجعة)' };
+  // لا نستعمل d.googleUrl: رابط lh3.googleusercontent مؤقت يعطي 404 حتى ينتهي Google من معالجة الفيديو ومراجعته
+  return { id: d.name || '', link: maps || 'https://business.google.com/', note: 'تم رفع الفيديو إلى «الصور والفيديو» في ملفك على Maps — يظهر للناس بعد أن يعالجه Google ويراجعه (من ساعات إلى يوم أو يومين)' };
 }
 async function pubGbp(env, b) {
   const t = await getTok(env, 'gbp');
-  let loc = t.loc; if (!loc) { const l = await gbpLoc(t.access); loc = l.name; t.loc = loc; t.name = l.title; await env.SOCIAL_KV.put('tok:gbp', JSON.stringify(t)); }
+  let loc = t.loc; if (!loc || t.maps === undefined) { const l = await gbpLoc(t.access); loc = l.name; t.loc = loc; t.name = l.title; t.maps = l.maps || ''; await env.SOCIAL_KV.put('tok:gbp', JSON.stringify(t)); }
   const items = (b.items || []).filter(x => ALLOW.test(String(x.url)));
   const v = items.find(x => x.type === 'video');
   if (v) {
-    try { return await gbpVideo(t, loc, v.url); }
+    try { return await gbpVideo(t, loc, v.url, t.maps); }
     catch (e) { // إن رفض Google الفيديو: ننشر صورة الغلاف كمنشور بدل ما يفشل كلياً
       if (b.cover && ALLOW.test(String(b.cover))) { const r = await gbpPhotoPost(t, loc, b.cover, b.text); return { ...r, note: 'Google رفض الفيديو، فنُشرت صورة الغلاف كمنشور مع زر «اتصال» — السبب: ' + clean(e.message || e).slice(0, 160) }; }
       throw e;
