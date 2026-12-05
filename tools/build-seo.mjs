@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {areaServed, HOURS} from './wilayas.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SITE = 'https://cesar-alcham.com';
@@ -433,7 +434,7 @@ ${ALB_CSS}
 .hero-inner{max-width:860px;margin:0 auto}
 .hero-badge{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px;font-size:13px;font-weight:700;color:var(--gold-deep);box-shadow:0 4px 14px rgba(59,36,20,.06);margin-bottom:22px}
 .hero-badge svg{border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.18);flex-shrink:0;order:2}
-.hero h1{font-size:clamp(30px,5vw,54px);line-height:1.2;margin:0 0 18px}
+.hero h1{font-size:clamp(30px,5vw,54px);line-height:1.2;margin:0 0 18px}.hero h1 .hero-kw{display:block;margin-top:10px;font-size:clamp(16px,1.9vw,21px);font-weight:700;line-height:1.6;color:#6F5642;-webkit-text-fill-color:#6F5642;background:none}
 .hero-accent{color:#8A5A2E;background:linear-gradient(100deg,#6E4524 0%,#B8864E 50%,#6E4524 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .hero .intro{font-size:clamp(15.5px,1.6vw,18px);color:#5A4535;max-width:660px;margin:0 auto 30px}
 .hero .cta{justify-content:center;margin:0}.hero .cta a{min-width:230px;padding:14px 26px;font-size:15px}
@@ -554,9 +555,9 @@ const feats = FEAT_FR.map(([d, h3, p]) => `<div class="fcard"><i><svg viewBox="0
 const show = latest6.map(it => { const c = String(it.category || '').trim(), src = imgUrl(it), t = frTitle(it, c);
   return `<a class="wk" href="/fr/${slugs[c]}"><img src="${esc(th(src))}" loading="lazy" decoding="async" width="600" height="450" alt="${esc((it.aiAltFr || t) + ' - Cesar Al Cham')}"><span><b>${esc(t)}</b>${t !== frOf(c) ? `<small>${esc(frOf(c))}</small>` : ''}</span></a>`; }).join('');
 const FLAG = '<svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><rect width="15" height="20" fill="#006233"/><rect x="15" width="15" height="20" fill="#fff"/><circle cx="15" cy="10" r="4.6" fill="#d21034"/><circle cx="16.6" cy="10" r="3.8" fill="#fff"/><path d="M17.2 7.2l.6 1.8h1.9l-1.5 1.1.6 1.8-1.6-1.1-1.5 1.1.6-1.8-1.6-1.1h1.9z" fill="#d21034"/></svg>';
-wr('fr/index.html', frLayout({motion: true, title: 'Cesar Al Cham | Marbre et pierre naturelle - Algérie', desc: 'Cesar Al Cham, Dely Ibrahim (Alger) : conception, sculpture et pose de marbre et pierre naturelle — cheminées, fontaines, vasques, façades, colonnes. Devis gratuit au 0541 73 78 88.', path: '/fr/', arPath: '/',
-  schema: [{'@context':'https://schema.org','@type':'HomeAndConstructionBusiness',name:'Cesar Al Cham — Marbre et Pierre',url:SITE + '/fr/',telephone:'+213541737888',image:SITE + '/img/site/og-card.jpg',address:{'@type':'PostalAddress',streetAddress:'36, Route Nationale',addressLocality:'Dely Ibrahim',addressRegion:'Alger',addressCountry:'DZ'},aggregateRating:{'@type':'AggregateRating',ratingValue:'5.0',reviewCount:'8'}},{'@context':'https://schema.org','@type':'FAQPage',mainEntity:FAQ_FR.map(([q,a]) => ({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}],
-  body: `<section class="hero" id="home"><div class="hero-inner"><div class="hero-badge">${FLAG}<span>Dely Ibrahim</span></div><h1><span class="hero-accent" id="heroTitleAccent">Marbre et pierre naturelle</span> d'exception</h1><p class="intro">Conception, sculpture et pose de marbre et de pierre naturelle avec savoir-faire — depuis Dely Ibrahim (Alger), partout en Algérie, pour des projets élégants et haut de gamme.</p>
+wr('fr/index.html', frLayout({motion: true, title: 'Cesar Al Cham | Marbre, pierre naturelle et façades à Alger', desc: 'Cesar Al Cham, Dely Ibrahim (Alger) : habillage de façades en pierre, cheminées, fontaines et vasques en marbre, sculpture CNC. Nous servons les 69 wilayas d’Algérie. Devis gratuit au 0541 73 78 88.', path: '/fr/', arPath: '/',
+  schema: [{'@context':'https://schema.org','@type':'HomeAndConstructionBusiness',name:'Cesar Al Cham — Marbre et Pierre',url:SITE + '/fr/',telephone:'+213541737888',image:SITE + '/img/site/og-card.jpg',address:{'@type':'PostalAddress',streetAddress:'36, Route Nationale',addressLocality:'Dely Ibrahim',addressRegion:'Alger',addressCountry:'DZ'},openingHoursSpecification:HOURS,areaServed:areaServed('fr'),aggregateRating:{'@type':'AggregateRating',ratingValue:'5.0',reviewCount:'8'}},{'@context':'https://schema.org','@type':'FAQPage',mainEntity:FAQ_FR.map(([q,a]) => ({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}],
+  body: `<section class="hero" id="home"><div class="hero-inner"><div class="hero-badge">${FLAG}<span>Dely Ibrahim</span></div><h1><span class="hero-accent" id="heroTitleAccent">Marbre et pierre naturelle</span> d'exception<span class="hero-kw">Marbre, pierre naturelle et habillage de façades à Alger</span></h1><p class="intro">Conception, sculpture et pose de marbre et de pierre naturelle avec savoir-faire — depuis Dely Ibrahim (Alger), partout en Algérie, pour des projets élégants et haut de gamme.</p>
   <div class="cta"><a class="btn-gold" href="${esc(waFr('Bonjour, je souhaite un devis de Cesar Al Cham.'))}" rel="nofollow">Contactez-nous et demandez un devis</a><a class="ph" href="#works">Découvrir nos réalisations</a></div></div></section>
   <section class="features" aria-label="Nos points forts">${feats}</section>
   ${baHtml('fr')}

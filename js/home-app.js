@@ -116,22 +116,14 @@ function renderSocialIcons(){
 }
 
 function renderBusinessSchema(){
+  // البيانات الكاملة (الولايات الـ69، أوقات العمل…) مكتوبة في index.html — هنا منحدّث روابط الحسابات بس
+  const el = document.getElementById('businessSchema');
+  if(!el) return;
+  let schema;
+  try { schema = JSON.parse(el.textContent); } catch(e){ return; }
   const sameAs = [settings.facebook, settings.instagram, settings.tiktok, settings.youtube].filter(Boolean);
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "HomeAndConstructionBusiness",
-    "name": "قيصر الشام للحجر والرخام",
-    "alternateName": "Cesar Al Cham Marbre et Pierre",
-    "description": "شركة جزائرية متخصصة في تصميم ونحت وتركيب الحجر والرخام - Entreprise algérienne spécialisée dans le marbre et la pierre naturelle.",
-    "telephone": "+213541737888",
-  "image": "https://cesar-alcham.com/img/site/og-card.jpg",
-    "address": { "@type": "PostalAddress", "streetAddress": "36 Route Nationale", "addressLocality": "دالي إبراهيم", "postalCode": "16320", "addressCountry": "DZ" },
-    "areaServed": "DZ",
-    "hasMap": "https://www.google.com/maps?cid=9304963512715322872",
-    "url": "https://cesar-alcham.com"
-  };
   if(sameAs.length) schema.sameAs = sameAs;
-  document.getElementById('businessSchema').textContent = JSON.stringify(schema);
+  el.textContent = JSON.stringify(schema);
 }
 
 let activeCategory = 'all';
