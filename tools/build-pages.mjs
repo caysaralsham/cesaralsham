@@ -3,6 +3,7 @@
 // النص هنا هو المصدر: أي تعديل على هذه الصفحات يكون هنا ثم نعيد التشغيل.
 import fs from 'node:fs';
 import path from 'node:path';
+import {REGIONS, areaServed, HOURS} from './wilayas.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SITE = 'https://cesar-alcham.com';
@@ -38,6 +39,9 @@ const PAGE_CSS = `<style>
 .doc .alist{list-style:none;padding:0;margin:0}.doc .alist li{border-bottom:1px solid var(--line);padding:14px 0}.doc .alist li:last-child{border-bottom:0}
 .doc .alist a{font-weight:800;font-size:18px;text-decoration:none}.doc .alist p{margin:4px 0 0;color:#5b4636;font-size:15px}
 .doc~.morelinks{max-width:780px;margin:0 auto 10px;padding:0 18px;font-size:14px;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px 18px}.doc~.morelinks a{color:var(--gold-deep);font-weight:700;padding:4px 0;font-size:14px}.doc~.morelinks a::after{display:none}
+.doc .wl details{padding:8px 16px}.doc .wl summary small{font-weight:600;color:#7a6452}
+.doc .wl ul{list-style:none;padding:0;margin:10px 0 4px;display:flex;flex-wrap:wrap;gap:8px}
+.doc .wl li{margin:0;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:#FBF6EE;font-size:14.5px;line-height:1.7;white-space:nowrap}
 .doc .cta bdi,.doc .cta span[dir]{white-space:nowrap}@media(max-width:520px){.doc .cta{flex-wrap:wrap;justify-content:center;text-align:center}}
 </style>`;
 
@@ -165,12 +169,16 @@ ${faqHtml(PRICE_QA_FR)}
 </article>`,
 };
 
+
+// قائمة الولايات الـ69 حسب المنطقة (ظاهرة، قابلة للطي)
+const wilayaList = lang => `<div class="wl">${REGIONS.map((r, i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(lang === 'fr' ? r.fr : r.ar)} <small>(${r.list.length})</small></summary><ul>${r.list.map(([ar, fr]) => `<li>${esc(lang === 'fr' ? fr : ar)}</li>`).join('')}</ul></details>`).join('')}</div>`;
+
 // ================= 2) مناطق عملنا =================
 const areasAr = {
   path: '/manatiq-amalina', fr: '/fr/zones-d-intervention',
   title: 'مناطق عملنا: الجزائر العاصمة وكل الولايات | قيصر الشام للحجر والرخام',
   desc: 'محلّنا في دالي إبراهيم بالجزائر العاصمة. ننفّذ الواجهات والديكورات بالحجر والرخام في العاصمة وضواحيها ونوصّل لكل ولايات الجزائر.',
-  schema: [{'@context': 'https://schema.org', ...BIZ_AR, areaServed: [{'@type': 'City', name: 'الجزائر العاصمة'}, {'@type': 'Country', name: 'الجزائر'}]}, {'@context': 'https://schema.org', ...crumbs([['الرئيسية', '/'], ['مناطق عملنا', '/manatiq-amalina']])}],
+  schema: [{'@context': 'https://schema.org', ...BIZ_AR, openingHoursSpecification: HOURS, areaServed: areaServed('ar')}, {'@context': 'https://schema.org', ...crumbs([['الرئيسية', '/'], ['مناطق عملنا', '/manatiq-amalina']])}],
   body: `<article class="doc">
 <h1>مناطق عملنا</h1>
 <p class="lead">محلّنا في دالي إبراهيم بالجزائر العاصمة، ومنه نخدم العاصمة وضواحيها، ونوصّل أعمالنا لكل ولايات الجزائر.</p>
@@ -178,6 +186,9 @@ const areasAr = {
 <p>في العاصمة والبلديات القريبة من دالي إبراهيم نأتي للمعاينة وأخذ القياسات، ونركّب الواجهات والديكورات في المكان.</p>
 <h2>باقي الولايات</h2>
 <p>لباقي الولايات نشتغل عن بعد: ترسل لنا الصور والقياسات على واتساب، نجهّز الرسم وعرض السعر، ثم نصنع القطع ونرسلها إليك. نتفق معك على التركيب وطريقة النقل حسب الولاية وحجم العمل.</p>
+<h2>الولايات التي نخدمها</h2>
+<p>نخدم ولايات الجزائر الـ69 كلها. اضغط على المنطقة لعرض ولاياتها.</p>
+${wilayaList('ar')}
 <h2>زيارة المحل</h2>
 <p>العنوان: 36 الطريق الوطني، دالي إبراهيم، الجزائر العاصمة. أوقات العمل من السبت إلى الخميس، من 9:00 إلى 17:00، والجمعة عطلة.</p>
 ${ctaAr('السلام عليكم، أنا من ولاية ... وأريد معاينة وسعراً لعمل رخام/حجر.', 'اكتب لنا ولايتك ونوع العمل، ونخبرك بالطريقة الأنسب لك.')}
@@ -187,7 +198,7 @@ const areasFr = {
   path: '/fr/zones-d-intervention', ar: '/manatiq-amalina',
   title: 'Zones d’intervention : Alger et toute l’Algérie | Cesar Al Cham',
   desc: 'Notre showroom est à Dely Ibrahim, Alger. Nous réalisons façades et décorations en pierre et marbre à Alger et environs, et livrons dans toutes les wilayas.',
-  schema: [{'@context': 'https://schema.org', ...BIZ_FR, areaServed: [{'@type': 'City', name: 'Alger'}, {'@type': 'Country', name: 'Algérie'}]}, {'@context': 'https://schema.org', ...crumbs([['Accueil', '/fr/'], ['Zones d’intervention', '/fr/zones-d-intervention']])}],
+  schema: [{'@context': 'https://schema.org', ...BIZ_FR, openingHoursSpecification: HOURS, areaServed: areaServed('fr')}, {'@context': 'https://schema.org', ...crumbs([['Accueil', '/fr/'], ['Zones d’intervention', '/fr/zones-d-intervention']])}],
   body: `<article class="doc">
 <h1>Zones d’intervention</h1>
 <p class="lead">Notre showroom est à Dely Ibrahim, Alger. De là, nous intervenons à Alger et dans ses environs, et nous livrons nos ouvrages dans toutes les wilayas.</p>
@@ -195,6 +206,9 @@ const areasFr = {
 <p>À Alger et dans les communes proches de Dely Ibrahim, nous venons prendre les mesures et nous posons les façades et décorations sur place.</p>
 <h2>Les autres wilayas</h2>
 <p>Pour les autres wilayas, nous travaillons à distance : vous nous envoyez photos et mesures sur WhatsApp, nous préparons le dessin et le devis, puis nous fabriquons et expédions les pièces. La pose et le transport sont convenus selon la wilaya et la taille du chantier.</p>
+<h2>Les wilayas que nous servons</h2>
+<p>Nous servons les 69 wilayas d’Algérie. Touchez une région pour voir ses wilayas.</p>
+${wilayaList('fr')}
 <h2>Nous rendre visite</h2>
 <p>Adresse : 36, Route Nationale, Dely Ibrahim, Alger. Ouvert du samedi au jeudi, de 9h00 à 17h00 ; fermé le vendredi.</p>
 ${ctaFr('Bonjour, je suis de la wilaya de ... et je souhaite un devis pour un ouvrage en marbre/pierre.', 'Indiquez-nous votre wilaya et votre projet : nous vous proposons la meilleure solution.')}
