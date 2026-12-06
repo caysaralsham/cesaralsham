@@ -59,14 +59,14 @@ img{display:block}
 .p-head.lt .p-fr{color:var(--bronze-lt)}
 
 /* ---------- about ---------- */
-.ab-grid{display:grid;grid-template-columns:1fr 70mm;gap:12mm;height:100%;align-items:center}
+.ab-grid{display:grid;grid-template-columns:1fr 80mm;gap:12mm;height:100%;align-items:center}
 .ab-text .p-fr{margin-bottom:2mm}
 .ab-text h2{margin-bottom:7mm}
 .ab-text p{font-size:10.5pt;line-height:1.95;color:#4a3322;margin-bottom:4mm}
 .ab-facts{list-style:none;margin-top:8mm;border-top:.3mm solid var(--line)}
 .ab-facts li{display:grid;grid-template-columns:22mm 1fr;padding:3mm 0;border-bottom:.3mm solid var(--line);font-size:9.5pt}
 .ab-facts b{color:var(--bronze);font-weight:700}
-.ab-img .arch.tall{width:70mm;height:200mm}
+.ab-img .arch.tall{width:80mm;height:182mm;box-shadow:0 2mm 6mm rgba(46,28,16,.18)}
 
 /* ---------- index ---------- */
 .toc{list-style:none;margin-top:4mm}

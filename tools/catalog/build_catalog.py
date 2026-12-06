@@ -307,14 +307,14 @@ def build_html(kind):
     toc_rows = ''.join(f'<li><span class="tn">{n:02d}</span><span class="ta">{e(a)}</span><span class="tf">{e(f)}</span><span class="tp">{p:02d}</span></li>' for n, a, f, p in toc)
     toc_rows += ''.join(f'<li class="x"><span class="tn"></span><span class="ta">{e(a)}</span><span class="tf">{e(f)}</span><span class="tp">{p:02d}</span></li>' for a, f, p in extra_toc)
     index = f'<section class="page plain index"><div class="p-head"><h2>المحتوى</h2><div class="p-fr">Sommaire</div></div><ol class="toc">{toc_rows}</ol>{folio(3, "المحتوى")}</section>'
-    about_img = one(D.get('about', {}).get('url', '/img/katalog/showroom.jpg'), 70 / 200)
+    about_img = one(D.get('about', {}).get('url', '/img/katalog/showroom.jpg'), 80 / 182, 0.3)
     about = f'''<section class="page plain about"><div class="ab-grid"><div class="ab-text"><div class="p-fr">À propos</div>
   <h2>حجر طبيعي يُنحت ويُركَّب بأيدينا</h2>
   <p>قيصر الشام للحجر والرخام شركة جزائرية متخصصة في أعمال الحجر والرخام الطبيعي: تغليف الواجهات، والشمينه، والنوافير والسبالات، والأعمدة والدرابزين، والتابلوهات الأرضية، والجدران واللوحات المنحوتة بالـ CNC.</p>
   <p>نصمّم كل قطعة على قياس مكانها، ونقصّها وننحتها في معملنا، ثم يركّبها فريقنا في الموقع. هذا الكتالوج مختارات من أعمالنا المنفّذة، وفي موقعنا صور أكثر لكل قسم.</p>
   <ul class="ab-facts"><li><b>العنوان</b><span>36 الطريق الوطني، دالي ابراهيم، الجزائر العاصمة</span></li><li><b>الأوقات</b><span>من السبت إلى الخميس، 9:00 – 17:00</span></li>
   <li><b>التصنيع</b><span>في معملنا، بآلات القص والنحت CNC</span></li><li><b>التركيب</b><span>في جميع ولايات الجزائر</span></li></ul></div>
-  <div class="ab-img"><div class="arch tall"><img src="{about_img}" alt="">{arch_mask(70, 200, '#FBF6EE')}</div></div></div>{folio(2, 'من نحن')}</section>'''
+  <div class="ab-img"><div class="arch tall"><img src="{about_img}" alt="">{arch_mask(80, 182, '#FBF6EE', '#B8864E')}</div></div></div>{folio(2, 'من نحن')}</section>'''
     cover_img = one(D.get('cover', {}).get('url', '/img/katalog/cover-arch.jpg'), 104 / 132, 0.18)
     year = D.get('year') or datetime.date.today().year
     cover = f'''<section class="page cover2"><svg class="marble" viewBox="0 0 210 297" preserveAspectRatio="none"><rect width="210" height="297" fill="#FBF6EE"/>{veins()}</svg>
