@@ -13,15 +13,16 @@ body{font-family:'Cairo',sans-serif;color:var(--ink);-webkit-print-color-adjust:
 img{display:block}
 .page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:var(--cream)}
 .ph{overflow:hidden;background:var(--sand)}
-.ph img{width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.ph img{width:100%;height:100%;display:block}
 
 /* inlaid double frame — echoes the bordered marble panels */
 .frame{position:absolute;inset:9mm;border:.35mm solid rgba(217,185,140,.55);pointer-events:none}
 .frame::after{content:"";position:absolute;inset:1.6mm;border:.2mm solid rgba(217,185,140,.3)}
 
 /* arch-topped photo: the catalogue's signature shape (facade arch, mihrab, sabil niche) */
-.arch{overflow:hidden;border-radius:999px 999px 0 0;background:var(--sand)}
-.arch img{width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.arch{position:relative}
+.arch img{width:100%;height:100%;display:block}
+.amask{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* folio */
 .folio{position:absolute;bottom:11mm;left:18mm;right:18mm;display:flex;align-items:center;gap:4mm;font-size:7.5pt;color:#8a6a4a}
@@ -154,9 +155,9 @@ img{display:block}
 .cover2 .rules.top{top:16mm}
 .cover2 .rules.bottom{bottom:16mm}
 .cv2{position:absolute;top:26mm;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center}
-.cv2-logo{width:46mm;height:46mm;object-fit:contain;mix-blend-mode:multiply}
-.cv2-arch{width:104mm;height:132mm;margin-top:7mm;border-radius:999px 999px 0 0;overflow:hidden;border:.6mm solid var(--bronze);outline:.3mm solid var(--bronze);outline-offset:1.6mm;box-shadow:0 2mm 6mm rgba(46,28,16,.18)}
-.cv2-arch img{width:100%;height:100%;object-fit:cover;object-position:center 18%}
+.cv2-logo{width:46mm;height:46mm;object-fit:contain}
+.cv2-arch{position:relative;width:104mm;height:132mm;margin-top:7mm}
+.cv2-arch img{width:100%;height:100%;display:block}
 .cv2-cat{font-size:28pt;font-weight:800;color:var(--stone);margin-top:9mm;line-height:1.2}
 .cv2-fr{font-size:10.5pt;font-weight:400;color:var(--bronze);letter-spacing:.8pt;margin-top:1mm}
 .cv2-list{font-size:10pt;color:#6a4e36;margin-top:4mm}

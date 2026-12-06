@@ -168,8 +168,26 @@ def justify(items, W, H, gap=3.0, tries=400):
         y += h + gap * sc
     return boxes, y - gap * sc
 
+def arch_mask(w, h, bg, stroke=None):
+    """زوايا القوس منرسمها فوق الصورة بلون الخلفية بدل ما نقصّ الصورة (القص بيكبّر ملف الـ PDF كتير)"""
+    r = min(w / 2, h)
+    d = f'M0 0H{w:.2f}V{r:.2f}A{r:.2f} {r:.2f} 0 0 0 0 {r:.2f}Z' if r == w / 2 else f'M0 0H{w:.2f}V0Z'
+    line = (f'<path d="M0 {h:.2f}V{r:.2f}A{r:.2f} {r:.2f} 0 0 1 {w:.2f} {r:.2f}V{h:.2f}" fill="none" stroke="{stroke}" stroke-width=".6"/>' if stroke else '')
+    return f'<svg class="amask" viewBox="0 0 {w:.2f} {h:.2f}" preserveAspectRatio="none"><path d="{d}" fill="{bg}"/>{line}</svg>'
+
 def box(src, x, y, w, h, cls='ph'):
-    return f'<div class="{cls} abs" style="right:{x:.2f}mm;top:{y:.2f}mm;width:{w:.2f}mm;height:{h:.2f}mm"><img src="{src}" alt=""></div>'
+    extra = arch_mask(w, h, '#2E1C10') if cls == 'arch' else ''
+    return f'<div class="{cls} abs" style="right:{x:.2f}mm;top:{y:.2f}mm;width:{w:.2f}mm;height:{h:.2f}mm"><img src="{src}" alt="">{extra}</div>'
+
+def fit_file(info, folder, ar, yfocus=0.4):
+    """نسخة من الصورة مقصوصة مسبقاً على نسبة الإطار (حتى ما يقصّها المتصفح)"""
+    p = os.path.join(folder, info['key'] + '.jpg'); q = os.path.join(folder, f"{info['key']}_{ar:.3f}.jpg")
+    if not os.path.exists(q):
+        im = Image.open(p); w, h = im.size
+        if w / h > ar: nw = int(h * ar); x0 = (w - nw) // 2; im = im.crop((x0, 0, x0 + nw, h))
+        else: nh = int(w / ar); y0 = int((h - nh) * yfocus); im = im.crop((0, y0, w, y0 + nh))
+        im.save(q, quality=88)
+    return 'file://' + q
 
 def opener_media(src, hero, a=None, b=None, W=170.0, H=163.0, gap=5.0):
     ar = hero['w'] / hero['h']
@@ -225,7 +243,7 @@ def veins():
 def build_html(kind):
     folder = PRINT_DIR if kind == 'print' else LIGHT_DIR
     src = lambda info: 'file://' + os.path.join(folder, info['key'] + '.jpg')
-    one = lambda url: (lambda i: src(i) if i else '')(IMG.get((url, False)))
+    one = lambda url, ar, yf=0.4: (lambda i: fit_file(i, folder, ar, yf) if i else '')(IMG.get((url, False)))
     pages_sec = []; toc = []; pno = 4
     for i, s in enumerate(SECTIONS, 1):
         ph = photos_of(s['photos'], s.get('enhance'))
@@ -276,7 +294,7 @@ def build_html(kind):
     qr_path = os.path.join(OUT, 'qr-links.svg')
     segno.make(SITE + '/links/', error='h').save(qr_path, scale=10, border=0, dark='#2E1C10', light=None)
     icons_row = ''.join(f'<a class="ci" href="{u}"><span class="cc">{icon(k)}</span><span class="cl">{e(n)}</span></a>' for k, n, u in CARD_ICONS)
-    logo = 'file://' + os.path.join(ROOT, 'img', 'katalog', 'logo.jpg')
+    logo = 'file://' + os.path.join(ROOT, 'img', 'katalog', 'logo-cream.jpg')
     back = f'''<section class="page back"><div class="frame"></div><div class="bk-top">
     <div class="logo-tile"><img src="{logo}" alt=""></div><h2>تواصل معنا</h2><div class="bk-fr">Contactez-nous</div>
     <a class="phone" href="tel:+213541737888"><bdi dir="ltr">0541 73 78 88</bdi></a>
@@ -289,19 +307,19 @@ def build_html(kind):
     toc_rows = ''.join(f'<li><span class="tn">{n:02d}</span><span class="ta">{e(a)}</span><span class="tf">{e(f)}</span><span class="tp">{p:02d}</span></li>' for n, a, f, p in toc)
     toc_rows += ''.join(f'<li class="x"><span class="tn"></span><span class="ta">{e(a)}</span><span class="tf">{e(f)}</span><span class="tp">{p:02d}</span></li>' for a, f, p in extra_toc)
     index = f'<section class="page plain index"><div class="p-head"><h2>المحتوى</h2><div class="p-fr">Sommaire</div></div><ol class="toc">{toc_rows}</ol>{folio(3, "المحتوى")}</section>'
-    about_img = one(D.get('about', {}).get('url', '/img/katalog/showroom.jpg'))
+    about_img = one(D.get('about', {}).get('url', '/img/katalog/showroom.jpg'), 70 / 200)
     about = f'''<section class="page plain about"><div class="ab-grid"><div class="ab-text"><div class="p-fr">À propos</div>
   <h2>حجر طبيعي يُنحت ويُركَّب بأيدينا</h2>
   <p>قيصر الشام للحجر والرخام شركة جزائرية متخصصة في أعمال الحجر والرخام الطبيعي: تغليف الواجهات، والشمينه، والنوافير والسبالات، والأعمدة والدرابزين، والتابلوهات الأرضية، والجدران واللوحات المنحوتة بالـ CNC.</p>
   <p>نصمّم كل قطعة على قياس مكانها، ونقصّها وننحتها في معملنا، ثم يركّبها فريقنا في الموقع. هذا الكتالوج مختارات من أعمالنا المنفّذة، وفي موقعنا صور أكثر لكل قسم.</p>
   <ul class="ab-facts"><li><b>العنوان</b><span>36 الطريق الوطني، دالي ابراهيم، الجزائر العاصمة</span></li><li><b>الأوقات</b><span>من السبت إلى الخميس، 9:00 – 17:00</span></li>
   <li><b>التصنيع</b><span>في معملنا، بآلات القص والنحت CNC</span></li><li><b>التركيب</b><span>في جميع ولايات الجزائر</span></li></ul></div>
-  <div class="ab-img"><div class="arch tall"><img src="{about_img}" alt=""></div></div></div>{folio(2, 'من نحن')}</section>'''
-    cover_img = one(D.get('cover', {}).get('url', '/img/katalog/cover-arch.jpg'))
+  <div class="ab-img"><div class="arch tall"><img src="{about_img}" alt="">{arch_mask(70, 200, '#FBF6EE')}</div></div></div>{folio(2, 'من نحن')}</section>'''
+    cover_img = one(D.get('cover', {}).get('url', '/img/katalog/cover-arch.jpg'), 104 / 132, 0.18)
     year = D.get('year') or datetime.date.today().year
     cover = f'''<section class="page cover2"><svg class="marble" viewBox="0 0 210 297" preserveAspectRatio="none"><rect width="210" height="297" fill="#FBF6EE"/>{veins()}</svg>
   <div class="rules top"></div><div class="rules bottom"></div><div class="cv2"><img class="cv2-logo" src="{logo}" alt="">
-  <div class="cv2-arch"><img src="{cover_img}" alt=""></div><div class="cv2-cat">{e(D.get('title') or 'كتالوج الأعمال')}</div>
+  <div class="cv2-arch"><img src="{cover_img}" alt="">{arch_mask(104, 132, '#FBF6EE', '#B8864E')}</div><div class="cv2-cat">{e(D.get('title') or 'كتالوج الأعمال')}</div>
   <div class="cv2-fr">Catalogue des réalisations {year}</div><div class="cv2-list">واجهات، شمينه، نوافير وسبالات، أعمدة ودرابزين، نحت CNC</div></div>
   <div class="cv2-foot"><bdi dir="ltr">0541 73 78 88</bdi><span class="sep"></span><bdi dir="ltr">cesar-alcham.com</bdi><span class="sep"></span><span>دالي ابراهيم، الجزائر</span></div></section>'''
     css = open(os.path.join(HERE, 'style.css'), encoding='utf-8').read().replace('FONTDIR', 'file://' + os.path.join(ROOT, 'fonts'))
