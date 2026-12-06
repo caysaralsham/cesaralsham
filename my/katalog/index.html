@@ -1,0 +1,314 @@
+<!doctype html><html dir="rtl" lang="ar"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>الكتالوج — قيصر الشام</title><meta name="theme-color" content="#3B2414">
+<link rel="icon" href="/my/icon-192.png"><link rel="apple-touch-icon" href="/my/icon-180.png">
+<link rel="stylesheet" href="/fonts/cairo.css">
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<style>
+:root{--ink:#3B2414;--stone:#2E1C10;--br:#9A6A3A;--bronze:#B8864E;--deep:#6E4524;--bg:#F5ECDD;--card:#FBF6EE;--line:#E6D6BC;--ok:#2F7D4A;--bad:#A6453D}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{background:var(--ink);color:#F5ECDD;padding:10px 16px;position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .t{flex:1;min-width:180px}header b{font-size:19px;color:#D9B98C}header small{display:block;font-size:12px;opacity:.85}
+main{max-width:1100px;margin:0 auto;padding:12px 14px 110px}
+.btn{font:inherit;font-weight:800;padding:8px 14px;border:0;border-radius:11px;background:var(--br);color:#fff;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.l{background:#fff;color:var(--deep);border:1.5px solid var(--line)}.btn.ok{background:var(--ok)}.btn.s{padding:5px 10px;font-size:13px}.btn.bad{background:#fff;color:var(--bad);border:1.5px solid #e7c8c4}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=email],input[type=password],textarea,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:62px;resize:vertical;line-height:1.7}
+.status{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.status .st{flex:1;min-width:220px;font-weight:700;font-size:14px;line-height:1.7}
+.status .st em{font-style:normal;color:var(--deep);font-weight:500;display:block;font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-left:6px}
+.dot.busy{background:#D9A400;animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.3}}
+.sec{background:#fff;border:1.5px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.sec.off{opacity:.6}
+.sh{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;background:var(--card)}
+.sh .n{font-weight:800;color:var(--bronze);min-width:26px}
+.sh .nm{flex:1;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh .cnt{font-size:12px;color:var(--deep);white-space:nowrap}
+.sh .tw{width:22px;text-align:center;transition:transform .2s}.sec.open .sh .tw{transform:rotate(180deg)}
+.sb{display:none;padding:12px;border-top:1.5px solid var(--line)}.sec.open .sb{display:block}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.fields .full{grid-column:1/-1}
+.fields label{font-size:12px;font-weight:800;color:var(--deep);display:block;margin-bottom:2px}
+@media(max-width:620px){.fields{grid-template-columns:1fr}}
+.opts{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-bottom:10px}
+.opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.ph{position:relative;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;overflow:hidden;cursor:grab}
+.ph.drag{opacity:.4}.ph.over{outline:3px solid var(--bronze)}
+.ph img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:#efe6d6}
+.ph .hero{position:absolute;top:5px;right:5px;background:var(--bronze);color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
+.ph .pn{position:absolute;top:5px;left:5px;background:rgba(46,28,16,.7);color:#fff;font-size:11px;font-weight:700;padding:0 6px;border-radius:999px}
+.ph .act{display:flex;justify-content:space-between;padding:3px}
+.ph .act button{font:inherit;border:0;background:none;cursor:pointer;font-size:15px;padding:2px 5px;border-radius:7px;color:var(--deep)}
+.ph .act button:hover{background:var(--bg)}
+.ph.up{display:flex;align-items:center;justify-content:center;aspect-ratio:1;font-size:12px;font-weight:700;color:var(--deep);cursor:default}
+.hint{font-size:12px;color:var(--deep);margin:6px 0 0}
+.single{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.single img{width:120px;height:120px;object-fit:contain;background:#efe6d6;border-radius:10px;border:1.5px solid var(--line)}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:rgba(251,246,238,.97);border-top:1.5px solid var(--line);padding:10px 14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:25}
+.bottom .dirty{align-self:center;font-weight:800;font-size:13px;color:var(--bad);display:none}.bottom.d .dirty{display:block}
+#login{max-width:360px;margin:40px auto;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;display:none}
+#login label{display:block;font-weight:800;font-size:13px;margin:10px 0 4px}
+#err{color:var(--bad);font-weight:800;font-size:13px;margin-top:8px}
+#app{display:none}
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-weight:700;display:none;z-index:60;max-width:90vw;text-align:center}
+/* نافذة صور الموقع */
+#pick{position:fixed;inset:0;background:rgba(46,28,16,.55);z-index:50;display:none;align-items:center;justify-content:center;padding:12px}
+#pick .box{background:var(--card);border-radius:16px;width:min(1000px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+#pick .ph-top{padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1.5px solid var(--line)}
+#pick .ph-top b{flex:1;min-width:160px}
+#pick .ph-top select,#pick .ph-top input{width:auto;flex:1;min-width:140px}
+#pick .list{padding:10px 12px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+#pick .it{position:relative;border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:#efe6d6}
+#pick .it img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+#pick .it.sel{border-color:var(--ok)}#pick .it.sel::after{content:"✓";position:absolute;top:4px;right:6px;background:var(--ok);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800}
+#pick .it.in{opacity:.45}
+#pick .ph-bot{padding:10px 12px;border-top:1.5px solid var(--line);display:flex;gap:8px;justify-content:flex-end;align-items:center}
+#pick .ph-bot span{flex:1;font-weight:700;font-size:13px}
+</style>
+<style id="sb-right">/* شريط التمرير على اليمين (كمبيوتر بس) */@media (min-width:900px) and (hover:hover){html{direction:ltr}body{direction:rtl}}</style>
+</head><body>
+<header><div class="t"><b>📘 الكتالوج</b><small>صور ونصوص كتالوج الأعمال — بعد «نشر» بيتحدّث عند كل الزباين</small></div><a class="btn l s" href="/my/">أدواتي</a></header>
+
+<form id="login"><b style="font-size:17px">تسجيل الدخول</b><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required><label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password" required><button class="btn" style="margin-top:12px;width:100%;justify-content:center">دخول</button><div id="err"></div></form>
+
+<div id="app"><main>
+  <div class="status">
+    <div class="st" id="st"><span class="dot"></span>جاري التحميل…</div>
+    <a class="btn l s" href="/catalogue.pdf" target="_blank" rel="noopener">فتح الكتالوج الحالي</a>
+    <a class="btn l s" href="https://github.com/caysaralsham/cesaralsham/releases/download/catalogue/catalogue-print.pdf">تنزيل نسخة الطباعة</a>
+    <a class="btn l s" href="/katalog/" target="_blank" rel="noopener">صفحة الكتالوج بالموقع</a>
+  </div>
+
+  <div class="sec open" id="general"><div class="sh"><span class="n">★</span><span class="nm">الغلاف والصفحة الأولى</span><span class="tw">▾</span></div>
+    <div class="sb">
+      <div class="fields"><div><label>عنوان الكتالوج</label><input type="text" id="g-title"></div><div><label>السنة</label><input type="text" id="g-year" inputmode="numeric"></div></div>
+      <div class="single" style="margin-bottom:10px"><img id="g-cover" alt=""><div><b>صورة الغلاف</b><div class="tools" style="margin-top:6px"><button class="btn s" data-single="cover" data-src="up">من الاستوديو</button><button class="btn l s" data-single="cover" data-src="site">من صور الموقع</button></div></div></div>
+      <div class="single"><img id="g-about" alt=""><div><b>صورة صفحة «من نحن»</b><div class="tools" style="margin-top:6px"><button class="btn s" data-single="about" data-src="up">من الاستوديو</button><button class="btn l s" data-single="about" data-src="site">من صور الموقع</button></div></div></div>
+      <div class="opts" style="margin-top:12px"><label><input type="checkbox" id="g-colors"> إظهار صفحة «ألوان الحجر والرخام»</label></div>
+    </div>
+  </div>
+
+  <div id="secs"></div>
+  <button class="btn l" id="addSec">＋ إضافة قسم جديد</button>
+  <p class="hint">الصورة الأولى بكل قسم هي «الصورة الرئيسية» الكبيرة بصفحة القسم. اسحب الصور لتغيّر ترتيبها، أو استعمل الأسهم من الموبايل. صور الموقع بتنحط بدقتها الكاملة.</p>
+</main>
+<div class="bottom" id="bottom"><span class="dirty">في تعديلات ما انحفظت</span><button class="btn l" id="save">💾 حفظ</button><button class="btn ok" id="publish">🚀 حفظ ونشر الكتالوج</button></div>
+</div>
+
+<div id="pick"><div class="box">
+  <div class="ph-top"><b id="pkT">اختر من صور الموقع</b><select id="pkCat"><option value="">كل الأقسام</option></select><input type="text" id="pkQ" placeholder="بحث بالاسم"></div>
+  <div class="list" id="pkList"></div>
+  <div class="ph-bot"><span id="pkN">ما اخترت شي</span><button class="btn l" id="pkX">إلغاء</button><button class="btn ok" id="pkOk">إضافة</button></div>
+</div></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const COL='cesar_website', DOC='site_catalog';
+let A,db,st,data=null,dirty=false,siteItems=null,metaAt=null,polling=null;
+const toast=(t,ms=2600)=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',ms)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtN=n=>String(n).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function setDirty(v=true){dirty=v;$('#bottom').classList.toggle('d',v)}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+// مصغّرة صورة من الموقع: نفس اسم ملفات img/w اللي بيعملها بناء الموقع (sha1 للرابط بدون ?)
+const thumbCache=new Map();
+async function thumbOf(url){
+  if(!/^https:\/\/firebasestorage\.googleapis\.com\//.test(url))return url;
+  if(thumbCache.has(url))return thumbCache.get(url);
+  const b=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(url.split('?')[0]));
+  const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
+  const t='/img/w/'+h+'.webp';thumbCache.set(url,t);return t;
+}
+function imgTag(p){const src=p.thumb||p.url;return `<img src="${esc(src)}" loading="lazy" alt="" onerror="if(this.src!=='${esc(p.url)}'&&!this.dataset.f){this.dataset.f=1;this.src='${esc(p.url)}'}">`}
+
+// ---------- عرض ----------
+function render(){
+  $('#g-title').value=data.title||'كتالوج الأعمال';$('#g-year').value=data.year||new Date().getFullYear();
+  $('#g-colors').checked=data.showColors!==false;
+  $('#g-cover').src=(data.cover&&data.cover.url)||'/img/katalog/cover-arch.jpg';
+  $('#g-about').src=(data.about&&data.about.url)||'/img/katalog/showroom.jpg';
+  const wrap=$('#secs');const open=new Set($$('.sec.open[data-i]').map(e=>e.dataset.key));wrap.innerHTML='';
+  const lists=[...data.sections.map((s,i)=>({s,i,kind:'sec'})),...(data.colors||[]).map((s,i)=>({s,i,kind:'col'}))];
+  lists.forEach(({s,i,kind},k)=>{
+    const key=kind+i, el=document.createElement('div');
+    el.className='sec'+(open.has(key)?' open':'')+(s.hidden?' off':'');el.dataset.i=i;el.dataset.kind=kind;el.dataset.key=key;
+    const n=kind==='sec'?fmtN(String(i+1).padStart(2,'0')):'🎨';
+    const title=kind==='sec'?(s.ar||'قسم بدون اسم'):('لون: '+(s.ar||''));
+    el.innerHTML=`<div class="sh"><span class="n">${n}</span><span class="nm">${esc(title)}</span><span class="cnt">${s.photos.length} صورة${s.hidden?' · مخفي':''}</span><span class="tw">▾</span></div>
+    <div class="sb">
+      <div class="fields">
+        <div><label>${kind==='sec'?'اسم القسم':'اسم اللون'}</label><input type="text" data-f="ar" value="${esc(s.ar)}"></div>
+        <div><label>بالفرنسي</label><input type="text" data-f="fr" value="${esc(s.fr)}" dir="ltr"></div>
+        <div class="full"><label>${kind==='sec'?'الوصف (سطرين)':'وصف اللون'}</label><textarea data-f="${kind==='sec'?'intro':'text'}">${esc(kind==='sec'?s.intro:s.text)}</textarea></div>
+        ${kind==='sec'?`<div class="full"><label>رابط «المزيد من الصور» بالموقع (اختياري)</label><input type="text" data-f="link" dir="ltr" value="${esc(s.link)}" placeholder="/a3mal-..."></div>`:''}
+      </div>
+      ${kind==='sec'?`<div class="opts"><label><input type="checkbox" data-o="hidden" ${s.hidden?'checked':''}> إخفاء القسم من الكتالوج</label><label><input type="checkbox" data-o="enhance" ${s.enhance?'checked':''}> تحسين ألوان الصور تلقائياً</label></div>`:''}
+      <div class="tools">
+        <button class="btn s" data-add="up">📷 إضافة من الاستوديو</button>
+        <button class="btn l s" data-add="site">🖼️ إضافة من صور الموقع</button>
+        ${kind==='sec'?`<span style="flex:1"></span><button class="btn l s" data-mv="-1" title="نقل القسم لفوق">⬆ القسم</button><button class="btn l s" data-mv="1" title="نقل القسم لتحت">⬇ القسم</button><button class="btn bad s" data-del>حذف القسم</button>`:''}
+      </div>
+      <div class="ph-grid">${s.photos.map((p,j)=>`<div class="ph" draggable="true" data-j="${j}">${imgTag(p)}${j===0&&kind==='sec'?'<span class="hero">الرئيسية</span>':''}<span class="pn">${j+1}</span>
+        <div class="act"><button data-pa="first" title="اجعلها الرئيسية">★</button><button data-pa="prev" title="قبل">→</button><button data-pa="next" title="بعد">←</button><button data-pa="del" title="حذف">🗑</button></div></div>`).join('')}</div>
+    </div>`;
+    wrap.appendChild(el);
+  });
+}
+const listOf=el=>el.dataset.kind==='sec'?data.sections[+el.dataset.i]:data.colors[+el.dataset.i];
+
+// ---------- أحداث ----------
+$('#secs').addEventListener('click',e=>{
+  const sec=e.target.closest('.sec');if(!sec)return;const s=listOf(sec);
+  if(e.target.closest('.sh')){sec.classList.toggle('open');return}
+  const pa=e.target.closest('[data-pa]');
+  if(pa){const j=+pa.closest('.ph').dataset.j,a=pa.dataset.pa,ph=s.photos;
+    if(a==='del'){if(!confirm('حذف الصورة من الكتالوج؟ (الصورة نفسها بتضل بالموقع)'))return;ph.splice(j,1)}
+    if(a==='first'&&j>0)ph.unshift(ph.splice(j,1)[0]);
+    if(a==='prev'&&j>0)[ph[j-1],ph[j]]=[ph[j],ph[j-1]];
+    if(a==='next'&&j<ph.length-1)[ph[j+1],ph[j]]=[ph[j],ph[j+1]];
+    setDirty();render();return}
+  const add=e.target.closest('[data-add]');
+  if(add){target={list:s.photos};if(add.dataset.add==='up')$('#file').click();else openPick();return}
+  const mv=e.target.closest('[data-mv]');
+  if(mv){const i=+sec.dataset.i,k=i+(+mv.dataset.mv);if(k<0||k>=data.sections.length)return;[data.sections[i],data.sections[k]]=[data.sections[k],data.sections[i]];setDirty();render();
+    const n=$(`.sec[data-key="sec${k}"]`);if(n){n.classList.add('open');n.scrollIntoView({block:'center'})}return}
+  if(e.target.closest('[data-del]')){if(!confirm(`حذف قسم «${s.ar}» من الكتالوج؟`))return;data.sections.splice(+sec.dataset.i,1);setDirty();render();return}
+});
+$('#secs').addEventListener('input',e=>{
+  const sec=e.target.closest('.sec');if(!sec)return;const s=listOf(sec);
+  if(e.target.dataset.f){s[e.target.dataset.f]=e.target.value;if(e.target.dataset.f==='ar')sec.querySelector('.nm').textContent=sec.dataset.kind==='sec'?(e.target.value||'قسم بدون اسم'):'لون: '+e.target.value;setDirty()}
+  if(e.target.dataset.o){s[e.target.dataset.o]=e.target.checked;setDirty();if(e.target.dataset.o==='hidden')render()}
+});
+// سحب وإفلات لترتيب الصور (كمبيوتر)
+let dragFrom=null;
+$('#secs').addEventListener('dragstart',e=>{const p=e.target.closest('.ph');if(!p)return;dragFrom={sec:p.closest('.sec'),j:+p.dataset.j};p.classList.add('drag');e.dataTransfer.effectAllowed='move'});
+$('#secs').addEventListener('dragend',e=>{$$('.ph').forEach(x=>x.classList.remove('drag','over'))});
+$('#secs').addEventListener('dragover',e=>{const p=e.target.closest('.ph');if(!p||!dragFrom||p.closest('.sec')!==dragFrom.sec)return;e.preventDefault();$$('.ph.over').forEach(x=>x.classList.remove('over'));p.classList.add('over')});
+$('#secs').addEventListener('drop',e=>{const p=e.target.closest('.ph');if(!p||!dragFrom||p.closest('.sec')!==dragFrom.sec)return;e.preventDefault();
+  const ph=listOf(dragFrom.sec).photos,to=+p.dataset.j;ph.splice(to,0,ph.splice(dragFrom.j,1)[0]);dragFrom=null;setDirty();render()});
+
+['g-title','g-year'].forEach(id=>$('#'+id).addEventListener('input',()=>{data.title=$('#g-title').value;data.year=+fmtN($('#g-year').value)||new Date().getFullYear();setDirty()}));
+$('#g-colors').addEventListener('change',()=>{data.showColors=$('#g-colors').checked;setDirty()});
+$('#addSec').addEventListener('click',()=>{const n=prompt('اسم القسم الجديد (مثلاً: أدراج رخام)');if(!n)return;
+  data.sections.push({id:'sec-'+Date.now(),ar:n.trim(),fr:'',intro:'',link:'',hidden:false,enhance:false,photos:[]});setDirty();render();
+  const el=$(`.sec[data-key="sec${data.sections.length-1}"]`);el.classList.add('open');el.scrollIntoView({block:'center'})});
+
+// ---------- رفع من الاستوديو ----------
+let target=null;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-single]');if(!b)return;
+  target={single:b.dataset.single};if(b.dataset.src==='up')$('#file').click();else openPick(true)});
+function resize(file,max=2800){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('صورة')),'image/jpeg',.9)};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('ما انفتحت الصورة'))};img.src=u})}
+$('#file').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length||!target)return;
+  const t=target;let done=0,fail=0;
+  for(const f of files){
+    toast(`جاري رفع الصور… ${done+1} من ${files.length}`,60000);
+    try{const blob=await resize(f);
+      const ref=st.ref(`site/catalog/${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`);
+      await ref.put(blob,{contentType:'image/jpeg',cacheControl:'public,max-age=31536000'});
+      const url=await ref.getDownloadURL();
+      if(t.single){data[t.single]={url}}else t.list.push({url});done++;
+    }catch(x){console.error(x);fail++}
+  }
+  setDirty();render();toast(fail?`انرفعت ${done} صورة، و${fail} ما انرفعت`:`✓ انضافت ${done} صورة`);
+});
+
+// ---------- صور الموقع ----------
+let pickSel=new Set(),pickSingle=false;
+async function loadSite(){
+  if(siteItems)return siteItems;
+  const snap=await db.collection(COL).get();let items=[],hidden=new Set();
+  snap.forEach(d=>{const x=d.data();if(d.id.startsWith('items_'))items=items.concat(x.items||[]);if(d.id==='site_hidden')(x.items||[]).forEach(i=>i&&hidden.add(i.id))});
+  const seen=new Set();items=items.filter(it=>it&&it.id&&/^https?:\/\//.test(it.img||'')&&it.type!=='video'&&!hidden.has(it.id)&&!seen.has(it.id)&&seen.add(it.id));
+  items.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  for(const it of items)it._t=await thumbOf(it.img);
+  siteItems=items;
+  const cats=[...new Set(items.map(i=>String(i.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+  $('#pkCat').innerHTML='<option value="">كل الأقسام</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  return items;
+}
+async function openPick(single=false){
+  pickSingle=single;pickSel=new Set();$('#pick').style.display='flex';$('#pkList').innerHTML='<div style="padding:20px">جاري تحميل صور الموقع…</div>';
+  $('#pkT').textContent=single?'اختر صورة وحدة':'اختر صور (فيك تختار كذا صورة)';
+  try{await loadSite()}catch(e){$('#pkList').innerHTML='<div style="padding:20px">تعذّر تحميل صور الموقع</div>';return}
+  drawPick();
+}
+function drawPick(){
+  const c=$('#pkCat').value,q=$('#pkQ').value.trim();
+  const inList=new Set(target&&target.list?target.list.map(p=>p.url.split('?')[0]):[]);
+  const list=siteItems.filter(it=>(!c||String(it.category||'').trim()===c)&&(!q||String(it.title||'').includes(q)||String(it.category||'').includes(q))).slice(0,400);
+  $('#pkList').innerHTML=list.map(it=>`<div class="it${pickSel.has(it.id)?' sel':''}${inList.has(it.img.split('?')[0])?' in':''}" data-id="${esc(it.id)}" title="${esc(it.title||it.category||'')}"><img src="${esc(it._t)}" loading="lazy" alt="" onerror="this.src='${esc(it.img)}'"></div>`).join('')||'<div style="padding:20px">ما في صور</div>';
+  $('#pkN').textContent=pickSel.size?`اخترت ${pickSel.size}`:'ما اخترت شي';
+}
+$('#pkCat').addEventListener('change',drawPick);$('#pkQ').addEventListener('input',drawPick);
+$('#pkList').addEventListener('click',e=>{const it=e.target.closest('.it');if(!it)return;const id=it.dataset.id;
+  if(pickSingle)pickSel=new Set([id]);else pickSel.has(id)?pickSel.delete(id):pickSel.add(id);drawPick()});
+$('#pkX').addEventListener('click',()=>$('#pick').style.display='none');
+$('#pkOk').addEventListener('click',()=>{
+  const chosen=siteItems.filter(it=>pickSel.has(it.id));if(!chosen.length)return;
+  if(target.single)data[target.single]={url:chosen[0].img,thumb:chosen[0]._t};
+  else chosen.forEach(it=>target.list.push({url:it.img,thumb:it._t}));
+  $('#pick').style.display='none';setDirty();render();toast(`✓ انضافت ${chosen.length} صورة`)});
+
+// ---------- حفظ ونشر ----------
+async function save(){
+  $('#save').disabled=$('#publish').disabled=true;
+  try{await db.collection(COL).doc(DOC).set({json:JSON.stringify(data),updatedAt:Date.now()});setDirty(false);toast('✓ انحفظ');return true}
+  catch(e){console.error(e);alert('ما انحفظ: '+(e.message||e));return false}
+  finally{$('#save').disabled=$('#publish').disabled=false}
+}
+$('#save').addEventListener('click',save);
+$('#publish').addEventListener('click',async()=>{
+  const empty=data.sections.filter(s=>!s.hidden&&!s.photos.length).map(s=>s.ar);
+  if(empty.length&&!confirm('هالأقسام ما فيها صور وما رح تطلع بالكتالوج: '+empty.join('، ')+'\nنكمل؟'))return;
+  if(!(await save()))return;
+  try{const tok=await A.currentUser.getIdToken();
+    const r=await fetch('/api/catalog-publish',{method:'POST',headers:{authorization:'Bearer '+tok}});const j=await r.json().catch(()=>({}));
+    if(!j.ok)throw new Error(j.code==='no_token'?'مفتاح GitHub مش مضبوط بـ Cloudflare':(j.code||r.status));
+    toast('🚀 بلّش بناء الكتالوج — بياخد 3 إلى 5 دقايق',5000);startPoll();
+  }catch(e){alert('انحفظ، بس النشر ما بلّش: '+(e.message||e))}
+});
+async function readMeta(){try{const r=await fetch('/data/catalog-meta.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
+function showMeta(m,busy){
+  const mb=x=>x?(x/1048576).toFixed(1)+' ميغا':'—';
+  if(!m||!m.publishedAt){$('#st').innerHTML=`<span class="dot${busy?' busy':''}"></span>${busy?'جاري بناء الكتالوج…':'الكتالوج لسا ما انتشر من الأداة'}<em>بعد «حفظ ونشر» بيتحدّث الملف عند الكل خلال دقايق</em>`;return}
+  const d=new Date(m.publishedAt);const ds=d.toLocaleString('ar-DZ-u-nu-latn',{dateStyle:'medium',timeStyle:'short'});
+  $('#st').innerHTML=`<span class="dot${busy?' busy':''}"></span>${busy?'جاري بناء النسخة الجديدة… (3–5 دقايق)':'الكتالوج منشور'}<em>آخر نشر: ${ds} · ${m.pages} صفحة · ${m.photos} صورة · للتحميل ${mb(m.sizeLight)} · للطباعة ${mb(m.sizePrint)}${m.failed&&m.failed.length?` · ⚠️ ${m.failed.length} صورة ما انقرت`:''}</em>`;
+}
+function startPoll(){clearInterval(polling);const t0=Date.now();showMeta(lastMeta,true);
+  polling=setInterval(async()=>{const m=await readMeta();if(m&&m.publishedAt!==metaAt){metaAt=m.publishedAt;lastMeta=m;showMeta(m,false);clearInterval(polling);toast('✓ الكتالوج الجديد صار عند الكل',5000)}
+    else if(Date.now()-t0>15*60e3){clearInterval(polling);showMeta(lastMeta,false);toast('النشر طوّل — جرّب تفتح الكتالوج بعد شوي')}},20000)}
+let lastMeta=null;
+
+async function load(){
+  let doc=null;try{doc=await db.collection(COL).doc(DOC).get()}catch(e){console.error(e)}
+  if(doc&&doc.exists&&doc.data().json){data=JSON.parse(doc.data().json)}
+  else{data=await (await fetch('/data/catalog-seed.json?t='+Date.now())).json()}
+  data.sections=data.sections||[];data.colors=data.colors||[];
+  for(const s of [...data.sections,...data.colors])for(const p of s.photos)if(!p.thumb)p.thumb=await thumbOf(p.url);
+  render();lastMeta=await readMeta();metaAt=lastMeta&&lastMeta.publishedAt;showMeta(lastMeta,false);
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  firebase.initializeApp({apiKey:"AIzaSyDi1Pn7guMnyc0CetV8Z9IUC-k0gtav2_8",authDomain:"basel-7b29b.firebaseapp.com",projectId:"basel-7b29b",storageBucket:"basel-7b29b.firebasestorage.app",messagingSenderId:"1025769465563",appId:"1:1025769465563:web:53b5c9949dbb26364d8efe"});
+  A=firebase.auth();db=firebase.firestore();st=firebase.storage();
+  A.onAuthStateChanged(async u=>{$('#login').style.display=u?'none':'block';$('#app').style.display=u?'block':'none';if(u&&!data){try{await load()}catch(e){console.error(e);$('#st').textContent='تعذّر تحميل الكتالوج'}}});
+  $('#login').addEventListener('submit',async e=>{e.preventDefault();$('#err').textContent='';try{await A.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value)}catch(x){$('#err').textContent='البريد الإلكتروني أو كلمة السر غير صحيحة'}});
+});
+</script>
+<script src="/js/my-back.js" defer></script>
+</body></html>
