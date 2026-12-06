@@ -103,7 +103,7 @@ def prep(job):
             im = remove_qr(im)
             if enh: im = enhance(im)
             im.thumbnail((2400, 2400), Image.LANCZOS); im.save(pp, quality=90)
-            l = im.copy(); l.thumbnail((1150, 1150), Image.LANCZOS); l.save(lp, quality=76)
+            l = im.copy(); l.thumbnail((950, 950), Image.LANCZOS); l.save(lp, quality=70, optimize=True, progressive=True)
             w_ = im.copy(); w_.thumbnail((900, 900), Image.LANCZOS); w_.save(wp, quality=74)
         w, h = Image.open(pp).size
         return url, {'key': k, 'w': w, 'h': h}
