@@ -1,0 +1,46 @@
+name: بناء كتالوج الأعمال (PDF)
+
+# بيشتغل لما تكبس «نشر الكتالوج» بأداة الكتالوج بأدواتي (عن طريق /api/catalog-publish)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/catalog/**'
+      - 'data/catalog-seed.json'
+      - '.github/workflows/catalog-build.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: تثبيت الأدوات
+        run: |
+          pip install --quiet pillow numpy opencv-python-headless segno playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: بناء الكتالوج
+        run: python tools/catalog/build_catalog.py --out /tmp/catalog-out
+      - name: رفع ملفات PDF (إصدار «catalogue» على GitHub)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view catalogue >/dev/null 2>&1 || gh release create catalogue --title "كتالوج الأعمال" --notes "يتحدّث تلقائياً من أداة الكتالوج بأدواتي" --latest=false
+          gh release upload catalogue /tmp/catalog-out/catalogue.pdf /tmp/catalog-out/catalogue-print.pdf --clobber
+      - name: حفظ صفحة الكتالوج على الموقع
+        run: |
+          git config user.name "catalog-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A katalog data/catalog-meta.json
+          if git diff --cached --quiet; then echo "ما في تغيير"; else git commit -m "تحديث كتالوج الأعمال" && git push; fi
