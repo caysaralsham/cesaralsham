@@ -226,10 +226,12 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
       <div id="cust"></div>
       <div id="pinBox" hidden><label class="l" for="board">لوحة Pinterest</label><select id="board"><option value="">— جارٍ التحميل —</option></select></div>
       <div id="siteBox">
-        <label class="l" for="cat">قسم الموقع الرسمي</label>
+        <label class="l" for="cat" id="catLbl">قسم الموقع الرسمي</label>
         <select id="cat"><option value="">— اختر القسم —</option></select>
         <input type="text" id="catNew" placeholder="اسم القسم الجديد (عربي | Français)" hidden style="margin-top:8px">
-        <label class="l" for="siteTitle">العنوان على الموقع (اختياري)</label><input type="text" id="siteTitle" maxlength="120" placeholder="يُترك فارغاً ليظهر اسم القسم">
+        <p class="note" id="ytPlNote" hidden>📋 فيديو يوتيوب يُضاف تلقائياً إلى قائمة التشغيل الخاصة بهذا القسم، وإن لم تكن موجودة تُنشأ.</p>
+        <button type="button" class="btn ghost" id="ytPlBtn" hidden style="margin-top:6px">📋 إنشاء قوائم تشغيل يوتيوب لكل الأقسام</button>
+        <div id="siteOnly"><label class="l" for="siteTitle">العنوان على الموقع (اختياري)</label><input type="text" id="siteTitle" maxlength="120" placeholder="يُترك فارغاً ليظهر اسم القسم"></div>
         <div id="workRow" hidden><label class="l" for="siteWork">الصور في الموقع</label>
           <select id="siteWork"><option value="">عمل جديد</option></select>
           <p class="note" id="workNote"></p></div>
@@ -426,7 +428,8 @@ function showModal(h){$('mBody').innerHTML=h;$('modal').classList.add('show')}$(
 function txt(k){const c=custom[k];return (c!=null&&String(c).trim()!=='')?String(c):$('text').value}
 function renderCust(){const ks=ORDER.filter(k=>sel.has(k)&&k!=='site'&&k!=='tk');
   $('cust').innerHTML=ks.length?ks.map(k=>`<details class="cust" ${custom[k]?'open':''}><summary><span class="ic ${P[k].cls}" style="width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:#fff">${P[k].ic.replace('<svg','<svg width="13" height="13"')}</span>${P[k].name}<small>${custom[k]?'نص خاص':'يستخدم النص الرئيسي'}</small></summary><textarea data-c="${k}" style="margin-top:8px;min-height:90px" placeholder="اتركه فارغاً لاستخدام النص الرئيسي">${esc(custom[k]||'')}</textarea><div class="cnt" data-cc="${k}"></div></details>`).join(''):'<p class="note" style="margin:0">اختر منصة في الخطوة 3 لتخصيص نصها.</p>';
-  $('siteBox').hidden=!sel.has('site');$('pinBox').hidden=!sel.has('pin');counts()}
+  {const yt=sel.has('yt')&&kind==='video',si=sel.has('site');$('siteBox').hidden=!si&&!yt;$('siteOnly').hidden=!si;$('ytPlNote').hidden=$('ytPlBtn').hidden=!yt;
+  $('catLbl').textContent=si&&yt?'القسم (الموقع + قائمة تشغيل يوتيوب)':yt?'القسم (قائمة تشغيل يوتيوب)':'قسم الموقع الرسمي'}$('pinBox').hidden=!sel.has('pin');counts()}
 $('cust').addEventListener('input',e=>{const k=e.target.dataset.c;if(!k)return;custom[k]=e.target.value;counts();renderPreview()});
 function counts(){const set=(el,n,max)=>{el.textContent=n+' / '+max;el.classList.toggle('over',n>max)};
   document.querySelector('[data-for=text]').textContent=len($('text').value)+' حرف';
@@ -520,6 +523,7 @@ function problems(ks){const out=[];const add=(k,m,bad=true)=>out.push({k,m,bad})
       if(kind==='video'&&files[0]&&(gt?files[0].f.size*GLEN/files[0].d:files[0].f.size)>75e6)add(k,'Google Maps يقبل فيديو حتى 75 ميغا'+(gt?' — حتى بعد القصّ فيديوك كبير (جودة عالية جداً)':''));
       if(kind==='image'&&files.length>1)add(k,'Google Maps: تُنشر الصورة الأولى فقط مع المنشور',false);
       if(/\d[\d\s.\-]{7,}\d/.test(txt(k)))add(k,'رقم الهاتف يُحذف من نص Google Maps تلقائياً (Google يرفضه) — الاتصال يكون من زر «اتصال»',false)}
+    if(k==='yt'&&!catVal())add(k,'لم تختر القسم في الخطوة 4 — الفيديو لن يُضاف إلى قائمة تشغيل',false);
     if((k==='yt')&&!$('vTitle').value.trim())add(k,'لم تكتب عنواناً — سيُنشر بعنوان: «'+vTitleEff()+'»',false)}
   if(kind==='video'&&files[0]&&!/mp4$/i.test(files[0].f.type)&&!/\.mp4$/i.test(files[0].f.name))add('',files[0].f.size>MP4MAX?'فيديو آيفون (MOV) أكبر من 600 ميغا: يُرفع كما هو بدون تحويل — قد لا يعمل في الموقع أو إنستغرام':'فيديو آيفون (MOV): يُحوَّل تلقائياً إلى MP4 قبل النشر — لا حاجة لأي شيء منك',false);
   if(!$('text').value.trim()&&ks.some(k=>k!=='site'))add('','نص المنشور فارغ',false);
@@ -773,7 +777,7 @@ async function publish(ks){
       }catch(e){for(const k of meta){results[k]={status:'fail',error:'انقطع الاتصال: '+(e.message||e)};row(k,'fail',results[k].error)}}
       await saveRes()})())}
     for(const k of run.filter(x=>SKEY[x])){row(k,'run','جارٍ الرفع والنشر…');jobs.push((async()=>{
-      try{const r=await fetch('/api/oauth/publish/'+SKEY[k],{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:(k==='tk'&&prep.mediaTk?prep.mediaTk:k==='gbp'&&prep.mediaGbp?prep.mediaGbp:prep.media).map(m=>({url:m.url,type:m.type})),text:txt(k),title:kind==='video'?vTitleEff():'',cover:prep.cover||'',draft:DR&&k==='yt',board:$('board').value,boardName:$('board').value?'':pinBoardName(),link:'https://cesar-alcham.com'})});
+      try{const r=await fetch('/api/oauth/publish/'+SKEY[k],{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:(k==='tk'&&prep.mediaTk?prep.mediaTk:k==='gbp'&&prep.mediaGbp?prep.mediaGbp:prep.media).map(m=>({url:m.url,type:m.type})),text:txt(k),title:kind==='video'?vTitleEff():'',cover:prep.cover||'',draft:DR&&k==='yt',playlist:k==='yt'?catVal():'',board:$('board').value,boardName:$('board').value?'':pinBoardName(),link:'https://cesar-alcham.com'})});
         const d=await r.json().catch(()=>({}));
         if(d.ok&&(d.id||d.link)){results[k]={status:'ok',link:d.link||'',id:d.id||'',note:d.note||'',draft:!!d.draft};row(k,'ok',d.note?d.note:'تم النشر',d.link||'');if(k==='tk'&&d.draft)tkAfterShow(tkTxt)}
         else{results[k]={status:'fail',error:d.error||('HTTP '+r.status)};row(k,'fail',results[k].error)}
@@ -912,6 +916,11 @@ $('pubAll').onclick=()=>{const ks=ORDER.filter(k=>P[k].ready&&P[k].kinds.include
   if(!confirm('سيُنشر على: '+names+(off.length?'\n\nغير مربوط (لن يُنشر عليه): '+off.join('، '):'')+'\n\nمتابعة؟'))return;
   ks.forEach(k=>sel.add(k));render();publish(ks)};
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
+$('ytPlBtn').onclick=async()=>{const b=$('ytPlBtn');if(!CATS.length){toast('لم تُحمَّل الأقسام بعد');return}b.disabled=true;const t0=b.textContent;b.textContent='⏳ جارٍ إنشاء القوائم…';
+  try{const r=await fetch('/api/oauth/ytplaylists',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({cats:CATS})});const d=await r.json().catch(()=>({}));
+    if(d.error){toast(d.error,9000);return}
+    toast([d.made&&d.made.length?'✓ أُنشئت '+d.made.length+' قائمة: '+d.made.join('، '):'',d.had&&d.had.length?'موجودة من قبل: '+d.had.length:'',d.fail&&d.fail.length?'⚠️ '+d.fail[0]:''].filter(Boolean).join(' — ')||'لا شيء',12000)}
+  catch(e){toast('تعذر الاتصال',5000)}finally{b.disabled=false;b.textContent=t0}};
 // ---------- الربط ----------
 async function checkConn(){const msgs=[];
   try{const r=await fetch('/api/meta-publish',{headers:{authorization:'Bearer '+await idTok()}});const d=await r.json();

@@ -55,7 +55,7 @@ const PF = {
     name: 'YouTube',
     id: env => env.YT_CLIENT_ID || '1025769465563-j75ajpa6aht9b23ln633i5o39uv6ddn9.apps.googleusercontent.com',
     secret: env => env.YT_CLIENT_SECRET,
-    auth: (env, state) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: PF.youtube.id(env), redirect_uri: redirect('youtube'), response_type: 'code', access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true', scope: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly', state }),
+    auth: (env, state) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: PF.youtube.id(env), redirect_uri: redirect('youtube'), response_type: 'code', access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true', scope: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube', state }),
     token: async (env, params) => {
       const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams({ client_id: PF.youtube.id(env), client_secret: PF.youtube.secret(env), ...params }) });
       const d = await r.json().catch(() => ({})); if (!r.ok || !d.access_token) throw new Error('YouTube token: ' + clean(d.error_description || d.error || r.status)); return d;
@@ -138,7 +138,30 @@ async function pubYouTube(env, b) {
   if (b.draft) note = 'مسودة خاصة — أضف الأغنية من YouTube Studio ← المحرر ← الصوت، ثم اجعله عاماً';
   else if (d.status && d.status.privacyStatus !== 'public') note = 'يوتيوب رفعه «' + d.status.privacyStatus + '» (خاص) لأن المشروع لم يُراجَع بعد من Google';
   if (b.cover && ALLOW.test(b.cover)) { try { const c = await source(b.cover); const tr = await fetch('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=' + d.id, { method: 'POST', headers: { authorization: 'Bearer ' + t.access, 'content-type': 'image/jpeg', 'content-length': String(c.len) }, body: fixed(c.r, c.len) }); if (!tr.ok) note += (note ? ' — ' : '') + 'لم تُقبل صورة الغلاف (يوتيوب يشترط توثيق القناة للأغلفة المخصصة)'; } catch (e) {} }
-  return { id: d.id, link: b.draft ? 'https://studio.youtube.com/video/' + d.id + '/editor' : 'https://youtu.be/' + d.id, privacy: d.status && d.status.privacyStatus, note, draft: !!b.draft };
+  let playlist = '';
+  if (b.playlist) { try { const pl = await ytPlaylist(env, t, b.playlist); await ytApi(t, 'playlistItems?part=snippet', { snippet: { playlistId: pl.id, resourceId: { kind: 'youtube#video', videoId: d.id } } }); playlist = pl.title; note += (note ? ' — ' : '') + 'أُضيف إلى قائمة التشغيل «' + pl.title.split('|')[0].trim() + '»'; } catch (e) { note += (note ? ' — ' : '') + ytPlErr(e); } }
+  return { id: d.id, link: b.draft ? 'https://studio.youtube.com/video/' + d.id + '/editor' : 'https://youtu.be/' + d.id, privacy: d.status && d.status.privacyStatus, note, draft: !!b.draft, playlist };
+}
+// ---------- قوائم تشغيل يوتيوب حسب القسم (النوع) ----------
+async function ytApi(t, path, body) {
+  const r = await fetch('https://www.googleapis.com/youtube/v3/' + path, body ? { method: 'POST', headers: { authorization: 'Bearer ' + t.access, 'content-type': 'application/json; charset=UTF-8' }, body: JSON.stringify(body) } : { headers: { authorization: 'Bearer ' + t.access } });
+  const d = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error('YouTube: ' + clean((d.error && d.error.message) || r.status)); e.status = r.status; e.reason = d.error && d.error.errors && d.error.errors[0] && d.error.errors[0].reason; throw e; } return d;
+}
+const ytPlErr = e => (e.status === 403 && /insufficient|scope|forbidden/i.test(String(e.reason || e.message))) ? 'لم يُضف إلى قائمة التشغيل: أعد ربط يوتيوب مرة واحدة (زر «ربط الآن») لتفعيل قوائم التشغيل' : 'لم يُضف إلى قائمة التشغيل (' + clean(e.message) + ')';
+const plNorm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
+const plTitle = cat => { const p = String(cat).split('|').map(x => x.trim()).filter(Boolean); return (p.length > 1 ? p[0] + ' | ' + p[1] : p[0] || '').slice(0, 150); };
+async function ytMyPlaylists(t) { const out = []; let pg = ''; for (let i = 0; i < 10; i++) { const d = await ytApi(t, 'playlists?part=snippet&mine=true&maxResults=50' + (pg ? '&pageToken=' + pg : '')); (d.items || []).forEach(x => out.push({ id: x.id, title: x.snippet.title })); if (!(pg = d.nextPageToken)) break; } return out; }
+// تجد قائمة القسم (بالعربي أو بالاسم الكامل) أو تنشئها مرة واحدة، والنتيجة تُحفظ لتسريع المرات القادمة
+async function ytPlaylist(env, t, cat, mine) {
+  const title = plTitle(cat); if (!title) throw new Error('القسم فارغ');
+  const map = JSON.parse(await env.SOCIAL_KV.get('ytpl') || '{}'); const key = plNorm(title);
+  if (map[key] && !mine) return { id: map[key], title, existed: true };
+  const all = mine || await ytMyPlaylists(t); const ar = plNorm(title.split('|')[0]);
+  let f = all.find(x => plNorm(x.title) === key) || all.find(x => plNorm(String(x.title).split('|')[0]) === ar);
+  let created = false;
+  if (!f) { const ar0 = title.split('|')[0].trim(); const d = await ytApi(t, 'playlists?part=snippet,status', { snippet: { title, description: ar0 + ' — أعمال شركة قيصر الشام للحجر والرخام، دالي إبراهيم، الجزائر. https://cesar-alcham.com', defaultLanguage: 'ar' }, status: { privacyStatus: 'public' } }); f = { id: d.id, title }; all.push(f); created = true; }
+  map[key] = f.id; await env.SOCIAL_KV.put('ytpl', JSON.stringify(map));
+  return { id: f.id, title: f.title, existed: !created, created };
 }
 
 // ---------- Pinterest ----------
@@ -312,6 +335,13 @@ export async function onRequest({ request, env, params }) {
       const tk = await getTok(env, 'youtube'); const r = await fetch('https://www.googleapis.com/youtube/v3/videos?part=id&id=' + ids.join(','), { headers: { authorization: 'Bearer ' + tk.access } });
       const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error('YouTube: ' + clean((d.error && d.error.message) || r.status));
       const have = new Set((d.items || []).map(x => x.id)); return json({ ok: true, exists: Object.fromEntries(ids.map(x => [x, have.has(x)])) });
+    }
+    if (a === 'ytplaylists' && request.method === 'POST') { // إنشاء قوائم التشغيل لكل الأقسام مرة واحدة (الموجودة لا تتكرر)
+      const bd = await request.json(); const cats = [...new Set((bd.cats || []).map(x => String(x).trim()).filter(Boolean))].slice(0, 60);
+      const tk = await getTok(env, 'youtube'); let mine; try { mine = await ytMyPlaylists(tk); } catch (e) { return json({ ok: false, error: ytPlErr(e) }); }
+      const made = [], had = [], fail = [];
+      for (const c of cats) { try { const r = await ytPlaylist(env, tk, c, mine); (r.created ? made : had).push(plTitle(c).split('|')[0].trim()); } catch (e) { fail.push(plTitle(c).split('|')[0].trim() + ': ' + ytPlErr(e)); if (e.status === 403) break; } }
+      return json({ ok: !fail.length || made.length + had.length > 0, made, had, fail });
     }
     if (a === 'pinned') return json({ ok: true, pinned: JSON.parse(await env.SOCIAL_KV.get('pinfb') || '{}') });
     if (a === 'boards') {
