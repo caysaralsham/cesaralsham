@@ -1577,8 +1577,8 @@ function renderBulkBar(){
     const n = await removeIdsCloud(ids, CHUNK_PREFIX);
     ids.forEach(id=>pendingDel.delete(id));
     if(n < 0){ items = [...keepCopies, ...items]; renderItemsTable(); toast('⚠️ تعذر الحذف من السحابة — تأكد من الإنترنت وجرّب مرة تانية'); return; }
-    for(const id of ids){ try{ await storage.ref('gallery/' + id + '.jpg').delete(); }catch(e){} }
-    for(const u of imgs){ try{ await storage.refFromURL(u).delete(); }catch(e){} }
+    for(const id of ids) await safeDelFile('gallery/' + id + '.jpg');
+    for(const u of imgs) await safeDelFile(u);
     toast('تم حذف '+ids.length+' صورة ✓');
   };
 }
@@ -1628,8 +1628,37 @@ function keepScroll(wrap, y){
 }
 document.addEventListener('load',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.closest('.acard'))return;
   im.classList.add('ok');if(im.dataset.dim)im.style.opacity='.45';const b=im.closest('.img-box');if(b)b.classList.add('ok')},true);
+// ---------- صور انحذف ملفها من التخزين: تُعرض من النسخة الاحتياطية الأسبوعية (فرع gallery-backup) وتُرجَع بزر واحد ----------
+const BK_BASE='https://raw.githubusercontent.com/caysaralsham/cesaralsham/gallery-backup/files/';
+const fbPath=u=>{const m=/firebasestorage\.googleapis\.com\/v0\/b\/[^/]+\/o\/([^?]+)/.exec(u||'');return m?decodeURIComponent(m[1]):''};
+const bkUrl=u=>{const p=fbPath(u);return p?BK_BASE+p.split('/').map(x=>encodeURIComponent(x.replace(/[^\p{L}\p{N}._ -]/gu,'_').replace(/^\.+/,'_'))).join('/'):''};
+const MISS=new Set();
+function renderMissBtn(){let b=document.getElementById('missFix');
+  if(!MISS.size){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='missFix';b.type='button';b.className='btn';b.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;box-shadow:0 8px 22px rgba(60,35,15,.35);white-space:nowrap';b.onclick=repairMissing;document.body.appendChild(b)}
+  if(!b.disabled)b.textContent='🛟 إرجاع '+MISS.size+' صورة مفقودة من النسخة الاحتياطية'}
+async function repairMissing(){const b=document.getElementById('missFix');if(!b||b.disabled)return;
+  if(!confirm('هذه الصور انحذف ملفها من التخزين، وموجودة في النسخة الاحتياطية الأسبوعية.\nإرجاع '+MISS.size+' صورة إلى الموقع واللوحة؟'))return;
+  b.disabled=true;const map={},done=new Map();let ok=0,bad=0,i=0;const ids=[...MISS];
+  for(const id of ids){i++;b.textContent='⏳ إرجاع الصور… '+i+' من '+ids.length;
+    const it=items.find(x=>x.id===id);if(!it){MISS.delete(id);continue}
+    try{const p=fbPath(it.img);if(!p)throw new Error('path');let nu=done.get(p);
+      if(!nu){const r=await fetch(bkUrl(it.img));if(!r.ok)throw new Error('bk '+r.status);const blob=await r.blob();
+        const ref=storage.ref(p);await ref.put(blob,{contentType:blob.type&&blob.type.startsWith('image/')?blob.type:'image/jpeg'});nu=await ref.getDownloadURL();done.set(p,nu)}
+      // كل البطاقات اللي بتستعمل نفس الملف بتتصلّح سوا
+      items.filter(x=>x.img===it.img).forEach(x=>{map[x.id]={...(map[x.id]||x),img:nu};MISS.delete(x.id)});ok++}
+    catch(e){console.warn('repair',id,e);bad++;MISS.delete(id)}}
+  if(Object.keys(map).length){applyLocal(map);await saveItemsBatch(map)}
+  b.disabled=false;renderMissBtn();toast(bad?('رجعت '+ok+' صورة — '+bad+' ما إلها نسخة احتياطية'):('✓ رجعت '+ok+' صورة'),7000)}
 document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.closest('.acard'))return;
-  im.classList.add('bad');const b=im.closest('.img-box');if(b){b.classList.add('ok');if(!b.querySelector('.img-err'))b.insertAdjacentHTML('beforeend','<div class="img-err">⚠️ الصورة ما تحمّلت</div>')}},true);
+  const card=im.closest('.acard'),id=card&&card.dataset.card,it=id&&items.find(x=>x.id===id);
+  if(!im.dataset.bk&&it&&it.img&&bkUrl(it.img)){im.dataset.bk='1';im.classList.remove('bad');MISS.add(id);renderMissBtn();im.src=bkUrl(it.img);
+    const b=im.closest('.img-box');if(b&&!b.querySelector('.bk-tag'))b.insertAdjacentHTML('beforeend','<span class="bk-tag" style="position:absolute;bottom:6px;right:6px;z-index:3;background:#7a1f1f;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px">🛟 من النسخة الاحتياطية</span>');return}
+  if(im.dataset.bk&&id){MISS.delete(id);renderMissBtn();const t=im.closest('.img-box')&&im.closest('.img-box').querySelector('.bk-tag');if(t)t.remove()}
+  im.classList.add('bad');const b=im.closest('.img-box');if(b){b.classList.add('ok');if(!b.querySelector('.img-err'))b.insertAdjacentHTML('beforeend','<div class="img-err">⚠️ الصورة ما تحمّلت'+(im.dataset.bk?' — ولا يوجد لها نسخة احتياطية':'')+'</div>')}},true);
+// قبل حذف ملف من التخزين: نتأكد إنه ما في صورة أو فيديو تاني بالموقع بيستعمل نفس الملف (هيك انحذفت صور مكررة مع أصلها)
+function fileInUse(path){if(!path)return false;return items.some(x=>[x.img,x.oldImg].some(u=>fbPath(u)===path))||videos.some(v=>[v.url,v.poster].some(u=>fbPath(u)===path))}
+async function safeDelFile(pathOrUrl){const p=/^https?:/.test(pathOrUrl)?fbPath(pathOrUrl):pathOrUrl;if(!p||fileInUse(p))return;try{await storage.ref(p).delete()}catch(e){}}
 function filterList(list){
   const q=adminSearch.trim().toLowerCase(); if(!q) return list;
   return list.filter(x=>[(x.title||''),(x.category||''),(x.size||''),(x.color||''),(x.type||'')].join(' ').toLowerCase().includes(q));
@@ -1697,8 +1726,8 @@ async function deleteItem(id){
   const n = await removeItemCloud(id);
   pendingDel.delete(id);
   if(n < 0){ if(del){ items = [del, ...items]; } renderItemsTable(); return; }   // ما انحذفت: بترجع تبيّن
-  try{ await storage.ref('gallery/' + id + '.jpg').delete(); }catch(e){}
-  for(const u of [del&&del.img,del&&del.oldImg]){ if(u&&/firebasestorage/.test(u)) try{ await storage.refFromURL(u).delete(); }catch(e){} }
+  await safeDelFile('gallery/' + id + '.jpg');
+  for(const u of [del&&del.img,del&&del.oldImg]){ if(u&&/firebasestorage/.test(u)) await safeDelFile(u); }
   toast(n > 1 ? `تم الحذف ✓ (كانت محفوظة ${n} مرات وانحذفت كلها)` : 'تم الحذف ✓');
 }
 
