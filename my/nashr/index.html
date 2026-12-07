@@ -172,6 +172,14 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="th" style="width:92px" id="coverTh"><img id="coverImg" alt="الغلاف"></div>
           <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn ghost" id="coverPick">اختيار صورة غلاف</button><button type="button" class="btn ghost" id="coverAuto">لقطة من الفيديو</button></div></div>
         <input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp" hidden>
+        <div id="gTrim" hidden style="margin-top:14px;padding:12px;border:1.5px solid #34A853;border-radius:12px;background:rgba(52,168,83,.06)">
+          <b style="display:block;margin-bottom:4px">✂️ قصّ الفيديو لـ Google Maps</b>
+          <p class="mu-note" style="margin:0 0 8px">Google Maps يقبل فيديو حتى 30 ثانية، وفيديوك <bdi id="gDur"></bdi>. اختر من أين تبدأ الـ 30 ثانية — القصّ لـ Google Maps فقط، وباقي المنصات تأخذ الفيديو كاملاً.</p>
+          <video id="gVid" muted playsinline controls style="width:100%;max-height:220px;border-radius:10px;background:#000"></video>
+          <label class="l" for="gStart">بداية القصّ: <bdi id="gLbl" style="direction:ltr"></bdi></label>
+          <input type="range" id="gStart" min="0" step="1" value="0" style="width:100%;accent-color:#34A853">
+          <button type="button" class="btn ghost" id="gPlay" style="margin-top:8px">▶ شاهد الجزء المقصوص</button>
+        </div>
         <label class="chk" style="margin-top:12px" hidden><input type="checkbox" id="vqr"> إضافة باركود الشركة على الفيديو (يسار تحت)</label>
         <p class="mu-note" id="vqrNote" hidden>يُرسم الباركود والرقم على الفيديو قبل النشر على كل المنصات وقبل المشاركة إلى واتساب. هذا يعيد تجهيز الفيديو على الهاتف، بنفس مقاس الفيديو الأصلي وبجودة عالية جداً لا يظهر فرقها للعين. يأخذ بضع دقائق حسب طول الفيديو (فيديو 4K أبطأ بكثير)، فأبقِ الشاشة مفتوحة.</p>
         <details class="trend" id="trend"><summary>🎵 موسيقى ترند هذا الأسبوع <small id="trendUp"></small></summary>
@@ -426,6 +434,29 @@ function counts(){const set=(el,n,max)=>{el.textContent=n+' / '+max;el.classList
   document.querySelectorAll('[data-cc]').forEach(el=>{const k=el.dataset.cc;set(el,len(txt(k)),P[k].max)})}
 $('text').addEventListener('input',()=>{counts();renderPreview()});$('vTitle').addEventListener('input',()=>{counts();renderPreview()});
 function renderThumbs(){$('thumbs').innerHTML=files.map((x,i)=>`<div class="th">${kind==='image'?`<img src="${x.url}" alt="">`:`<video src="${x.url}" muted playsinline></video>`}<button class="x" data-i="${i}" title="إزالة">×</button>${kind==='image'&&files.length>1?`<div class="mv"><button data-i="${i}" data-m="-1" title="قبل">→</button><button data-i="${i}" data-m="1" title="بعد">←</button></div>`:''}<span class="i">${kind==='image'?(i+1):(x.d?Math.round(x.d)+' ث':'')}</span></div>`).join('');renderCover();renderWork()}
+// ---------- قصّ فيديو Google Maps (أطول من 30 ثانية) ----------
+const GMAX=30,GLEN=29;let gStart=0,gSrc='';
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const gNeed=()=>kind==='video'&&files[0]&&files[0].d>GMAX;
+const gbpTrimOn=run=>gNeed()&&(run||[...sel]).includes('gbp')?gStart:null;
+function gLbl(){$('gLbl').textContent=mmss(gStart)+' ← '+mmss(Math.min(files[0].d,gStart+GLEN))}
+function renderGTrim(){const on=gNeed()&&sel.has('gbp');$('gTrim').hidden=!on;if(!on)return;const x=files[0],mx=Math.max(0,Math.floor(x.d-GLEN));
+  if(gSrc!==x.url){gSrc=x.url;gStart=0;$('gVid').src=x.url}
+  if(gStart>mx)gStart=mx;$('gStart').max=mx;$('gStart').value=gStart;$('gDur').textContent=mmss(x.d)+' دقيقة';gLbl()}
+let gStop=null;
+$('gStart').oninput=()=>{gStart=+$('gStart').value;gLbl();const v=$('gVid');v.pause();try{v.currentTime=gStart}catch(e){}};
+$('gPlay').onclick=()=>{const v=$('gVid');v.currentTime=gStart;v.play().catch(()=>{});
+  if(gStop)v.removeEventListener('timeupdate',gStop);gStop=()=>{if(v.currentTime>=gStart+GLEN){v.pause();v.removeEventListener('timeupdate',gStop);gStop=null}};v.addEventListener('timeupdate',gStop)};
+// قصّ سريع بدون إعادة ترميز (نفس الجودة، ثوانٍ قليلة)
+async function trimVid(file,ss,need){const ff=await getFF(need);need('قصّ 30 ثانية لـ Google Maps…');
+  const ext=((file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,''))||'mp4',inp='g.'+ext;
+  let log='';const onLog=({message})=>{log+=message+'\n'};ff.on('log',onLog);
+  try{await ff.writeFile(inp,new Uint8Array(await file.arrayBuffer()));await ff.exec(['-hide_banner','-i',inp]);const hevc=/Video: hevc/.test(log);
+    const rc=await ff.exec(['-ss',String(ss),'-i',inp,'-t',String(GLEN),'-map','0:v:0','-map','0:a:0?','-c','copy',...(hevc?['-tag:v','hvc1']:[]),'-avoid_negative_ts','make_zero','-movflags','+faststart','gout.mp4']);
+    if(rc!==0)throw new Error('فشل قصّ الفيديو لـ Google Maps');
+    const data=await ff.readFile('gout.mp4');if(!data||!data.length)throw new Error('فشل قصّ الفيديو لـ Google Maps');
+    return new File([data],file.name.replace(/\.[^.]+$/,'')+'-gbp.mp4',{type:'video/mp4'})}
+  finally{ff.off('log',onLog);for(const f of [inp,'gout.mp4']){try{await ff.deleteFile(f)}catch(e){}}}}
 let pvK='';
 function renderPreview(){const ks=ORDER.filter(k=>sel.has(k));if(!ks.includes(pvK))pvK=ks[0]||'';
   $('pvt').innerHTML=ks.map(k=>`<button data-k="${k}" class="${k===pvK?'on':''}">${P[k].name}</button>`).join('');
@@ -438,7 +469,7 @@ function renderPreview(){const ks=ORDER.filter(k=>sel.has(k));if(!ks.includes(pv
   else{const cols=m.length>1?'grid-template-columns:1fr 1fr':'';h=`<div class="pv"><div class="hd"><img src="${esc(prof.fb.pic||'/my/icon-192.png')}" alt=""><div><b>${esc(prof.fb.name||'قيصر الشام للحجر والرخام 2')}</b><small>الآن · 🌐</small></div></div><div class="tx">${esc(t)}</div><div class="md" style="${cols}">${m.slice(0,4).join('')}</div></div>`}
   $('pv').innerHTML=h}
 $('pvt').onclick=e=>{const b=e.target.closest('button');if(!b)return;pvK=b.dataset.k;renderPreview()};
-function render(){renderThumbs();renderPf();sugAuto();renderCust();if(document.activeElement!==$('tkText'))$('tkText').value=custom.tk||'';renderPreview();renderChecks()}
+function render(){renderThumbs();renderPf();renderGTrim();sugAuto();renderCust();if(document.activeElement!==$('tkText'))$('tkText').value=custom.tk||'';renderPreview();renderChecks()}
 // ---------- نص تيك توك الجاهز (قصير: عربي + فرنسي + الهاتف + الموقع + هاشتاغات) ----------
 $('tkIc').innerHTML=P.tk.ic;
 $('tkText').addEventListener('input',()=>{custom.tk=$('tkText').value;counts();renderPreview()});
@@ -485,8 +516,8 @@ function problems(ks){const out=[];const add=(k,m,bad=true)=>out.push({k,m,bad})
       if(kind==='video'&&files[0]&&files[0].d&&(files[0].d<3||files[0].d>900))add(k,'ريلز إنستغرام: المدة بين 3 ثوانٍ و 15 دقيقة')}
     if(k==='site'&&!catVal())add(k,'اختر قسم الموقع في الخطوة 4');
     if(k==='pin'&&!$('board').value&&!pinBoardName())add(k,'اختر لوحة Pinterest أو قسم الموقع في الخطوة 4');
-    if(k==='gbp'){if(kind==='video'&&files[0]&&files[0].d>30)add(k,'Google Maps يقبل فيديو حتى 30 ثانية فقط (فيديوك '+Math.round(files[0].d)+' ث)');
-      if(kind==='video'&&files[0]&&files[0].f.size>75e6)add(k,'Google Maps يقبل فيديو حتى 75 ميغا');
+    if(k==='gbp'){const gt=gNeed();if(gt)add(k,'الفيديو أطول من 30 ثانية: يُقصّ لـ Google Maps فقط من '+mmss(gStart)+' إلى '+mmss(Math.min(files[0].d,gStart+GLEN))+' (غيّر البداية من «قصّ الفيديو» في الخطوة 1)',false);
+      if(kind==='video'&&files[0]&&(gt?files[0].f.size*GLEN/files[0].d:files[0].f.size)>75e6)add(k,'Google Maps يقبل فيديو حتى 75 ميغا'+(gt?' — حتى بعد القصّ فيديوك كبير (جودة عالية جداً)':''));
       if(kind==='image'&&files.length>1)add(k,'Google Maps: تُنشر الصورة الأولى فقط مع المنشور',false);
       if(/\d[\d\s.\-]{7,}\d/.test(txt(k)))add(k,'رقم الهاتف يُحذف من نص Google Maps تلقائياً (Google يرفضه) — الاتصال يكون من زر «اتصال»',false)}
     if((k==='yt')&&!$('vTitle').value.trim())add(k,'لم تكتب عنواناً — سيُنشر بعنوان: «'+vTitleEff()+'»',false)}
@@ -660,16 +691,19 @@ async function prepare(id,need,run){const out={media:[],cover:''};NEED=need;
     if(kind==='video'&&$('vqr').checked&&!q)need('الفيديو أكبر من 350 ميغا — يُنشر بدون باركود…');
     const Q=q?'|q':'',ckM='vm|'+h+'|'+music+'|'+$('vMus').value+'|'+$('vOrig').value+Q,ckO='vo|'+h+Q;
     let uM=mix?upGet(ckM):'',uO=upGet(ckO),ext=upGet(ckO+'|ext')||'mp4';
-    const needO=!mix||needTk;
+    const needO=!mix||needTk,G=gbpTrimOn(run),ckG='vg|'+h+Q+'|'+(mix?music+'|'+$('vMus').value+'|'+$('vOrig').value:'')+'|'+G;let uG=G!=null?upGet(ckG):'';const needG=G!=null&&!uG;
     // الباركود: ترميز واحد للفيديو، وبعدها الموسيقى بتندمج بدون إعادة ترميز
-    if(q&&((mix&&!uM)||(needO&&!uO))){f=await addQr(f,need);chk()}
-    else if(needO&&!uO&&!isMp4(f)&&f.size<=MP4MAX){try{f=await toMp4(f,need)}catch(e){console.warn('mp4',e);need('تعذر التحويل — يُرفع الفيديو كما هو…')}}
+    if(q&&((mix&&!uM)||(needO&&!uO)||needG)){f=await addQr(f,need);chk()}
+    else if(((needO&&!uO)||needG)&&!isMp4(f)&&f.size<=MP4MAX){try{f=await toMp4(f,need)}catch(e){console.warn('mp4',e);need('تعذر التحويل — يُرفع الفيديو كما هو…')}}
     if(!uO)ext=((f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,''))||'mp4';
     if(mix){
       if(!uM){const mixed=await mixMusic(f,music,need);chk();uM=await upload(`gallery/nashr/${id}-m.mp4`,mixed,'video/mp4',p=>need(`رفع الفيديو مع الموسيقى (فيسبوك وإنستغرام ويوتيوب والموقع)… ${p}%`),ckM)}
       out.media.push({type:'video',url:uM,ext:'mp4'});out.music=music;
       if(needTk){if(!uO){uO=await upload(`gallery/nashr/${id}.${ext}`,f,f.type||'video/mp4',p=>need(`رفع نسخة تيك توك (بدون موسيقى)… ${p}%`),ckO);upSet(ckO+'|ext',ext)}out.mediaTk=[{type:'video',url:uO,ext}]}}
     else{if(!uO){uO=await upload(`gallery/nashr/${id}.${ext}`,f,f.type||'video/mp4',p=>need(`رفع الفيديو… ${p}%`),ckO);upSet(ckO+'|ext',ext)}out.media.push({type:'video',url:uO,ext})}
+    // Google Maps: نسخة مقصوصة 30 ثانية (القصّ أولاً، ثم الموسيقى لتنتهي بشكل طبيعي)
+    if(G!=null){if(!uG){let g=await trimVid(f,G,need);chk();if(mix){g=await mixMusic(g,music,need);chk()}
+      uG=await upload(`gallery/nashr/${id}-g.mp4`,g,'video/mp4',p=>need(`رفع نسخة Google Maps (30 ثانية)… ${p}%`),ckG)}out.mediaGbp=[{type:'video',url:uG,ext:'mp4'}]}
     out.qr=q;
     if(cover){const ck='cv|'+h+'|'+(cover.auto?'a':(cover.blob.size||0));need('رفع صورة الغلاف…');try{out.cover=await upload(`gallery/posters/${id}.jpg`,cover.blob,'image/jpeg',null,ck)}catch(e){console.warn('cover',e);out.cover=''}}}
   need('تم الرفع ✓ — جارٍ النشر…');return out}
@@ -739,7 +773,7 @@ async function publish(ks){
       }catch(e){for(const k of meta){results[k]={status:'fail',error:'انقطع الاتصال: '+(e.message||e)};row(k,'fail',results[k].error)}}
       await saveRes()})())}
     for(const k of run.filter(x=>SKEY[x])){row(k,'run','جارٍ الرفع والنشر…');jobs.push((async()=>{
-      try{const r=await fetch('/api/oauth/publish/'+SKEY[k],{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:(k==='tk'&&prep.mediaTk?prep.mediaTk:prep.media).map(m=>({url:m.url,type:m.type})),text:txt(k),title:kind==='video'?vTitleEff():'',cover:prep.cover||'',draft:DR&&k==='yt',board:$('board').value,boardName:$('board').value?'':pinBoardName(),link:'https://cesar-alcham.com'})});
+      try{const r=await fetch('/api/oauth/publish/'+SKEY[k],{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:(k==='tk'&&prep.mediaTk?prep.mediaTk:k==='gbp'&&prep.mediaGbp?prep.mediaGbp:prep.media).map(m=>({url:m.url,type:m.type})),text:txt(k),title:kind==='video'?vTitleEff():'',cover:prep.cover||'',draft:DR&&k==='yt',board:$('board').value,boardName:$('board').value?'':pinBoardName(),link:'https://cesar-alcham.com'})});
         const d=await r.json().catch(()=>({}));
         if(d.ok&&(d.id||d.link)){results[k]={status:'ok',link:d.link||'',id:d.id||'',note:d.note||'',draft:!!d.draft};row(k,'ok',d.note?d.note:'تم النشر',d.link||'');if(k==='tk'&&d.draft)tkAfterShow(tkTxt)}
         else{results[k]={status:'fail',error:d.error||('HTTP '+r.status)};row(k,'fail',results[k].error)}
