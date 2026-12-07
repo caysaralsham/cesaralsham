@@ -18,11 +18,6 @@ header{background:var(--ink);color:#F5ECDD;padding:12px 16px;text-align:center}h
 #app{display:none}
 .wrap{max-width:1100px;margin:0 auto;padding:14px 16px 30px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
-.rp{padding:0;overflow:hidden}.rp>summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;align-items:center;gap:8px;font-size:15px}.rp>summary::-webkit-details-marker{display:none}
-.rp>summary small{color:var(--mu,#8a7560);font-weight:400;font-size:12.5px}.rp>summary:after{content:'▾';margin-inline-start:auto;color:var(--br)}.rp[open]>summary:after{content:'▴'}
-.rp .rl{display:flex;flex-direction:column;gap:8px;padding:0 12px 12px}.rp .ri{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
-.rp .ri img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;background:#eee}.rp .ri .t{flex:1;min-width:0}.rp .ri b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rp .ri small{display:block;color:var(--mu,#8a7560);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rp .ri .used{color:#2e7d32}.rp .ri button{flex-shrink:0;white-space:nowrap;padding:7px 12px}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 8px 20px rgba(59,36,20,.06);margin-bottom:14px;min-width:0}
 .card h3{margin:0 0 10px;font-size:15.5px;display:flex;align-items:center;gap:8px}.card h3 .n{width:24px;height:24px;border-radius:50%;background:var(--br);color:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 label.l{display:block;font-weight:800;font-size:13px;margin:12px 0 6px}
@@ -167,7 +162,6 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
 <div class="tabs" id="tabs"><button data-t="image" class="on">🖼️ منشور صور</button><button data-t="video">🎬 منشور فيديو</button><button data-t="log">🕓 سجل النشر</button></div>
 <div class="wrap" id="compose">
   <div>
-    <details class="card rp" id="rp" hidden><summary><b>📌 منشورات جاهزة</b><small id="rpN"></small></summary><div class="rl" id="rpList"></div></details>
     <div class="card"><h3><span class="n">1</span><span id="mTitle">الصور</span></h3>
       <div class="drop" id="drop"><b id="dropB">اضغط لاختيار الصور أو اسحبها هنا</b><small id="dropS">حتى 10 صور — JPG أو PNG أو WEBP</small></div>
       <input type="file" id="file" hidden>
@@ -430,26 +424,7 @@ function counts(){const set=(el,n,max)=>{el.textContent=n+' / '+max;el.classList
   document.querySelector('[data-for=text]').textContent=len($('text').value)+' حرف';
   if(kind==='video')set(document.querySelector('[data-for=vTitle]'),len($('vTitle').value),100);
   document.querySelectorAll('[data-cc]').forEach(el=>{const k=el.dataset.cc;set(el,len(txt(k)),P[k].max)})}
-$('text').addEventListener('input',()=>{counts();renderPreview()});
-// ---------- منشورات جاهزة (data/ready-posts.json): زر واحد بيحط الصور والنص، وبعدين بتختار المنصات وبتنشر ----------
-let RP=[];const RPU='nashr_rp_used';
-function rpUsed(){try{return JSON.parse(localStorage.getItem(RPU)||'{}')}catch(e){return {}}}
-function rpRender(){const u=rpUsed();$('rp').hidden=!RP.length;$('rpN').textContent=RP.length?RP.length+' منشور — اضغط «استخدم» لتعبئة الصور والنص':'';
-  $('rpList').innerHTML=RP.map((p,i)=>`<div class="ri"><img src="${esc(p.img[0])}" alt="" loading="lazy"><div class="t"><b title="${esc(p.title)}">${esc(p.title)}</b><small title="${esc(p.text.split('\n')[0])}">${u[p.id]?'<span class="used">✓ استُخدم '+esc(u[p.id])+'</span> · ':''}${esc(p.img.length)} صور · ${esc(p.text.split('\n')[0])}</small></div><button type="button" class="btn" data-rp="${i}">استخدم</button></div>`).join('')}
-async function rpLoad(){try{const r=await fetch('/data/ready-posts.json?t='+Date.now(),{cache:'no-store'});if(r.ok)RP=((await r.json()).posts||[]).filter(p=>p&&p.text&&p.img&&p.img.length)}catch(e){RP=[]}rpRender()}
-$('rpList').onclick=async e=>{const b=e.target.closest('[data-rp]');if(!b||busy)return;const p=RP[+b.dataset.rp];if(!p)return;
-  if(files.length&&!confirm('سيتم استبدال الصور والنص الحاليين بهذا المنشور. متابعة؟'))return;
-  b.disabled=true;b.textContent='جارٍ التحميل…';
-  try{if(kind!=='image'){const t=[...$('tabs').children].find(x=>x.dataset.t==='image');if(t)t.click()}
-    files.forEach(x=>URL.revokeObjectURL(x.url));files=[];custom={};
-    $('text').value=p.text;$('text').dispatchEvent(new Event('input',{bubbles:true}));
-    const fl=[];for(const u of p.img){const r=await fetch(u);if(!r.ok)throw new Error('تعذر تحميل صورة');const bl=await r.blob();const nm=u.split('/').pop();fl.push(new File([bl],nm,{type:bl.type||'image/webp'}))}
-    await addFiles(fl);const o=rpUsed();o[p.id]=new Date().toISOString().slice(5,10);try{localStorage.setItem(RPU,JSON.stringify(o))}catch(x){}
-    $('rp').open=false;rpRender();$('compose').scrollIntoView({behavior:'smooth',block:'start'});toast('تم تجهيز «'+p.title+'» — اختر المنصات واضغط نشر',4500)}
-  catch(x){toast('تعذر تجهيز المنشور: '+(x.message||x))}
-  finally{b.disabled=false;b.textContent='استخدم'}};
-rpLoad();
-$('vTitle').addEventListener('input',()=>{counts();renderPreview()});
+$('text').addEventListener('input',()=>{counts();renderPreview()});$('vTitle').addEventListener('input',()=>{counts();renderPreview()});
 function renderThumbs(){$('thumbs').innerHTML=files.map((x,i)=>`<div class="th">${kind==='image'?`<img src="${x.url}" alt="">`:`<video src="${x.url}" muted playsinline></video>`}<button class="x" data-i="${i}" title="إزالة">×</button>${kind==='image'&&files.length>1?`<div class="mv"><button data-i="${i}" data-m="-1" title="قبل">→</button><button data-i="${i}" data-m="1" title="بعد">←</button></div>`:''}<span class="i">${kind==='image'?(i+1):(x.d?Math.round(x.d)+' ث':'')}</span></div>`).join('');renderCover();renderWork()}
 let pvK='';
 function renderPreview(){const ks=ORDER.filter(k=>sel.has(k));if(!ks.includes(pvK))pvK=ks[0]||'';
