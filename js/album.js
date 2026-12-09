@@ -80,6 +80,7 @@
   function open(o){
     if(!o||!o.pics||!o.pics.length)return;
     build();cur={pics:o.pics,i:0,cap:o.cap||'',price:o.price||null};back=document.activeElement;
+    try{if(window.__workHit)window.__workHit(o.pics[0].src,o.cap)}catch(_){}
     ov.classList.toggle('alb-one',o.pics.length<2);
     els.cap.textContent=cur.cap;els.cap.style.display=cur.cap?'':'none';
     els.th.innerHTML=o.pics.length>1?o.pics.map(function(p,k){return '<button type="button" data-i="'+k+'" aria-label="'+(k+1)+' / '+o.pics.length+'"><img src="'+String(p.src).replace(/"/g,'&quot;')+'" alt="" loading="lazy"></button>'}).join(''):'';

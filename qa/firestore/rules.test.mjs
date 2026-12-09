@@ -86,6 +86,26 @@ for (const [label, file] of Object.entries(VERSIONS)) {
       test('ممنوع الحذف', async () => { await seed(P, { date: DAY, count: 3 }); await assertFails(deleteDoc(doc(owner(), P))); });
     });
 
+    // عدّاد لوحة الإحصائيات (صفحات، مصادر، موديلات)
+    describe('عدّاد الإحصائيات cesar_hits', () => {
+      const P = 'cesar_hits/' + DAY;
+      test('أول زيارة باليوم', () => assertSucceeds(setDoc(doc(visitor(), 'cesar_hits/2026-10-18'), { date: '2026-10-18', views: increment(1), uniq: increment(1), pages: { '/works': increment(1) }, refs: { 'فيسبوك': increment(1) } }, { merge: true })));
+      test('زيارة صفحة تانية', async () => { await seed(P, { date: DAY, views: 4, uniq: 2, pages: { '/': 4 }, refs: { 'مباشر': 2 } });
+        await assertSucceeds(setDoc(doc(visitor(), P), { date: DAY, views: increment(1), uniq: increment(0), pages: { '/works': increment(1) } }, { merge: true })); });
+      test('فتح موديل', async () => { await seed(P, { date: DAY, views: 4 });
+        await assertSucceeds(setDoc(doc(visitor(), P), { date: DAY, works: { abc123: increment(1) } }, { merge: true })); });
+      test('ممنوع يزيد أكتر من 1', async () => { await seed(P, { date: DAY, views: 4 });
+        await assertFails(setDoc(doc(visitor(), P), { date: DAY, views: increment(9) }, { merge: true })); });
+      test('ممنوع يمسح الصفحات', async () => { await seed(P, { date: DAY, views: 4, pages: { '/': 4, '/works': 2 } });
+        await assertFails(setDoc(doc(visitor(), P), { date: DAY, views: 5, pages: { '/': 5 } })); });
+      test('ممنوع صفحتين بنفس الزيارة', async () => { await seed(P, { date: DAY, views: 4, pages: {} });
+        await assertFails(setDoc(doc(visitor(), P), { date: DAY, views: increment(1), pages: { a: increment(1), b: increment(1) } }, { merge: true })); });
+      test('ممنوع حقول غريبة', () => assertFails(setDoc(doc(visitor(), 'cesar_hits/2026-10-19'), { date: '2026-10-19', views: 1, phone: '0550' })));
+      test('الزائر ما بيقرا', async () => { await seed(P, { date: DAY, views: 3 }); await assertFails(getDoc(doc(visitor(), P))); });
+      test('صاحب الموقع بيقرا', async () => { await seed(P, { date: DAY, views: 3 }); await assertSucceeds(getDoc(doc(owner(), P))); });
+      test('ممنوع الحذف', async () => { await seed(P, { date: DAY, views: 3 }); await assertFails(deleteDoc(doc(owner(), P))); });
+    });
+
     describe('عدّاد الزيارات cesar_stats', () => {
       const path = `cesar_stats/${DAY}`;
       test('الزائر لا يقرأ الإحصائيات', () => assertFails(getDoc(doc(visitor(), path))));

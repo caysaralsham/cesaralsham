@@ -1,0 +1,63 @@
+name: فحص صحة الموقع
+
+on:
+  schedule:
+    - cron: '23 */3 * * *'   # كل 3 ساعات
+  workflow_dispatch:          # زر «افحص الآن» بلوحة الموقع
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: فتح فرع الحالة (status)
+        env:
+          REPO: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+        run: |
+          if git ls-remote --exit-code --heads "$REPO" status >/dev/null; then
+            git clone --depth 1 --branch status "$REPO" st
+          else
+            mkdir st && cd st && git init -b status && git remote add origin "$REPO"
+          fi
+      - name: الفحص
+        id: hc
+        run: node site/tools/health-check.mjs st
+      - name: حفظ النتيجة
+        working-directory: st
+        run: |
+          git config user.name "health-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "فحص $(date -u +%FT%H:%M) [CF-Pages-Skip]" || exit 0
+          git push -q origin status
+      - name: تنبيه (بيوصل إيميل لصاحب المستودع)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEVEL: ${{ steps.hc.outputs.level }}
+        run: |
+          T="⚠️ مشكلة بموقع قيصر الشام"
+          N=$(gh issue list -R "${{ github.repository }}" --state open --label health-alert --json number -q '.[0].number' 2>/dev/null || true)
+          if [ "$LEVEL" = "bad" ]; then
+            gh label create health-alert -R "${{ github.repository }}" --color B60205 --force >/dev/null 2>&1 || true
+            if [ -n "$N" ]; then
+              gh issue comment "$N" -R "${{ github.repository }}" -F "$RUNNER_TEMP/alert.md"
+            else
+              gh issue create -R "${{ github.repository }}" -t "$T" -l health-alert -F "$RUNNER_TEMP/alert.md"
+            fi
+          elif [ "$LEVEL" = "ok" ] && [ -n "$N" ]; then
+            gh issue close "$N" -R "${{ github.repository }}" -c "✅ انحلّت المشكلة — آخر فحص كان سليم."
+          fi

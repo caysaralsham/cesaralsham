@@ -22,6 +22,45 @@
     try{ fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(function(){}); }catch(e){}
   }
   window.__waHit=hit;
+  // عدّاد الصفحات ومصادر الزوار وفتح الموديلات (cesar_hits/اليوم) — بلا أي بيانات شخصية
+  function key(t){ return String(t||'').replace(/[`.\[\]*~\/\\#$]/g,'_').slice(0,60)||'_'; }
+  function hitDoc(tr){
+    var day=today(),body={writes:[{update:{name:ROOT+'/cesar_hits/'+day,fields:{date:{stringValue:day}}},updateMask:{fieldPaths:['date']},updateTransforms:tr}]};
+    try{ fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(function(){}); }catch(e){}
+  }
+  function source(){
+    var q=location.search, r=document.referrer||'', h='';
+    if(/[?&]gclid=|[?&]gad_source=|utm_source=google_ads|utm_medium=cpc/i.test(q)) return 'إعلان جوجل';
+    var u=(q.match(/[?&]utm_source=([^&]+)/i)||[])[1]; if(u) r='https://'+decodeURIComponent(u).toLowerCase()+'.utm/';
+    if(/[?&]fbclid=/.test(q)&&!r) r='https://facebook.com/';
+    try{ h=new URL(r).hostname.replace(/^www\.|^m\.|^l\.|^lm\./,''); }catch(e){ h=''; }
+    if(!h||h===location.hostname) return 'مباشر';
+    if(/google\./.test(h)) return /maps/.test(r)?'خرائط جوجل':'بحث جوجل';
+    if(/facebook|fb\.com|fb\.me/.test(h)) return 'فيسبوك';
+    if(/instagram/.test(h)) return 'إنستغرام';
+    if(/tiktok/.test(h)) return 'تيك توك';
+    if(/youtube|youtu\.be/.test(h)) return 'يوتيوب';
+    if(/pinterest|pin\.it/.test(h)) return 'بنترست';
+    if(/whatsapp|wa\.me/.test(h)) return 'واتساب';
+    if(/bing|yahoo|duckduckgo|yandex|ecosia|qwant/.test(h)) return 'محركات بحث أخرى';
+    if(/ouedkniss/.test(h)) return 'واد كنيس';
+    if(/chatgpt|openai|perplexity|claude|gemini|copilot/.test(h)) return 'الذكاء الاصطناعي';
+    return 'مواقع أخرى';
+  }
+  try{
+    if(!/bot|crawl|spider|lighthouse|headless/i.test(navigator.userAgent)){
+      var day=today(), first=false; try{ if(localStorage.getItem('hit_seen')!==day){ localStorage.setItem('hit_seen',day); first=true; } }catch(e){}
+      var pg=location.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';
+      var tr=[{fieldPath:'views',increment:{integerValue:'1'}},{fieldPath:'uniq',increment:{integerValue:first?'1':'0'}},{fieldPath:'pages.`'+key(pg)+'`',increment:{integerValue:'1'}}];
+      if(first) tr.push({fieldPath:'refs.`'+key(source())+'`',increment:{integerValue:'1'}});
+      setTimeout(function(){ hitDoc(tr); },1200);
+    }
+  }catch(e){}
+  // فتح موديل بنافذة الصور (album.js بينادي هاد) — المفتاح رقم الصورة الأولى
+  window.__workHit=function(src,cap){
+    var m=String(src||'').match(/gallery%2F([A-Za-z0-9_-]+)/), k=m?m[1]:key(String(cap||'').split('|')[0].trim().slice(0,40));
+    if(k) hitDoc([{fieldPath:'works.`'+key(k)+'`',increment:{integerValue:'1'}}]);
+  };
   // روابط واتساب العادية (الهيدر، الفوتر، صفحات الأقسام، زر السعر بالمعرض)
   document.addEventListener('click',function(e){
     var a=e.target&&e.target.closest&&e.target.closest('a[href*="wa.me/"],a[href*="api.whatsapp.com"],a[href*="whatsapp://"]'); if(!a) return;
