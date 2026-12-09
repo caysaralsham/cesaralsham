@@ -36,6 +36,10 @@ jobs:
       - name: الفحص
         id: hc
         run: node site/tools/health-check.mjs st
+      - name: قائمة النسخ الاحتياطية (للوحة الموقع)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/${{ github.repository }}/commits?sha=gallery-backup&per_page=12" -q '[.[]|{sha:.sha,at:.commit.author.date}]' > st/backups.json || true
       - name: حفظ النتيجة
         working-directory: st
         run: |

@@ -53,7 +53,7 @@
   .pro-chart div{flex:1;background:#E9DCC3;border-radius:3px 3px 0 0;position:relative;min-height:1px}.pro-chart div.u{background:var(--gold)}
   .pro-chart div:hover::after{content:attr(data-t);position:absolute;bottom:100%;right:50%;transform:translateX(50%);background:var(--ink);color:#fff;font-size:11px;padding:3px 7px;border-radius:6px;white-space:nowrap;z-index:3}
   .pro-grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:860px){.pro-grid2{grid-template-columns:1fr}}
-  .pro-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.pro-tools input[type=search]{flex:1;min-width:200px}
+  .pro-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.pro-tools input[type=search]{flex:1;min-width:200px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}.pro-tools input[type=search]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(154,106,58,.18)}
   .pro-chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}.pro-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   .pro-mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
   .pro-m{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;cursor:pointer;position:relative;display:flex;flex-direction:column}
@@ -81,6 +81,14 @@
   .pro-modal{position:fixed;inset:0;background:rgba(17,17,17,.5);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
   .pro-modal>div{background:#fff;border-radius:14px;max-width:520px;width:100%;padding:22px;max-height:90vh;overflow:auto}.pro-modal h3{margin:0 0 10px}.pro-modal input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin:8px 0}
   @media (prefers-reduced-motion:reduce){.pro-drawer{transition:none}}
+.tab[data-view="health"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h4l3-8 4 16 3-8h4'/%3E%3C/svg%3E");}
+.tab[data-view="stats"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M22 20H2'/%3E%3C/svg%3E");}
+.tab[data-view="models"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='8' height='8' rx='1.5'/%3E%3Crect x='13' y='3' width='8' height='8' rx='1.5'/%3E%3Crect x='3' y='13' width='8' height='8' rx='1.5'/%3E%3Cpath d='M17 13v8M13 17h8'/%3E%3C/svg%3E");}
+.tab[data-view="seo"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-5-5M8 11l2 2 4-4'/%3E%3C/svg%3E");}
+.tab[data-view="costs"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='6' rx='8' ry='3'/%3E%3Cpath d='M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6'/%3E%3C/svg%3E");}
+.tab[data-view="backup"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 10l5 5 5-5M4 21h16'/%3E%3C/svg%3E");}
+.tab[data-view="log"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3'/%3E%3C/svg%3E");}
+
   `;
   document.head.appendChild(css);
 
@@ -464,8 +472,8 @@
       <div class="panel"><h2>النسخ المحفوظة</h2><div id="bkList" class="pro-note">بجيب القائمة…</div></div>`;
     $('bkFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); restoreFlow(fromFile(j), 'الملف ' + f.name); } catch (x) { toast('الملف مش نسخة صالحة'); } e.target.value = ''; });
     try {
-      const r = await fetch('https://api.github.com/repos/' + REPO + '/commits?sha=gallery-backup&per_page=10'); const cs = await r.json();
-      $('bkList').innerHTML = Array.isArray(cs) && cs.length ? cs.map(c => `<div class="pro-log"><span class="sp">${when(c.commit.author.date)} <small>${ago(c.commit.author.date)}</small></span><button class="btn btn-ghost btn-sm" data-pro="bk-restore" data-sha="${esc(c.sha)}">استرجع الموقع لهالنسخة</button></div>`).join('') : 'ما في نسخ بعد.';
+      const r = await fetch(RAW + '/status/backups.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }); const cs = r.ok ? await r.json() : [];
+      $('bkList').innerHTML = Array.isArray(cs) && cs.length ? cs.map(c => `<div class="pro-log"><span class="sp">${when(c.at)} <small>${ago(c.at)}</small></span><button class="btn btn-ghost btn-sm" data-pro="bk-restore" data-sha="${esc(c.sha)}">استرجع الموقع لهالنسخة</button></div>`).join('') : 'القائمة بتبيّن بعد الفحص التلقائي الجاي (كل 3 ساعات).';
     } catch (e) { $('bkList').textContent = 'ما قدرت أجيب القائمة.'; }
   }
   function fromFile(j) {
