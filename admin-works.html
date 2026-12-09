@@ -2079,11 +2079,14 @@ const TT=(()=>{
     const byCat={}; list.forEach(it=>{ const k=(it.category||'').trim()||'—'; (byCat[k]=byCat[k]||[]).push(it); });
     const out={}; let changed=0;
     for(const arr of Object.values(byCat)){
-      const nums = arr.filter(it=>AR.test(it.title||'')||FR.test(it.title||'')).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-      const w = nums.length>99?3:2;
-      nums.forEach((it,i)=>{ const n=String(i+1).padStart(w,'0'), t=String(it.title||'');
-        const nt=t.replace(AR,(m,word)=>word+' '+n).replace(FR,(m,word)=>word+' '+n);
-        if(nt!==t){ out[it.id]={title:nt, oldTitle: it.oldTitle||t}; changed++; } });
+      // صور نفس الموديل (ألبوم) = رقم واحد. الموديلات مرتّبة حسب تاريخ أقدم صورة فيها
+      const nums = arr.filter(it=>AR.test(it.title||'')||FR.test(it.title||''));
+      const works = groupWorks(nums).map(e=>({pics:e.pics, t:Math.min(...e.pics.map(x=>x.createdAt||0))})).sort((a,b)=>a.t-b.t);
+      const w = works.length>99?3:2;
+      works.forEach((e,i)=>{ const n=String(i+1).padStart(w,'0');
+        e.pics.forEach(it=>{ const t=String(it.title||'');
+          const nt=t.replace(AR,(m,word)=>word+' '+n).replace(FR,(m,word)=>word+' '+n);
+          if(nt!==t){ out[it.id]={title:nt, oldTitle: it.oldTitle||t}; changed++; } }); });
     }
     return {out, changed};
   }
@@ -2091,7 +2094,7 @@ const TT=(()=>{
     const pi=plan(items), pv=plan(videos);
     if(!pi.changed && !pv.changed){ $('ttStatus').textContent='✓ أرقام الموديلات مرتّبة، ما في شي يتغيّر'; return; }
     const ex=Object.keys(pi.out).slice(0,3).map(id=>{ const it=items.find(x=>x.id===id); return '• '+(it.title||'').split('|')[0].trim()+'  ←  '+pi.out[id].title.split('|')[0].trim(); }).join('\n');
-    if(!confirm('رح يتغيّر رقم الموديل بـ '+pi.changed+' صورة و'+pv.changed+' فيديو (كل قسم بيبلش من 01 وبلا فراغات). العنوان والوصف ما بيتغيّروا.\n\nمثال:\n'+ex+'\n\nمتابعة؟')) return;
+    if(!confirm('رح يتغيّر رقم الموديل بـ '+pi.changed+' صورة و'+pv.changed+' فيديو (كل قسم بيبلش من 01 وبلا فراغات، وصور نفس الموديل بياخدوا نفس الرقم). العنوان والوصف ما بيتغيّروا.\n\nمثال:\n'+ex+'\n\nمتابعة؟')) return;
     $('renumRun').disabled=true; $('ttStatus').textContent='بحفظ الأرقام الجديدة...';
     try{
       const a=await saveFresh(pi.out,CHUNK_PREFIX), b=await saveFresh(pv.out,VCHUNK_PREFIX);
