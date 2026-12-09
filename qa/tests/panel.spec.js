@@ -17,7 +17,7 @@ test('اللوحة بتفتح على «نظرة عامة»، وكل أقسام �
     return { first, views, ok, afterQuick: active(), title: document.getElementById('viewTitle').textContent, hash: location.hash };
   });
   expect(r.first).toEqual(['view-home']);
-  expect(r.views).toEqual(['home','images','videos','categories','ba','reviews','faq','settings','updates']);
+  expect(r.views).toEqual(['home','health','stats','models','images','videos','categories','ba','reviews','faq','seo','costs','backup','log','settings','updates']);
   expect(r.ok).toBe(true);
   expect(r.afterQuick).toEqual(['view-images']);
   expect(r.title).toBe('الصور');
