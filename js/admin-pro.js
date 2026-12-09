@@ -159,7 +159,7 @@
           <p class="pro-note">كل عمود = فحص (كل 3 ساعات). أخضر سليم، برتقالي ملاحظات، أحمر مشكلة.</p></div>
         <div class="panel"><h2>شو بيفحص؟</h2><p class="pro-note" style="margin:0">• كل صورة وفيديو بمخزن الموقع (${nf(h.stats.files)} ملف) — وبيكشف فوراً إذا حساب الدفع بجوجل وقف.<br>• كل صفحة بخريطة الموقع (${nf(h.stats.pages)} صفحة).<br>• إن بيانات الموقع عم تنقرا، والصفحة الرئيسية فيها المحتوى.<br>• صور بلا قسم.<br>إذا لقى مشكلة: بيبعتلك إيميل من GitHub بالمشكلة والحل، وبيسكّرها لحاله لما تنحل.</p></div>
       </div>
-      ${(h.broken || []).length ? `<div class="panel"><h2>ملفات ما عم تفتح (${nf(h.broken.length)})</h2><table class="pro-table"><tr><th>الملف</th><th>النوع</th><th>الرمز</th><th></th></tr>${h.broken.slice(0, 100).map(b => `<tr><td class="w" onclick="this.classList.toggle('open')">${esc(b.title || b.id)}</td><td>${b.video ? 'فيديو' : 'صورة'}</td><td>${esc(b.status)}</td><td>${b.video ? '' : `<button class="btn btn-ghost btn-sm" data-pro="edit" data-id="${esc(b.id)}">فتح</button>`}</td></tr>`).join('')}</table></div>` : ''}
+      ${(h.broken || []).length ? `<div class="panel"><div class="pro-tools"><h2 style="margin:0;flex:1">ملفات ما عم تفتح (${nf(h.broken.length)})</h2>${h.broken.some(b => !b.video) ? '<button class="btn btn-sm" data-pro="repair">رجّع الصور من النسخة الاحتياطية</button>' : ''}</div><div id="repNote" class="pro-note"></div><table class="pro-table"><tr><th>الملف</th><th>النوع</th><th>الرمز</th><th></th></tr>${h.broken.slice(0, 100).map(b => `<tr><td class="w" onclick="this.classList.toggle('open')">${esc(b.title || b.id)}</td><td>${b.video ? 'فيديو' : 'صورة'}</td><td>${esc(b.status)}</td><td>${b.video ? '' : `<button class="btn btn-ghost btn-sm" data-pro="edit" data-id="${esc(b.id)}">فتح</button>`}</td></tr>`).join('')}</table></div>` : ''}
       ${(h.pagesBad || []).length ? `<div class="panel"><h2>صفحات ما عم تفتح</h2>${h.pagesBad.map(p => `<div><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a> — ${esc(p.status)}</div>`).join('')}</div>` : ''}`;
   }
   async function runHealthNow(btn) {
@@ -169,6 +169,28 @@
     if (note) note.textContent = '⏳ الفحص شغّال… بياخد دقيقتين لـ 5 دقايق. خليك بالصفحة.';
     for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 20000)); const h = await fetchHealth(); if (h && h.at !== before) { renderHealth(); toast('✓ خلص الفحص'); return; } }
     btn.disabled = false; if (note) note.textContent = 'الفحص لسا ما خلص — ارجع بعد شوي.';
+  }
+  // ترجيع صور مفقودة من مخزن Firebase من النسخة الاحتياطية الأسبوعية (فرع gallery-backup)
+  async function repairFromBackup(btn) {
+    const note = $('repNote'); btn.disabled = true;
+    const ids = new Set((HEALTH.broken || []).filter(b => !b.video).map(b => b.id));
+    const list = I().filter(x => ids.has(x.id) && x.img);
+    note.textContent = 'بجيب فهرس النسخة الاحتياطية…';
+    let idx = {}; try { idx = await (await fetch(RAW + '/gallery-backup/files-index.json')).json(); } catch (e) { note.textContent = 'ما قدرت أقرا النسخة الاحتياطية.'; btn.disabled = false; return; }
+    const map = {}; let ok = 0, miss = 0, k = 0;
+    for (const it of list) {
+      k++; note.textContent = 'عم رجّع ' + k + ' من ' + list.length + '…';
+      try {
+        const m = /\/o\/([^?]+)/.exec(it.img); const p = m && decodeURIComponent(m[1]); const rel = p && idx[p];
+        if (!rel) { miss++; continue; }
+        const r = await fetch(RAW + '/gallery-backup/' + rel.split('/').map(encodeURIComponent).join('/')); if (!r.ok) { miss++; continue; }
+        const blob = await r.blob(); const ref = storage.ref(p);
+        await ref.put(blob, { contentType: blob.type && blob.type !== 'application/octet-stream' ? blob.type : (/\.png$/i.test(p) ? 'image/png' : /\.webp$/i.test(p) ? 'image/webp' : 'image/jpeg') });
+        map[it.id] = { ...it, img: await ref.getDownloadURL() }; ok++;
+      } catch (e) { console.warn(e); miss++; }
+    }
+    if (ok) { applyLocal(map); await saveItemsBatch(map); }
+    note.textContent = '✓ رجعت ' + ok + ' صورة' + (miss ? ' — وما لقيت ' + miss + ' بالنسخة' : '') + '. اكبس «افحص الآن» لتتأكد.'; btn.disabled = false;
   }
   LOAD.health = renderHealth;
 
@@ -543,6 +565,7 @@
     const a = b.dataset.pro;
     if (a === 'go-health') go('health');
     else if (a === 'hc-run') runHealthNow(b);
+    else if (a === 'repair') repairFromBackup(b);
     else if (a === 'days') { statDays = +b.dataset.d; renderStats(); }
     else if (a === 'mflag') { MS.f = b.dataset.f; document.querySelectorAll('#mFlags .pro-chip').forEach(c => c.classList.toggle('on', c === b)); paintModels(); }
     else if (a === 'mv') { e.stopPropagation(); reorder(b.dataset.id, null, +b.dataset.d); }
