@@ -584,7 +584,7 @@
     else if (a === 'edit') { closeDrawer(); if (typeof openEditItem === 'function') openEditItem(b.dataset.id); }
     else if (a === 'goto') { const [v, f] = b.dataset.v.split(':'); if (f) MS.f = f; go(v); }
     else if (a === 'undo') { b.disabled = true; undoEntry(+b.dataset.i).catch(x => { toast('ما زبط التراجع'); console.error(x); b.disabled = false; }); }
-    else if (a === 'bk-run') { b.disabled = true; const d = await api('/api/gh-run', { wf: 'backup' }).catch(() => ({})); $('bkNote').textContent = d.ok ? '⏳ النسخة عم تنعمل على GitHub — بتبيّن بالقائمة خلال دقايق.' : 'ما قدرت أبلّش النسخة هلأ.'; setTimeout(() => b.disabled = false, 60000); }
+    else if (a === 'bk-run') { b.disabled = true; const d = await api('/api/gh-run', { wf: 'backup' }).catch(() => ({})); $('bkNote').textContent = d.ok ? '⏳ النسخة عم تنعمل على GitHub — بتبيّن بالقائمة بعد الفحص الجاي.' : d.code === 'no_token' ? 'هالزر محتاج مفتاح GitHub (GH_TOKEN) بـ Cloudflare. النسخة التلقائية كل جمعة شغّالة عادي، وفيك تكبس «نزّل البيانات على جهازي».' : 'ما قدرت أبلّش النسخة هلأ.'; setTimeout(() => b.disabled = false, 60000); }
     else if (a === 'bk-dl') { b.disabled = true; try { download({ docs: await allDocs(), exportedAt: new Date().toISOString() }, 'qaysar-alsham-data-' + ymd(new Date()) + '.json'); toast('✓ نزل الملف'); } catch (x) { toast('ما زبط'); } b.disabled = false; }
     else if (a === 'bk-restore') { b.disabled = true; try { const j = await (await fetch(RAW + '/' + b.dataset.sha + '/data.json')).json(); restoreFlow(docsToState(j), 'نسخة ' + b.closest('.pro-log').querySelector('.sp').firstChild.textContent.trim()); } catch (x) { toast('ما قدرت أقرا النسخة'); } b.disabled = false; }
   });
