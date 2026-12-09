@@ -2165,6 +2165,12 @@ const TT=(()=>{
       part.forEach((it,j)=>{if(!rs[j])bad.push(it)});k+=part.length;$('bkStatus').textContent='بفحص '+k+' من '+items.length+' — خربانة: '+bad.length}
     const vb=videos.filter(v=>v.poster).length?(await Promise.all(videos.filter(v=>v.poster).map(v=>ok(v.poster).then(r=>r?null:v)))).filter(Boolean):[];
     window.__bgBusy=false;keepAwake(false);
+    // إذا كتير صور فشلت: غالباً المخزن نفسه موقف (فاتورة Google مثلاً) مش الصور خربانة — منقرا السبب وما منعرض الحذف
+    if(bad.length&&bad.length>=Math.max(5,items.length*0.3)){let why='';
+      try{const r=await fetch(bad[0].img);if(!r.ok){const t=await r.text();why=r.status+' '+((t.match(/"message"\s*:\s*"([^"]+)"/)||[])[1]||'')}}catch(e){why='ما في اتصال'}
+      const bill=/billing|delinquent|402/i.test(why);
+      $('bkList').innerHTML='<b style="color:#A6453D">⚠️ '+bad.length+' من '+items.length+' صورة ما عم تفتح — الصور مش خربانة، المشكلة بمخزن الصور نفسه.</b><br>'+(bill?'حساب الفوترة بـ Google Cloud (مشروع basel-7b29b) موقوف بسبب فاتورة ما انسددت. ادفع الفاتورة من console.cloud.google.com/billing وبترجع كل الصور لحالها خلال دقائق.':'السبب: '+why)+'<br>لا تحذف شي — الصور كلها محفوظة.';
+      $('bkStatus').textContent='خلص الفحص — شوف التفاصيل تحت';$('bkDel').style.display='none';bad=[];return}
     const lines=[];
     if(bad.length)lines.push('<b>صور ما عم تفتح ('+bad.length+'):</b><br>'+bad.map(it=>'• '+((it.title||'').split('|')[0].trim()||it.category||it.id)).join('<br>'));
     if(noCat.length)lines.push('<b>صور بلا قسم ('+noCat.length+'):</b> افتحها من «الصور» وحطلها قسم.');
