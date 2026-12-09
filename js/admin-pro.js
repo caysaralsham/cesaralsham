@@ -185,7 +185,7 @@
         if (!rel) { miss++; continue; }
         const r = await fetch(RAW + '/gallery-backup/' + rel.split('/').map(encodeURIComponent).join('/')); if (!r.ok) { miss++; continue; }
         const blob = await r.blob(); const ref = storage.ref(p);
-        await ref.put(blob, { contentType: blob.type && blob.type !== 'application/octet-stream' ? blob.type : (/\.png$/i.test(p) ? 'image/png' : /\.webp$/i.test(p) ? 'image/webp' : 'image/jpeg') });
+        await ref.put(blob, { contentType: /^image\//.test(blob.type) ? blob.type : (/\.png$/i.test(p) ? 'image/png' : /\.webp$/i.test(p) ? 'image/webp' : 'image/jpeg') });
         map[it.id] = { ...it, img: await ref.getDownloadURL() }; ok++;
       } catch (e) { console.warn(e); miss++; }
     }
