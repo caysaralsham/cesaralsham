@@ -227,6 +227,7 @@
     const tv = days.reduce((a, d) => a + ((visits[d] || {}).count || 0), 0), tu = days.reduce((a, d) => a + ((hits[d] || {}).uniq || 0), 0);
     const tpv = days.reduce((a, d) => a + ((hits[d] || {}).views || 0), 0);
     const waU = days.reduce((a, d) => a + ((wa[d] || {}).uniq || 0), 0), waC = days.reduce((a, d) => a + ((wa[d] || {}).count || 0), 0);
+    const hd = days.filter(d => (hits[d] || {}).uniq), tuDays = hd.length, waUh = hd.reduce((a, d) => a + ((wa[d] || {}).uniq || 0), 0);
     const mx = Math.max(1, ...days.map(d => Math.max((visits[d] || {}).count || 0, (hits[d] || {}).views || 0)));
     const wIdx = workIndex(); const works = sumMaps(hits, 'works'); const byWork = {};
     Object.entries(works).forEach(([id, n]) => { const e = wIdx[id]; const k = e ? e.it.id : id; byWork[k] = (byWork[k] || 0) + n; });
@@ -239,7 +240,7 @@
         <div class="pro-kpi"><span>زيارات</span><b>${nf(tv)}</b><small>آخر ${statDays} يوم</small></div>
         <div class="pro-kpi"><span>زوار مختلفون</span><b>${hitsErr ? '—' : nf(tu)}</b><small>مرة واحدة يوميًا لكل زائر</small></div>
         <div class="pro-kpi"><span>صفحات فُتحت</span><b>${hitsErr ? '—' : nf(tpv)}</b><small>${tu ? (tpv / tu).toFixed(1) + ' صفحة لكل زائر' : ''}</small></div>
-        <div class="pro-kpi"><span>طلبوا السعر عبر واتساب</span><b>${nf(waU)}</b><small>${nf(waC)} نقرة${tu ? ' · ' + (waU / tu * 100).toFixed(1) + '% من الزوار' : ''}</small></div>
+        <div class="pro-kpi"><span>طلبوا السعر عبر واتساب</span><b>${nf(waU)}</b><small>${nf(waC)} نقرة${tuDays >= 7 && tu ? ' · ' + (waUh / tu * 100).toFixed(1) + '% من الزوار' : ''}</small></div>
       </div>
       <div class="panel"><h2>الزيارات يومًا بيوم</h2>
         <div class="pro-chart">${days.map(d => { const v = (visits[d] || {}).count || 0, p = (hits[d] || {}).views || 0, w = (wa[d] || {}).uniq || 0; return `<div class="${w ? 'u' : ''}" style="height:${Math.max(v, p) / mx * 100}%" data-t="${d}: ${nf(v)} زيارة${p ? ' · ' + nf(p) + ' صفحة' : ''}${w ? ' · ' + w + ' طلب سعر' : ''}"></div>`; }).join('')}</div>
