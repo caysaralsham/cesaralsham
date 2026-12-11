@@ -31,8 +31,23 @@ jobs:
           else
             mkdir bk && cd bk && git init -b gallery-backup && git remote add origin "$REPO"
           fi
+      - name: قائمة الفيديوهات الكبيرة المحفوظة
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view videos-backup -R "${{ github.repository }}" --json assets -q '.assets[].name' > "$RUNNER_TEMP/assets.txt" 2>/dev/null || : > "$RUNNER_TEMP/assets.txt"
       - name: تنزيل الصور الجديدة
+        env:
+          BIG_DIR: ${{ runner.temp }}/big
+          ASSETS_LIST: ${{ runner.temp }}/assets.txt
         run: node site/tools/backup-gallery.mjs bk
+      - name: رفع الفيديوهات الكبيرة (أكبر من 95MB) كمرفقات للإصدار videos-backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D="$RUNNER_TEMP/big"
+          [ -d "$D" ] && [ -n "$(ls -A "$D")" ] || { echo "لا توجد فيديوهات كبيرة جديدة"; exit 0; }
+          gh release view videos-backup -R "${{ github.repository }}" >/dev/null 2>&1 || gh release create videos-backup -R "${{ github.repository }}" --target gallery-backup --title "نسخة الفيديوهات الكبيرة" --notes "فيديوهات المعرض الأكبر من 95MB (لا تتسع لفرع gallery-backup). تتحدّث تلقائياً."
+          gh release upload videos-backup "$D"/* -R "${{ github.repository }}" --clobber
       - name: حفظ النسخة
         working-directory: bk
         run: |

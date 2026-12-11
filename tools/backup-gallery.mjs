@@ -9,6 +9,10 @@ const OUT = path.resolve(process.argv[2] || 'gallery-backup');
 const PROJECT = 'basel-7b29b', COL = 'cesar_website';
 const BUCKET = /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/basel-7b29b\.(?:firebasestorage\.app|appspot\.com)\/o\/([^?]+)\?alt=media/;
 const MAX = 95e6; // حد GitHub للملف الواحد 100MB
+// الملفات الأكبر: بتنحط بمجلد BIG_DIR والـ workflow بيرفعها كمرفقات للإصدار RELEASE. ASSETS_LIST = أسماء المرفقات الموجودة.
+const RELEASE = 'videos-backup', BIG_DIR = process.env.BIG_DIR || '';
+const ASSETS = new Set((process.env.ASSETS_LIST && fs.existsSync(process.env.ASSETS_LIST) ? fs.readFileSync(process.env.ASSETS_LIST, 'utf8') : '').split('\n').map(x => x.trim()).filter(Boolean));
+const assetName = p => p.replace(/[^A-Za-z0-9._-]+/g, '_').slice(-200);
 
 function val(v) {
   if (!v) return null;
@@ -58,10 +62,17 @@ async function worker() {
   while (list.length) {
     const [p, u] = list.shift(); const rel = path.join('files', safe(p)), dst = path.join(OUT, rel);
     if (fs.existsSync(dst)) { have++; index[p] = rel; continue; }
+    const an = assetName(p);
+    if (ASSETS.has(an)) { have++; index[p] = 'release:' + RELEASE + '/' + an; continue; }
     try {
       const b = await get(u);
       if (!b) { missing++; console.log('مش موجود بالمخزن:', p); continue; }
-      if (b.length > MAX) { big++; console.log('أكبر من 95MB، ما انحفظ:', p); continue; }
+      if (b.length > MAX) {
+        // أكبر من حد GitHub للملف بالفرع: بينحفظ كملف مرفق بالإصدار «videos-backup» (حتى 2GB)
+        if (BIG_DIR) { fs.mkdirSync(BIG_DIR, { recursive: true }); fs.writeFileSync(path.join(BIG_DIR, an), b); index[p] = 'release:' + RELEASE + '/' + an; big++; console.log('ملف كبير → الإصدار:', p); }
+        else { big++; console.log('أكبر من 95MB، ما انحفظ:', p); }
+        continue;
+      }
       fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst, b); added++; index[p] = rel;
     } catch (e) { failed++; console.log('فشل:', p, e.message); }
   }
