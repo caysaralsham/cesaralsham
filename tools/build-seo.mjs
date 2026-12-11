@@ -670,7 +670,7 @@ const SEO_PAGES = [];
 <h2>De la photo à la pose</h2><ol><li>Vous nous envoyez une photo du lieu et les mesures sur WhatsApp, ou vous passez au showroom.</li><li>Nous préparons un dessin aux mesures, que vous validez avant la fabrication.</li><li>Vous recevez un devis détaillé (prix, délai, pose et transport).</li><li>Nous découpons, sculptons et finissons les pièces dans notre atelier de Blida.</li><li>Nous livrons et posons : sur place à Alger et environs, et selon le devis dans les autres wilayas.</li></ol>
 <p>Pour savoir ce qui fait varier le prix, lisez <a href="/fr/comment-calculer-le-prix">comment nous calculons le prix</a>.</p>
 <h2>Nos dernières réalisations</h2></div><div class="colgrid">${entryCards(recent, 'fr')}</div><div class="sp">
-<h2>Venir au showroom</h2><p>36, Route Nationale, Dely Ibrahim, Alger. Du samedi au jeudi, de 9h00 à 17h00 ; fermé le vendredi. Le stationnement devant le showroom n’est pas toujours disponible : appelez-nous avant de venir si besoin.</p>
+<h2>Venir au showroom</h2><p>36, Route Nationale, Dely Ibrahim, Alger. Du samedi au jeudi, de 9h00 à 17h00 ; fermé le vendredi.</p>
 <h2>Questions fréquentes</h2>${qaHtml(QA_FR)}</div>`}));
   const tAr = 'الرخام في الجزائر العاصمة: معرض ومعمل | قيصر الشام';
   const dAr = 'قيصر الشام للحجر والرخام في دالي إبراهيم بالجزائر العاصمة: شمينه، أجران ومغاسل، نوافير، واجهات حجر ونحت CNC من معملنا. نخدم 69 ولاية. اتصل: 0541737888';
@@ -686,7 +686,7 @@ const SEO_PAGES = [];
     .replace(/<section class="grid">[\s\S]*?<\/section>/, () => `<div class="sp"><h2>ما نصنعه</h2>${catLinks('ar')}
 <h2>من الصورة إلى التركيب</h2><ol><li>ترسل لنا صورة المكان والقياسات على واتساب، أو تزور المعرض.</li><li>نجهّز رسمًا بالقياسات توافق عليه قبل التصنيع.</li><li>تستلم عرض سعر مفصّلًا: السعر، والمدة، والتركيب والنقل.</li><li>نقصّ القطع وننحتها ونشطّبها في معملنا بالبليدة.</li><li>نسلّم ونركّب: في المكان بالعاصمة وما حولها، وحسب عرض السعر في الولايات الأخرى.</li></ol>
 <p>لمعرفة ما يغيّر السعر، اقرأ <a href="/kayfa-nahsib-assir">كيف نحسب السعر</a>.</p><h2>آخر أعمالنا</h2></div><div class="colgrid">${entryCards(recent, 'ar')}</div><div class="sp">
-<h2>زيارة المعرض</h2><p>36 الطريق الوطني، دالي إبراهيم، الجزائر العاصمة. من السبت إلى الخميس، من 9:00 إلى 17:00، ومغلق يوم الجمعة. مكان ركن السيارات أمام المعرض غير متوفر دائمًا، فاتصل بنا قبل المجيء عند الحاجة.</p>
+<h2>زيارة المعرض</h2><p>36 الطريق الوطني، دالي إبراهيم، الجزائر العاصمة. من السبت إلى الخميس، من 9:00 إلى 17:00، ومغلق يوم الجمعة.</p>
 <h2>أسئلة شائعة</h2>${qaHtml(QA_AR)}</div>`)
     .replace(/<script>document\.querySelectorAll\('a\.lb'\)[\s\S]*?<\/script>/, '');
   wr('rukham-aljazair-alasima.html', h);
@@ -723,7 +723,7 @@ const SEO_PAGES = [];
     body: `${COLOR_CSS}${SEO_CSS}<div class="crumbs"><a href="/fr/">Accueil</a> › Projet depuis la France</div><div class="sp"><h1>Votre projet en marbre en Algérie, suivi depuis la France</h1>
 <p class="intro">Vous vivez en France, en Belgique ou ailleurs, et vous construisez ou rénovez une maison en Algérie ? Nous réalisons votre façade en pierre, votre cheminée ou votre salle de bains en marbre, et vous suivez chaque étape à distance.</p>
 <div class="cta"><a class="wa" href="${esc(waFr('Bonjour, je vis à l’étranger et je souhaite un devis pour un projet en Algérie (wilaya de ...).'))}" rel="nofollow">Écrire sur WhatsApp</a><a class="ph" href="tel:+213541737888">Appeler : +213 541 73 78 88</a></div>
-<h2>Comment ça se passe</h2><ol><li>Envoyez-nous sur WhatsApp les photos du chantier, les mesures et la wilaya.</li><li>Nous vous proposons des modèles et préparons un dessin aux mesures.</li><li>Vous recevez le devis détaillé et vous validez à distance.</li><li>Nous fabriquons les pièces dans notre atelier ; vous pouvez nous demander des photos de l’avancement.</li><li>Nous livrons et posons, puis nous vous envoyons les photos du travail terminé.</li></ol>
+<h2>Comment ça se passe</h2><ol><li>Envoyez-nous sur WhatsApp les photos du chantier, les mesures et la wilaya.</li><li>Nous vous proposons des modèles et préparons un dessin aux mesures.</li><li>Vous recevez le devis détaillé et vous validez à distance.</li><li>Nous fabriquons les pièces dans notre atelier.</li><li>Nous livrons et posons selon le devis.</li></ol>
 <div class="note">Un proche sur place ? Il peut passer au showroom de Dely Ibrahim (36, Route Nationale), du samedi au jeudi de 9h00 à 17h00, pour voir les pierres et les couleurs.</div>
 <h2>Ce que nous pouvons réaliser</h2>${catLinks('fr')}
 <h2>Quelques réalisations</h2></div><div class="colgrid">${entryCards(recent, 'fr')}</div><div class="sp">
