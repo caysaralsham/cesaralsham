@@ -36,7 +36,7 @@ function buildUI() {
       <button type="button" id="v3angle">بزاوية</button>
       <button type="button" class="gold" id="v3save">حفظ صورة</button>
       <button type="button" id="v3close">✕ رجوع للرسم</button></div></div>
-    <div class="v3load" id="v3load">عم يجهّز المجسّم…</div>
+    <div class="v3load" id="v3load">جارٍ تجهيز المجسّم…</div>
     <div class="v3hint">حرّك بإصبعك أو بالماوس للدوران، وكبّر بإصبعين أو بعجلة الماوس</div>`;
   document.body.appendChild(w);
   ui.wrap = w;
@@ -327,7 +327,7 @@ export async function open3D() {
   buildUI();
   ui.wrap.classList.add('on');
   ui.load.style.display = 'flex';
-  ui.load.textContent = 'عم يجهّز المجسّم…';
+  ui.load.textContent = 'جارٍ تجهيز المجسّم…';
   try {
     initThree();
     ui.resize();
@@ -351,14 +351,14 @@ export async function open3D() {
     controls.minDistance = dist * 0.35;
     controls.maxDistance = dist * 3;
     view(28, 14);
-    if (!group.children.length) { ui.load.textContent = 'ما في قطع بالرسمة لنعرضها بالثلاثي — ضيف قطعة أولاً.'; window.view3dActive = false; return { shapes: 0 }; }
+    if (!group.children.length) { ui.load.textContent = 'لا توجد قطع في الرسمة لعرضها ثلاثيًا — أضف قطعة أولًا.'; window.view3dActive = false; return { shapes: 0 }; }
     ui.load.style.display = 'none';
     window.view3dActive = true;
     if (!raf) loop();
     return { shapes: group.children.length };
   } catch (e) {
     console.error(e);
-    ui.load.textContent = 'ما قدرنا نفتح العرض الثلاثي على هالجهاز: ' + e.message;
+    ui.load.textContent = 'تعذّر فتح العرض الثلاثي على هذا الجهاز: ' + e.message;
     throw e;
   }
 }

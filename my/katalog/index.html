@@ -75,7 +75,7 @@ textarea{min-height:62px;resize:vertical;line-height:1.7}
 </style>
 <style id="sb-right">/* شريط التمرير على اليمين (كمبيوتر بس) */@media (min-width:900px) and (hover:hover){html{direction:ltr}body{direction:rtl}}</style>
 </head><body>
-<header><div class="t"><b>📘 الكتالوج</b><small>صور ونصوص كتالوج الأعمال — بعد «نشر» بيتحدّث عند كل الزباين</small></div><a class="btn l s" href="/my/">أدواتي</a></header>
+<header><div class="t"><b>📘 الكتالوج</b><small>صور كتالوج الأعمال ونصوصه — بعد «نشر» يتحدّث لدى كل الزبائن</small></div><a class="btn l s" href="/my/">أدواتي</a></header>
 
 <form id="login"><b style="font-size:17px">تسجيل الدخول</b><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required><label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password" required><button class="btn" style="margin-top:12px;width:100%;justify-content:center">دخول</button><div id="err"></div></form>
 
@@ -98,15 +98,15 @@ textarea{min-height:62px;resize:vertical;line-height:1.7}
 
   <div id="secs"></div>
   <button class="btn l" id="addSec">＋ إضافة قسم جديد</button>
-  <p class="hint">الصورة الأولى بكل قسم هي «الصورة الرئيسية» الكبيرة بصفحة القسم. اسحب الصور لتغيّر ترتيبها، أو استعمل الأسهم من الموبايل. صور الموقع بتنحط بدقتها الكاملة.</p>
+  <p class="hint">الصورة الأولى في كل قسم هي «الصورة الرئيسية» الكبيرة في صفحة القسم. اسحب الصور لتغيير ترتيبها، أو استخدم الأسهم من الجوال. تُوضع صور الموقع بدقّتها الكاملة.</p>
 </main>
-<div class="bottom" id="bottom"><span class="dirty">في تعديلات ما انحفظت</span><button class="btn l" id="save">💾 حفظ</button><button class="btn ok" id="publish">🚀 حفظ ونشر الكتالوج</button></div>
+<div class="bottom" id="bottom"><span class="dirty">توجد تعديلات لم تُحفَظ</span><button class="btn l" id="save">💾 حفظ</button><button class="btn ok" id="publish">🚀 حفظ ونشر الكتالوج</button></div>
 </div>
 
 <div id="pick"><div class="box">
   <div class="ph-top"><b id="pkT">اختر من صور الموقع</b><select id="pkCat"><option value="">كل الأقسام</option></select><input type="text" id="pkQ" placeholder="بحث بالاسم"></div>
   <div class="list" id="pkList"></div>
-  <div class="ph-bot"><span id="pkN">ما اخترت شي</span><button class="btn l" id="pkX">إلغاء</button><button class="btn ok" id="pkOk">إضافة</button></div>
+  <div class="ph-bot"><span id="pkN">لم تختر شيئًا</span><button class="btn l" id="pkX">إلغاء</button><button class="btn ok" id="pkOk">إضافة</button></div>
 </div></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <div id="toast"></div>
@@ -173,7 +173,7 @@ $('#secs').addEventListener('click',e=>{
   if(e.target.closest('.sh')){sec.classList.toggle('open');return}
   const pa=e.target.closest('[data-pa]');
   if(pa){const j=+pa.closest('.ph').dataset.j,a=pa.dataset.pa,ph=s.photos;
-    if(a==='del'){if(!confirm('حذف الصورة من الكتالوج؟ (الصورة نفسها بتضل بالموقع)'))return;ph.splice(j,1)}
+    if(a==='del'){if(!confirm('حذف الصورة من الكتالوج؟ (تبقى الصورة نفسها في الموقع)'))return;ph.splice(j,1)}
     if(a==='first'&&j>0)ph.unshift(ph.splice(j,1)[0]);
     if(a==='prev'&&j>0)[ph[j-1],ph[j]]=[ph[j],ph[j-1]];
     if(a==='next'&&j<ph.length-1)[ph[j+1],ph[j]]=[ph[j],ph[j+1]];
@@ -224,7 +224,7 @@ $('#file').addEventListener('change',async e=>{
       if(t.single){data[t.single]={url}}else t.list.push({url});done++;
     }catch(x){console.error(x);fail++}
   }
-  setDirty();render();toast(fail?`انرفعت ${done} صورة، و${fail} ما انرفعت`:`✓ انضافت ${done} صورة`);
+  setDirty();render();toast(fail?`انرفعت ${done} صورة، و${fail} ما انرفعت`:`✓ أُضيفت ${done} صورة`);
 });
 
 // ---------- صور الموقع ----------
@@ -243,7 +243,7 @@ async function loadSite(){
 }
 async function openPick(single=false){
   pickSingle=single;pickSel=new Set();$('#pick').style.display='flex';$('#pkList').innerHTML='<div style="padding:20px">جاري تحميل صور الموقع…</div>';
-  $('#pkT').textContent=single?'اختر صورة وحدة':'اختر صور (فيك تختار كذا صورة)';
+  $('#pkT').textContent=single?'اختر صورة وحدة':'اختر صورًا (يمكنك اختيار عدة صور)';
   try{await loadSite()}catch(e){$('#pkList').innerHTML='<div style="padding:20px">تعذّر تحميل صور الموقع</div>';return}
   drawPick();
 }
@@ -251,8 +251,8 @@ function drawPick(){
   const c=$('#pkCat').value,q=$('#pkQ').value.trim();
   const inList=new Set(target&&target.list?target.list.map(p=>p.url.split('?')[0]):[]);
   const list=siteItems.filter(it=>(!c||String(it.category||'').trim()===c)&&(!q||String(it.title||'').includes(q)||String(it.category||'').includes(q))).slice(0,400);
-  $('#pkList').innerHTML=list.map(it=>`<div class="it${pickSel.has(it.id)?' sel':''}${inList.has(it.img.split('?')[0])?' in':''}" data-id="${esc(it.id)}" title="${esc(it.title||it.category||'')}"><img src="${esc(it._t)}" loading="lazy" alt="" onerror="this.src='${esc(it.img)}'"></div>`).join('')||'<div style="padding:20px">ما في صور</div>';
-  $('#pkN').textContent=pickSel.size?`اخترت ${pickSel.size}`:'ما اخترت شي';
+  $('#pkList').innerHTML=list.map(it=>`<div class="it${pickSel.has(it.id)?' sel':''}${inList.has(it.img.split('?')[0])?' in':''}" data-id="${esc(it.id)}" title="${esc(it.title||it.category||'')}"><img src="${esc(it._t)}" loading="lazy" alt="" onerror="this.src='${esc(it.img)}'"></div>`).join('')||'<div style="padding:20px">لا توجد صور</div>';
+  $('#pkN').textContent=pickSel.size?`اخترت ${pickSel.size}`:'لم تختر شيئًا';
 }
 $('#pkCat').addEventListener('change',drawPick);$('#pkQ').addEventListener('input',drawPick);
 $('#pkList').addEventListener('click',e=>{const it=e.target.closest('.it');if(!it)return;const id=it.dataset.id;
@@ -262,36 +262,36 @@ $('#pkOk').addEventListener('click',()=>{
   const chosen=siteItems.filter(it=>pickSel.has(it.id));if(!chosen.length)return;
   if(target.single)data[target.single]={url:chosen[0].img,thumb:chosen[0]._t};
   else chosen.forEach(it=>target.list.push({url:it.img,thumb:it._t}));
-  $('#pick').style.display='none';setDirty();render();toast(`✓ انضافت ${chosen.length} صورة`)});
+  $('#pick').style.display='none';setDirty();render();toast(`✓ أُضيفت ${chosen.length} صورة`)});
 
 // ---------- حفظ ونشر ----------
 async function save(){
   $('#save').disabled=$('#publish').disabled=true;
-  try{await db.collection(COL).doc(DOC).set({json:JSON.stringify(data),updatedAt:Date.now()});setDirty(false);toast('✓ انحفظ');return true}
-  catch(e){console.error(e);alert('ما انحفظ: '+(e.message||e));return false}
+  try{await db.collection(COL).doc(DOC).set({json:JSON.stringify(data),updatedAt:Date.now()});setDirty(false);toast('✓ حُفِظ');return true}
+  catch(e){console.error(e);alert('لم يُحفَظ: '+(e.message||e));return false}
   finally{$('#save').disabled=$('#publish').disabled=false}
 }
 $('#save').addEventListener('click',save);
 $('#publish').addEventListener('click',async()=>{
   const empty=data.sections.filter(s=>!s.hidden&&!s.photos.length).map(s=>s.ar);
-  if(empty.length&&!confirm('هالأقسام ما فيها صور وما رح تطلع بالكتالوج: '+empty.join('، ')+'\nنكمل؟'))return;
+  if(empty.length&&!confirm('هذه الأقسام بلا صور ولن تظهر في الكتالوج: '+empty.join('، ')+'\nنكمل؟'))return;
   if(!(await save()))return;
   try{const tok=await A.currentUser.getIdToken();
     const r=await fetch('/api/catalog-publish',{method:'POST',headers:{authorization:'Bearer '+tok}});const j=await r.json().catch(()=>({}));
-    if(!j.ok)throw new Error(j.code==='no_token'?'مفتاح GitHub مش مضبوط بـ Cloudflare':(j.code||r.status));
-    toast('🚀 بلّش بناء الكتالوج — بياخد 3 إلى 5 دقايق',5000);startPoll();
-  }catch(e){alert('انحفظ، بس النشر ما بلّش: '+(e.message||e))}
+    if(!j.ok)throw new Error(j.code==='no_token'?'مفتاح GitHub غير مضبوط في Cloudflare':(j.code||r.status));
+    toast('🚀 بدأ بناء الكتالوج — يستغرق من 3 إلى 5 دقائق',5000);startPoll();
+  }catch(e){alert('حُفِظ، لكن النشر لم يبدأ: '+(e.message||e))}
 });
 async function readMeta(){try{const r=await fetch('/data/catalog-meta.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
 function showMeta(m,busy){
   const mb=x=>x?(x/1048576).toFixed(1)+' ميغا':'—';
-  if(!m||!m.publishedAt){$('#st').innerHTML=`<span class="dot${busy?' busy':''}"></span>${busy?'جاري بناء الكتالوج…':'الكتالوج لسا ما انتشر من الأداة'}<em>بعد «حفظ ونشر» بيتحدّث الملف عند الكل خلال دقايق</em>`;return}
+  if(!m||!m.publishedAt){$('#st').innerHTML=`<span class="dot${busy?' busy':''}"></span>${busy?'جارٍ بناء الكتالوج…':'لم يُنشر الكتالوج من الأداة بعد'}<em>بعد «حفظ ونشر» يتحدّث الملف لدى الجميع خلال دقائق</em>`;return}
   const d=new Date(m.publishedAt);const ds=d.toLocaleString('ar-DZ-u-nu-latn',{dateStyle:'medium',timeStyle:'short'});
-  $('#st').innerHTML=`<span class="dot${busy?' busy':''}"></span>${busy?'جاري بناء النسخة الجديدة… (3–5 دقايق)':'الكتالوج منشور'}<em>آخر نشر: ${ds} · ${m.pages} صفحة · ${m.photos} صورة · للتحميل ${mb(m.sizeLight)} · للطباعة ${mb(m.sizePrint)}${m.failed&&m.failed.length?` · ⚠️ ${m.failed.length} صورة ما انقرت`:''}</em>`;
+  $('#st').innerHTML=`<span class="dot${busy?' busy':''}"></span>${busy?'جارٍ بناء النسخة الجديدة… (3–5 دقائق)':'الكتالوج منشور'}<em>آخر نشر: ${ds} · ${m.pages} صفحة · ${m.photos} صورة · للتحميل ${mb(m.sizeLight)} · للطباعة ${mb(m.sizePrint)}${m.failed&&m.failed.length?` · ⚠️ ${m.failed.length} صورة ما انقرت`:''}</em>`;
 }
 function startPoll(){clearInterval(polling);const t0=Date.now();showMeta(lastMeta,true);
   polling=setInterval(async()=>{const m=await readMeta();if(m&&m.publishedAt!==metaAt){metaAt=m.publishedAt;lastMeta=m;showMeta(m,false);clearInterval(polling);toast('✓ الكتالوج الجديد صار عند الكل',5000)}
-    else if(Date.now()-t0>15*60e3){clearInterval(polling);showMeta(lastMeta,false);toast('النشر طوّل — جرّب تفتح الكتالوج بعد شوي')}},20000)}
+    else if(Date.now()-t0>15*60e3){clearInterval(polling);showMeta(lastMeta,false);toast('استغرق النشر وقتًا — جرّب فتح الكتالوج بعد قليل')}},20000)}
 let lastMeta=null;
 
 async function load(){

@@ -277,7 +277,7 @@ input[type=range]{height:16px}
   <div class="brand"><h1>مرسم <span>ديكور</span></h1><p><span>قيصر الشام للحجر والرخام</span><span>الجزائر، دالي إبراهيم</span><a href="tel:0541737888" dir="ltr">0541737888</a></p></div>
   <div class="tools">
     <div class="ai" id="aiBox" hidden>
-      <textarea id="aiIn" rows="1" placeholder="اكتب شو بدك تعدّل…"></textarea>
+      <textarea id="aiIn" rows="1" placeholder="اكتب ما تريد تعديله…"></textarea>
       <button class="btn primary sm" id="aiGo">نفّذ</button>
       <button class="btn sm" id="aiUndo" disabled>تراجع</button>
       <button class="btn sm" id="aiSet" hidden aria-label="إعدادات الذكاء الاصطناعي">إعدادات</button>
@@ -314,7 +314,7 @@ input[type=range]{height:16px}
 <div class="modal" id="setModal"><div class="box">
   <h2>إعدادات الذكاء الاصطناعي</h2>
   <label>المزوّد<select id="apiProv"><option value="gemini">Google Gemini (مجاني)</option><option value="anthropic">Anthropic Claude (مدفوع)</option></select></label>
-  <label>المفتاح <button type="button" class="btn" id="keyEye" style="padding:2px 10px;font-size:.8rem;align-self:flex-start">إظهار المفتاح</button><input id="apiKey" class="ltr masked" type="text" name="ai_k_x" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الصق المفتاح هون"><small>المفتاح بينحفظ على هالجهاز بس، وما بينرفع على الموقع.</small></label>
+  <label>المفتاح <button type="button" class="btn" id="keyEye" style="padding:2px 10px;font-size:.8rem;align-self:flex-start">إظهار المفتاح</button><input id="apiKey" class="ltr masked" type="text" name="ai_k_x" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الصق المفتاح هنا"><small>يُحفَظ المفتاح على هذا الجهاز فقط، ولا يُرفع إلى الموقع.</small></label>
   <small id="keyInfo"></small>
   <label>الموديل<input id="apiModel" class="ltr" name="ai_m_x" autocomplete="off" spellcheck="false"></label>
   <div style="display:flex;gap:8px"><button class="btn primary" id="setSave">حفظ</button><button class="btn" id="setClose">إلغاء</button></div>
@@ -332,13 +332,13 @@ input[type=range]{height:16px}
     <label>ملاحظات<textarea id="qNote" rows="2"></textarea></label>
     <div class="qtot">المجموع: <b id="qTot">0</b> دج</div>
   </details>
-  <label id="cProjW" hidden>اسم المشروع <span class="req">*</span><input id="cProj" autocomplete="off" placeholder="مثلاً: نافورة فيلا فادي"><small>بينحفظ ملف على جهازك فيه الرسمة (صافية، ومع التفاصيل، وبدونها، ونسخة المعمل) والزبون وعرض السعر، وبتفتحه بعدين بمرسم أو بميراكوس.</small></label>
+  <label id="cProjW" hidden>اسم المشروع <span class="req">*</span><input id="cProj" autocomplete="off" placeholder="مثلاً: نافورة فيلا فادي"><small>يُحفَظ على جهازك ملف فيه الرسمة (صافية، ومع التفاصيل، وبدونها، ونسخة المعمل) والزبون وعرض السعر، وتفتحه لاحقًا في المرسم أو في ميراكوس.</small></label>
   <div id="cFmtW"><span class="clbl">نوع الملف</span><div class="seg" id="cFmt"><button data-f="png" aria-pressed="true">صورة</button><button data-f="pdf" aria-pressed="false">PDF للطباعة</button></div></div>
-  <div id="cModeW"><span class="clbl">شو تحط بالصورة؟</span><div class="seg" id="cMode"><button data-m="full" aria-pressed="true">الرسم مع كل التفاصيل</button><button data-m="dims" aria-pressed="false">الرسم مع القياسات بس</button><button data-m="clean" aria-pressed="false">الرسم بس</button><button data-m="shop" aria-pressed="false">نسخة المعمل</button></div></div>
+  <div id="cModeW"><span class="clbl">ماذا تضع في الصورة؟</span><div class="seg" id="cMode"><button data-m="full" aria-pressed="true">الرسم مع كل التفاصيل</button><button data-m="dims" aria-pressed="false">الرسم مع القياسات فقط</button><button data-m="clean" aria-pressed="false">الرسم فقط</button><button data-m="shop" aria-pressed="false">نسخة المعمل</button></div></div>
   <p class="ferr" id="cErr" role="alert"></p>
   <div style="display:flex;gap:8px"><button class="btn primary" id="cGo">حفظ صورة</button><button class="btn" id="cCancel">إلغاء</button></div>
 </div></div>
-<div class="modal" id="projModal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="projT"><h2 id="projT">مشاريعي</h2><p style="font-size:.8rem;color:var(--muted);margin:0">كل صورة بتحفظها بتنحفظ هون كمشروع على هالجهاز، فبترجعله وبتكمّل عليه.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn sm primary" style="cursor:pointer">فتح ملف مشروع من الجهاز<input type="file" id="projFile" accept=".json,application/json" hidden></label></div><div id="projList"></div><button class="btn" id="projClose">إغلاق</button></div></div>
+<div class="modal" id="projModal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="projT"><h2 id="projT">مشاريعي</h2><p style="font-size:.8rem;color:var(--muted);margin:0">كل صورة تحفظها تُحفَظ هنا مشروعًا على هذا الجهاز، فتعود إليه وتُكمل العمل عليه.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn sm primary" style="cursor:pointer">فتح ملف مشروع من الجهاز<input type="file" id="projFile" accept=".json,application/json" hidden></label></div><div id="projList"></div><button class="btn" id="projClose">إغلاق</button></div></div>
 <div class="modal" id="modal"><div class="mview" id="mView"><img id="mImg" alt="صورة التصميم"></div><p id="mTip">اضغط مطوّلاً على الصورة واختر حفظ</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn primary" id="mShare">حفظ بالاستديو أو مشاركة</button><button class="btn" id="mClose">إغلاق</button></div></div>
 
 <script>
@@ -603,7 +603,7 @@ function drawFountain(s){
   if(finH)o+=seg(finBot,finTop,Math.round(finH)+'');
   o+=dimV(0,-H,Wmax/2+S*.2,fmt(H));
   const PT=+s.poolT||10;
-  if(pool)o+=L(-PW/2+PT,-PH+10,-PW/2+PT,-8,INK,LW*.6,'stroke-dasharray="4 3"')+L(PW/2-PT,-PH+10,PW/2-PT,-8,INK,LW*.6,'stroke-dasharray="4 3"')+dimH(-PW/2,PW/2,S*.08,'من برّا '+fmt(PW))+dimH(-PW/2+PT,PW/2-PT,S*.08+FS*2.2,'من جوّا '+fmt(PW-2*PT),C_TAB)+dimV(0,-PH,-Wmax/2-S*.05,fmt(PH));
+  if(pool)o+=L(-PW/2+PT,-PH+10,-PW/2+PT,-8,INK,LW*.6,'stroke-dasharray="4 3"')+L(PW/2-PT,-PH+10,PW/2-PT,-8,INK,LW*.6,'stroke-dasharray="4 3"')+dimH(-PW/2,PW/2,S*.08,'من الخارج '+fmt(PW))+dimH(-PW/2+PT,PW/2-PT,S*.08+FS*2.2,'من داخل '+fmt(PW-2*PT),C_TAB)+dimV(0,-PH,-Wmax/2-S*.05,fmt(PH));
   // ----- section inset -----
   let q='';const wallT=+s.poolT||10;
   if(pool){
@@ -630,7 +630,7 @@ function drawFountain(s){
   const stats=[['الارتفاع الكلي',fmt(H)]];
   const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس'];
   const shpN={round:'مدور',oct:'مثمن',square:'مربع',rect:'مستطيل'}[s.poolShape||'round']+(s.poolStyle==='inlay'?'، جدار مطعّم هندسي ملون':'');
-  if(pool)stats.push(['الحوض',shpN+'، '+(s.poolShape==='rect'?PW+' × '+PL:PW)+' من برّا، '+(PW-2*PT)+(s.poolShape==='rect'?' × '+(PL-2*PT):'')+' من جوّا، ارتفاع '+PH+'، سماكة الجدار '+PT+' سم']);
+  if(pool)stats.push(['الحوض',shpN+'، '+(s.poolShape==='rect'?PW+' × '+PL:PW)+' من الخارج، '+(PW-2*PT)+(s.poolShape==='rect'?' × '+(PL-2*PT):'')+' من جوّا، ارتفاع '+PH+'، سماكة الجدار '+PT+' سم']);
   else stats.push(['بدون حوض',hasBase?'قاعدة تحت النافورة عرض '+Math.round(baseW)+'، ارتفاع '+baseH+' سم':'بدون قاعدة']);
   stats.push(['الصحون',B.map(b=>'الصحن '+ORD[b.k-1]+': قطر '+b.d+'، سماكة '+b.t).join(' | ')+' سم']);
   if(B.some(b=>!b.none))stats.push(['الأعمدة',B.filter(b=>!b.none).map(b=>'العمود '+ORD[b.k-1]+': عرض '+b.cw+'، ارتفاع '+b.h+(b.k===1?(pool?' (من أرض الحوض، أعلى من الحوض بـ '+(b.h-PH)+')':hasBase?' (فوق القاعدة)':' (من الأرض)'):'')).join(' | ')+' سم']);
@@ -642,7 +642,7 @@ function drawFountain(s){
   if(finH)cut.push({cells:['التاج','عرض '+Math.round(fr*2),'ارتفاع '+Math.round(finH),'-','1']});
   const tables=[{title:'قائمة القطع للمعمل',head:['القطعة','القياس 1','القياس 2','القياس 3','العدد'],rows:cut}];
   return{svg:o,insets:[inset,plan],tables,box:[-Wmax/2-S*.12,Wmax/2+S*.24,finTop-(+s.water?S*.1:0)-S*.05,S*.2],stats,
-    note:(pool&&B[0].d>PW-16?'الصحن الأول أعرض من الحوض. ':'')+(fixed?'العمود الأول لازم يطلع من الحوض، فطوّلته. ':'')+(pool&&B[0].none?'الصحن الأول بدون عامود قاعد على أرض الحوض. ':'')+'الأرقام على اليمين: ارتفاع كل عمود وكل صحن بالسنتيمتر.'};
+    note:(pool&&B[0].d>PW-16?'الصحن الأول أعرض من الحوض. ':'')+(fixed?'يجب أن يخرج العمود الأول من الحوض، لذا أطلتُه. ':'')+(pool&&B[0].none?'الصحن الأول بدون عامود قاعد على أرض الحوض. ':'')+'الأرقام على اليمين: ارتفاع كل عمود وكل صحن بالسنتيمتر.'};
 }
 
 /* ---------- facade ---------- */
@@ -899,14 +899,14 @@ function drawWindow(s){
   qw+=R(0,topY-20,tw,-topY+20+wallBot,whu,LW*.8)+R(-2,-oh,tw+2,oh,'#FFFFFF',LW*.3)+R(tw*.4,-oh,4,oh,'#43525D',LW*.4);
   qw+=R(-5,frameTop,5,-frameTop,M(s.mat),LW*.7)+R(-8,0,tw+8,10,M(s.mat),LW*.7)+R(-5,10,5,4,M(s.mat),LW*.7);
   if(crownH)qw+=R(-15,topY,15,crownH*.5,M(s.mat),LW*.7)+R(-8,topY+crownH*.5,8,crownH*.5,M(s.mat),LW*.7);
-  qw+=sdimH(-5,0,-oh*.5,'5',fsW)+sdimH(-8,0,22+fsW*.8,'العتبة 8',fsW)+sdimH(0,tw,topY-24,'الحيط 30',fsW)+(crownH?sdimH(-15,0,topY-4,'التاج 15',fsW):'');
+  qw+=sdimH(-5,0,-oh*.5,'5',fsW)+sdimH(-8,0,22+fsW*.8,'العتبة 8',fsW)+sdimH(0,tw,topY-24,'الحائط 30',fsW)+(crownH?sdimH(-15,0,topY-4,'التاج 15',fsW):'');
   const insetsW=[{svg:qw,box:[-20-fsW,tw+8,topY-28-fsW,wallBot+fsW*1.2],label:'مقطع جانبي (تقريبي)'}];
   return{svg:o,insets:insetsW,noGround:true,box:[-wallX-S*.1,wallX+S*.17,wallTop-S*.04,wallBot+S*.27],
     stats:[['فتحة الشباك',ow+' × '+oh+' سم'],['العرض الكلي',fmt(ext*2)],['عرض الحلق',fr+' سم'],['حجر الإطار تقريباً',area.toFixed(2)+' م²']],
     tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس 1','القياس 2','العدد'],rows:[
       {cells:['حلق جانبي','طول '+(oh+(top==='rect'?0:fr)),'عرض '+fr,'2']},{cells:[top==='rect'?'حلق علوي':'قوس الحلق','طول '+(ow+2*fr),'عرض '+fr,'1']},
       {cells:['العتبة','طول '+Math.round(hw*2),'سماكة 14','1']}].concat(pil?[{cells:['عضادة','طول '+Math.round(oh+fr),'عرض '+Math.round(pw),'2']}]:[]).concat(crownH?[{cells:['التاج','عرض '+Math.round(ext*2),'ارتفاع '+Math.round(crownH),'1']}]:[]).concat(apron?[{cells:[s.sill==='apron'?'لوح تحت العتبة':'كوابيل','عرض '+(s.sill==='apron'?Math.round(hwF*2):14),'ارتفاع '+(s.sill==='apron'?38:apron-14),s.sill==='apron'?'1':(s.sill==='corb3'?'3':'2')]}]:[])}],
-    note:top!=='rect'&&(s.fstyle==='ears'||s.corners==='ros')?'الأذنين والوردات بالزوايا بيبينوا بس مع الرأس المستقيم.':''};
+    note:top!=='rect'&&(s.fstyle==='ears'||s.corners==='ros')?'الأذنان والوردات في الزوايا تظهر فقط مع الرأس المستقيم.':''};
 }
 
 /* ---------- fireplace ---------- */
@@ -1016,15 +1016,15 @@ function drawFireplace(s){
   const topAll=-H-Math.max(tabH,crH);
   if(tabH>0)o+=dimV(-H,-H-tabH,W/2+wing+S*.06,'فوق '+fmt(tabH))+dimH(-tabW/2,tabW/2,-H-tabH-FS*.6,fmt(tabW))+dimV(0,topAll,W/2+wing+S*.14,'الكامل '+fmt(-topAll));
   const SN={classic:'كلاسيك',louis:'لويس (بأرجل)',stepped:'إطارات متدرجة',modern:'مودرن سادة',carved:'منحوتة بالكامل',linear:'طولية واطية'};
-  const stats=[['الطراز',SN[st]+(corner?'، شمينيه زاوية':'')],['الارتفاع الكامل',fmt(-topAll)],['ارتفاع الشمينيه',fmt(H)],['العرض',fmt(W)],['العمق',fmt(D)],['فتحة النار',{rect:'',arch:'قوس ',basket:'زوايا مدورة '}[ot]+ow+' × '+oh+' سم'],['كادر فتحة النار','جوانب وفوق '+kf+' سم، تحت النار '+kb+' سم'],['جوّا الفتحة',{elec:'نار كهربا (زجاج أسود)',wood:'نار حطب (طوب حراري)',dark:'فاضية'}[ins]+(+s.led?'، مع إضاءة LED':'')]];
+  const stats=[['الطراز',SN[st]+(corner?'، شمينيه زاوية':'')],['الارتفاع الكامل',fmt(-topAll)],['ارتفاع الشمينيه',fmt(H)],['العرض',fmt(W)],['العمق',fmt(D)],['فتحة النار',{rect:'',arch:'قوس ',basket:'زوايا مدورة '}[ot]+ow+' × '+oh+' سم'],['كادر فتحة النار','جوانب وفوق '+kf+' سم، تحت النار '+kb+' سم'],['داخل الفتحة',{elec:'نار كهربا (زجاج أسود)',wood:'نار حطب (طوب حراري)',dark:'فاضية'}[ins]+(+s.led?'، مع إضاءة LED':'')]];
   if(legWd&&(st==='louis'||st==='classic'))stats.push(['الرجلين',(st==='louis'?{scroll:'ملفوفة',straight:'مستقيمة بدون لف',flute:'مستقيمة مخددة'}[s.legT||'scroll']+'، ':'')+'عرض كل رجل '+Math.round(legWd)+' سم']);
-  if(key!=='none')stats.push(['النحت بالنص',{shell:'صدفة وأوراق',cart:'كارتوش',flowers:'ورد وأوراق'}[key]]);
+  if(key!=='none')stats.push(['النحت في المنتصف',{shell:'صدفة وأوراق',cart:'كارتوش',flowers:'ورد وأوراق'}[key]]);
   if(cor)stats.push(['الكورنيش','ارتفاع '+ch+' سم']);
   if(crest)stats.push(['تاج فوق الرف','منحوت، ارتفاع '+Math.round(crH)+' سم تقريباً']);
   if(dH)stats.push(['الزخرفة','حزام نحت نباتي نافر بعرض الشمينيه، ارتفاع '+Math.round(dH)+' سم']);
   if(tabH>0)stats.push(['فوق الشمينيه',{rect:'تابلو',arch:'قوس مع مفتاح',mirror:'إطار مراية'}[s.tabType||'rect']+' '+tabW+' × '+tabH+' سم']);
   return{svg:o,box:[-W/2-wing-S*.11,W/2+wing+S*(tabH>0?.22:.15),topAll-S*.06,S*.19],stats,
-    note:[(ow<+s.ow||oh<+s.oh)?'صغّرتُ فتحة النار لتتسع ضمن الشمينيه.':'',(+s.legW>0&&legWd&&Math.round(legWd)<+s.legW)?'عرض الرجل الأكبر اللي بيوسع هو '+Math.round(legWd)+' سم — كبّر عرض الشمينيه أو صغّر الفتحة.':''].filter(Boolean).join(' ')};
+    note:[(ow<+s.ow||oh<+s.oh)?'صغّرتُ فتحة النار لتتسع ضمن الشمينيه.':'',(+s.legW>0&&legWd&&Math.round(legWd)<+s.legW)?'أكبر عرض للرِّجل يتّسع له هو '+Math.round(legWd)+' سم — كبّر عرض الشمينيه أو صغّر الفتحة.':''].filter(Boolean).join(' ')};
 }
 
 
@@ -1286,7 +1286,7 @@ function drawFloor(s){
     o+=dimH(tx-iw/2,tx+iw/2,ty-oh/2-FS*.5,'عرض '+fmt(iw),C_TAB)+dimV(ty+ih/2,ty-ih/2,tx+ow/2+FS*1.4,'طول '+fmt(ih),C_TAB);
     if(gap>0)o+=dimH(tx+iw/2,tx+iw/2+gap,ty+ih/2+FS*1.6,fmt(gap),C_GAP);
     if(tab.fw>0)o+=dimH(tx+iw/2+gap,tx+ow/2,ty+ih/2+FS*3,fmt(tab.fw),C_FR);
-    o+=legend(RW,RL+15+S*.11,[[C_TAB,'التابلو']].concat(tab.fw>0?[[C_FR,'الكادر']]:[],gap>0?[[C_GAP,'بُعد الكادر عن التابلو']]:[],[[C_DIST,'البُعد عن الحيط']]),RW);
+    o+=legend(RW,RL+15+S*.11,[[C_TAB,'التابلو']].concat(tab.fw>0?[[C_FR,'الكادر']]:[],gap>0?[[C_GAP,'بُعد الكادر عن التابلو']]:[],[[C_DIST,'البُعد عن الحائط']]),RW);
     const lft=tx-ow/2,top=ty-oh/2;
     const rgt=RW-(tx+ow/2),btm=RL-(ty+oh/2);
     const yd=ty+oh/2-FS*.6,xd=tx-ow/2+FS*.6;
@@ -1298,8 +1298,8 @@ function drawFloor(s){
   o+=`<rect x="0" y="0" width="${RW}" height="${RL}" fill="none" stroke="${INK}" stroke-width="${f(LW*1.4)}"/>`;
   o+=dimH(0,RW,RL+15+S*.06,fmt(RW))+dimV(RL,0,RW+15+S*.06,fmt(RL));
   const room=RW*RL/1e4,fieldCm=fw*fl-(tab?tArea+frArea:0),field=fieldCm/1e4;
-  const stats=[['مساحة الغرفة',room.toFixed(2)+' م²'],[tab?'المساحة حوالين التابلو':'مساحة البلاط',field.toFixed(2)+' م²']];
-  if(tab)stats.push(['التابلو','عرض '+tab.iw+' × طول '+tab.ih+' سم ('+(tArea/1e4).toFixed(2)+' م²)'],['بُعد التابلو عن الحيطان','يسار '+fmt(tab.cx-tab.ow/2)+'، يمين '+fmt(RW-tab.cx-tab.ow/2)+'، فوق '+fmt(tab.cy-tab.oh/2)+'، تحت '+fmt(RL-tab.cy-tab.oh/2)+(Math.abs(tab.cx-RW/2)<.5&&Math.abs(tab.cy-RL/2)<.5?' (بالوسط)':'')]);
+  const stats=[['مساحة الغرفة',room.toFixed(2)+' م²'],[tab?'المساحة حول التابلو':'مساحة البلاط',field.toFixed(2)+' م²']];
+  if(tab)stats.push(['التابلو','عرض '+tab.iw+' × طول '+tab.ih+' سم ('+(tArea/1e4).toFixed(2)+' م²)'],['بُعد التابلو عن الجدران','يسار '+fmt(tab.cx-tab.ow/2)+'، يمين '+fmt(RW-tab.cx-tab.ow/2)+'، فوق '+fmt(tab.cy-tab.oh/2)+'، تحت '+fmt(RL-tab.cy-tab.oh/2)+(Math.abs(tab.cx-RW/2)<.5&&Math.abs(tab.cy-RL/2)<.5?' (بالوسط)':'')]);
   if(tab&&tab.fw>0)stats.splice(3,0,['الكادر',(frLen/100).toFixed(2)+' م.ط ('+(frArea/1e4).toFixed(2)+' م²)']);
   const tables=[];let note='';
   if(tab&&tab.fw>0)tables.push(stripTable(tab.iw,tab.ih,tab.sh,tab.fw,tab.gap,+s.stripL||200));
@@ -1311,21 +1311,21 @@ function drawFloor(s){
   }else if(pat==='diag'){
     const rows=[...STD_TILES].map(([a,c])=>{const n=Math.ceil(fieldCm/(a*a)*1.15);return{sel:a===tw&&c===th,cells:[a+'×'+a,'-','-',n,(n*a*a/1e4).toFixed(2)+' م²']}});
     tables.push({title:'التركيب القطري (حساب بالمساحة مع 15٪ قص وكسر)',head:['المقاس','كاملة','مقصوصة','البلاطات المطلوبة','الكمية'],rows});
-    note='بالقطري بيتحسب البلاط المربع بس.';
+    note='في التركيب القطري يُحسب البلاط المربع فقط.';
   }else{
     const ft=layTiles(fx,fy,fw,fl,tw,th,cx,cy,offset,tab),sm=tileSummary(ft,tw,th),cm=(typeof CM!=='undefined'&&CM)||cutColors(ft),sc=1;
     const br=[{cells:['قطع كاملة',tw+'×'+th,sm.full,1,sm.full]}];
-    sm.rows.forEach(r=>br.push({color:sc?cm[r.size]:null,cells:['مقصوصة على الحيط',r.size,r.count,r.per,r.tiles]}));
-    if(sm.tab)br.push({color:sc?CUT_TAB:null,cells:['حوالين التابلو','غير منتظمة',sm.tab,1,sm.tab]});
+    sm.rows.forEach(r=>br.push({color:sc?cm[r.size]:null,cells:['مقصوصة على الحائط',r.size,r.count,r.per,r.tiles]}));
+    if(sm.tab)br.push({color:sc?CUT_TAB:null,cells:['حول التابلو','غير منتظمة',sm.tab,1,sm.tab]});
     br.push({sel:true,cells:['المجموع','','','',sm.total+' بلاطة = '+(sm.total*tw*th/1e4).toFixed(2)+' م²']});
     tables.push({title:'تفصيل القص لبلاط '+tw+'×'+th,head:['القطعة','المقاس','العدد','من كل بلاطة','البلاطات'],rows:br});
     const list=STD_TILES.map(([a,c])=>a===c?[a,c]:(s.dir==='v'?[Math.min(a,c),Math.max(a,c)]:[Math.max(a,c),Math.min(a,c)]));
     if(!list.some(([a,c])=>a===tw&&c===th))list.push([tw,th]);
     tables.push({title:'مقارنة المقاسات (اضغط على أي قياس لتختاره)',head:['المقاس','كاملة','مقصوصة','البلاطات المطلوبة','الكمية'],
       rows:list.map(([a,c])=>{const q=tileSummary(layTiles(fx,fy,fw,fl,a,c,cx,cy,offset,tab),a,c),std=STD_TILES.find(([x,y])=>(x===a&&y===c)||(x===c&&y===a)),key=std?(std[0]===std[1]?String(std[0]):Math.min(a,c)+'x'+Math.max(a,c)):null;return{sel:a===tw&&c===th,pick:key?{tile:key,dir:a>=c?'h':'v'}:{tile:'custom',cw1:a,cl1:c},cells:[a+'×'+c,q.full,q.cut,q.total,(q.total*a*c/1e4).toFixed(2)+' م²']}})});
-    note='التركيب بيبلّش من نص الغرفة، فالقطع المقصوصة بتطلع متساوية على الحيطان. '+'كل قياس قطعة إله لون، ونفس اللون بجدول تفصيل القص.';
+    note='يبدأ التركيب من منتصف الغرفة، فتأتي القطع المقصوصة متساوية عند الجدران. '+'لكل قياس قطعة لون، واللون نفسه في جدول تفصيل القص.';
   }
-  if(tab&&tab.moved)note+=' التابلو وصل لحد الحيط، ما بيتحرك أكتر.';
+  if(tab&&tab.moved)note+=' وصل التابلو إلى حدّ الجدار، ولا يتحرّك أكثر.';
   if(tab)note+=' اسحب التابلو بإيدك لتحركه.';
   return{svg:o,noGround:true,box:[-15-S*.04,RW+15+S*.12,-15-S*.06,RL+15+S*.22],stats,tables,note};
 }
@@ -1382,7 +1382,7 @@ function drawWallTablo(s){
   const wall=WW*WH/1e4,ta=shapeArea(iw,ih,sh)/1e4,oa=shapeArea(ow,oh,sh)/1e4,fa=fw>0?(shapeArea(ow,oh,sh)-shapeArea(gw,gh,sh))/1e4:0,per=shapePerim(gw+fw,gh+fw,sh)/100;
   const stats=[['مساحة الحائط',wall.toFixed(2)+' م²'],['التابلو','عرض '+iw+' × طول '+ih+' سم ('+ta.toFixed(2)+' م²)']];
   if(fw>0)stats.push(['الكادر','عرض '+fw+'، بُعد '+gap+' سم، '+per.toFixed(2)+' م.ط ('+fa.toFixed(2)+' م²)']);
-  if(!full)stats.push(['المساحة حوالين التابلو',(wall-oa).toFixed(2)+' م²']);
+  if(!full)stats.push(['المساحة حول التابلو',(wall-oa).toFixed(2)+' م²']);
   if(!full){const cen=Math.abs(cx-WW/2)<.5&&Math.abs(-(cy+oh/2)-(WH-oh)/2)<1;stats.push(['مكان التابلو','يسار '+fmt(cx-ow/2)+'، يمين '+fmt(WW-cx-ow/2)+'، من الأرض '+fmt(-(cy+oh/2))+'، من فوق '+fmt(WH+cy-oh/2)+(cen?' (بالوسط)':'')])}
   const tables=[];
   if(!full&&fw>0)tables.push(stripTable(iw,ih,sh,fw,gap,+s.stripL||200));
@@ -1390,9 +1390,9 @@ function drawWallTablo(s){
     const sm=tileSummary(layTiles(0,-WH,WW,WH,pw,ph,WW/2,-ph/2,s.wpat==='offset',tab),pw,ph);
     const br=[{cells:['قطع كاملة',pw+'×'+ph,sm.full,1,sm.full]}];
     sm.rows.forEach(r=>br.push({color:WCM[r.size],cells:['مقصوصة على الأطراف',r.size,r.count,r.per,r.tiles]}));
-    if(sm.tab)br.push({color:CUT_TAB,cells:['حوالين التابلو','غير منتظمة',sm.tab,1,sm.tab]});
+    if(sm.tab)br.push({color:CUT_TAB,cells:['حول التابلو','غير منتظمة',sm.tab,1,sm.tab]});
     br.push({sel:true,cells:['المجموع','','','',sm.total+' قطعة = '+(sm.total*pw*ph/1e4).toFixed(2)+' م²']});
-    tables.push({title:'تلبيس الحائط حوالين التابلو بقطع '+pw+'×'+ph+' (التركيب من الأرض ونص الحائط)',head:['القطعة','المقاس','العدد','من كل قطعة','القطع المطلوبة'],rows:br});
+    tables.push({title:'تلبيس الحائط حول التابلو بقطع '+pw+'×'+ph+' (التركيب من الأرض ونص الحائط)',head:['القطعة','المقاس','العدد','من كل قطعة','القطع المطلوبة'],rows:br});
     const list=[[60,30],[80,40],[120,60]];if(!list.some(([a,b])=>a===pw&&b===ph))list.push([pw,ph]);
     tables.push({title:'3 خيارات لقياس حجر الحائط (اضغط على أي قياس لتختاره)',head:['المقاس','كاملة','مقصوصة','القطع المطلوبة','الكمية'],rows:list.map(([a,b])=>{const q=tileSummary(layTiles(0,-WH,WW,WH,a,b,WW/2,-b/2,s.wpat==='offset',tab),a,b);return{sel:a===pw&&b===ph,pick:{pw:a,ph:b},cells:[a+'×'+b,q.full,q.cut,q.total,(q.total*a*b/1e4).toFixed(2)+' م²']}})});
   }
@@ -1403,7 +1403,7 @@ function drawWallTablo(s){
   const LG=[[C_TAB,'التابلو']].concat(fw>0?[[C_FR,'الكادر']]:[],gap>0?[[C_GAP,'بُعد الكادر عن التابلو']]:[],[[C_DIST,'البُعد عن الأطراف']]),tall=WW<WH*.75;
   let lgL=0;if(!full){if(tall){const fsl=FS*.95;lgL=Math.max(...LG.map(([c,t])=>fsl*.85+fsl*.4+t.length*fsl*.64))+FS;o+=legend(-FS*.8,-WH+FS*2,LG,1)}else o+=legend(WW,S*.15,LG,WW)}
   return{svg:o,insets:insetsWT,box:[-S*.08-lgL,WW+S*.12,Math.min(-WH,cy-oh/2-S*.08)-S*.03,full?S*.13:(tall?S*.13:S*.27)],stats,tables,
-    note:(!full&&(+s.tW>iw||+s.tH>ih)?'صغّرتُ التابلو ليتسع بالحائط. ':'')+(moved?'التابلو وصل لحد الحائط. ':'')+(full?'':'اسحب التابلو بإيدك لتحركه.')};
+    note:(!full&&(+s.tW>iw||+s.tH>ih)?'صغّرتُ التابلو ليتسع بالحائط. ':'')+(moved?'وصل التابلو إلى حدّ الحائط. ':'')+(full?'':'اسحب التابلو بإيدك لتحركه.')};
 }
 
 /* ---------- door / entrance ---------- */
@@ -1542,20 +1542,20 @@ function drawJurnCone(s0){
   let vol=0;for(let k=0;k<100;k++){const y=-H+(k+.5)*D/100,r=xi(y);vol+=Math.PI*r*r*D/100}
   const stats=[['من فوق',fmt(Dt)],['من تحت',fmt(Db)],['الارتفاع',fmt(H)],['اللون',mN(s.mat)]];
   const DN={none:'',flute:'، تضليع',petals:'، أوراق كبيرة',band:'، حزام محفور',tiles:'، شريط زليج'};
-  const rows=[{cells:['بلوك الجرن (للقص)',Dt+' × '+Dt+' × '+H+' سم','1']},{cells:['الشكل','مدور كونيك: فوق '+Dt+'، تحت '+Db+'، حافة '+rim+' سم'+(DN[s.deco]||''),'-']},{cells:['الحفر من جوّا','فتحة '+Math.round(2*xi(-H))+'، من تحت '+Math.round(2*xi(-bt))+'، عمق '+Math.round(D)+' سم','-']},{cells:['السعة','حوالي '+(vol/1000).toFixed(0)+' لتر','-']}];
+  const rows=[{cells:['بلوك الجرن (للقص)',Dt+' × '+Dt+' × '+H+' سم','1']},{cells:['الشكل','مدور كونيك: فوق '+Dt+'، تحت '+Db+'، حافة '+rim+' سم'+(DN[s.deco]||''),'-']},{cells:['الحفر من داخل','فتحة '+Math.round(2*xi(-H))+'، من تحت '+Math.round(2*xi(-bt))+'، عمق '+Math.round(D)+' سم','-']},{cells:['السعة','حوالي '+(vol/1000).toFixed(0)+' لتر','-']}];
   if(seatOn){stats.push(['الكرسي',sp.txt+' سم، لون '+mN(s.smat)]);rows.push({cells:['الكرسي ('+sp.name+')',(sp.sh==='cone'?'فوق '+sp.w+'، تحت '+sp.bw:sp.sh==='square'?sp.w+' × '+sp.d:(sp.sh==='round'?'قطر ':'عرض ')+sp.w)+' × '+sp.h+' سم','1']})}
   const lines=[{desc:'جرن مدور كونيك، من فوق '+Dt+' سم ومن تحت '+Db+' سم، ارتفاع '+H+' سم'+(DN[s.deco]||'')+'، لون '+mN(s.mat),qty:1,unit:'قطعة'}];
   if(seatOn)lines.push({desc:'كرسي '+sp.txt+' سم، لون '+mN(s.smat),qty:1,unit:'قطعة'});
   const insets=[{svg:q,box:[-Dt/2-8,Dt/2+fs*2.2,-H-fs*1.4,6],label:'مقطع من النص'}];if(seatOn)insets.push(seatInset(sp,M(s.smat)));
-  return{svg:o,insets,stats,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس','العدد'],rows}],box:[-Dt/2-S*.14,xR+S*(seatOn?.25:.2),pTop-S*.13,S*.15],note:Db>=Dt?'العرض من تحت لازم يكون أصغر من فوق.':''};
+  return{svg:o,insets,stats,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس','العدد'],rows}],box:[-Dt/2-S*.14,xR+S*(seatOn?.25:.2),pTop-S*.13,S*.15],note:Db>=Dt?'يجب أن يكون العرض من الأسفل أصغر منه في الأعلى.':''};
 }
 /* ---------- جرن زاوية بلوح (حمام): لوح زاوية بأذنين على الحيطين وجرن مدوّر مضلّع تحتو ---------- */
 function drawJurnCornerSlab(s){
-  // طول اللوح على الحيط = قطر الجرن (خانة وحدة)
+  // طول اللوح على الحائط = قطر الجرن (خانة وحدة)
   const Ls=+s.pD||40,Db=Ls,ts=+s.pT||5,lw=Math.min(+s.pLw||12,Ls*.4),H=+s.H,r2=Math.SQRT2,m=M(s.mat),dk=isDarkMat(s.mat);
   const rimO=Math.max(3,Math.min(+s.rim||5,Db*.2)),Rb=Db/2+rimO;
   const seatOn=+s.seat===1,sp=seatOn?seatSpec(s):null,sWx=seatOn?Math.max(sp.w,sp.fw):0;
-  // المسقط: الزاوية (0,0)، الحيط الشمال باتجاه u1 واليمين u2، الجرن على المحور
+  // المسقط: الزاوية (0,0)، الحائط الشمال باتجاه u1 واليمين u2، الجرن على المحور
   const u1=[-1/r2,1/r2],u2=[1/r2,1/r2],n1=[1/r2,1/r2],n2=[-1/r2,1/r2];
   const d0=Math.max(lw*r2+Rb*.55,Rb*1.05),Bc=[0,d0];
   const P1=[u1[0]*Ls,u1[1]*Ls],P2=[P1[0]+n1[0]*lw,P1[1]+n1[1]*lw],Q1=[-P1[0],P1[1]],Q2=[-P2[0],P2[1]];
@@ -1573,7 +1573,7 @@ function drawJurnCornerSlab(s){
   // قياسات المسقط
   {const off=FS*1.1,nx=-1/r2,ny=-1/r2,x1=nx*off,y1=pc+ny*off,x2=P1[0]+nx*off,y2=pc+P1[1]+ny*off;o+='<g class="dim">'+L(x1,y1,x2,y2,DIM,LW*1.3)+L(x1-2,y1+2,x1+2,y1-2,DIM,LW*2)+L(x2-2,y2+2,x2+2,y2-2,DIM,LW*2)+
     `<text transform="translate(${f((x1+x2)/2-FS*.5)} ${f((y1+y2)/2-FS*.2)}) rotate(45)" text-anchor="middle" font-size="${f(FS)}" font-weight="700" fill="${DIM}" stroke="#fff" stroke-width="${f(FS*.22)}" paint-order="stroke" font-family="Cairo,Tahoma,sans-serif">${mtr('اللوح '+fmt(Ls))}</text></g>`}
-  o+=dimH(-Db/2,Db/2,pc+Bc[1],'الجرن '+fmt(Db),C_TAB)+dimV(pc+front,pc,Math.abs(P1[0])+lw+FS*1.2,'لقدّام '+fmt(Math.round(front)),C_FR);
+  o+=dimH(-Db/2,Db/2,pc+Bc[1],'الجرن '+fmt(Db),C_TAB)+dimV(pc+front,pc,Math.abs(P1[0])+lw+FS*1.2,'للأمام '+fmt(Math.round(front)),C_FR);
   // الواجهة: اللوح فوق والجرن المضلّع تحتو
   const Wt=2*(Math.abs(P1[0])+lw/2*r2*.5),yS=-H,ring=Math.max(2,Math.min(4,H*.08)),bw=Db+rimO*1.2,yb0=yS+ts+ring,foot=bw*.35;
   const bowl=`M${f(-bw/2)} ${f(yb0)}L${f(bw/2)} ${f(yb0)}C${f(bw/2)} ${f(yb0+(0-yb0)*.75)} ${f(foot/2+bw*.12)} 0 ${f(foot/2)} 0L${f(-foot/2)} 0C${f(-foot/2-bw*.12)} 0 ${f(-bw/2)} ${f(yb0+(0-yb0)*.75)} ${f(-bw/2)} ${f(yb0)}Z`;
@@ -1595,8 +1595,8 @@ function drawJurnCornerSlab(s){
   const tpq=tapOf(s)/2,cav=`M${f(Bc[1]-Db/2)} ${f(-H)}L${f(Bc[1]+Db/2)} ${f(-H)}C${f(Bc[1]+Db/2-tpq)} ${f(-H+D*.8)} ${f(Bc[1]+Db*.2)} ${f(-bt)} ${f(Bc[1])} ${f(-bt)}C${f(Bc[1]-Db*.2)} ${f(-bt)} ${f(Bc[1]-Db/2+tpq)} ${f(-H+D*.8)} ${f(Bc[1]-Db/2)} ${f(-H)}Z`;
   const q=hd+P(sec,hu,LW*.8)+P(cav,'#FFFFFF',LW*.8)+L(0,-H-4,0,4,INK,LW*1.6)+sdimV(-bt,-H,front+fs*.8,'عمق '+Math.round(D),fs);
   const mN=k=>(MATS[k]||MATS[MAL[k]]||MATS.italian).name,DN={none:'',flute:'، تضليع',petals:'، أوراق كبيرة',band:'، حزام محفور',tiles:'، شريط زليج'};
-  const stats=[['قطر الجرن (وطول اللوح على الحيط)',fmt(Db)],['الارتفاع',fmt(H)],['اللون',mN(s.mat)]];
-  const rows=[{cells:['لوح الزاوية مع الجرن (قطعة وحدة)',Ls+' × '+Ls+' × '+H+' سم','1']},{cells:['الجرن','قطر '+Db+'، سماكة اللوح '+ts+'، أذن '+lw+' سم'+(DN[dec]||''),'-']},{cells:['الحفر من جوّا','عمق '+Math.round(D)+' سم','-']}];
+  const stats=[['قطر الجرن (وطول اللوح على الحائط)',fmt(Db)],['الارتفاع',fmt(H)],['اللون',mN(s.mat)]];
+  const rows=[{cells:['لوح الزاوية مع الجرن (قطعة وحدة)',Ls+' × '+Ls+' × '+H+' سم','1']},{cells:['الجرن','قطر '+Db+'، سماكة اللوح '+ts+'، أذن '+lw+' سم'+(DN[dec]||''),'-']},{cells:['الحفر من داخل','عمق '+Math.round(D)+' سم','-']}];
   // السعة: حفر على شكل قبة (طاسة) فتحتها قطر الجرن — كاملة، وفعلية لـ 3 سم تحت الحافة
   {const r=Db/2,Rs=(r*r+D*D)/(2*D),cap=h=>h>0?Math.PI*h*h*(3*Rs-h)/3:0;rows.push({cells:['السعة',(cap(D)/1000).toFixed(1)+' لتر كاملة، '+(cap(D-3)/1000).toFixed(1)+' لتر فعلية','-']})}
   if(seatOn){stats.push(['الكرسي',sp.txt+' سم، لون '+mN(s.smat)]);rows.push({cells:['الكرسي ('+sp.name+')',(sp.sh==='cone'?'فوق '+sp.w+'، تحت '+sp.bw:sp.sh==='square'?sp.w+' × '+sp.d:(sp.sh==='round'?'قطر ':'عرض ')+sp.w)+' × '+sp.h+' سم','1']})}
@@ -1605,8 +1605,8 @@ function drawJurnCornerSlab(s){
   const insets=[{svg:q,box:[-10,front+fs*2.4,-H-fs*1.4,8],label:'مقطع من النص'}];if(seatOn)insets.push(seatInset(sp,M(s.smat)));
   return{svg:o,insets,stats,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس','العدد'],rows}],box:[-xR-S*.12,xR+S*.2,pc-FS*2.5,S*.15],note:''};
 }
-/* ---------- جرن زاوية (ربع دائرة): ضلعين عالحيط وقدّام مدوّر، حافة عريضة مسطحة وبطن نازل لتحت ---------- */
-// الحفر من جوّا: الجدار مايل لجوّا (أضيق من تحت بـ tp) والأرضية ملفوفة مدوّرة
+/* ---------- جرن زاوية (ربع دائرة): ضلعين على الحائط وقدّام مدوّر، حافة عريضة مسطحة وبطن نازل لتحت ---------- */
+// الحفر من داخل: الجدار مايل لجوّا (أضيق من تحت بـ tp) والأرضية ملفوفة مدوّرة
 function cavPath(cx,a,tp,yTop,yBot){const b=Math.max(2,a-tp/2),D=yBot-yTop,r=Math.min(D*.55,b*.75),ys=yBot-r;
   const xs=y=>a-(a-b)*Math.min(1,(y-yTop)/Math.max(1e-6,D));const x1=xs(ys);
   return `M${f(cx-a)} ${f(yTop)}L${f(cx+a)} ${f(yTop)}L${f(cx+x1)} ${f(ys)}C${f(cx+x1-r*.08)} ${f(ys+r*.6)} ${f(cx+b-r*.55)} ${f(yBot)} ${f(cx+b-r)} ${f(yBot)}L${f(cx-b+r)} ${f(yBot)}C${f(cx-b+r*.55)} ${f(yBot)} ${f(cx-x1+r*.08)} ${f(ys+r*.6)} ${f(cx-x1)} ${f(ys)}Z`}
@@ -1629,30 +1629,30 @@ function drawJurnCorner(s){
   if(s.deco==='band'){const by=yL+Math.min(8,H*.2);o+=L(-Wf/2,by,Wf/2,by,INK,LW*.6)+L(-Wf/2,by+2,Wf/2,by+2,INK,LW*.4)}
   o+=jurnDeco(s.deco,Wf,foot,yL,0,H);
   o+='</g>';if(isDarkMat(s.mat))o=o.slice(0,dS)+darkFix(o.slice(dS));o+=R(-Wf/2-1,-H,Wf+2,lip,m,LW*1.1);
-  // ---- مسقط (من فوق): الزاوية فوق والقوس لقدّام ----
+  // ---- مسقط (من فوق): الزاوية فوق والقوس للأمام ----
   const A=[-Rr/r2,pc+Rr/r2],B=[Rr/r2,pc+Rr/r2],ri=Rr-rim,ci=pc+rim*r2,tI=-rim+Math.sqrt(Math.max(0,ri*ri-rim*rim)),Ai=[-tI/r2,ci+tI/r2],Bi=[tI/r2,ci+tI/r2];
   const wl=Rr*.3;o+=L(0,pc,A[0]-wl/r2,A[1]+wl/r2,INK,LW*2.2)+L(0,pc,B[0]+wl/r2,B[1]+wl/r2,INK,LW*2.2);
   for(let t=.06;t<1.3;t+=.1){for(const sd of[-1,1]){const x=sd*t*Rr/r2,y=pc+t*Rr/r2;o+=L(x,y,x+sd*2.5,y-2.5,INK,LW*.4,'opacity=".45"')}}
   o+=P(`M0 ${f(pc)}L${f(A[0])} ${f(A[1])}A${f(Rr)} ${f(Rr)} 0 0 0 ${f(B[0])} ${f(B[1])}Z`,m);
   o+=P(`M0 ${f(ci)}L${f(Ai[0])} ${f(Ai[1])}A${f(ri)} ${f(ri)} 0 0 0 ${f(Bi[0])} ${f(Bi[1])}Z`,'rgba(255,255,255,.16)',LW*.8)+`<path d="M0 ${f(ci)}L${f(Ai[0])} ${f(Ai[1])}A${f(ri)} ${f(ri)} 0 0 0 ${f(Bi[0])} ${f(Bi[1])}Z" fill="rgba(0,0,0,.18)"/>`;
   o+=C(0,ci+(Rr-rim*r2)*.4,Math.max(1.5,Rr*.03),'#555',LW*.5)+dimV(pc+Rr,pc+Rr-rim,-FS*.2,''+rim,C_FR);
-  // قياس الضلع على الحيط
+  // قياس الضلع على الحائط
   {const off=FS*1.1,nx=-1/r2,ny=-1/r2,x1=nx*off,y1=pc+ny*off,x2=A[0]+nx*off,y2=A[1]+ny*off;o+='<g class="dim">'+L(x1,y1,x2,y2,DIM,LW*1.3)+L(x1-2,y1+2,x1+2,y1-2,DIM,LW*2)+L(x2-2,y2+2,x2+2,y2-2,DIM,LW*2)+
     `<text transform="translate(${f((x1+x2)/2-FS*.5)} ${f((y1+y2)/2-FS*.2)}) rotate(45)" text-anchor="middle" font-size="${f(FS)}" font-weight="700" fill="${DIM}" stroke="#fff" stroke-width="${f(FS*.22)}" paint-order="stroke" font-family="Cairo,Tahoma,sans-serif">${mtr('الضلع '+fmt(Rr))}</text></g>`}
-  o+=dimV(pc+Rr,pc,Wf/2+FS*1.4,'لقدّام '+fmt(Rr),C_FR);
+  o+=dimV(pc+Rr,pc,Wf/2+FS*1.4,'للأمام '+fmt(Rr),C_FR);
   if(seatOn){const sm=M(s.smat),cyS=pc+Rr*.6;o+=seatFront(sX,0,sp,sm,LW)+seatTop((a,d)=>f(sX+a)+' '+f(cyS+d),0,sp,sm,LW);
     o+=dimH(sX-sp.fw/2,sX+sp.fw/2,S*.1,fmt(sp.sh==='hex'?Math.round(sp.fw):sp.w),C_TAB)+dimV(0,-sp.h,xR+S*.04,fmt(sp.h),C_TAB)}
   o+=T(xR+S*(seatOn?.1:.05),pc+Rr*.5,'مسقط',FS*.7,'start','#5D656B')+T(xR+S*(seatOn?.1:.05),-H/2,'واجهة',FS*.7,'start','#5D656B');
-  o+=dimH(-Wf/2,Wf/2,S*.1,'من قدّام '+fmt(Math.round(Wf)))+dimV(0,-H,-Wf/2-S*.06,fmt(H));
-  // ---- مقطع من النص (من الزاوية لقدّام) ----
+  o+=dimH(-Wf/2,Wf/2,S*.1,'من أمام '+fmt(Math.round(Wf)))+dimV(0,-H,-Wf/2-S*.06,fmt(H));
+  // ---- مقطع من النص (من الزاوية للأمام) ----
   const bt=true?Math.max(3,H-Math.min(depOf(s),H-3)):Math.max(3,Math.min(8,H*.15)),D=H-bt,[hd,hu]=hatch(),fs=Math.max(4,S/16);
   const sec=`M0 ${f(-H)}L${f(Rr)} ${f(-H)}L${f(Rr)} ${f(-H+H*.58)}C${f(Rr)} ${f(-H*.1)} ${f(Rr*.6)} 0 ${f(Rr*.4)} 0L0 0Z`;
   const x0c=rim*r2*.7,x1c=Rr-rim,tpk=tapOf(s)/2,x2c=x1c-tpk,rc=Math.min(D*.55,(x2c-x0c)*.6),ysc=-bt-rc,xm=x1c-tpk*Math.min(1,(ysc+H)/D);
   const cav=`M${f(x0c)} ${f(-H)}L${f(x1c)} ${f(-H)}L${f(xm)} ${f(ysc)}C${f(xm-rc*.08)} ${f(ysc+rc*.6)} ${f(x2c-rc*.55)} ${f(-bt)} ${f(x2c-rc)} ${f(-bt)}L${f(x0c+rc*.4)} ${f(-bt)}Q${f(x0c)} ${f(-bt)} ${f(x0c)} ${f(-bt-rc*.4)}Z`;
   const q=hd+P(sec,hu,LW*.8)+P(cav,'#FFFFFF',LW*.8)+L(-6,0,Rr+6,0,INK,LW*1.4)+L(0,-H-4,0,4,INK,LW*1.6)+sdimV(-bt,-H,Rr+fs*.8,'عمق '+Math.round(D),fs);
   const vol=Math.PI*Math.pow(Rr-rim,2)/4*D*.82/1000;
-  const stats=[['الضلع (على الحيط)',fmt(Rr)],['من قدّام',fmt(Math.round(Wf))],['الارتفاع',fmt(H)],['اللون',mN(s.mat)]];
-  const rows=[{cells:['بلوك الجرن (للقص)',Rr+' × '+Rr+' × '+H+' سم','1']},{cells:['الشكل','زاوية (ربع دائرة)، حافة '+rim+' سم','-']},{cells:['الحفر من جوّا','عمق '+Math.round(D)+' سم','-']},{cells:['السعة','حوالي '+vol.toFixed(0)+' لتر','-']}];
+  const stats=[['الضلع (على الحائط)',fmt(Rr)],['من أمام',fmt(Math.round(Wf))],['الارتفاع',fmt(H)],['اللون',mN(s.mat)]];
+  const rows=[{cells:['بلوك الجرن (للقص)',Rr+' × '+Rr+' × '+H+' سم','1']},{cells:['الشكل','زاوية (ربع دائرة)، حافة '+rim+' سم','-']},{cells:['الحفر من داخل','عمق '+Math.round(D)+' سم','-']},{cells:['السعة','حوالي '+vol.toFixed(0)+' لتر','-']}];
   if(seatOn){stats.push(['الكرسي',sp.txt+' سم، لون '+mN(s.smat)]);rows.push({cells:['الكرسي ('+sp.name+')',(sp.sh==='cone'?'فوق '+sp.w+'، تحت '+sp.bw:sp.sh==='square'?sp.w+' × '+sp.d:(sp.sh==='round'?'قطر ':'عرض ')+sp.w)+' × '+sp.h+' سم','1']})}
   const lines=[{desc:'جرن زاوية (ربع دائرة)، ضلع '+Rr+' سم، ارتفاع '+H+' سم، لون '+mN(s.mat),qty:1,unit:'قطعة'}];
   if(seatOn)lines.push({desc:'كرسي '+sp.txt+' سم، لون '+mN(s.smat),qty:1,unit:'قطعة'});
@@ -1739,9 +1739,9 @@ function drawJurn(s){
   o+=dimH(-Ln/2,Ln/2,S*.1,fmt(Ln))+dimV(0,-H,-Ln/2-S*.06,fmt(H));
   if(hasBase)o+=dimH(-bW/2,bW/2,S*.19,fmt(bW))+dimV(0,-bH,Ln/2+S*.05,fmt(bH));
   const vol=Ln*Wp*H/1e6;
-  const mN=k=>(MATS[k]||MATS[MAL[k]]||MATS.italian).name,SHN={round:'مدور',oval:'بيضوي',half:'نص دائرة',globe:'كروي'};
+  const mN=k=>(MATS[k]||MATS[MAL[k]]||MATS.italian).name,SHN={round:'مدور',oval:'بيضوي',half:'نصف دائرة',globe:'كروي'};
   const stats=(sh==='oval'?[['العرض',fmt(Ln)]]:(sh==='round'||sh==='globe')?[['القطر',fmt(Ln)]]:[['الطول',fmt(Ln)],['العرض',fmt(Wp)]]).concat([['الارتفاع',fmt(H)],['اللون',mN(s.mat)]]);
-  var jurnCut=[{title:'قائمة القطع للمعمل',head:['القطعة','القياس','العدد'],rows:[{cells:['بلوك الجرن (للقص)',Ln+' × '+Wp+' × '+(H-bH)+' سم','1']},{cells:['الشكل',{round:'مدور',oval:'بيضوي',half:'نص دائرة',globe:'كروي'}[sh]+(barrel?' كروي '+Math.round(kS*100)+'%':'')+'، حافة '+rim+' سم','-']}].concat(hasBase?[{cells:['القاعدة',bW+' × '+bH+' سم','1']}]:[])}];
+  var jurnCut=[{title:'قائمة القطع للمعمل',head:['القطعة','القياس','العدد'],rows:[{cells:['بلوك الجرن (للقص)',Ln+' × '+Wp+' × '+(H-bH)+' سم','1']},{cells:['الشكل',{round:'مدور',oval:'بيضوي',half:'نصف دائرة',globe:'كروي'}[sh]+(barrel?' كروي '+Math.round(kS*100)+'%':'')+'، حافة '+rim+' سم','-']}].concat(hasBase?[{cells:['القاعدة',bW+' × '+bH+' سم','1']}]:[])}];
   if(hasBase)stats.push(['القاعدة',bW+' عرض × '+bH+' ارتفاع']);
   if(seatOn){stats.push(['الكرسي',sp.txt+' سم، لون '+mN(s.smat)]);jurnCut[0].rows.push({cells:['الكرسي ('+sp.name+')',(sp.sh==='cone'?'فوق '+sp.w+'، تحت '+sp.bw:sp.sh==='square'?sp.w+' × '+sp.d:(sp.sh==='round'?'قطر ':'عرض ')+sp.w)+' × '+sp.h+' سم','1']})}
 
@@ -1767,12 +1767,12 @@ function drawJurn(s){
    var insetsJ=[{svg:q,box:[-Ln/2-8,Ln/2+fs*2.2,-H-fs*1.4,6],label:'مقطع من النص'}];
    const inDims=(sh==='round'||(globe&&Wp===Ln))?'قطر '+Math.round(2*A):Math.round(2*A)+' × '+Math.round(A*kB*(sh==='half'?1:2));
    const cavN=barrel?'حفر كروي':{straight:'مستقيم',rounded:'قعر مسطح بزوايا مدورة',bowl:'مقعّر'}[globe?'rounded':cav];
-   jurnCut[0].rows.push({cells:['الحفر من جوّا','فتحة '+Math.round(2*A)+(tpS>0?'، أضيق من تحت بـ '+Math.round(tpS*2):'')+'، عمق '+Math.round(D)+' ('+cavN+')','-']},{cells:['السعة',(vFull/1000).toFixed(1)+' لتر كاملة، '+(vEff/1000).toFixed(1)+' لتر فعلية','-']});}
+   jurnCut[0].rows.push({cells:['الحفر من داخل','فتحة '+Math.round(2*A)+(tpS>0?'، أضيق من تحت بـ '+Math.round(tpS*2):'')+'، عمق '+Math.round(D)+' ('+cavN+')','-']},{cells:['السعة',(vFull/1000).toFixed(1)+' لتر كاملة، '+(vEff/1000).toFixed(1)+' لتر فعلية','-']});}
   if(seatOn)insetsJ.push(seatInset(sp,M(s.smat)));
   const lines=[{desc:'جرن '+SHN[sh]+'، '+((sh==='round'||sh==='globe')?'قطر '+Ln:sh==='oval'?'عرض '+Ln:Ln+' × '+Wp)+' سم، ارتفاع '+H+' سم'+(hasBase?'، مع قاعدة':'')+'، لون '+mN(s.mat),qty:1,unit:'قطعة'}];
   if(seatOn)lines.push({desc:'كرسي '+sp.txt+' سم، لون '+mN(s.smat),qty:1,unit:'قطعة'});
   return{svg:o,insets:insetsJ,tables:jurnCut,lines,box:[-Ln/2-S*.14,xR+S*(seatOn?.25:.2),pTop-S*.13,S*(hasBase?.24:.15)],stats,
-    note:((sh==='round'||sh==='globe')?'بالشكل المدور القطر هو الطول. ':'')+(hasBase&&+s.baseW>Ln?'القاعدة ما بتقدر تكون أعرض من الجرن. ':'')};
+    note:((sh==='round'||sh==='globe')?'بالشكل المدور القطر هو الطول. ':'')+(hasBase&&+s.baseW>Ln?'لا يمكن أن تكون القاعدة أعرض من الجرن. ':'')};
 }
 
 /* ---------- bathroom ---------- */
@@ -1852,7 +1852,7 @@ function drawBath(s){
         rosette(0,yg-PHt+(PHt-ped-BH)*.4,Math.min(pw,PHt)*.09,LW*.5)+R(-2.5,bTop-26,5,8,BRASS,LW*.4)+R(-2.5,bTop-20,9,3,BRASS,LW*.4)+
         R(-bw2*.18,yg-ped,bw2*.36,ped,sm,LW*.7)+P(`M${f(-bw2/2)} ${f(bTop)}L${f(bw2/2)} ${f(bTop)}C${f(bw2/2)} ${f(bTop+BH*.75)} ${f(bw2*.28)} ${f(yg-ped)} ${f(bw2*.15)} ${f(yg-ped)}L${f(-bw2*.15)} ${f(yg-ped)}C${f(-bw2*.28)} ${f(yg-ped)} ${f(-bw2/2)} ${f(bTop+BH*.75)} ${f(-bw2/2)} ${f(bTop)}Z`,sm,LW*.8)+R(-bw2/2-1.5,bTop-2.5,bw2+3,3,sm,LW*.6)+'</g>';
       o+=dimH(cx-pw/2,cx+pw/2,yg-PHt-FS*.6,'سبالة '+fmt(pw),C_TAB)+dimV(yg,yg-PHt,cx+pw/2+FS*.8,fmt(PHt),C_TAB);const lg=cx-hw2-x0;if(lg>=1)o+=dimH(x0,cx-hw2,yg-ped-BH*.5,fmt(Math.round(lg)),C_DIST);
-      sbN++;sbInfo.push('حائط '+i+': لوح '+pw+' سم، ارتفاع كلي '+PHt+' سم، جرن '+bw2+' سم'+(s['sbm'+i]==='e'?'، بُعدها '+Math.round(lg)+' سم عن الطرف اليسار':'، بالنص'))}
+      sbN++;sbInfo.push('حائط '+i+': لوح '+pw+' سم، ارتفاع كلي '+PHt+' سم، جرن '+bw2+' سم'+(s['sbm'+i]==='e'?'، بُعدها '+Math.round(lg)+' سم عن الطرف اليسار':'، في المنتصف'))}
     if(dWall===String(i)){const c=x0+doorX(i);o+=R(c-dw/2,yg-dh,dw,dh,'#8A5A2B',LW*.9)+R(c-dw/2+dw*.12,yg-dh*.9,dw*.76,dh*.36,'none',LW*.5)+R(c-dw/2+dw*.12,yg-dh*.48,dw*.76,dh*.38,'none',LW*.5)+C(c+dw/2-8,yg-dh*.48,2.5,BRASS,LW*.4);
       a-=dw*Math.min(dh,clH);if(corOn(i)&&dh>corY){corLen-=dw;if(corY<clH)corAr-=dw*Math.min(corH,clH-corY)}
       o+=dimH(c-dw/2,c+dw/2,yg-dh+FS*1.4,fmt(dw),C_FR)+dimV(yg,yg-dh,c-dw/2+FS*1.2,fmt(dh),C_FR)}
@@ -1879,20 +1879,20 @@ function drawBath(s){
   const stats=[['مساحة الأرض',m2(W*Lr)+' م² ('+W+' × '+Lr+' سم)']];
   if(fA)stats.push(['تابلو الأرض',ftW+' × '+ftL+' سم'+(fFr?'، كادر عرض '+s.ffw+' على بُعد '+s.fgap+' سم':'')]);
   stats.push(...wStats);
-  if(tCount)stats.push(['تابلو الحيطان',tInfo.join(' | ')]);
+  if(tCount)stats.push(['تابلو الجدران',tInfo.join(' | ')]);
   if(sbN)stats.push(['السبالة',sbInfo.join(' | ')]);
   stats.push(['السقف',{flat:'مستقيم',vault:'قوس (عقد) ارتفاعه '+cR+' سم',dome:'قبة ارتفاعها '+cR+' سم'}[ceilT]+' — '+(s.ceil==='marble'?'رخام '+MATS[MATS[s.ceilmat]?s.ceilmat:'italian'].name+'، '+m2(ceilA)+' م²':'دهان')]);if(ccH)stats.push(['كورنيش السقف','عرض '+ccH+' سم، '+(ccLen/100).toFixed(2)+' م.ط']);
   if(cor)stats.push(['الكورنيش','عرض '+corH+'، على ارتفاع '+corY+' سم، على حائط '+[1,2,3,4].filter(corOn).join(' و')]);
   if(nCount)stats.push(['الطاقات',nCount+' طاقة '+{lobed:'مغربي مفصّص',arch:'قوس',pointed:'مدبّب',rect:'مستطيل'}[s.niShape]+' '+s.niWd+' × '+s.niH+' سم، على ارتفاع '+s.niY+' سم']);
   if(kbLen)stats.push(['حزام المفتاح اليوناني','عرض '+s.kbH+' سم، على ارتفاع '+s.kbY+' سم، الطول '+(kbLen/100).toFixed(2)+' م.ط']);
-  if(gobTxt)stats.push(['المصطبة بالنص',gobTxt]);
-  if(nJ>0){stats.push(['الجرون',nJ+' جرن '+{oval:'بيضوي',half:'نص دائرة'}[s.jshape==='half'?'half':'oval']+' '+jL+' × '+jWd+'، ارتفاع '+jH+'، الحافة على '+jY+' سم من الأرض'+(seat?'، وقدّام كل جرن كرسي '+sTxt:'')]);
-    stats.push(['أماكن الجرون',J.map(j=>'جرن '+j.k+': حائط '+j.i+(j.mid?'، بالنص':'، بُعده '+Math.round(j.c-jL/2)+' سم عن طرف الحائط')).join(' | ')])}
+  if(gobTxt)stats.push(['المصطبة في المنتصف',gobTxt]);
+  if(nJ>0){stats.push(['الجرون',nJ+' جرن '+{oval:'بيضوي',half:'نصف دائرة'}[s.jshape==='half'?'half':'oval']+' '+jL+' × '+jWd+'، ارتفاع '+jH+'، الحافة على '+jY+' سم من الأرض'+(seat?'، وقدّام كل جرن كرسي '+sTxt:'')]);
+    stats.push(['أماكن الجرون',J.map(j=>'جرن '+j.k+': حائط '+j.i+(j.mid?'، في المنتصف':'، بُعده '+Math.round(j.c-jL/2)+' سم عن طرف الحائط')).join(' | ')])}
   if(dWall!=='0')stats.push(['الباب',dw+' × '+dh+' سم على حائط '+dWall]);
   const bill=[{cells:['رخام الأرض (بدون التابلو والكادر)',m2(floorNet),'م²']}];
   if(fA)bill.push({cells:['تابلو الأرض',m2(fA),'م²']});
   if(fFr)bill.push({cells:['كادر تابلو الأرض',(fFr/100).toFixed(2),'م.ط']});
-  bill.push({cells:['رخام الحيطان (بدون الباب والتابلو والكورنيش)',m2(wallNet),'م²']});
+  bill.push({cells:['رخام الجدران (بدون الباب والتابلو والكورنيش)',m2(wallNet),'م²']});
   if(tA)bill.push({cells:['تابلو الحائط',m2(tA),'م²']});
   if(tFrL)bill.push({cells:['كادر تابلو الحائط',(tFrL/100).toFixed(2),'م.ط']});
   if(cor)bill.push({cells:['الكورنيش',(Math.max(0,corLen)/100).toFixed(2),'م.ط']});
@@ -1901,7 +1901,7 @@ function drawBath(s){
   if(sbN)bill.push({cells:['سبالة (لوح وجرن)',sbN,'قطعة']});
   if(kbLen)bill.push({cells:['حزام مفتاح يوناني',(kbLen/100).toFixed(2),'م.ط']});
   if(nCount)bill.push({cells:['طاقة (نيش)',nCount,'قطعة']});
-  if(gobA)bill.push({cells:['المصطبة بالنص',m2(gobA),'م²']});
+  if(gobA)bill.push({cells:['المصطبة في المنتصف',m2(gobA),'م²']});
   if(nJ)bill.push({cells:['جرن',nJ,'قطعة']});
   if(nJ&&seat)bill.push({cells:['كرسي '+sTxt+' سم',nJ,'قطعة']});
   bill.push({sel:true,cells:['مجموع المساحات',m2(floorNet+fA+wallNet+tA+ceilA),'م²']});
@@ -1909,7 +1909,7 @@ function drawBath(s){
   const insetsB=nJ&&seat?[seatInset(sp,M(s.smat))]:[];
   {let q=R(0,0,W,Lr,s.ceil==='marble'?M(s.ceilmat):'#F7F5F0',LW);if(ccH)q+=R(0,0,W,Lr,'none',ccH*2,`stroke="#8C7A62" stroke-opacity=".5"`).replace(`stroke="${INK}" `,'');q+=dimH(0,W,Lr+FS*1.6,'العرض '+fmt(W))+dimV(Lr,0,W+FS*1.3,'الطول '+fmt(Lr));insetsB.unshift({svg:q,box:[-FS*1.2,W+FS*3,-FS*1.2,Lr+FS*2.8],label:'السقف '+{flat:'مستقيم',vault:'قوس',dome:'قبة'}[ceilT]+' ('+(s.ceil==='marble'?'رخام':'دهان')+')'})}
   return{svg:o,insets:insetsB,noGround:true,box,stats,tables:[{title:'بيان للحساب',head:['البند','الكمية','الوحدة'],rows:bill}],
-    note:'كل حائط مرسوم متل ما بتشوفه من جوّا الحمام (حائط 3 فوق المسقط، 4 يسار، 2 يمين، 1 فوق اليمين). بُعد الجرن بيتقاس من طرف الحائط اليسار وإنت واقف قباله.'};
+    note:'كل حائط مرسوم كما تراه من داخل الحمام (الحائط 3 أعلى المسقط، و4 يسارًا، و2 يمينًا، و1 أعلى اليمين). يُقاس بُعد الجرن من طرف الحائط الأيسر وأنت واقف أمامه.'};
 }
 
 /* ---------- frame (كورنيش / كادر) ---------- */
@@ -1948,7 +1948,7 @@ function drawFrame(s){
     if(sh==='rect')g+=P(`M${f(-jw/2)} ${f(jb-jh)}L${f(jw/2)} ${f(jb-jh)}L${f(jw*.44)} ${f(jb)}L${f(-jw*.44)} ${f(jb)}Z`,jm);
     else{const bw=sh==='half'?.4:.5;g+=P(`M${f(-jw/2)} ${f(jb-jh)}L${f(jw/2)} ${f(jb-jh)}C${f(jw/2)} ${f(jb-jh*.35)} ${f(jw*bw*.65)} ${f(jb)} ${f(jw*bw/2)} ${f(jb)}L${f(-jw*bw/2)} ${f(jb)}C${f(-jw*bw*.65)} ${f(jb)} ${f(-jw/2)} ${f(jb-jh*.35)} ${f(-jw/2)} ${f(jb-jh)}Z`,jm)}
     g+=R(-jw/2-1,jb-jh-3,jw+2,3,jm,LW*.6)+R(-2,jb-jh-30,4,22,BRASS,LW*.4)+R(-2,jb-jh-30,12,4,BRASS,LW*.4);
-    jTxt={oval:'بيضوي',half:'نص دائرة',rect:'مربع'}[sh]+'، طول '+jw+'، عرض '+(+s.jW)+'، ارتفاع '+jh+' سم، بُعده عن الكورنيش '+((ow-jw)/2)+' سم من كل جهة'}
+    jTxt={oval:'بيضوي',half:'نصف دائرة',rect:'مربع'}[sh]+'، طول '+jw+'، عرض '+(+s.jW)+'، ارتفاع '+jh+' سم، بُعده عن الكورنيش '+((ow-jw)/2)+' سم من كل جهة'}
   o+=`<clipPath id="${cid}"><path d="${inner}"/></clipPath><g clip-path="url(#${cid})">${g}</g>`;
   if(jw){const gp=(ow-jw)/2,yy=-yb-jh*.55;o+=dimH(-jw/2,jw/2,-yb-jh-FS*.5,'جرن '+fmt(jw),C_GAP);if(gp>=1)o+=dimH(-ow/2,-jw/2,yy,fmt(gp),C_FR)+dimH(jw/2,ow/2,yy,fmt(gp),C_FR)}
   if(crown){const cwT=Math.max(cH*.75,kw*1.6),cwB=cwT*.65;
@@ -1960,10 +1960,10 @@ function drawFrame(s){
   if(!rect)o+=dimVs(-(yb+oh),-(yb+ha),ow*.18,'قوس '+Math.round(ar)+' سم',C_TAB,-1);
   o+=dimH(ow/2,ow/2+kw,midY-FS*2.2,fmt(kw),C_FR);
   if(bot)o+=dimV(-yb+kwb,-yb,OW/2+FS*1.2,'تحت '+kwb,C_FR);
-  o+=dimH(-OW/2,OW/2,FS*2.2,'من برّا '+fmt(OW));
+  o+=dimH(-OW/2,OW/2,FS*2.2,'من الخارج '+fmt(OW));
   const totO=-fTop-H0;
-  o+=dimV(-H0,fTop,OW/2+S*.1,'من برّا '+fmt(totO));
-  const xc2=OW/2+S*(crown&&cTop<fTop?.24:.17);if(!rect)o+=dimVs(-(yb+oh),fTop,xc2,'قوس من برّا '+Math.round(arO)+' سم',DIM,1);
+  o+=dimV(-H0,fTop,OW/2+S*.1,'من الخارج '+fmt(totO));
+  const xc2=OW/2+S*(crown&&cTop<fTop?.24:.17);if(!rect)o+=dimVs(-(yb+oh),fTop,xc2,'قوس من الخارج '+Math.round(arO)+' سم',DIM,1);
   if(H0>0)o+=dimV(0,-H0,-OW/2-FS*1.2,'عن الأرض '+fmt(H0),C_GAP);
   if(crown){o+=dimVs(cTop+cH,cTop,-Math.max(cH*.75,kw*1.6)/2-FS*.5,'تاج '+Math.round(cH)+' سم',C_FR,-1);if(cTop<fTop)o+=dimV(-H0,top,OW/2+S*.17,'مع التاج '+fmt(-top-H0))}
   // quantities
@@ -1972,18 +1972,18 @@ function drawFrame(s){
   const KN={door:'كادر باب',window:'كادر نافذة',jurn:'كورنيش جرن',tablo:'كادر تابلو'}[kind];
   const stats=[['النوع',KN+(type==='arch'?'، فوق قوس':type==='pointed'?'، فوق مدبّب':'')],
     ['القياس من الداخل','عرض '+ow+'، ارتفاع '+oh+(rect?'':' لبداية القوس، القوس '+ar+'، الكلي '+ha)+' سم'],
-    ['القياس من برّا','عرض '+OW+'، ارتفاع '+Math.round(totO)+(rect?'':' (القوس من برّا '+arO+')')+' سم'+(crown&&cTop<fTop?'، مع التاج '+Math.round(-top-H0):'')],
+    ['القياس من الخارج','عرض '+OW+'، ارتفاع '+Math.round(totO)+(rect?'':' (القوس من الخارج '+arO+')')+' سم'+(crown&&cTop<fTop?'، مع التاج '+Math.round(-top-H0):'')],
     ['عرض الكادر',kw+' سم'+(bot?'، من تحت '+kwb+' سم':'، بدون تحت')],['سماكة الكادر',th+' سم'],['طول الكادر'+(rect?'':' (المستقيم بدون القوس)'),(len/100).toFixed(2)+' م.ط ('+area.toFixed(2)+' م²)']];
-  if(!rect)stats.push(['طول القوس','من الداخل '+Math.round(aIn)+' سم، من برّا '+Math.round(aOut)+' سم']);
-  if(crown)stats.push(['التاج','ارتفاع '+cH+'، سماكة '+(+s.crTh)+' سم، '+{top:'فوق',mid:'بالنص',bot:'تحت'}[s.crPos||'mid']]);
+  if(!rect)stats.push(['طول القوس','من الداخل '+Math.round(aIn)+' سم، من الخارج '+Math.round(aOut)+' سم']);
+  if(crown)stats.push(['التاج','ارتفاع '+cH+'، سماكة '+(+s.crTh)+' سم، '+{top:'فوق',mid:'في المنتصف',bot:'تحت'}[s.crPos||'mid']]);
   if(H0>0)stats.push(['الارتفاع عن الأرض',fmt(H0)]);
   if(jTxt)stats.push(['الجرن',jTxt]);
   const cut=[{cells:['جنب','طول '+(oh+(rect?kw:0)),'عرض '+kw,'سماكة '+th,'2']},
-    rect?{cells:['فوق','طول '+OW,'عرض '+kw,'سماكة '+th,'1']}:{cells:['القوس','من الداخل '+Math.round(aIn)+'، من برّا '+Math.round(aOut),'عرض '+kw,'سماكة '+th,'1 أو قطع']}];
+    rect?{cells:['فوق','طول '+OW,'عرض '+kw,'سماكة '+th,'1']}:{cells:['القوس','من الداخل '+Math.round(aIn)+'، من الخارج '+Math.round(aOut),'عرض '+kw,'سماكة '+th,'1 أو قطع']}];
   if(bot)cut.push({cells:['تحت','طول '+OW,'عرض '+kwb,'سماكة '+th,'1']});
   if(crown)cut.push({cells:['التاج','ارتفاع '+cH,'عرض '+Math.round(Math.max(cH*.75,kw*1.6)),'سماكة '+(+s.crTh),'1']});
   const lines=[{desc:'كورنيش '+KN+' — من الداخل عرض '+ow+' × ارتفاع '+oh+' سم'+(rect?'':' (بدون القوس)')+'، عرض الكادر '+kw+(bot?'، من تحت '+kwb:'')+'، سماكة '+th+' سم',qty:+(len/100).toFixed(2),unit:'م.ط'}];
-  if(!rect)lines.push({desc:(type==='pointed'?'قوس مدبّب':'قوس')+' — عرض من الداخل '+ow+'، ارتفاع القوس '+ar+' سم، عرض الكادر '+kw+'، سماكة '+th+' سم (طول القوس من برّا '+Math.round(aOut)+' سم)',qty:1,unit:'قطعة'});
+  if(!rect)lines.push({desc:(type==='pointed'?'قوس مدبّب':'قوس')+' — عرض من الداخل '+ow+'، ارتفاع القوس '+ar+' سم، عرض الكادر '+kw+'، سماكة '+th+' سم (طول القوس من الخارج '+Math.round(aOut)+' سم)',qty:1,unit:'قطعة'});
   if(crown)lines.push({desc:'تاج — ارتفاع '+cH+'، سماكة '+(+s.crTh)+' سم',qty:1,unit:'قطعة'});
   if(jTxt)lines.push({desc:'جرن '+jTxt,qty:1,unit:'قطعة'});
   return{svg:o,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس 1','القياس 2','القياس 3','العدد'],rows:cut}],
@@ -1993,7 +1993,7 @@ function drawFrame(s){
 /* ---------- تابلو (أرضي تطعيم / حائط نحت) ---------- */
 const TB_FONTS={naskh:['Amiri',700,'نسخ'],kufi:['Reem Kufi',700,'كوفي'],ruqaa:['Aref Ruqaa',700,'رقعة'],latin:['Playfair Display',700,'فرنسي']};
 const TB_MODE={inlay:'تطعيم بلون',engrave:'حفر',relief:'نفر (بارز)',flat:'مسح (نفس المستوى)'};
-const TB_SHAPE={rect:'مستطيل',round:'مدور',oval:'بيضوي',half:'نص دائرة',oct:'مثمن',arch:'قوس من فوق'};
+const TB_SHAPE={rect:'مستطيل',round:'مدور',oval:'بيضوي',half:'نصف دائرة',oct:'مثمن',arch:'قوس من فوق'};
 const TB_DES={plain:'سادة',compass:'نجمة البوصلة',sun:'مثلثات (شمس)',rosette:'وردة 16 بمثمن',star8:'نجمة 8 إسلامية',lotus:'زهرة لوتس',scroll:'أرابيسك نباتي',carpet:'سجادة هندسية',feather:'ريشة',branch:'غصن ورد'};
 const escX=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const tbPt=(r,a,cx=0,cy=0)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];
@@ -2191,7 +2191,7 @@ function drawTablo(s){
   if(txt)feats.push({n:'الكتابة',txt:1,mode:tm,v:tm==='relief'?+s.tht:tm==='engrave'?+s.tdep:0,mat:s.xmat});
   const relMax=Math.max(0,...feats.filter(q=>q.mode==='relief').map(q=>q.v)),lower=Math.max(cp,relMax),base=T-lower;
   const depMax=Math.max(0,...feats.filter(q=>q.mode==='engrave').map(q=>q.v)),rest=base-depMax;
-  let warn='';if(rest<8)warn='انتبه: السماكة الباقية تحت الحفر/المسح '+f(rest)+' مم بس — زيد سماكة اللوح أو خفّف العمق';
+  let warn='';if(rest<8)warn='انتبه: السماكة الباقية تحت الحفر/المسح '+f(rest)+' مم فقط — زِد سماكة اللوح أو قلّل العمق';
   const v=Math.min(4,110/Math.max(T,10)),Wd=320,fsI=11,lw=1;let q='';
   const yb=0,yT=-T*v,yB=-base*v,cwU=cor?40:0;
   q+=`<path d="M0 0H${Wd}V${f(cor?yT:yB)}H${Wd-cwU}V${f(yB)}H${cwU}V${f(cor?yT:yB)}H0Z" fill="${TM}" stroke="${INK}" stroke-width="${lw}"/>`;
@@ -2223,14 +2223,14 @@ function drawTablo(s){
   if(corn)stats.push(['الزوايا','زوايا مزخرفة'+(hasD?'':'، '+how(dm,mm))]);
   if(txt)stats.push(['الكتابة','«'+txt+'» — خط '+(TB_FONTS[s.font]||TB_FONTS.naskh)[2]+'، '+how(tm,tm==='relief'?+s.tht:+s.tdep)+'، ارتفاع الحرف '+s.tsz+' سم، عرض خط الحرف '+(+s.tsw||10)+' مم'+(tLines.length>1?'، '+tLines.length+' أسطر':'')+(tm==='inlay'?' ('+MATS[s.xmat].name+')':'')]);
   if(cor)stats.push(['الكورنيش','من نفس التابلو، '+{flat:'كادر بارز سادة',step:'متدرج',round:'حافة مدورة'}[s.cor]+'، عرض '+cw+' سم، بارز '+cp+' مم عن الأرضية']);
-  if(lower>0&&!cor)stats.push(['مسح الأرضية','تنزيل الأرضية '+lower+' مم مشان يطلع النفر']);
+  if(lower>0&&!cor)stats.push(['مسح الأرضية','تنزيل الأرضية '+lower+' مم كي يظهر النافر']);
   if(bord!=='none')stats.push(['خط الكادر',{line:'خط',double:'خطين',greek:'مفتاح يوناني'}[bord]+'، عرض '+bw+' سم، بُعده عن الطرف '+bg+' سم ('+MATS[s.bmat].name+')']);
   const descr=[KN+' '+TB_SHAPE[sh]+' — '+sizeT+'، سماكة '+th+' سم'];
   if(hasD)descr.push('رسمة '+TB_DES[des]+' '+how(dm,mm));if(txt)descr.push('كتابة '+how(tm,tm==='relief'?+s.tht:+s.tdep));if(cor)descr.push('مع كورنيش من نفس القطعة');
   const lines=[{desc:descr.join('، ')+' ('+area.toFixed(2)+' م²)',qty:1,unit:'قطعة'}];
   const rows=[{cells:['قص اللوح',TB_SHAPE[sh]+'، '+sizeT,'سماكة '+th+' سم']}];
   if(cor)rows.push({cells:['الكورنيش',{flat:'كادر بارز سادة',step:'متدرج',round:'حافة مدورة'}[s.cor]+'، عرض '+cw+' سم','بروز '+cp+' مم']});
-  if(lower>0)rows.push({cells:[cor?'مسح الأرضية جوّا الكورنيش':'مسح الأرضية حوالين النفر','تنزيل '+lower+' مم','الباقي '+f(base)+' مم']});
+  if(lower>0)rows.push({cells:[cor?'مسح الأرضية داخل الكورنيش':'مسح الأرضية حول النفر','تنزيل '+lower+' مم','الباقي '+f(base)+' مم']});
   if(bord!=='none')rows.push({cells:['خط الكادر (تطعيم)',{line:'خط',double:'خطين',greek:'مفتاح يوناني'}[bord]+' عرض '+bw+' سم','بُعده '+bg+' سم، '+MATS[s.bmat].name]});
   if(hasD||corn)rows.push({cells:['الرسمة: '+(hasD?TB_DES[des]:'زوايا'),how(dm,mm),dm==='inlay'?MATS[s.dmat].name+' + '+MATS[s.d2mat].name:'من نفس الحجر']});
   if(txt)rows.push({cells:['الكتابة: '+txt,how(tm,tm==='relief'?+s.tht:+s.tdep),'خط '+(TB_FONTS[s.font]||TB_FONTS.naskh)[2]+'، حرف '+s.tsz+' سم، ريشة '+(+s.tsw||10)+' مم']});
@@ -2249,8 +2249,8 @@ const fountainCtrls=[
   head('الحوض'),
   {id:'pool',label:'الحوض الخارجي',type:'seg',options:[[1,'مع حوض'],[0,'بدون حوض']],val:1},
   {id:'poolShape',label:'شكل الحوض',type:'seg',options:[['round','مدور'],['oct','مثمن'],['square','مربع'],['rect','مستطيل']],val:'round',show:s=>+s.pool},
-  {id:'poolW',label:'عرض الحوض من برّا',type:'range',min:60,max:1000,step:1,val:170,show:s=>+s.pool},
-  {id:'poolL',label:'طول الحوض من برّا',type:'range',min:60,max:1500,step:1,val:250,show:s=>+s.pool&&s.poolShape==='rect'},
+  {id:'poolW',label:'عرض الحوض من الخارج',type:'range',min:60,max:1000,step:1,val:170,show:s=>+s.pool},
+  {id:'poolL',label:'طول الحوض من الخارج',type:'range',min:60,max:1500,step:1,val:250,show:s=>+s.pool&&s.poolShape==='rect'},
   {id:'poolT',label:'سماكة الجدار',type:'range',min:3,max:40,step:1,val:10,show:s=>+s.pool},
   {id:'poolH',label:'ارتفاع الجدار',type:'range',min:20,max:100,step:1,val:40,show:s=>+s.pool},
   {id:'poolStyle',label:'شكل الجدار',type:'seg',options:[['plain','سادة'],['mold','بكورنيش'],['panels','بحشوات'],['scallop','حزام محفور'],['inlay','تطعيم هندسي ملون (شامي)']],val:'mold',show:s=>+s.pool},
@@ -2292,24 +2292,24 @@ const bathCtrls=[
     {id:'ffw',label:'عرض الكادر (0 = بدون)',type:'range',min:0,max:30,step:1,val:0,show:s=>+s.ftab},
     {id:'fgap',label:'بُعد الكادر عن التابلو',type:'range',min:0,max:100,step:1,val:10,show:s=>+s.ftab&&+s.ffw>0},
     {id:'ffmat',label:'رخام الكادر',type:'mat',val:'black',show:s=>+s.ftab&&+s.ffw>0},
-    head('الحيطان والسقف'),
-    {id:'H',label:'ارتفاع الحيطان (لعند السقف)',type:'range',min:200,max:400,step:1,val:260},
+    head('الجدران والسقف'),
+    {id:'H',label:'ارتفاع الجدران (حتى السقف)',type:'range',min:200,max:400,step:1,val:260},
     {id:'ceilT',label:'شكل السقف',type:'seg',options:[['flat','مستقيم'],['vault','قوس (عقد)'],['dome','قبة']],val:'flat'},
     {id:'ceilR',label:'ارتفاع القوس / القبة',type:'range',min:10,max:250,step:1,val:50,show:s=>s.ceilT&&s.ceilT!=='flat'},
     {id:'ceil',label:'تلبيس السقف',type:'seg',options:[['paint','دهان (بدون رخام)'],['marble','رخام']],val:'paint'},
     {id:'ceilmat',label:'رخام السقف',type:'mat',val:'italian',show:s=>s.ceil==='marble'},
-    {id:'ccor',label:'كورنيش بين الحيطان والسقف',type:'seg',options:YN,val:0},
+    {id:'ccor',label:'كورنيش بين الجدران والسقف',type:'seg',options:YN,val:0},
     {id:'ccorH',label:'عرض كورنيش السقف',type:'range',min:3,max:30,step:1,val:10,show:s=>+s.ccor},
     {id:'ccmat',label:'رخام كورنيش السقف',type:'mat',val:'black',show:s=>+s.ccor},
-    {id:'tfmat',label:'رخام كادر التابلو (لكل الحيطان)',type:'mat',val:'black',show:s=>[1,2,3,4].some(k=>+s['tb'+k]&&+s['tbf'+k]>0)},
+    {id:'tfmat',label:'رخام كادر التابلو (لكل الجدران)',type:'mat',val:'black',show:s=>[1,2,3,4].some(k=>+s['tb'+k]&&+s['tbf'+k]>0)},
     head('الجرون (شكلها وقياسها — العدد من كل حائط)'),
-    {id:'jshape',label:'شكل الجرن',type:'seg',options:[['oval','بيضوي'],['half','نص دائرة']],val:'oval',show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)},
+    {id:'jshape',label:'شكل الجرن',type:'seg',options:[['oval','بيضوي'],['half','نصف دائرة']],val:'oval',show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)},
     {id:'jL',label:'طول الجرن',type:'range',min:30,max:100,step:1,val:50,show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)},
-    {id:'jW',label:'عرض الجرن (لقدّام)',type:'range',min:20,max:70,step:1,val:40,show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)},
+    {id:'jW',label:'عرض الجرن (للأمام)',type:'range',min:20,max:70,step:1,val:40,show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)},
     {id:'jH',label:'ارتفاع الجرن',type:'range',min:15,max:60,step:1,val:30,show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)},
     {id:'jY',label:'ارتفاع الحافة عن الأرض',type:'range',min:20,max:110,step:1,val:60,show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)},
     {id:'jmat',label:'رخام الجرن',type:'mat',val:'italian',show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)},
-    {id:'seat',label:'كرسي قدّام الجرن',type:'seg',options:[[0,'بدون'],[1,'مع كرسي']],val:0,show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)},
+    {id:'seat',label:'كرسي أمام الجرن',type:'seg',options:[[0,'بدون'],[1,'مع كرسي']],val:0,show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)},
     {id:'sshape',label:'شكل الكرسي',type:'seg',options:[['square','مربع'],['round','مدور'],['hex','مسدس']],val:'square',show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)&&+s.seat},
     {id:'sL',label:'طول الكرسي',type:'range',min:20,max:80,step:1,val:30,show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)&&+s.seat&&s.sshape==='square'},
     {id:'sL',label:'قطر الكرسي',type:'range',min:20,max:80,step:1,val:30,show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)&&+s.seat&&s.sshape==='round'},
@@ -2319,48 +2319,48 @@ const bathCtrls=[
     {id:'sW',label:'عرض الكرسي',type:'range',min:20,max:80,step:1,val:30,show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)&&+s.seat&&s.sshape==='square'},
     {id:'sH',label:'ارتفاع الكرسي',type:'range',min:20,max:60,step:1,val:30,show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)&&+s.seat},
     {id:'smat',label:'رخام الكرسي',type:'mat',val:'italian',show:s=>[1,2,3,4].some(k=>+s['wj'+k]>0)&&+s.seat}];
-bathCtrls.splice(bathCtrls.findIndex(c=>c.type==='head'&&c.label.startsWith('الجرون')),0,{type:'sub',label:'كل حائط لحاله'});
+bathCtrls.splice(bathCtrls.findIndex(c=>c.type==='head'&&c.label.startsWith('الجرون')),0,{type:'sub',label:'كل حائط على حدة'});
 {const WN=['','أمام','يمين','خلف','يسار'],add=[];for(let k=1;k<=4;k++)add.push({type:'group',gid:'bw'+k,title:s=>'حائط '+k+' ('+WN[k]+'): '+(+s['cl'+k]?'تلبيس '+s['ch'+k]+' سم':'بدون تلبيس')+(+s['wj'+k]?' + '+s['wj'+k]+' جرن':'')+(+s['wc'+k]?' + كورنيش':'')+(+s['tb'+k]?' + تابلو':'')+(+s['sb'+k]?' + سبالة':''),items:[
   {id:'cl'+k,label:'تلبيس رخام',type:'seg',options:YN,val:1},
   {id:'ch'+k,label:'ارتفاع التلبيس',type:'range',min:30,max:400,step:1,val:260,show:s=>+s['cl'+k]},
   {id:'wm'+k,label:'رخام الحائط',type:'mat',val:'italian',show:s=>+s['cl'+k]},
-  {id:'wj'+k,label:'جرون على هالحائط',type:'seg',options:[[0,'بدون'],[1,'1'],[2,'2'],[3,'3']],val:0},
-  {id:'wjm'+k,label:'مكان الجرون',type:'seg',options:[['c','موزّعين بالنص'],['e','من الطرف']],val:'c',show:s=>+s['wj'+k]>0},
+  {id:'wj'+k,label:'جرون على هذا الحائط',type:'seg',options:[[0,'بدون'],[1,'1'],[2,'2'],[3,'3']],val:0},
+  {id:'wjm'+k,label:'مكان الجرون',type:'seg',options:[['c','موزّعين في المنتصف'],['e','من الطرف']],val:'c',show:s=>+s['wj'+k]>0},
   {id:'wjp'+k,label:'بُعد أول جرن عن طرف الحائط اليسار',type:'range',min:0,max:780,step:1,val:20,show:s=>+s['wj'+k]>0&&s['wjm'+k]==='e'},
   {id:'wjg'+k,label:'المسافة بين الجرون',type:'range',min:0,max:300,step:1,val:40,show:s=>+s['wj'+k]>1&&s['wjm'+k]==='e'},
-  {id:'wc'+k,label:'كورنيش (حزام) على هالحائط',type:'seg',options:YN,val:0},
-  {id:'tb'+k,label:'تابلو على هالحائط',type:'seg',options:YN,val:0},
+  {id:'wc'+k,label:'كورنيش (حزام) على هذا الحائط',type:'seg',options:YN,val:0},
+  {id:'tb'+k,label:'تابلو على هذا الحائط',type:'seg',options:YN,val:0},
   {id:'tbW'+k,label:'عرض التابلو',type:'range',min:20,max:600,step:1,val:80,show:s=>+s['tb'+k]},
   {id:'tbH'+k,label:'ارتفاع التابلو',type:'range',min:20,max:350,step:1,val:120,show:s=>+s['tb'+k]},
   {id:'tbY'+k,label:'ارتفاعه عن الأرض',type:'range',min:0,max:300,step:1,val:90,show:s=>+s['tb'+k]},
-  {id:'tbm'+k,label:'مكانه',type:'seg',options:[['c','بالنص'],['e','من الطرف']],val:'c',show:s=>+s['tb'+k]},
+  {id:'tbm'+k,label:'مكانه',type:'seg',options:[['c','في المنتصف'],['e','من الطرف']],val:'c',show:s=>+s['tb'+k]},
   {id:'tbp'+k,label:'بُعده عن طرف الحائط اليسار',type:'range',min:0,max:780,step:1,val:30,show:s=>+s['tb'+k]&&s['tbm'+k]==='e'},
   {id:'tbk'+k,label:'رخام التابلو',type:'mat',val:'beigeL',show:s=>+s['tb'+k]},
   {id:'tbf'+k,label:'عرض الكادر (0 = بدون)',type:'range',min:0,max:30,step:1,val:0,show:s=>+s['tb'+k]},
   {id:'tbg'+k,label:'بُعد الكادر عن التابلو',type:'range',min:0,max:60,step:1,val:10,show:s=>+s['tb'+k]&&+s['tbf'+k]>0},
-  {id:'sb'+k,label:'سبالة على هالحائط',type:'seg',options:YN,val:0},
+  {id:'sb'+k,label:'سبالة على هذا الحائط',type:'seg',options:YN,val:0},
   {id:'sbT'+k,label:'شكل لوح السبالة',type:'seg',options:[['baroque','كلاسيك بأذنين'],['arch','قوس'],['lobed','مغربي'],['rect','مستطيل']],val:'arch',show:s=>+s['sb'+k]},
   {id:'sbW'+k,label:'عرض اللوح',type:'range',min:30,max:300,step:1,val:70,show:s=>+s['sb'+k]},
   {id:'sbH'+k,label:'الارتفاع الكلي من الأرض',type:'range',min:80,max:350,step:1,val:160,show:s=>+s['sb'+k]},
   {id:'sbB'+k,label:'عرض جرن السبالة',type:'range',min:30,max:300,step:1,val:60,show:s=>+s['sb'+k]},
-  {id:'sbm'+k,label:'مكانها',type:'seg',options:[['c','بالنص'],['e','من الطرف']],val:'c',show:s=>+s['sb'+k]},
+  {id:'sbm'+k,label:'مكانها',type:'seg',options:[['c','في المنتصف'],['e','من الطرف']],val:'c',show:s=>+s['sb'+k]},
   {id:'sbp'+k,label:'بُعدها عن طرف الحائط اليسار',type:'range',min:0,max:780,step:1,val:30,show:s=>+s['sb'+k]&&s['sbm'+k]==='e'},
   {id:'sbk'+k,label:'رخام السبالة',type:'mat',val:'beigeL',show:s=>+s['sb'+k]}]});
  bathCtrls.splice(bathCtrls.findIndex(c=>c.type==='head'&&c.label.startsWith('الجرون')),0,...add)}
 bathCtrls.push(
     head('طاقات وحزام (حمام مغربي/تركي)',true),
-    {id:'niW',label:'طاقات بالحائط',type:'seg',options:[['none','بدون'],['1','حائط 1'],['2','حائط 2'],['3','حائط 3'],['4','حائط 4'],['all','كل الحيطان']],val:'none'},
+    {id:'niW',label:'طاقات بالحائط',type:'seg',options:[['none','بدون'],['1','حائط 1'],['2','حائط 2'],['3','حائط 3'],['4','حائط 4'],['all','كل الجدران']],val:'none'},
     {id:'niN',label:'عدد الطاقات بالحائط',type:'range',min:1,max:8,step:1,val:2,unit:'',show:s=>s.niW!=='none'},
     {id:'niShape',label:'شكل الطاقة',type:'seg',options:[['lobed','مغربي مفصّص'],['arch','قوس'],['pointed','مدبّب'],['rect','مستطيل']],val:'lobed',show:s=>s.niW!=='none'},
     {id:'niWd',label:'عرض الطاقة',type:'range',min:15,max:120,step:1,val:35,show:s=>s.niW!=='none'},
     {id:'niH',label:'ارتفاع الطاقة',type:'range',min:20,max:200,step:1,val:55,show:s=>s.niW!=='none'},
     {id:'niY',label:'ارتفاعها عن الأرض',type:'range',min:0,max:250,step:1,val:110,show:s=>s.niW!=='none'},
     {id:'niR',label:'طاقات بصفّين (فوق بعض)',type:'seg',options:YN,val:0,show:s=>s.niW!=='none'},
-    {id:'kb',label:'حزام مفتاح يوناني على الحيطان',type:'seg',options:YN,val:0},
+    {id:'kb',label:'حزام مفتاح يوناني على الجدران',type:'seg',options:YN,val:0},
     {id:'kbY',label:'ارتفاع الحزام عن الأرض',type:'range',min:20,max:380,step:1,val:100,show:s=>+s.kb},
     {id:'kbH',label:'عرض الحزام',type:'range',min:4,max:30,step:1,val:10,show:s=>+s.kb},
     {id:'kbmat',label:'لون الحزام',type:'mat',val:'black',show:s=>+s.kb},
-    {id:'gob',label:'مصطبة بالنص (جوبك تركي)',type:'seg',options:[[0,'بدون'],['oct','مثمنة'],['rect','مستطيلة']],val:0},
+    {id:'gob',label:'مصطبة في المنتصف (جوبك تركي)',type:'seg',options:[[0,'بدون'],['oct','مثمنة'],['rect','مستطيلة']],val:0},
     {id:'gobW',label:'عرض المصطبة',type:'range',min:60,max:400,step:1,val:150,show:s=>s.gob!=0&&s.gob!=='0'},
     {id:'gobL',label:'طول المصطبة',type:'range',min:60,max:500,step:1,val:200,show:s=>s.gob==='rect'},
     {id:'gobmat',label:'رخام المصطبة',type:'mat',val:'italian',show:s=>s.gob!=0&&s.gob!=='0'},
@@ -2370,7 +2370,7 @@ bathCtrls.push(
     {id:'dh',label:'ارتفاع الباب',type:'range',min:180,max:260,step:1,val:205,show:s=>+s.door},
     {id:'dX',label:'تحريك الباب يمين (+) أو يسار (−)',type:'range',min:-350,max:350,step:1,val:0,show:s=>+s.door},
     head('الكورنيش (الحزام)',true),
-    {type:'sub',label:'بتختار على أي حائط من خانة الحائط'},
+    {type:'sub',label:'تختار الحائط من خانة الحائط'},
     {id:'corY',label:'ارتفاع الكورنيش عن الأرض',type:'range',min:30,max:380,step:1,val:120},
     {id:'corH',label:'عرض الكورنيش',type:'range',min:3,max:30,step:1,val:8},
     {id:'cmat',label:'رخام الكورنيش',type:'mat',val:'black'});
@@ -2378,23 +2378,23 @@ const SCHEMAS={
   fountain:{title:'نافورة',draw:drawFountain,controls:fountainCtrls},
   jurn:{title:'جرن',draw:drawJurnQty,controls:[
     {id:'qty',label:'عدد الجرون',type:'range',min:1,max:50,step:1,val:1,unit:''},
-    {id:'shape',label:'شكل الجرن',type:'seg',options:[['half','نص دائرة'],['oval','بيضوي (أوفال)'],['round','مدور'],['cone','مدور كونيك (أعرض من فوق)'],['corner','زاوية (ربع دائرة)'],['cornerSlab','زاوية بلوح (مضلّع)']],val:'oval'},
+    {id:'shape',label:'شكل الجرن',type:'seg',options:[['half','نصف دائرة'],['oval','بيضوي (أوفال)'],['round','مدور'],['cone','مدور كونيك (أعرض من فوق)'],['corner','زاوية (ربع دائرة)'],['cornerSlab','زاوية بلوح (مضلّع)']],val:'oval'},
     {id:'L',label:'الطول',type:'range',min:30,max:100,step:1,val:50,show:s=>s.shape==='half'||s.shape==='oval'},
     {id:'L',label:'القطر',type:'range',min:30,max:100,step:1,val:50,show:s=>s.shape==='round'},
     {id:'L',label:'العرض من فوق',type:'range',min:30,max:100,step:1,val:50,show:s=>s.shape==='cone'},
-    {id:'L',label:'طول الضلع (على الحيط)',type:'range',min:30,max:100,step:1,val:50,show:s=>s.shape==='corner'},
+    {id:'L',label:'طول الضلع (على الحائط)',type:'range',min:30,max:100,step:1,val:50,show:s=>s.shape==='corner'},
     {id:'Lb',label:'العرض من تحت',type:'range',min:10,max:100,step:1,val:45,show:s=>s.shape==='cone'},
     {id:'W',label:'العرض',type:'range',min:20,max:100,step:1,val:40,show:s=>s.shape==='half'||s.shape==='oval'},
-    {id:'pD',label:'قطر الجرن (وطول اللوح على الحيط)',type:'range',min:25,max:80,step:1,val:40,show:s=>s.shape==='cornerSlab'},
+    {id:'pD',label:'قطر الجرن (وطول اللوح على الحائط)',type:'range',min:25,max:80,step:1,val:40,show:s=>s.shape==='cornerSlab'},
     {id:'H',label:'الارتفاع',type:'range',min:20,max:70,step:1,val:30},
     {id:'dep',label:'عمق الحفر',type:'range',min:8,max:40,step:1,val:22},
     {id:'sph',label:'كروي (من فوق ومن تحت)',type:'range',min:0,max:100,step:5,val:0,unit:'%',show:s=>s.shape==='round'},
     {id:'pT',label:'سماكة اللوح',type:'range',min:3,max:10,step:.5,val:5,show:s=>s.shape==='cornerSlab'},
-    {id:'pLw',label:'عرض الأذن (على الحيط)',type:'range',min:6,max:25,step:1,val:12,show:s=>s.shape==='cornerSlab'},
+    {id:'pLw',label:'عرض الأذن (على الحائط)',type:'range',min:6,max:25,step:1,val:12,show:s=>s.shape==='cornerSlab'},
     {id:'topw',label:'الحافة من فوق',type:'seg',options:[[0,'عادية'],[1,'مموّجة']],val:0,show:s=>!String(s.shape).startsWith('corner')&&s.shape!=='cone'},
-    {id:'rimStyle',label:'الحافة من قدّام',type:'seg',options:[['flat','بدون'],['round','مدورة سميكة'],['wavy','مموّجة']],val:'flat',show:s=>!(s.shape==='round'&&+s.sph>0)&&!String(s.shape).startsWith('corner')},
+    {id:'rimStyle',label:'الحافة من أمام',type:'seg',options:[['flat','بدون'],['round','مدورة سميكة'],['wavy','مموّجة']],val:'flat',show:s=>!(s.shape==='round'&&+s.sph>0)&&!String(s.shape).startsWith('corner')},
     {id:'rim',label:'سماكة الحافة',type:'range',min:3,max:10,step:.5,val:5},
-    {id:'cav',label:'شكل الحفر من جوّا',type:'seg',options:[['rounded','قعر مسطح بزوايا مدورة'],['straight','مستقيم'],['bowl','مقعّر']],val:'rounded',show:s=>!String(s.shape).startsWith('corner')&&s.shape!=='cone'&&!(s.shape==='round'&&+s.sph>0)&&!String(s.shape).startsWith('corner')},
+    {id:'cav',label:'شكل الحفر من داخل',type:'seg',options:[['rounded','قعر مسطح بزوايا مدورة'],['straight','مستقيم'],['bowl','مقعّر']],val:'rounded',show:s=>!String(s.shape).startsWith('corner')&&s.shape!=='cone'&&!(s.shape==='round'&&+s.sph>0)&&!String(s.shape).startsWith('corner')},
     {id:'deco',label:'الزخرفة',type:'seg',options:[['none','بدون'],['petals','أوراق كبيرة'],['flute','تضليع'],['band','حزام محفور'],['tiles','شريط زليج ملون']],val:'none'},
     {id:'ears',label:'أذنين (مقابض) عالجنب',type:'seg',options:YN,val:0,show:s=>!String(s.shape).startsWith('corner')&&s.shape!=='cone'},
     {id:'base',label:'القاعدة',type:'seg',options:[['none','بدون'],['plinth','مع قاعدة']],val:'none',show:s=>!String(s.shape).startsWith('corner')&&s.shape!=='cone'},
@@ -2414,7 +2414,7 @@ const SCHEMAS={
     {id:'smat',label:'رخام الكرسي',type:'mat',val:'italian',show:s=>+s.seat}]},
   facade:{title:'واجهة',draw:drawFacade,controls:[
     head('نوع التصميم'),
-    {id:'style',label:'اختار النوع وبعدين عدّل',type:'seg',options:[['classic','كلاسيك'],['neo','نيو كلاسيك'],['modern','مودرن'],['arabic','عربي إسلامي']],val:'classic',preset:{
+    {id:'style',label:'اختر النوع ثم عدّل',type:'seg',options:[['classic','كلاسيك'],['neo','نيو كلاسيك'],['modern','مودرن'],['arabic','عربي إسلامي']],val:'classic',preset:{
       classic:{win:'arch',roof:'tile',quoins:1,cornice:1,bands:1,door:1,entry:'portico',pattern:'course',course:40,slab:80,balc:1,rail:'stone',panels:0,plinth:1,mat:'beigeL',mat2:'italian',ww:110,wh:160},
       neo:{win:'rect',roof:'parapet',quoins:0,cornice:1,bands:1,door:1,entry:'pilaster',pattern:'course',course:40,slab:80,balc:1,rail:'iron',panels:1,plinth:1,mat:'beigeL',mat2:'italian',ww:110,wh:170},
       modern:{win:'wide',roof:'flat',quoins:0,cornice:0,bands:0,door:1,entry:'simple',pattern:'grid',course:60,slab:120,balc:1,rail:'glass',panels:0,plinth:0,mat:'italian',mat2:'black',ww:180,wh:170},
@@ -2429,7 +2429,7 @@ const SCHEMAS={
     {id:'roof',label:'السطح',type:'seg',options:[['flat','عادي'],['parapet','درابزين حجر'],['tile','قرميد'],['cren','شرفات عربية']],val:'tile'},
     {id:'quoins',label:'حجر زوايا',type:'seg',options:YN,val:1},
     {id:'dent',label:'مسننات تحت الكورنيش',type:'seg',options:YN,val:0},
-    {id:'claus',label:'مشربية حجر مفرّغة (عمودية)',type:'seg',options:[['none','بدون'],['left','يسار'],['center','بالنص'],['right','يمين']],val:'none'},
+    {id:'claus',label:'مشربية حجر مفرّغة (عمودية)',type:'seg',options:[['none','بدون'],['left','يسار'],['center','في المنتصف'],['right','يمين']],val:'none'},
     {id:'clW',label:'عرض المشربية',type:'range',min:40,max:300,step:5,val:90,show:s=>s.claus&&s.claus!=='none'},
     {id:'clp',label:'نقشة المشربية',type:'seg',options:[['sq','مربعات'],['star','نجوم']],val:'sq',show:s=>s.claus&&s.claus!=='none'},
     {id:'garage',label:'باب كراج',type:'seg',options:YN,val:0},
@@ -2499,7 +2499,7 @@ const SCHEMAS={
     {id:'key',label:'حجر المفتاح',type:'seg',options:[['none','بدون'],['plain','سادة'],['carved','منحوت']],val:'carved'},
     {id:'pil',label:'جوانب الشباك',type:'seg',options:[['none','بدون'],['plain','عضادات سادة'],['fluted','عضادات مخددة'],['carved','عضادات بأوراق'],['col','أعمدة']],val:'fluted'},
     {id:'crown',label:'التاج فوق الشباك',type:'seg',options:[['none','بدون'],['flat','طنف'],['cons','طنف بكوابيل'],['tri','مثلث'],['broken','مثلث مكسور'],['shellb','مكسور بصدفة'],['cart','تاج منحوت'],['crest','تاج نباتي كبير'],['seg','قوس']],val:'cons'},
-    {id:'sill',label:'تحت الشباك',type:'seg',options:[['plain','بدون (عتبة بس)'],['corb','كابوليين'],['corb3','3 كوابيل صغيرة'],['corbshell','كوابيل بصدفة'],['vase','كابول مزهرية بالنص'],['apron','لوح منحوت']],val:'plain'},
+    {id:'sill',label:'تحت الشباك',type:'seg',options:[['plain','بدون (عتبة بس)'],['corb','كابوليين'],['corb3','3 كوابيل صغيرة'],['corbshell','كوابيل بصدفة'],['vase','كابول مزهرية في المنتصف'],['apron','لوح منحوت']],val:'plain'},
     {id:'mat',label:'مادة الإطار',type:'mat',val:'italian'},
     {id:'wall',label:'مادة الحائط',type:'mat',val:'beigeL'}]},
   fireplace:{title:'شمينيه',draw:drawFireplace,controls:[
@@ -2511,9 +2511,9 @@ const SCHEMAS={
     {id:'legT',label:'شكل الرجلين',type:'seg',options:[['straight','مستقيمة بدون لف'],['flute','مستقيمة مخددة'],['scroll','ملفوفة']],val:'straight',show:s=>s.style==='louis'},
     {id:'legW',label:'عرض الرجل (0 = تلقائي)',type:'range',min:0,max:80,step:1,val:0,show:s=>s.style==='louis'||s.style==='classic'},
     {id:'H',label:'ارتفاع الشمينيه',type:'range',min:40,max:200,step:1,val:120},
-    {id:'D',label:'العمق (لقدّام)',type:'range',min:20,max:60,step:1,val:40},
-    {id:'corner',label:'شمينيه زاوية',type:'seg',options:[[0,'على حيط'],[1,'بالزاوية']],val:0},
-    {id:'key',label:'نحت بالنص فوق الفتحة',type:'seg',options:[['none','بدون'],['shell','صدفة وأوراق'],['cart','كارتوش'],['flowers','ورد وأوراق']],val:'none'},
+    {id:'D',label:'العمق (للأمام)',type:'range',min:20,max:60,step:1,val:40},
+    {id:'corner',label:'شمينيه زاوية',type:'seg',options:[[0,'على حائط'],[1,'بالزاوية']],val:0},
+    {id:'key',label:'نحت في المنتصف فوق الفتحة',type:'seg',options:[['none','بدون'],['shell','صدفة وأوراق'],['cart','كارتوش'],['flowers','ورد وأوراق']],val:'none'},
     {id:'deco',label:'زخرفة نباتي نحت نافر (تحت الرف)',type:'seg',options:[[0,'بدون'],[1,'مع زخرفة']],val:0},
     {id:'decoH',label:'ارتفاع الزخرفة',type:'range',min:8,max:40,step:1,val:20,show:s=>+s.deco},
     {id:'cor',label:'كورنيش فوق',type:'seg',options:YN,val:0},
@@ -2522,12 +2522,12 @@ const SCHEMAS={
     head('فتحة النار'),
     {id:'otop',label:'شكل الفتحة',type:'seg',options:[['rect','مستطيل'],['basket','زوايا مدورة'],['arch','قوس']],val:'rect'},
     {id:'ow',label:'عرض الفتحة',type:'range',min:30,max:300,step:1,val:90},
-    {id:'oh',label:'ارتفاع الفتحة من جوّا',type:'range',min:20,max:150,step:1,val:70},
+    {id:'oh',label:'ارتفاع الفتحة من داخل',type:'range',min:20,max:150,step:1,val:70},
     {id:'kf',label:'عرض الكادر',type:'range',min:2,max:40,step:1,val:8},
     {id:'kb',label:'رخام تحت النار (رفع النار)',type:'range',min:4,max:25,step:1,val:5},
-    {id:'ins',label:'جوّا الفتحة',type:'seg',options:[['elec','نار كهربا'],['wood','نار حطب (طوب)'],['dark','فاضية']],val:'elec'},
+    {id:'ins',label:'داخل الفتحة',type:'seg',options:[['elec','نار كهربا'],['wood','نار حطب (طوب)'],['dark','فاضية']],val:'elec'},
     {id:'fire',label:'إظهار النار',type:'seg',options:YN,val:1,show:s=>s.ins!=='dark'},
-    {id:'led',label:'إضاءة LED حوالين الفتحة',type:'seg',options:YN,val:0},
+    {id:'led',label:'إضاءة LED حول الفتحة',type:'seg',options:YN,val:0},
     head('فوق الشمينيه',true),
     {id:'tab',label:'فوق الشمينيه',type:'seg',options:[[0,'بدون'],[1,'مع قطعة']],val:0},
     {id:'tabType',label:'نوعها',type:'seg',options:[['rect','تابلو'],['arch','قوس مع مفتاح'],['mirror','إطار مراية']],val:'rect',show:s=>+s.tab},
@@ -2541,7 +2541,7 @@ const SCHEMAS={
     {id:'RW',label:'عرض الغرفة',type:'range',min:50,max:1500,step:1,val:500},
     {id:'RL',label:'طول الغرفة',type:'range',min:50,max:1500,step:1,val:600},
     head('البلاط'),
-    {id:'clad',label:'بلاط حوالين التابلو',type:'seg',options:[[0,'بدون'],[1,'مع بلاط']],val:0},
+    {id:'clad',label:'بلاط حول التابلو',type:'seg',options:[[0,'بدون'],[1,'مع بلاط']],val:0},
     {id:'tile',label:'قياس البلاطة',type:'seg',options:[['30','30×30'],['40','40×40'],['60','60×60'],['80','80×80'],['30x60','30×60'],['60x120','60×120'],['custom','مقاس آخر'],['free','طول مفتوح']],val:'60',show:s=>+s.clad},
     {id:'cw1',label:'عرض البلاطة',type:'range',min:10,max:150,step:1,val:40,show:s=>+s.clad&&(s.tile==='custom')},
     {id:'cl1',label:'طول البلاطة',type:'range',min:10,max:200,step:1,val:80,show:s=>+s.clad&&(s.tile==='custom')},
@@ -2559,7 +2559,7 @@ const SCHEMAS={
     {id:'tL',label:'طول التابلو',type:'range',min:40,max:800,step:5,val:120,show:s=>+s.tablo},
     {id:'tX',label:'تحريك يمين (+) أو يسار (−)',type:'range',min:-700,max:700,step:5,val:0,show:s=>+s.tablo},
     {id:'tY',label:'تحريك لتحت (+) أو لفوق (−)',type:'range',min:-700,max:700,step:1,val:0,show:s=>+s.tablo},
-    {type:'action',act:'center',label:'رجّع التابلو للوسط',show:s=>+s.tablo},
+    {type:'action',act:'center',label:'أعِد التابلو إلى الوسط',show:s=>+s.tablo},
     {id:'tdes',label:'رسمة التابلو',type:'seg',options:[['plain','سادة'],['floral','نباتي خفيف'],['star16','نجمة 16'],['star','نجمة 8'],['chess','شطرنج'],['diamond','معيّن']],val:'plain',show:s=>+s.tablo},
     {id:'tmat',label:'مادة التابلو',type:'mat',val:'italian',show:s=>+s.tablo},
     head('الكادر',true),
@@ -2572,7 +2572,7 @@ const SCHEMAS={
     {id:'WW',label:'عرض الحائط',type:'range',min:30,max:1500,step:1,val:400},
     {id:'WH',label:'ارتفاع الحائط',type:'range',min:30,max:500,step:1,val:280},
     {id:'wmat',label:'مادة الحائط',type:'mat',val:'beigeL'},
-    {id:'clad',label:'رخام حوالين التابلو',type:'seg',options:[[0,'بدون'],[1,'مع تلبيس']],val:0,show:s=>!+s.full},
+    {id:'clad',label:'رخام حول التابلو',type:'seg',options:[[0,'بدون'],[1,'مع تلبيس']],val:0,show:s=>!+s.full},
     {id:'pw',label:'عرض قطعة الحائط',type:'range',min:10,max:200,step:1,val:80,show:s=>!+s.full&&+s.clad},
     {id:'ph',label:'ارتفاع قطعة الحائط',type:'range',min:10,max:200,step:1,val:40,show:s=>!+s.full&&+s.clad},
     {id:'wpat',label:'شكل الحائط',type:'seg',options:[['plain','سادة'],['straight','قطع مستقيم'],['offset','قطع متناوب']],val:'offset',show:s=>!+s.full&&+s.clad},
@@ -2583,7 +2583,7 @@ const SCHEMAS={
     {id:'tH',label:'طول التابلو',type:'range',min:10,max:500,step:1,val:140,show:s=>!+s.full},
     {id:'posX',label:'تحريك يمين (+) أو يسار (−)',type:'range',min:-700,max:700,step:1,val:0,show:s=>!+s.full},
     {id:'posY',label:'ارتفاعه عن الأرض',type:'range',min:0,max:400,step:1,val:80,show:s=>!+s.full},
-    {type:'action',act:'center',label:'رجّع التابلو للوسط',show:s=>!+s.full},
+    {type:'action',act:'center',label:'أعِد التابلو إلى الوسط',show:s=>!+s.full},
     {id:'tdes',label:'الرسمة',type:'seg',options:[['plain','سادة'],['leaves','أوراق موز'],['roses','ورد'],['baroque','زخرفة كلاسيك'],['geo','هندسي'],['star16','نجمة 16'],['floral','نباتي خفيف']],val:'plain'},
     {id:'tmat',label:'مادة التابلو',type:'mat',val:'beigeL'},
     {id:'dmat',label:'لون الرسمة (للنجمة والنباتي)',type:'mat',val:'black',show:s=>['star16','floral'].includes(s.tdes)},
@@ -2598,7 +2598,7 @@ const SCHEMAS={
     {id:'kind',label:'نوع التابلو',type:'seg',options:[['floor','أرضي (تطعيم)'],['wall','حائط (نحت)']],val:'floor',preset:{
       floor:{shape:'round',L:120,W:120,des:'compass',dmode:'inlay',cor:'none',bord:'line',bw:3,corn:0},
       wall:{shape:'rect',L:60,W:110,des:'feather',dmode:'relief',dht:6,cor:'step',bord:'none',corn:0,tmat:'beigeL'}}},
-    {id:'shape',label:'الشكل',type:'seg',options:[['rect','مستطيل أو مربع'],['round','مدور'],['oval','بيضوي'],['half','نص دائرة'],['oct','مثمن'],['arch','قوس من فوق']],val:'round'},
+    {id:'shape',label:'الشكل',type:'seg',options:[['rect','مستطيل أو مربع'],['round','مدور'],['oval','بيضوي'],['half','نصف دائرة'],['oct','مثمن'],['arch','قوس من فوق']],val:'round'},
     {id:'L',label:'الطول (القطر للمدور)',type:'range',min:20,max:800,step:1,val:120},
     {id:'W',label:'العرض',type:'range',min:20,max:800,step:1,val:120,show:s=>s.shape!=='round'},
     {id:'th',label:'سماكة اللوح',type:'range',min:1,max:10,step:.5,val:2},
@@ -2627,20 +2627,20 @@ const SCHEMAS={
     {id:'tht',label:'ارتفاع نفر الكتابة',type:'range',min:1,max:20,step:.5,val:4,unit:'مم',show:s=>+s.txt&&s.tmode==='relief'},
     {id:'tsz',label:'ارتفاع الحرف',type:'range',min:2,max:200,step:.5,val:8,show:s=>+s.txt},
     {id:'tsw',label:'عرض خط الحرف (الريشة)',type:'range',min:2,max:40,step:.5,val:10,unit:'مم',show:s=>+s.txt},
-    {id:'tpos',label:'مكان الكتابة',type:'seg',options:[['mid','بالنص (بالوسط)'],['top','فوق'],['bot','تحت'],['arc','على دائرة']],val:'mid',show:s=>+s.txt},
+    {id:'tpos',label:'مكان الكتابة',type:'seg',options:[['mid','في المنتصف (بالوسط)'],['top','فوق'],['bot','تحت'],['arc','على دائرة']],val:'mid',show:s=>+s.txt},
     {id:'xmat',label:'لون الكتابة',type:'mat',val:'black',mats:ALL_MATS,show:s=>+s.txt&&s.tmode==='inlay'},
     head('الكورنيش والكادر'),
-    {id:'cor',label:'كورنيش من نفس التابلو',type:'seg',options:[['none','بدون'],['flat','كادر بارز سادة'],['step','متدرج (متل كورنيش الجرن)'],['round','حافة مدورة']],val:'none'},
+    {id:'cor',label:'كورنيش من نفس التابلو',type:'seg',options:[['none','بدون'],['flat','كادر بارز سادة'],['step','متدرّج (مثل كورنيش الجرن)'],['round','حافة مدورة']],val:'none'},
     {id:'cw',label:'عرض الكورنيش',type:'range',min:2,max:25,step:.5,val:6,show:s=>s.cor!=='none'},
     {id:'cp',label:'بروز الكورنيش عن الأرضية',type:'range',min:2,max:30,step:1,val:8,unit:'مم',show:s=>s.cor!=='none'},
-    {id:'bord',label:'خط ملوّن حوالين التابلو (تطعيم بلون تاني)',type:'seg',options:[['none','بدون'],['line','خط'],['double','خطين'],['greek','مفتاح يوناني (للمستطيل)']],val:'none',preset:{line:{bw:3},double:{bw:2},greek:{bw:10}}},
+    {id:'bord',label:'خط ملوّن حول التابلو (تطعيم بلون آخر)',type:'seg',options:[['none','بدون'],['line','خط'],['double','خطين'],['greek','مفتاح يوناني (للمستطيل)']],val:'none',preset:{line:{bw:3},double:{bw:2},greek:{bw:10}}},
     {id:'bw',label:'عرض الخط الملوّن (للمفتاح: عرض الشريط)',type:'range',min:1,max:25,step:.5,val:3,show:s=>s.bord!=='none'},
     {id:'bgap',label:'بُعد الخط الملوّن عن طرف التابلو',type:'range',min:0,max:80,step:1,val:8,show:s=>s.bord!=='none'},
     {id:'bmat',label:'لون الخط الملوّن',type:'mat',val:'black',mats:ALL_MATS,show:s=>s.bord!=='none'}]},
   bath:{title:'حمام',draw:drawBath,controls:bathCtrls},
   frame:{title:'كورنيش',draw:drawFrame,controls:[
     head('النوع'),
-    {id:'kind',label:'الكادر حوالين',type:'seg',options:[['door','باب'],['window','نافذة'],['jurn','كورنيش جرن'],['tablo','تابلو']],val:'door',preset:{
+    {id:'kind',label:'الكادر حول',type:'seg',options:[['door','باب'],['window','نافذة'],['jurn','كورنيش جرن'],['tablo','تابلو']],val:'door',preset:{
       door:{ow:90,oh:210,ar:30,top:'rect'},window:{ow:100,oh:140,ar:25,top:'rect'},jurn:{ow:50,oh:100,ar:15,top:'arch'},tablo:{ow:80,oh:120,ar:25,top:'rect'}}},
     {id:'top',label:'شكل الكادر من فوق',type:'seg',options:[['rect','مستقيم'],['arch','قوس'],['pointed','مدبّب']],val:'rect'},
     head('القياس من الداخل'),
@@ -2657,28 +2657,28 @@ const SCHEMAS={
     head('التاج'),
     {id:'crown',label:'تاج فوق الكادر',type:'seg',half:1,options:YN,val:0},
     {id:'crH',label:'ارتفاع التاج (0 = ضعف الكادر)',type:'range',min:0,max:80,step:1,val:0,show:s=>+s.crown},
-    {id:'crPos',label:'مكان التاج',type:'seg',half:1,options:[['top','فوق'],['mid','بالنص'],['bot','تحت']],val:'mid',show:s=>+s.crown},
+    {id:'crPos',label:'مكان التاج',type:'seg',half:1,options:[['top','فوق'],['mid','في المنتصف'],['bot','تحت']],val:'mid',show:s=>+s.crown},
     {id:'crTh',label:'سماكة التاج',type:'range',min:1,max:15,step:.5,val:4,show:s=>+s.crown},
     {type:'head',label:'الجرن',show:s=>s.kind==='jurn'},
-    {id:'jn',label:'جرن جوّا الكورنيش',type:'seg',options:[[0,'بدون'],[1,'مع جرن']],val:0,show:s=>s.kind==='jurn'},
-    {id:'jshape',label:'شكل الجرن',type:'seg',options:[['oval','بيضوي'],['half','نص دائرة'],['rect','مربع']],val:'oval',show:s=>s.kind==='jurn'&&+s.jn},
+    {id:'jn',label:'جرن داخل الكورنيش',type:'seg',options:[[0,'بدون'],[1,'مع جرن']],val:0,show:s=>s.kind==='jurn'},
+    {id:'jshape',label:'شكل الجرن',type:'seg',options:[['oval','بيضوي'],['half','نصف دائرة'],['rect','مربع']],val:'oval',show:s=>s.kind==='jurn'&&+s.jn},
     {id:'jL',label:'طول الجرن',type:'range',min:20,max:120,step:1,val:45,show:s=>s.kind==='jurn'&&+s.jn},
-    {id:'jW',label:'عرض الجرن (لقدّام)',type:'range',min:15,max:80,step:1,val:35,show:s=>s.kind==='jurn'&&+s.jn},
+    {id:'jW',label:'عرض الجرن (للأمام)',type:'range',min:15,max:80,step:1,val:35,show:s=>s.kind==='jurn'&&+s.jn},
     {id:'jH',label:'ارتفاع الجرن',type:'range',min:10,max:70,step:1,val:30,show:s=>s.kind==='jurn'&&+s.jn},
     head('الرخام'),
     {id:'mat',label:'رخام الكادر والتاج',type:'mat',val:'black'},
     {id:'tmat',label:'رخام التابلو أو الجرن',type:'mat',val:'italian',show:s=>s.kind==='tablo'||(s.kind==='jurn'&&+s.jn)},
-    {id:'wall2',label:'رخام جوّا الكورنيش',type:'mat',val:'beigeL',show:s=>s.kind==='jurn'}]}
+    {id:'wall2',label:'رخام داخل الكورنيش',type:'mat',val:'beigeL',show:s=>s.kind==='jurn'}]}
 };
 /* ================= 📏 حاسبة القياسات — طبق الأصل عن حاسبة ميراكوس (بالمتر، جداول، الرسمة تحت كل قياس، فرشاة الحواف) ================= */
-const ECODES=[['','بدون','#333333'],['a','اروندي فوق','#D32F2F'],['a2','اروندي فوق وتحت','#8E1B1B'],['s','شطفة فوق','#2E9E4F'],['s2','شطفة فوق وتحت','#1B5E33'],['as','اروندي فوق + شطفة تحت','#E07B00'],['ah','اروندي نص دائرة','#6A1B9A']];
+const ECODES=[['','بدون','#333333'],['a','اروندي فوق','#D32F2F'],['a2','اروندي فوق وتحت','#8E1B1B'],['s','شطفة فوق','#2E9E4F'],['s2','شطفة فوق وتحت','#1B5E33'],['as','اروندي فوق + شطفة تحت','#E07B00'],['ah','اروندي نصف دائرة','#6A1B9A']];
 const ECOL=Object.fromEntries(ECODES.map(x=>[x[0],x[2]])),ENAME=Object.fromEntries(ECODES.map(x=>[x[0],x[1]]));
 const MEAS_SPECS={
   'مربع':{label:'متر مربع',cols:['طول (م)','عرض (م)']},
   'طول':{label:'متر طول',cols:['طول (م)','العرض (مرجعي، م)']},
   'مكعب':{label:'متر مكعب',cols:['طول (م)','عرض (م)','سماكة (م)']},
   'عامود':{label:'عامود (القطر × 3.14 × الارتفاع = م²)',cols:['القطر (م)','الارتفاع (م)']},
-  'نص عامود':{label:'نص عامود — ملصوق عالحيط (القطر × 3.14 × الارتفاع ÷ 2 = م²)',cols:['القطر (م)','الارتفاع (م)']},
+  'نص عامود':{label:'نص عامود — ملصوق على الحائط (القطر × 3.14 × الارتفاع ÷ 2 = م²)',cols:['القطر (م)','الارتفاع (م)']},
   'نص قاعدة':{label:'نص قاعدة عامود (القطر × 3.14 × الارتفاع ÷ 2 = م²)',cols:['القطر (م)','الارتفاع (م)']},
   'نص تاج':{label:'نص تاج عامود (القطر × 3.14 × الارتفاع ÷ 2 = م²)',cols:['القطر (م)','الارتفاع (م)']},
   'دائرة':{label:'دائرة',cols:['القطر برا (م)','القطر جوا (م)']},
@@ -2737,7 +2737,7 @@ function edgeType(v){return['s','a','a2','s2','as','ah'].includes(v)?v:(v===true
 function edgeColor(v){const t=edgeType(v);return({s:EDGE_GREEN,a:EDGE_RED,a2:'#8E1B1B',s2:'#1B5E33',as:'#E07B00',ah:'#6A1B9A'})[t]||EDGE_INK}
 function edgeStroke(on){return`stroke="${edgeColor(on)}" stroke-width="${edgeType(on)?7:2}"`}
 function toggleEdge(edges,k){const e=Object.assign({},edges||{});if(edgeType(e[k])===calcBrush)delete e[k];else e[k]=calcBrush;return e}
-const EDGE_NAMES={a:'اروندي فوق',a2:'اروندي فوق وتحت',ah:'اروندي نص دائرة',s:'شطفة فوق',s2:'شطفة فوق وتحت',as:'اروندي فوق + شطفة تحت'};
+const EDGE_NAMES={a:'اروندي فوق',a2:'اروندي فوق وتحت',ah:'اروندي نصف دائرة',s:'شطفة فوق',s2:'شطفة فوق وتحت',as:'اروندي فوق + شطفة تحت'};
 const EDGE_ORDER=['a','a2','ah','s','s2','as'];
 function svgLbl(x,y,text,size,bold){return`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size||12}" ${bold?'font-weight="700"':''} fill="#111">${text}</text>`}
 function svgWrap(W,H,inner){return`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="font-family:Arial,sans-serif; direction:ltr;" direction="ltr">${inner}</svg>`}
@@ -2868,7 +2868,7 @@ function edgeProfileSvg(code,spec){
   }
   d+=` L0 ${H} Z`;
   const fx=n=>String(Number((+n).toFixed(2)));
-  const parts=t==='ah'?[`نص دائرة R ${fx(th/2)} سم`]:[(upR||dnR)?`اروندي R ${fx(arCm)} سم`:'',(upS||dnS)?`شطفة ${fx(spec.ch)} سم · ${fx(angDeg)}°`:''].filter(Boolean);
+  const parts=t==='ah'?[`نصف دائرة R ${fx(th/2)} سم`]:[(upR||dnR)?`اروندي R ${fx(arCm)} سم`:'',(upS||dnS)?`شطفة ${fx(spec.ch)} سم · ${fx(angDeg)}°`:''].filter(Boolean);
   const px=6,py=6,SW=px+W+58,SH=py+H+8+parts.length*14;
   return`<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}" style="font-family:Arial,sans-serif;" direction="ltr">
     <g transform="translate(${px},${py})"><path d="${d}" fill="#EFE6D6" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
@@ -2886,13 +2886,13 @@ const measPiece=(type,r)=>({shape:shapeOfMeasType(type),mt:type,l:cNum(r.l)*100,
 function calcRowDrawHtml(type,r,spec){
   const p=measPiece(type,r);
   if(p.shape==='corner'&&p.l>0&&p.w>0&&p.h>0&&(p.h>=p.w||(p.h2||p.h)>=p.l)){
-    return`<div class="meas-warn">الضلع لازم يكون أصغر من الطول والعرض — كل الخانات بالمتر، مثلاً 20 سم = <b>0.20</b></div>`;
+    return`<div class="meas-warn">يجب أن يكون الضلع أصغر من الطول والعرض — كل الخانات بالمتر، مثلًا 20 سم = <b>0.20</b></div>`;
   }
   if(!shapeHasDims(p))return'';
   const cur=cornerDir(r.dir);
   const dirBtn=p.shape==='corner'?`<div class="corner-dirs"><span>رأس الزاوية:</span>${['tl','tr','bl','br'].map(k=>`<button type="button" class="btn sm corner-dir ${k===cur?'active':''}" data-dir="${k}" title="${CORNER_DIR_TXT[k]}">${CORNER_DIR_ARROW[k]} ${CORNER_DIR_TXT[k]}</button>`).join('')}</div>`:'';
   const big={hit:true,dir:r.dir,c2:p.h2,maxW:300,maxH:170};
-  return shapeSvg(p.shape,p.l,p.w,p.h,r.edges,big)+edgeLegendHtml(edgeTypesOf([{edges:r.edges}]),spec)+dirBtn+'<div class="piece-hint">اختار نوع الحافة فوق، وبعدين اكبس على الضلع بالرسمة</div>';
+  return shapeSvg(p.shape,p.l,p.w,p.h,r.edges,big)+edgeLegendHtml(edgeTypesOf([{edges:r.edges}]),spec)+dirBtn+'<div class="piece-hint">اختر نوع الحافة في الأعلى، ثم اضغط على الضلع في الرسمة</div>';
 }
 function measTableSummary(tbl){
   const filled=tbl.rows.filter(r=>parseFloat(r.l)||parseFloat(r.w)||parseFloat(r.h));
@@ -2911,7 +2911,7 @@ function calcPanel(st){
   const d=calcData(st),spec=calcSpec(st);
   let h=`<div class="mcalc">
   <div class="edge-spec"><span>مقاسات الحواف:</span><label>سماكة الحجر <input data-es="eth" inputmode="decimal" dir="ltr" value="${spec.th}"> سم</label></div>
-  <details class="es-more"${calcEsOpen?' open':''}><summary>مقاسات الاروندي والشطفة</summary><div class="edge-spec"><label>اروندي (نص القطر) <input data-es="arR" inputmode="decimal" dir="ltr" value="${spec.ar}"> سم</label><label>شطفة <input data-es="ch" inputmode="decimal" dir="ltr" value="${spec.ch}"> سم</label><label>ميلان الشطفة <input data-es="chA" inputmode="decimal" dir="ltr" value="${spec.ang}"> °</label></div></details>
+  <details class="es-more"${calcEsOpen?' open':''}><summary>مقاسات الاروندي والشطفة</summary><div class="edge-spec"><label>اروندي (نصف القطر) <input data-es="arR" inputmode="decimal" dir="ltr" value="${spec.ar}"> سم</label><label>شطفة <input data-es="ch" inputmode="decimal" dir="ltr" value="${spec.ch}"> سم</label><label>ميلان الشطفة <input data-es="chA" inputmode="decimal" dir="ltr" value="${spec.ang}"> °</label></div></details>
   <div class="mtables">`;
   d.tables.forEach((tbl,ti)=>{
     const sp=MEAS_SPECS[tbl.type],note=measHasNote(tbl.type),pad=n=>'<span></span>'.repeat(n);
@@ -2952,7 +2952,7 @@ function profileSvg(code,hh,sp){ // مقطع الحافة للرسمة الكب�
     d+= dnR?`L${x1} ${bot-r}A${r} ${r} 0 0 1 ${x1-r} ${bot}`: dnS?`L${x1} ${bot-cy}L${x1-cx} ${bot}`:`L${x1} ${bot}`}
   d+=`L0 ${bot}Z`;
   const fx=n=>String(Number((+n).toFixed(2)));
-  const det=code==='ah'?'نص دائرة R '+fx(h/2)+' سم':[(upR||dnR)?'اروندي R '+fx(arCm)+' سم':'',(upS||dnS)?'شطفة '+fx(+sp.ch||.5)+' سم · '+fx(angDeg)+'°':''].filter(Boolean).join(' — ');
+  const det=code==='ah'?'نصف دائرة R '+fx(h/2)+' سم':[(upR||dnR)?'اروندي R '+fx(arCm)+' سم':'',(upS||dnS)?'شطفة '+fx(+sp.ch||.5)+' سم · '+fx(angDeg)+'°':''].filter(Boolean).join(' — ');
   const fs=h*.38,col=ECOL[code],nm=ENAME[code],tfs=Math.min(fs,(w+h*1.6)/Math.max(6,nm.length)*1.7),dfs=Math.min(fs*.8,(w+h*1.6)/Math.max(6,det.length)*1.8);
   return {box:[-h*.12,w+h*1.95,-h*2.3,h*.12],svg:`<path d="${d}" fill="#EFE6D6" stroke="${col}" stroke-width="${h*.06}"/>`+
     `<line x1="${w+h*.35}" y1="${top}" x2="${w+h*.35}" y2="${bot}" stroke="#555" stroke-width="${h*.03}"/><text x="${w+h*.5}" y="${-h/2+fs*.35}" font-size="${fs*.8}" fill="#333" font-family="Cairo,Tahoma">سم</text><text x="${w+h*.5+fs*1.6}" y="${-h/2+fs*.35}" font-size="${fs}" font-weight="700" fill="#333" font-family="Cairo,Tahoma">${fx(hh)}</text>`+
@@ -2970,7 +2970,7 @@ function drawCalc(s){
   const d=calcData(s),spec=calcSpec(s),live=!isRenderMode();
   const items=[];d.tables.forEach((tbl,ti)=>tbl.rows.forEach((r,ri)=>{const p=measPiece(tbl.type,r);if(shapeHasDims(p))items.push({tbl,ti,r,ri,p})}));
   const cols=items.length>1?2:1,cw=400;let o='',y=0;const W=cols*cw;setScale(W);
-  if(!items.length){o+=`<text x="${W/2}" y="-60" text-anchor="middle" font-size="18" fill="#7A5C40" font-family="Cairo,Tahoma,sans-serif">عبّي جدول القياسات (بالمتر، متل ميراكوس)</text>`;y=120}
+  if(!items.length){o+=`<text x="${W/2}" y="-60" text-anchor="middle" font-size="18" fill="#7A5C40" font-family="Cairo,Tahoma,sans-serif">املأ جدول القياسات (بالمتر، مثل ميراكوس)</text>`;y=120}
   const cells=items.map((it,k)=>{const sv=shapeSvg(it.p.shape,it.p.l,it.p.w,it.p.h,it.r.edges,{hit:live,dir:it.r.dir,c2:it.p.h2,maxW:260,maxH:150});
     const m=sv.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);const sw=m?+m[1]:300,sh=m?+m[2]:150;return{...it,sv,sw,sh}});
   const rowsY=[];for(let i=0;i<cells.length;i+=cols){const rc=cells.slice(i,i+cols);rowsY.push({rc,h:Math.max(...rc.map(c=>Math.min(c.sh*Math.min(1,(cw-20)/c.sw),400)))+62})}
@@ -3153,7 +3153,7 @@ function drawSabil(s){
   o+=dimV(0,yT,xr+S*.07,'الكلي '+fmt(PH));if(mount!=='behind')o+=dimV(yb,yT,-Math.max(hw,bw)-S*.05,'اللوح '+fmt(Math.round(PH+yb)),C_FR);o+=dimV(bb,bt,xr,'الجرن '+fmt(BH),C_TAB);if(ped)o+=dimV(0,bb,xr,'رجل '+fmt(ped),C_FR);
   if(frame!=='none')o+=dimH(-hw,-hw+fw,yb-(yb-yT)*.3,fmt(fw),C_FR);
   const TN={rect:'مستطيل',arch:'قوس',baroque:'كلاسيك بأذنين',lobed:'مغربي مفصّص',gable:'جملون مدبّب',wavy:'أطراف مموّجة'},DN={plain:'سادة',carved:'نحت كلاسيك (أكانتس)',geo:'تطعيم هندسي',mosaic:'موزاييك نجوم',rosette:'وردة',waves:'موج (رملي)',lattice:'تفريغ CNC'},
-    BN={half:'نص دائري',petal:'بتلات',trough:'مستطيل (حوض)',wavy:'حوض بحافة مموّجة',pool:'حوض أرضي عريض'},FN={none:'بدون',mold:'كادر بارز',pil:'عضادات بتيجان',vous:'قوس بحجارة ومفتاح'},ON={none:'بدون',tap:'حنفية نحاس',spout:'شفرة شلال ستانلس',shells:'صحون صدف'};
+    BN={half:'نصف دائري',petal:'بتلات',trough:'مستطيل (حوض)',wavy:'حوض بحافة مموّجة',pool:'حوض أرضي عريض'},FN={none:'بدون',mold:'كادر بارز',pil:'عضادات بتيجان',vous:'قوس بحجارة ومفتاح'},ON={none:'بدون',tap:'حنفية نحاس',spout:'شفرة شلال ستانلس',shells:'صحون صدف'};
   const panH=Math.round(PH+yb),area=PW*panH/1e4;
   const stats=[['اللوح',TN[top]+'، '+PW+' × '+panH+' سم ('+area.toFixed(2)+' م²)'],['التركيب',mount==='behind'?'اللوح وراء الجرن نازل للأرض':'اللوح راكب فوق الجرن'],['الارتفاع الكلي',fmt(PH)],['الزخرفة',DN[dec]],['الكادر',FN[frame]+(frame!=='none'?'، عرض '+fw+' سم':'')],['الماء',ON[out]+((out==='spout'||out==='shells')?' × '+s.ns:'')],
     ['الجرن',BN[basin]+'، عرض '+BW+'، ارتفاع '+BH+(ped?'، على رجل '+ped:'')+' سم'+(bdec!=='none'?'، '+{petals:'تضليع',leaves:'أوراق منحوتة',inlay:'تطعيم هندسي'}[bdec]:'')]];
@@ -3222,14 +3222,14 @@ function drawLavabo(s){
     for(const x of xs){if(vOn){if(!wt)o+=lvTap(x,yT,tk);o+=lvBowl(x,yT-bDep,bLen,bDep,sink==='vchisel'?'chisel':vsh,M(s.mat3));if(wt)o+=lvTap(x,yT-bDep+12,tk)}
       else if(sink==='inset'){const r=bLen/2;o+=`<path d="M${f(x-r+2)} ${f(yT+apr)}`+(vsh==='rect'||vsh==='square'?`L${f(x-r+2)} ${f(yT+bDep)}L${f(x+r-2)} ${f(yT+bDep)}L${f(x+r-2)} ${f(yT+apr)}`:`Q${f(x-r+2)} ${f(yT+bDep)} ${f(x)} ${f(yT+bDep)}Q${f(x+r-2)} ${f(yT+bDep)} ${f(x+r-2)} ${f(yT+apr)}`)+`" fill="none" stroke="${INK}" stroke-width="${f(LW*.6)}" stroke-dasharray="3 2"/>`+R(x-r,yT-1.5,bLen,1.5,'#F4F2EE',LW*.6)+lvTap(wt?x:x,wt?yT-8:yT-1.5,tk)}
       else{o+=`<path d="M${f(x-bLen/2)} ${f(yT+1)}Q${f(x)} ${f(yT+bDep*.8)} ${f(x+bLen/2)} ${f(yT+1)}" fill="none" stroke="${INK}" stroke-width="${f(LW*.6)}" stroke-dasharray="3 2"/>`+lvTap(x,yT,tk)}}
-    const SN={vessel:'جرن فوق الرخامة',vchisel:'جرن منقّر فوق الرخامة',inset:'جرن داخل الرخامة (مُنزّل)',ramp:'محفور بالرخامة (منحدر)',under:'تحت الرخامة'},EN={plain:'سادة',chisel:'منقّرة (خشن)',flute:'مخددة',step:'بدرجة',carved:'واجهة منحوتة (صدفة وورود)'},MN={wall:'معلّقة عالحيط',cab:'فوق خزانة خشب',legs:'على رجلين منحوتين',ped:'على رجل بالنص'};
+    const SN={vessel:'جرن فوق الرخامة',vchisel:'جرن منقّر فوق الرخامة',inset:'جرن داخل الرخامة (مُنزّل)',ramp:'محفور بالرخامة (منحدر)',under:'تحت الرخامة'},EN={plain:'سادة',chisel:'منقّرة (خشن)',flute:'مخددة',step:'بدرجة',carved:'واجهة منحوتة (صدفة وورود)'},MN={wall:'معلّقة على الحائط',cab:'فوق خزانة خشب',legs:'على رجلين منحوتين',ped:'على رجل في المنتصف'};
     const VN={round:'مدور',oval:'بيضوي',carved:'منحوت',square:'مربع',rect:'مستطيل'};
     const isDia=vsh==='round'||vsh==='carved',isEll=isDia||vsh==='oval';const bSize=isDia?'قطر '+bLen:bLen+' × '+bWid,bTxt=SN[sink]+(sink!=='vchisel'&&sink!=='ramp'?' ('+VN[vsh]+')':'')+'، '+bSize+'، عمق '+bDep+' سم';
     stats.push(['النوع','رخامة مغسلة — '+MN[mount]],['الرخامة',W+' × '+D+' سم، سماكة/واجهة '+apr+' سم، حرف '+EN[edge]],['الجرن',nb+' × '+bTxt],['ارتفاع الرخامة',fmt(H)]);
-    if(shOn)stats.push(['رف تحت الجرن',W+' × '+D+' سم، سماكة '+shT+'، على ارتفاع '+shH+' سم من الأرض، مثبّت بالحيط']);stats.push(['عين الماء',wt?'بالحائط':'بالمغسلة (ورا الجرن)']);
+    if(shOn)stats.push(['رف تحت الجرن',W+' × '+D+' سم، سماكة '+shT+'، على ارتفاع '+shH+' سم من الأرض، مثبّت بالحائط']);stats.push(['عين الماء',wt?'بالحائط':'بالمغسلة (خلف الجرن)']);
     rows.push({cells:['الرخامة',W+' × '+D,'واجهة '+apr+'، '+EN[edge]]});if(+s.bs>0)rows.push({cells:['ظهرية',W+' × '+s.bs,'-']});rows.push({cells:['جرن',SN[sink]+' — '+bSize+' × عمق '+bDep,nb+' قطعة']});
     if(sink==='inset'||sink==='under')rows.push({cells:['فتحة الجرن بالرخامة',(isDia?'قطر '+(bLen-4):(bLen-4)+' × '+(bWid-4))+' (تقريبي)',sink==='under'?'حرف مصقول':'حسب حافة الجرن']});
-    if(shOn)rows.push({cells:['رف تحت الجرن (مثبّت بالحيط)',W+' × '+D,'سماكة '+shT]});if(!wt)rows.push({cells:['عين ماء بالرخامة',nb+' فتحة','ورا الجرن']});
+    if(shOn)rows.push({cells:['رف تحت الجرن (مثبّت بالحائط)',W+' × '+D,'سماكة '+shT]});if(!wt)rows.push({cells:['عين ماء بالرخامة',nb+' فتحة','خلف الجرن']});
     o+=dimH(-W/2,W/2,FS*1.8,'الرخامة '+fmt(W));o+=dimV(yT+apr,yT,W/2+FS*1.2,'الواجهة '+apr,C_FR);
     if(shOn)o+=dimV(0,-shH,-W/2-FS*1.4,'الرف '+shH,C_FR);
     if(vOn)o+=dimH(xs[0]-bLen/2,xs[0]+bLen/2,yT-bDep-FS*1.2,'الجرن '+bLen,C_TAB);
@@ -3329,9 +3329,9 @@ function drawMosque(s){
   if(band){const y0=topA-bh-6,txt=escX(String(s.text||'').trim()),[fam,wt]=TB_FONTS[s.font]||TB_FONTS.naskh;o+=R(x0-cw,y0,span+2*cw,bh,mc,LW*.8)+R(x0-cw+3,y0+3,span+2*cw-6,bh-6,'none',LW*.4,`stroke="rgba(255,255,255,.6)"`);
     o+=`<text x="0" y="${f(y0+bh*.72)}" text-anchor="middle" font-family="'${fam}',Amiri,serif" font-weight="${wt}" font-size="${f(bh*.62)}" fill="#F4ECD8" data-tfont="${s.font}">${txt}</text>`}
   o+=dimH(x0,x0+span,FS*1.8,'الكلي '+fmt(span))+dimH(x0+cw,x0+cw+aw,yS+FS*1.6,'فتحة '+fmt(aw),C_TAB)+dimV(0,yS,x0+span+cw+S*.04,'العامود '+fmt(ch),C_FR)+dimV(0,wallTop,x0+span+cw+S*.11,'الارتفاع '+fmt(-wallTop));
-  const TN={pointed:'مدبّب',horse:'حدوة فرس (أندلسي)',lobed:'مفصّص',round:'نص دائرة'},CN={lotus:'تاج لوتس ذهبي',classic:'تاج كلاسيك',plain:'سادة'};
+  const TN={pointed:'مدبّب',horse:'حدوة فرس (أندلسي)',lobed:'مفصّص',round:'نصف دائرة'},CN={lotus:'تاج لوتس ذهبي',classic:'تاج كلاسيك',plain:'سادة'};
   const stats=[['الأقواس',n+' × '+TN[type]+'، فتحة '+aw+' سم'+(ab?'، أبلق لونين':'')],['العواميد',(n+1)+' × '+CN[cs]+'، عرض '+cw+'، ارتفاع '+ch+' سم'+(+s.vine?'، مع نحت أغصان':'')],['الطول الكلي',fmt(span)],['الارتفاع',fmt(-wallTop)]];
-  if(mih&&n%2)stats.push(['المحراب','القوس اللي بالنص، مع مقرنصات وتطعيم هندسي']);
+  if(mih&&n%2)stats.push(['المحراب','القوس الذي في المنتصف، مع مقرنصات وتطعيم هندسي']);
   if(band)stats.push(['حزام الكتابة','«'+String(s.text).trim()+'» — ارتفاع '+bh+' سم']);
   const rows=[{cells:['عامود',(n+1)+'','عرض '+cw+'، ارتفاع '+ch]},{cells:['قوس '+TN[type],n+'','فتحة '+aw+'، عرض الحجر '+vw]}];if(band)rows.push({cells:['حزام كتابة','1','طول '+Math.round(span+2*cw)+' × '+bh]});
   return{svg:o,stats,lines:[{desc:'أقواس '+TN[type]+' ('+n+') مع عواميد — طول '+span+' سم',qty:1,unit:'مشروع'}],tables:[{title:'قائمة القطع للمعمل',head:['القطعة','العدد','القياس'],rows}],box:[x0-cw-S*.06,x0+span+cw+S*.18,wallTop-S*.06,S*.1],note:''};
@@ -3344,8 +3344,8 @@ function drawColumn(s){
   const bT=s.bType,cT=s.cType,bH=bT==='none'?0:+s.bH,cH=cT==='none'?0:+s.cH,bW=Math.max(+s.bW,outer),cW=Math.max(+s.cW,outer);
   const tot=bH+H+cH,S=Math.max(tot,bW*2.2);setScale(S);const m=M(s.mat),hw=outer/2;let o='';
   const half=+s.half===1,HF=half?.5:1,HN=half?'نص ':'';
-  // نص عامود: الحيط ورا (العامود والقاعدة والتاج نصهم داخل بالحيط)
-  if(half){const ww=Math.max(bW,cW,outer)*1.7;o+=R(-ww/2,-tot-S*.04,ww,tot+S*.04,'#E9E2D6',LW*.6)+`<text x="${f(-ww/2+S*.01)}" y="${f(-tot-S*.01)}" font-size="${f(FS*.9)}" fill="#8A7A66" font-family="Cairo">الحيط</text>`;}
+  // نص عامود: الحائط خلف (العامود والقاعدة والتاج نصهم داخل بالحائط)
+  if(half){const ww=Math.max(bW,cW,outer)*1.7;o+=R(-ww/2,-tot-S*.04,ww,tot+S*.04,'#E9E2D6',LW*.6)+`<text x="${f(-ww/2+S*.01)}" y="${f(-tot-S*.01)}" font-size="${f(FS*.9)}" fill="#8A7A66" font-family="Cairo">الحائط</text>`;}
   // القاعدة
   if(bT==='plain')o+=R(-bW/2,-bH,bW,bH,m);
   else if(bT==='step2'){o+=R(-bW/2,-bH/2,bW,bH/2,m)+R(-bW*.42,-bH,bW*.84,bH/2,m)}
@@ -3392,7 +3392,7 @@ function drawColumn(s){
   const Rr=outer/2,pS=outer*1.6;let p='';const poly=colPoly(shape,Rr),polyC=colPoly(shape,core/2);
   const shapeEl=(pts,r,fill,sw)=>pts?P('M'+pts.map(q=>f(q[0])+' '+f(q[1])).join('L')+'Z',fill,sw):C(0,0,r,fill,sw);
   p+=shapeEl(poly,Rr,m,outer/120);
-  if(half)p=`<clipPath id="hcl"><rect x="${f(-pS)}" y="0" width="${f(2*pS)}" height="${f(pS)}"/></clipPath><g clip-path="url(#hcl)">${p}</g>`+R(-pS/2,-pS*.12,pS,pS*.12,'#BDB3A4',outer/150)+`<text x="0" y="${f(-pS*.03)}" font-size="${f(outer*.08)}" text-anchor="middle" fill="#fff" font-family="Cairo">الحيط</text>`;
+  if(half)p=`<clipPath id="hcl"><rect x="${f(-pS)}" y="0" width="${f(2*pS)}" height="${f(pS)}"/></clipPath><g clip-path="url(#hcl)">${p}</g>`+R(-pS/2,-pS*.12,pS,pS*.12,'#BDB3A4',outer/150)+`<text x="0" y="${f(-pS*.03)}" font-size="${f(outer*.08)}" text-anchor="middle" fill="#fff" font-family="Cairo">الحائط</text>`;
   if(kind!=='block'){p+=shapeEl(polyC,core/2,'#9E9E9E',outer/150)+`<text x="0" y="${f(outer*.03)}" font-size="${f(outer*.09)}" text-anchor="middle" fill="#fff" font-family="Cairo">باطون</text>`;
     if(kind==='wrap')p+=L(-Rr*1.15,0,-core/2,0,DIM,outer/70)+L(core/2,0,Rr*1.15,0,DIM,outer/70);
     if(kind==='tiles'){const per=shape==='round'?Math.PI*outer:shape==='square'?4*outer:8*outer*Math.tan(Math.PI/8),nA=Math.max(1,Math.round(per/+s.tW));for(let k=0;k<nA;k++){const a=k*2*Math.PI/nA;p+=L(Math.cos(a)*core/2,Math.sin(a)*core/2,Math.cos(a)*Rr*1.05,Math.sin(a)*Rr*1.05,INK,outer/250)}}}
@@ -3404,13 +3404,13 @@ function drawColumn(s){
   const nm={round:'مدور',square:'مربع',oct:'مضلع'}[shape],kn={block:'كتلة',wrap:'تغليف كتلة — قطعتين',tiles:'قطع لصق'}[kind];
   const BT={none:'بدون',plain:'مربعة بسيطة',step2:'مربعة بدرجتين',torus:'مدورة (توروس)',attic:'كلاسيكية'},CTp={none:'بدون',plain:'بسيط',classic:'كلاسيكي',doric:'دوري',ionic:'أيوني',corinth:'كورنثي'};
   const DN={none:'',flute:'، مخدد',twist:'، ملفوف',panel:'، حشوة غائرة',leaves:'، حشوة منحوتة أوراق'};
-  const stats=[[HN+'العامود',(half?'نص عامود ملصوق عالحيط — ':'')+nm+' — '+kn+(DN[s.deco||'none']||'')+(+s.ring?'، مع حلقة':'')],['الارتفاع الكلي',fmt(tot)],[shape==='round'?'القطر من برّا':'العرض من برّا',outer+' سم']];
+  const stats=[[HN+'العامود',(half?'نص عامود ملصوق على الحائط — ':'')+nm+' — '+kn+(DN[s.deco||'none']||'')+(+s.ring?'، مع حلقة':'')],['الارتفاع الكلي',fmt(tot)],[shape==='round'?'القطر من الخارج':'العرض من الخارج',outer+' سم']];
   const cut=[];let qty='',unit='';
   if(kind==='block'){const v=outer*outer*H*HF/1e6;stats.push(['الحجم (بلوك '+outer+' × '+outer+' × '+H+')',v.toFixed(3)+' م³'],['عدد القطع',nb+' × '+Math.round(H/nb)+' سم']);cut.push({cells:[HN+'جسم العامود (كتلة)',(shape==='round'?'قطر ':'عرض ')+outer+'، ارتفاع '+Math.round(H/nb),nb]});qty=v.toFixed(3);unit='م³'}
   if(kind==='wrap'){const v=outer*outer*H*HF/1e6;stats.push(['سماكة الرخام',th+' سم'],['الحجم (كتلة '+outer+' × '+outer+' × '+H+')',v.toFixed(3)+' م³'],['عدد القطع',nb+' × قطعتين، ارتفاع '+Math.round(H/nb)+' سم']);
     cut.push({cells:['نص عامود',(shape==='round'?'قطر ':'عرض ')+outer+'، ارتفاع '+Math.round(H/nb)+'، سماكة '+th,(half?1:2)*nb]});qty=v.toFixed(3);unit='م³'}
   if(kind==='tiles'){const nA=Math.max(1,Math.round(per*HF/+s.tW)),pw=per*HF/nA,dm=outer/100,hm=H/100,a=(shape==='round'?dm*3.14*hm:shape==='square'?dm*4*hm:per*H/1e4)*HF;stats.push(['سماكة الرخام',th+' سم'],['قطع بالدورة',nA],['عدد القطع (لفوق)',nb],['مجموع القطع',nA*nb],['المساحة',(shape==='round'?dm.toFixed(2)+' × 3.14 × '+hm.toFixed(2)+' = ':shape==='square'?dm.toFixed(2)+' × 4 × '+hm.toFixed(2)+' = ':'')+a.toFixed(2)+' م²']);
-    cut.push({cells:[(half?'قطعة لصق (نص دورة)':'قطعة لصق'),pw.toFixed(1)+' × '+Math.round(tHc)+' سم، سماكة '+th,nA*nb]});qty=a.toFixed(2);unit='م²'}
+    cut.push({cells:[(half?'قطعة لصق (نصف دورة)':'قطعة لصق'),pw.toFixed(1)+' × '+Math.round(tHc)+' سم، سماكة '+th,nA*nb]});qty=a.toFixed(2);unit='م²'}
   if(bH){stats.push([HN+'القاعدة',BT[bT]+'، '+bW+' × '+bH+' سم']);cut.push({cells:[HN+'قاعدة '+BT[bT],'عرض '+bW+'، ارتفاع '+bH,Math.max(1,+s.cnt||1)]})}
   if(cH){stats.push([HN+'التاج',CTp[cT]+'، '+cW+' × '+cH+' سم']);cut.push({cells:[HN+'تاج '+CTp[cT],'عرض '+cW+'، ارتفاع '+cH,Math.max(1,+s.cnt||1)]})}
   const cnt=Math.max(1,+s.cnt||1);if(cnt>1){stats.splice(1,0,['عدد العواميد',cnt]);if(qty)stats.push([unit==='م³'?'الحجم الكلي لـ '+cnt+' عواميد':'المساحة الكلية لـ '+cnt+' عواميد',(qty*cnt).toFixed(unit==='م³'?3:2)+' '+unit])}
@@ -3457,7 +3457,7 @@ SCHEMAS.sabil={title:'سبالة وشلال',draw:drawSabil,controls:[
   {id:'ns',label:'العدد',type:'range',min:1,max:6,step:1,val:2,unit:'',show:s=>s.out==='spout'||s.out==='shells'},
   {id:'water',label:'الماء',type:'seg',options:YN,val:1},
   head('الجرن'),
-  {id:'basin',label:'شكل الجرن',type:'seg',options:[['half','نص دائري'],['petal','بتلات'],['trough','حوض مستطيل'],['wavy','حوض حافة مموّجة'],['pool','حوض أرضي عريض']],val:'half'},
+  {id:'basin',label:'شكل الجرن',type:'seg',options:[['half','نصف دائري'],['petal','بتلات'],['trough','حوض مستطيل'],['wavy','حوض حافة مموّجة'],['pool','حوض أرضي عريض']],val:'half'},
   {id:'bdec',label:'زخرفة الجرن',type:'seg',options:[['none','سادة'],['petals','تضليع'],['leaves','أوراق منحوتة'],['inlay','تطعيم هندسي']],val:'none'},
   {id:'bW',label:'عرض الجرن',type:'range',min:30,max:700,step:1,val:70},
   {id:'bH',label:'ارتفاع الجرن',type:'range',min:10,max:100,step:1,val:35},
@@ -3473,20 +3473,20 @@ SCHEMAS.lavabo={title:'مغسلة',draw:drawLavabo,controls:[
   {id:'pw',label:'عرض الرجل',type:'range',min:15,max:70,step:1,val:30,show:s=>s.kind==='ped'},
   {id:'tray',label:'رخامة صغيرة تحت الجرن',type:'seg',options:YN,val:1,show:s=>s.kind==='ped'&&s.ped!=='block'},
   {id:'btype',label:'شكل الجرن',type:'seg',options:[['round','مدور'],['oval','بيضوي'],['carved','أوراق منحوتة'],['chisel','منقّر']],val:'carved',show:s=>s.kind==='ped'},
-  {id:'mount',label:'تركيب الرخامة',type:'seg',options:[['wall','معلّقة عالحيط'],['cab','فوق خزانة خشب'],['legs','على رجلين منحوتين'],['ped','على رجل بالنص']],val:'wall',show:s=>s.kind==='vanity'},
+  {id:'mount',label:'تركيب الرخامة',type:'seg',options:[['wall','معلّقة على الحائط'],['cab','فوق خزانة خشب'],['legs','على رجلين منحوتين'],['ped','على رجل في المنتصف']],val:'wall',show:s=>s.kind==='vanity'},
   {id:'W',label:'عرض الرخامة',type:'range',min:40,max:300,step:1,val:120,show:s=>s.kind==='vanity'},
   {id:'D',label:'عمق الرخامة',type:'range',min:30,max:70,step:1,val:50,show:s=>s.kind==='vanity'},
   {id:'th',label:'سماكة الرخامة (الواجهة)',type:'range',min:2,max:30,step:1,val:8,show:s=>s.kind==='vanity'},
-  {id:'edge',label:'حرف الرخامة من قدّام',type:'seg',options:[['plain','سادة'],['chisel','منقّر خشن'],['flute','مخدد'],['step','بدرجة'],['carved','منحوتة صدفة وورود']],val:'chisel',show:s=>s.kind==='vanity'},
+  {id:'edge',label:'حرف الرخامة من أمام',type:'seg',options:[['plain','سادة'],['chisel','منقّر خشن'],['flute','مخدد'],['step','بدرجة'],['carved','منحوتة صدفة وورود']],val:'chisel',show:s=>s.kind==='vanity'},
   {id:'ap',label:'ارتفاع الواجهة المنحوتة',type:'range',min:10,max:40,step:1,val:22,show:s=>s.kind==='vanity'&&s.edge==='carved'},
   {id:'sink',label:'الجرن',type:'seg',options:[['vessel','فوق الرخامة'],['vchisel','منقّر فوق الرخامة'],['inset','داخل الرخامة (مُنزّل)'],['ramp','محفور بالرخامة (منحدر)'],['under','تحت الرخامة']],val:'vessel',show:s=>s.kind==='vanity'},
   {id:'vshape',label:'شكل الجرن',type:'seg',options:[['round','مدور'],['oval','بيضوي'],['rect','مستطيل'],['square','مربع'],['carved','منحوت']],val:'round',show:s=>s.kind==='vanity'&&s.sink==='vessel'},
   {id:'ishape',label:'شكل الجرن',type:'seg',options:[['oval','بيضوي'],['round','مدور'],['rect','مستطيل'],['square','مربع']],val:'oval',show:s=>s.kind==='vanity'&&(s.sink==='inset'||s.sink==='under')},
   {id:'vL',label:'طول الجرن (يمين-يسار)',type:'range',min:25,max:100,step:1,val:50,show:s=>s.kind==='vanity'},
-  {id:'vW',label:'عرض الجرن (قدّام-ورا)',type:'range',min:20,max:60,step:1,val:38,show:s=>s.kind==='vanity'&&!(s.sink==='vessel'&&['round','carved','square'].includes(s.vshape))&&!((s.sink==='inset'||s.sink==='under')&&['round','square'].includes(s.ishape))},
+  {id:'vW',label:'عرض الجرن (أمام-خلف)',type:'range',min:20,max:60,step:1,val:38,show:s=>s.kind==='vanity'&&!(s.sink==='vessel'&&['round','carved','square'].includes(s.vshape))&&!((s.sink==='inset'||s.sink==='under')&&['round','square'].includes(s.ishape))},
   {id:'nb',label:'عدد الجرون',type:'range',min:1,max:3,step:1,val:1,unit:'',show:s=>s.kind==='vanity'},
   {id:'bxo',label:'تحريك الجرن يمين (+) أو يسار (−)',type:'range',min:-120,max:120,step:1,val:0,show:s=>s.kind==='vanity'},
-  {id:'byo',label:'تحريك الجرن لقدّام (+) أو لورا (−)',type:'range',min:-25,max:25,step:1,val:0,show:s=>s.kind==='vanity'},
+  {id:'byo',label:'تحريك الجرن للأمام (+) أو للخلف (−)',type:'range',min:-25,max:25,step:1,val:0,show:s=>s.kind==='vanity'},
   {id:'bs',label:'ظهرية (0 = بدون)',type:'range',min:0,max:30,step:1,val:10,show:s=>s.kind==='vanity'},
   {id:'bd',label:'قطر الجرن',type:'range',min:25,max:80,step:1,val:45,show:s=>s.kind==='ped'},
   {id:'bh',label:'ارتفاع/عمق الجرن',type:'range',min:8,max:40,step:1,val:18},
@@ -3521,12 +3521,12 @@ SCHEMAS.table={title:'طاولة',draw:drawTable,controls:[
 SCHEMAS.mosque={title:'أقواس ومحراب',draw:drawMosque,controls:[
   head('الأقواس'),
   {id:'n',label:'عدد الأقواس',type:'range',min:1,max:9,step:1,val:3,unit:''},
-  {id:'atype',label:'شكل القوس',type:'seg',options:[['pointed','مدبّب'],['horse','حدوة فرس (أندلسي)'],['lobed','مفصّص'],['round','نص دائرة']],val:'pointed'},
+  {id:'atype',label:'شكل القوس',type:'seg',options:[['pointed','مدبّب'],['horse','حدوة فرس (أندلسي)'],['lobed','مفصّص'],['round','نصف دائرة']],val:'pointed'},
   {id:'aw',label:'فتحة القوس',type:'range',min:40,max:400,step:1,val:120},
   {id:'vw',label:'عرض حجر القوس',type:'range',min:5,max:60,step:1,val:18},
   {id:'ab',label:'حجر القوس أبلق (لونين)',type:'seg',options:YN,val:1},
-  {id:'mih',label:'محراب بالنص (للعدد الفردي)',type:'seg',options:YN,val:0},
-  {id:'geo',label:'نقش هندسي على الحيط',type:'seg',options:YN,val:0},
+  {id:'mih',label:'محراب في المنتصف (للعدد الفردي)',type:'seg',options:YN,val:0},
+  {id:'geo',label:'نقش هندسي على الحائط',type:'seg',options:YN,val:0},
   head('العواميد'),
   {id:'col',label:'تاج العامود',type:'seg',options:[['lotus','لوتس ذهبي'],['classic','كلاسيك'],['plain','سادة']],val:'lotus'},
   {id:'cw',label:'عرض العامود',type:'range',min:15,max:80,step:1,val:30},
@@ -3537,9 +3537,9 @@ SCHEMAS.mosque={title:'أقواس ومحراب',draw:drawMosque,controls:[
   {id:'text',label:'النص',type:'text',val:'ولا تدعوا مع الله أحدا',show:s=>+s.band},
   {id:'font',label:'الخط',type:'seg',options:[['naskh','نسخ'],['kufi','كوفي'],['ruqaa','رقعة']],val:'naskh',show:s=>+s.band},
   {id:'bh',label:'ارتفاع الحزام',type:'range',min:15,max:80,step:1,val:35,show:s=>+s.band},
-  {id:'mat',label:'رخام الحيط',type:'mat',val:'beigeL'},
+  {id:'mat',label:'رخام الحائط',type:'mat',val:'beigeL'},
   {id:'mat2',label:'رخام العواميد والأقواس',type:'mat',val:'italian'},
-  {id:'mat3',label:'اللون التاني (الأبلق والحزام)',type:'mat',val:'black'}]};
+  {id:'mat3',label:'اللون الثاني (الأبلق والحزام)',type:'mat',val:'black'}]};
 SCHEMAS.calc={title:'حاسبة القياسات',draw:drawCalc,controls:[
   head('القياسات'),
   {id:'rows',type:'html',val:calcDefault(),render:calcPanel},
@@ -3551,10 +3551,10 @@ SCHEMAS.calc={title:'حاسبة القياسات',draw:drawCalc,controls:[
 SCHEMAS.column={title:'عامود',draw:drawColumn,controls:[
   head('العامود'),
   {id:'cnt',label:'عدد العواميد',type:'range',min:1,max:40,step:1,val:1,unit:''},
-  {id:'half',label:'كامل ولا نص',type:'seg',options:[[0,'عامود كامل'],[1,'نص عامود (ملصوق عالحيط)']],val:0},
+  {id:'half',label:'كامل ولا نص',type:'seg',options:[[0,'عامود كامل'],[1,'نص عامود (ملصوق على الحائط)']],val:0},
   {id:'shape',label:'الشكل',type:'seg',options:[['round','مدور'],['square','مربع'],['oct','مضلع']],val:'round'},
   {id:'kind',label:'التنفيذ',type:'seg',options:[['block','كتلة'],['wrap','تغليف كتلة (قطعتين)'],['tiles','قطع لصق']],val:'block'},
-  {id:'D',label:'القطر / العرض من برّا',type:'range',min:10,max:150,step:1,val:35},
+  {id:'D',label:'القطر / العرض من الخارج',type:'range',min:10,max:150,step:1,val:35},
   {id:'th',label:'سماكة الرخام',type:'range',min:1,max:10,step:.5,val:3,show:s=>s.kind!=='block'},
   {id:'H',label:'ارتفاع الجسم',type:'range',min:50,max:1200,step:1,val:250},
   {id:'nb',label:'عدد القطع',type:'range',min:1,max:20,step:1,val:1,unit:''},
@@ -3619,7 +3619,7 @@ function buildPanel(){
 }
 // ---- حاسبة القياسات: الأحداث (نفس تصرّف ميراكوس) ----
 const calcStrip=document.getElementById('calcStrip');
-const BRUSH_SHORT={a:'اروندي',a2:'اروندي فوق وتحت',ah:'نص دائرة',s:'شطفة',s2:'شطفة فوق وتحت',as:'اروندي + شطفة'};
+const BRUSH_SHORT={a:'اروندي',a2:'اروندي فوق وتحت',ah:'نصف دائرة',s:'شطفة',s2:'شطفة فوق وتحت',as:'اروندي + شطفة'};
 function syncStrip(){
   {const mn=document.querySelector('main');if(mn)mn.classList.toggle('calcw',tab==='calc')}
   if(!calcStrip)return;
@@ -3701,7 +3701,7 @@ panel.addEventListener('change',e=>{
 panel.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.preset){const tp=TPL_BUILTIN.find(t=>t.id===b.dataset.preset);if(tp)applyPreset(tp);return}
-  if(b.hasAttribute('data-preset-undo')){const u=presetUndo;if(!u)return;presetUndo=null;state[u.k]=u.st;presetCur[u.k]=u.cur;openG.clear();buildPanel();render();try{autosave()}catch(e){}toast('رجعت للتصميم السابق');return}
+  if(b.hasAttribute('data-preset-undo')){const u=presetUndo;if(!u)return;presetUndo=null;state[u.k]=u.st;presetCur[u.k]=u.cur;openG.clear();buildPanel();render();try{autosave()}catch(e){}toast('عُدتُ إلى التصميم السابق');return}
   if(b.id==='reset'){state[tab]=defaults(tab);if(presetCur)presetCur[tab]=null;openG.clear();buildPanel();render();return}
   if(b.dataset.act==='center'){centerTablo();rebuildKeep();render();toast('رجع التابلو للوسط');return}
   const id=b.dataset.id;if(!id)return;
@@ -3709,7 +3709,7 @@ panel.addEventListener('click',e=>{
   if(c.type==='counter'){
     const v=Math.min(c.max,Math.max(c.min,+state[tab][id]+(b.dataset.act==='inc'?1:-1)));
     state[tab][id]=v;if(b.dataset.act==='inc'){openG.add('col'+v);openG.add('bowl'+v);openG.add('bj'+v)}
-    rebuildKeep();render();if(b.dataset.act==='inc')toast(tab==='bath'?'انضاف جرن '+v+'، حدّد مكانه من «أماكن الجرون»':'انضاف الصحن '+v+'، عدّل قياساته من القائمة');return;
+    rebuildKeep();render();if(b.dataset.act==='inc')toast(tab==='bath'?'أُضيف جرن '+v+'، حدّد مكانه من «أماكن الجرون»':'أُضيف الصحن '+v+'، عدّل قياساته من القائمة');return;
   }
   state[tab][id]=b.dataset.v;
   if(c.preset&&c.preset[b.dataset.v])Object.assign(state[tab],c.preset[b.dataset.v]);
@@ -3893,7 +3893,7 @@ let pngMode='full';$('cMode').onclick=e=>{const b=e.target.closest('button');if(
 ['cName','cPhone','cAddr'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cGo').click()}}));
 $('cGo').onclick=()=>{
   const n=$('cName').value.trim();
-  if(!n){$('cErr').textContent='اكتب اسم الزبون أول، هاد الحقل إجباري.';$('cName').focus();return}
+  if(!n){$('cErr').textContent='اكتب اسم الزبون أولًا، فهذا الحقل إجباري.';$('cName').focus();return}
   cust={name:n,phone:$('cPhone').value.trim(),addr:$('cAddr').value.trim()};
   if(pending==='miracos'){$('cliModal').classList.remove('on');saveProject();mirChoose();return}
   if(pending==='file'){const pn=$('cProj').value.trim();if(!pn){$('cErr').textContent='اكتب اسم للمشروع.';$('cProj').focus();return}
@@ -3940,12 +3940,12 @@ const PKEY='mirsam-projects';
 const pLoad=()=>{try{return JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){return[]}};
 const pSave=a=>{try{localStorage.setItem(PKEY,JSON.stringify(a.slice(0,80)))}catch(e){}};
 function saveProject(){const a=pLoad();a.unshift({id:Date.now(),tab,title:SCHEMAS[tab].title,date:today(),cust:{...cust},st:{...state[tab]},quote:JSON.parse(JSON.stringify(qGet()))});pSave(a)}
-function projRender(){const a=pLoad();$('projList').innerHTML=a.length?a.map(p=>`<div class="proj"><span><b>${p.cust.name||'-'}</b>، ${p.title}، ${p.date}</span><div><button class="btn sm primary" data-open="${p.id}">فتح</button><button class="btn sm" data-pdel="${p.id}">حذف</button></div></div>`).join(''):'<p style="font-size:.85rem">ما في مشاريع محفوظة لهلق.</p>'}
+function projRender(){const a=pLoad();$('projList').innerHTML=a.length?a.map(p=>`<div class="proj"><span><b>${p.cust.name||'-'}</b>، ${p.title}، ${p.date}</span><div><button class="btn sm primary" data-open="${p.id}">فتح</button><button class="btn sm" data-pdel="${p.id}">حذف</button></div></div>`).join(''):'<p style="font-size:.85rem">لا توجد مشاريع محفوظة حتى الآن.</p>'}
 $('projBtn').onclick=()=>{projRender();$('projModal').classList.add('on')};
 $('projClose').onclick=()=>$('projModal').classList.remove('on');
 $('projList').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-pdel]');
   if(d){pSave(pLoad().filter(p=>p.id!==+d.dataset.pdel));projRender();return}
-  if(o){const p=pLoad().find(p=>p.id===+o.dataset.open);if(!p)return;tab=p.tab;state[tab]={...defaults(tab),...p.st};cust={...p.cust};quotes[tab]=p.quote||{rows:[],note:''};$('projModal').classList.remove('on');buildPanel();render();updTitle();toast('انفتح مشروع '+(p.cust.name||''))}});
+  if(o){const p=pLoad().find(p=>p.id===+o.dataset.open);if(!p)return;tab=p.tab;state[tab]={...defaults(tab),...p.st};cust={...p.cust};quotes[tab]=p.quote||{rows:[],note:''};$('projModal').classList.remove('on');buildPanel();render();updTitle();toast('فُتح مشروع '+(p.cust.name||''))}});
 
 /* ---------- pdf ---------- */
 let pngFmt='png';$('cFmt').onclick=e=>{const b=e.target.closest('button');if(!b)return;pngFmt=b.dataset.f;$('cFmt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
@@ -3989,8 +3989,8 @@ async function saveProjectFile(pn){
     images:{pure,withDetails:full,drawingOnly:clean,workshop:shop},state:{...state[tab]}};
   if(cust.name&&!pn.includes(cust.name))data.name=pn=pn+' - '+cust.name;
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),name=(pn.replace(/[\\/:*?"<>|]/g,'-'))+'.mirsam.json';
-  if(typeof dl!=='undefined'&&dl){try{await dl.save({filename:name,data:blob});toast('انحفظ ملف المشروع');return}catch(e){}}
-  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('انحفظ ملف المشروع: '+name);
+  if(typeof dl!=='undefined'&&dl){try{await dl.save({filename:name,data:blob});toast('حُفِظ ملف المشروع');return}catch(e){}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('حُفِظ ملف المشروع: '+name);
 }
 $('fileBtn').onclick=()=>{askCustomer('file');$('cProj').value=SCHEMAS[tab].title};
 /* ---------- إرسال الرسمة لبرنامج ميراكوس (المعرض أو المعمل) كوصل أو عرض سعر ---------- */
@@ -4016,7 +4016,7 @@ const PRESETS={
         ['صغيرة بلا حوض',{pool:0,tiers:1,Htot:120,finial:'tulip',bs1:'carved'}]],
   jurn:[['جرن بيضوي',{shape:'oval'}],
         ['جرن مدور كروي',{shape:'round',sph:60}],
-        ['نص دائرة محفور',{shape:'half',deco:'flute',rimStyle:'round',base:'plinth'}],
+        ['نصف دائرة محفور',{shape:'half',deco:'flute',rimStyle:'round',base:'plinth'}],
         ['جرن زاوية بورد',{shape:'corner',deco:'petals',ears:1}],
         ['جرن مع قعدة',{shape:'oval',deco:'band',seat:1,sshape:'round'}]],
   facade:[['فيلا كلاسيك',{style:'classic',floors:2,roof:'tile',win:'arch',entry:'portico',quoins:1,balc:1}],
@@ -4057,7 +4057,7 @@ const PRESETS={
         ['سبالة بسيطة',{top:'rect',dec:'plain',frame:'none',basin:'trough'}]],
   lavabo:[['مغسلة عمود منحوت',{}],
         ['عمود محفور بحوض بيضوي',{kind:'ped',ped:'flute',btype:'oval'}],
-        ['كاونتر بحوضين ومراية',{kind:'vanity',W:160,nb:2,sink:'inset',mount:'cab',mir:'led'}],
+        ['كاونتر بحوضين ومرآة',{kind:'vanity',W:160,nb:2,sink:'inset',mount:'cab',mir:'led'}],
         ['كاونتر معلّق',{kind:'vanity',mount:'wall',sink:'vessel',vshape:'oval',mir:'round'}]],
   table:[['سفرة مستطيلة',{shape:'rect',L:200,W:100,base:'col_classic',nc:2}],
         ['طاولة قهوة مدوّرة',{shape:'round',L:90,H:45,base:'tulip',inlay:'star'}],
@@ -4087,16 +4087,16 @@ function applyPreset(tp){
   presetUndo={tab,st:JSON.parse(JSON.stringify(state[tp.tab])),k:tp.tab,cur:presetCur[tp.tab]};
   tab=tp.tab;state[tab]=presetState(tp);presetCur[tab]=tp.id;openG.clear();
   buildPanel();render();try{updTitle()}catch(e){}try{autosave()}catch(e){}
-  toast('✨ '+tp.name+' — عدّل عليه كما بدك');
+  toast('✨ '+tp.name+' — عدّل عليه كما تريد');
 }
 const tplLoad=()=>{try{return JSON.parse(localStorage.getItem(TPL_KEY)||'[]')}catch(e){return[]}};
-const tplSave=a=>{try{localStorage.setItem(TPL_KEY,JSON.stringify(a))}catch(e){toast('ما في مساحة للحفظ')}};
+const tplSave=a=>{try{localStorage.setItem(TPL_KEY,JSON.stringify(a))}catch(e){toast('لا توجد مساحة للحفظ')}};
 $('tplBtn').onclick=()=>{
   const ov=document.createElement('div');ov.className='modal on';ov.style.zIndex=70;
   const draw=()=>{const mine=tplLoad();const row=(t,del)=>`<div class="proj"><span><b>${t.name.replace(/</g,'&lt;')}</b> — ${SCHEMAS[t.tab].title}</span><div><button class="btn sm primary" data-open="${t.id}">فتح</button>${del?`<button class="btn sm" data-del="${t.id}">حذف</button>`:''}</div></div>`;
     ov.innerHTML=`<div class="box" role="dialog" aria-modal="true" style="max-width:480px"><h2>📚 تصاميمي</h2>
-      <div style="display:flex;gap:8px"><input data-n placeholder="اسم للتصميم الحالي (مثلاً: نافورة فيلا)" style="flex:1"><button class="btn primary sm" data-add>⭐ حفظ الحالي</button></div>
-      <div class="subh">تصاميمي المحفوظة</div>${mine.length?mine.map(t=>row(t,1)).join(''):'<p style="font-size:.85rem;color:var(--muted)">ما في تصاميم محفوظة بعد.</p>'}
+      <div style="display:flex;gap:8px"><input data-n placeholder="اسم للتصميم الحالي (مثلًا: نافورة فيلا)" style="flex:1"><button class="btn primary sm" data-add>⭐ حفظ الحالي</button></div>
+      <div class="subh">تصاميمي المحفوظة</div>${mine.length?mine.map(t=>row(t,1)).join(''):'<p style="font-size:.85rem;color:var(--muted)">لا توجد تصاميم محفوظة بعد.</p>'}
       <div class="subh">تصاميم جاهزة</div>${TPL_BUILTIN.map(t=>row(t,0)).join('')}
       <button class="btn" data-x style="margin-top:10px">إغلاق</button></div>`;
     ov.querySelector('[data-n]').value=SCHEMAS[tab].title+' — ';};
@@ -4105,8 +4105,8 @@ $('tplBtn').onclick=()=>{
     if(t===ov||t.closest('[data-x]'))return ov.remove();
     if(t.closest('[data-add]')){const n=ov.querySelector('[data-n]').value.trim();if(!n){toast('اكتب اسم للتصميم');return}
       const D=defaults(tab),st={};for(const [k,v] of Object.entries(state[tab]))if(String(v)!==String(D[k]))st[k]=v;
-      tplSave([{id:'t'+Date.now(),name:n,tab,st},...tplLoad()]);toast('⭐ انحفظ التصميم');draw();return}
-    const d=t.closest('[data-del]');if(d){if(confirm('حذف هالتصميم؟')){tplSave(tplLoad().filter(x=>x.id!==d.dataset.del));draw()}return}
+      tplSave([{id:'t'+Date.now(),name:n,tab,st},...tplLoad()]);toast('⭐ حُفِظ التصميم');draw();return}
+    const d=t.closest('[data-del]');if(d){if(confirm('حذف هذا التصميم؟')){tplSave(tplLoad().filter(x=>x.id!==d.dataset.del));draw()}return}
     const o=t.closest('[data-open]');if(o){const tp=[...tplLoad(),...TPL_BUILTIN].find(x=>x.id===o.dataset.open);if(!tp)return;
       ov.remove();applyPreset(tp)}});
 };
@@ -4124,7 +4124,7 @@ function mirChoose(){
       <button class="btn primary" data-k="inv">📄 Devis</button>
       <button class="btn primary" data-k="devis">📑 Facture proforma</button>
       <button class="btn" data-k="">إلغاء</button></div>
-    <small>بيفتح البرنامج وفيه الرسمة والبنود، وإنت بتكمّل الأسعار والبيانات وبتحفظ.</small></div>`;
+    <small>يفتح البرنامج وفيه الرسمة والبنود، وأنت تُكمل الأسعار والبيانات ثم تحفظ.</small></div>`;
   document.body.appendChild(ov);
   ov.addEventListener('click',e=>{
     for(const at of['app','how']){const a=e.target.closest('[data-'+at+']');if(a){const v=a.dataset[at];if(at==='app')app=v;else how=v;mirSet('mirsam_'+at,v);ov.querySelectorAll('[data-'+at+']').forEach(b=>b.setAttribute('aria-pressed',b===a));return}}
@@ -4141,12 +4141,12 @@ function mirSend(app,kind,how){
   // على أندرويد ما في web+ ، فمنطلب من النظام يفتح الرابط بالتطبيق المثبّت (وإذا ما في، بيفتح بالمتصفح)
   const url=how!=='app'?web:android?'intent://'+web.replace(/^https:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(web)+';end':A.p+':'+pk;
   const a=document.createElement('a');a.href=url;if(how!=='app'){a.target='_blank';a.rel='noopener'}document.body.appendChild(a);a.click();a.remove();
-  toast(how==='app'?'عم يفتح تطبيق '+A.n+'… إذا ما فتح، افتح التطبيق مرة لحاله وسكّره (ليتحدّث) وجرّب، أو اختار «المتصفح»':'انفتح برنامج '+A.n+' بالمتصفح');
+  toast(how==='app'?'جارٍ فتح تطبيق '+A.n+'… إذا لم يُفتح، فافتح التطبيق مرة وحده ثم أغلقه (ليتحدّث) وحاول مجددًا، أو اختر «المتصفح»':'فُتح برنامج '+A.n+' بالمتصفح');
 }
 $('projFile').addEventListener('change',async e=>{const fl=e.target.files[0];if(!fl)return;try{const d=JSON.parse(await fl.text());if(d.app!=='mirsam-decor'||!SCHEMAS[d.tab])throw 0;
   tab=d.tab;state[tab]={...defaults(tab),...d.state};cust={name:d.customer.name||'',phone:d.customer.phone||'',addr:d.customer.addr||''};
   quotes[tab]={rows:(d.quote.rows||[]).map(r=>({d:r.desc,q:r.qty,u:r.unit,p:r.price||''})),note:d.quote.note||''};
-  $('projModal').classList.remove('on');buildPanel();render();updTitle();toast('انفتح المشروع: '+d.name)}catch(err){toast('هاد الملف مو ملف مشروع من مرسم ديكور')}e.target.value=''});
+  $('projModal').classList.remove('on');buildPanel();render();updTitle();toast('فُتح المشروع: '+d.name)}catch(err){toast('هذا الملف ليس ملف مشروع من مرسم ديكور')}e.target.value=''});
 const LKEY='mirsam-last';let asT=null;
 function autosave(){clearTimeout(asT);asT=setTimeout(()=>{try{localStorage.setItem(LKEY,JSON.stringify({tab,state,cust,quotes}))}catch(e){}},400)}
 function restoreLast(){try{const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(!d)return;for(const k in SCHEMAS)if(d.state&&d.state[k])state[k]={...defaults(k),...d.state[k]};if(SCHEMAS[d.tab])tab=d.tab;if(d.cust)cust=d.cust;if(d.quotes)Object.assign(quotes,d.quotes)}catch(e){}}
@@ -4164,7 +4164,7 @@ const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
     loadSet();
   }
 })();
-function keyInfo(){const pv=$('apiProv').value,k=LS.get('stone-key-'+pv)||'';$('keyInfo').textContent=k?('المفتاح المحفوظ بيبلّش بـ '+k.slice(0,4)+' وبيخلص بـ '+k.slice(-4)+'، الموديل: '+(LS.get('stone-model-'+pv)||DEFM[pv])):'ما في مفتاح محفوظ لهلق.'}
+function keyInfo(){const pv=$('apiProv').value,k=LS.get('stone-key-'+pv)||'';$('keyInfo').textContent=k?('المفتاح المحفوظ يبدأ بـ '+k.slice(0,4)+' وينتهي بـ '+k.slice(-4)+'، الموديل: '+(LS.get('stone-model-'+pv)||DEFM[pv])):'لا يوجد مفتاح محفوظ حتى الآن.'}
 $('aiSet').onclick=()=>{loadSet();keyInfo();$('setModal').classList.add('on')};
 $('keyEye').onclick=()=>{const m=$('apiKey').classList.toggle('masked');$('keyEye').textContent=m?'إظهار المفتاح':'إخفاء المفتاح'};
 $('setClose').onclick=()=>$('setModal').classList.remove('on');
@@ -4177,7 +4177,7 @@ function schemaText(){
   return Object.entries(SCHEMAS).map(([k,sc])=>`- ${k} (${sc.title}): `+flat(k).map(c=>
     (c.type==='range'||c.type==='counter')?`${c.id}="${c.label}" رقم ${c.min}-${c.max}${c.unit===''?'':' '+(c.unit||'سم')}`:
     c.type==='seg'?`${c.id}="${c.label}" واحد من {${c.options.map(o=>o[0]+'='+o[1]).join(', ')}}`:
-    c.type==='text'?`${c.id}="${c.label}" نص حر`:
+    c.type==='text'?`${c.id}="${c.label}" نصف حر`:
     `${c.id}="${c.label}" مادة`).join('؛ ')).join('\n');
 }
 function buildPrompt(msg){
@@ -4195,7 +4195,7 @@ ${schemaText()}
 ${hist.length?'آخر الطلبات:\n'+hist.slice(-4).map(h=>'المستخدم: '+h.u+'\nأنت: '+h.a).join('\n'):''}
 
 القواعد:
-- رد فقط بـ JSON بهالشكل: {"tab":"مفتاح التصميم","set":{"id":قيمة},"reply":"رد قصير"}
+- رد فقط بـ JSON بهذا الشكل: {"tab":"مفتاح التصميم","set":{"id":قيمة},"reply":"رد قصير"}
 - حوّل الأمتار لسنتيمتر. القيم لازم تكون ضمن الحدود والخيارات المذكورة فقط.
 - ضع في set فقط الإعدادات اللي بدها تتغير. ابقَ على نفس التصميم إلا إذا طلب نوع تاني.
 - إذا طلب شي ما بتقدر الأداة تعمله، خلي set فاضي واشرح باختصار شو الممكن.
@@ -4239,10 +4239,10 @@ function applyAI(res){
   else{tab=tk;buildPanel();render();updTitle()}
   $('aiUndo').disabled=!undoStack.length;
 }
-const errText=e=>({not_granted:'لازم توافق على استعمال الذكاء الاصطناعي لما يطلب منك.',rate_limited:'كتير طلبات ورا بعض، استنى شوي وجرّب.',nokey:'حط المفتاح من الإعدادات أول.',quota:'خلص الحد المجاني لهلق، جرّب بعد شوي أو بكرة.',api:(/prepay|billing|credits/i.test(e.message||'')?'حساب Google بيقول إن رصيد الدفع المسبق بالمشروع خلص. جرّب مفتاح من مشروع تاني أو موديل gemini-3.6-flash. التفاصيل: ':'في مشكلة بالمفتاح أو الحساب: ')+(e.message||'')}[e.code]||'ما فهمت الرد، جرّب تكتب الطلب بطريقة تانية.');
+const errText=e=>({not_granted:'يجب أن توافق على استخدام الذكاء الاصطناعي عندما يُطلب منك.',rate_limited:'طلبات كثيرة متتالية، انتظر قليلًا ثم حاول.',nokey:'ضع المفتاح من الإعدادات أولًا.',quota:'انتهى الحدّ المجاني حاليًا، حاول بعد قليل أو غدًا.',api:(/prepay|billing|credits/i.test(e.message||'')?'يفيد حساب Google بأن رصيد الدفع المسبق في المشروع قد نفد. جرّب مفتاحًا من مشروع آخر أو النموذج gemini-3.6-flash. التفاصيل: ':'في مشكلة بالمفتاح أو الحساب: ')+(e.message||'')}[e.code]||'لم أفهم الرد، جرّب كتابة الطلب بطريقة أخرى.');
 async function runAI(){
   const msg=$('aiIn').value.trim();if(!msg)return;
-  const out=$('aiOut');out.classList.remove('err');out.textContent='عم فكّر...';$('aiGo').disabled=true;
+  const out=$('aiOut');out.classList.remove('err');out.textContent='جارٍ التفكير...';$('aiGo').disabled=true;
   try{
     const res=await callAI(buildPrompt(msg));
     applyAI(res);out.textContent=res.reply||'تم.';hist.push({u:msg,a:res.reply||''});$('aiIn').value='';
@@ -4251,7 +4251,7 @@ async function runAI(){
 }
 $('aiGo').onclick=runAI;
 $('aiIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();runAI()}});
-$('aiUndo').onclick=()=>{const u=undoStack.pop();if(!u)return;Object.assign(state,u.st);tab=u.tab;buildPanel();render();updTitle();$('aiUndo').disabled=!undoStack.length;$('aiOut').textContent='رجّعت التعديل.'};
+$('aiUndo').onclick=()=>{const u=undoStack.pop();if(!u)return;Object.assign(state,u.st);tab=u.tab;buildPanel();render();updTitle();$('aiUndo').disabled=!undoStack.length;$('aiOut').textContent='تراجعتُ عن التعديل.'};
 /* ---------- drag tablo by hand ---------- */
 const svgEl=document.getElementById('draw');let drag=null;
 function syncCtl(id){const c=ctrlOf(id);if(!c)return;const v=Math.max(c.min,Math.min(c.max,state[tab][id]));state[tab][id]=v;setNum(id,v)}
@@ -4307,7 +4307,7 @@ document.getElementById('drawScroll').addEventListener('wheel',e=>{if(!e.ctrlKey
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 restoreLast();
 buildPanel();render();updTitle();
-/* ---------- وضع ميراكوس: مرسم بيفتح جوّا ميراكوس وبيرجّع الرسمة ---------- */
+/* ---------- وضع ميراكوس: مرسم بيفتح داخل ميراكوس وبيرجّع الرسمة ---------- */
 function billLines(){const R=lastR||{},T=SCHEMAS[tab].title;if(R.lines)return R.lines;
   const bill=(R.tables||[]).find(t=>t.title==='بيان للحساب');
   if(bill)return bill.rows.map(r=>r.cells).filter(c=>!/^مجموع/.test(c[0])).map(c=>({desc:T+' — '+c[0],qty:+c[1]||1,unit:c[2]||''}));
@@ -4410,7 +4410,7 @@ if(EMBED){
   <div class="cl-grid">
     <div class="cl-sec">
       <h3>1) صورة بيت الزبون</h3>
-      <div class="cl-drop" id="clDrop" tabindex="0"><span id="clDropTxt">اضغط هون واختار صورة الواجهة<br><small>(أو اسحبها لهون) — صورة من قدّام وواضحة بتعطي أحسن نتيجة</small></span></div>
+      <div class="cl-drop" id="clDrop" tabindex="0"><span id="clDropTxt">اضغط هنا واختر صورة الواجهة<br><small>(أو اسحبها إلى هنا) — الصورة الأمامية الواضحة تعطي أفضل نتيجة</small></span></div>
       <input type="file" id="clFile" accept="image/*" hidden>
     </div>
     <div class="cl-sec">
@@ -4648,7 +4648,7 @@ if(EMBED){
         if(r.status===404){lastErr=msg;break}
         if(r.status===400&&withCfg&&/aspect|image_?config|imageConfig/i.test(msg)){lastErr=msg;continue}
         if(r.status===400&&/not (found|supported)|unsupported|modalit/i.test(msg)){lastErr=msg;break}
-        if(!r.ok){lastErr=msg||('خطأ '+r.status);if(r.status>=500)break;throw new Error('ما زبط: '+lastErr)}
+        if(!r.ok){lastErr=msg||('خطأ '+r.status);if(r.status>=500)break;throw new Error('تعذّر التنفيذ: '+lastErr)}
         const c=(d.candidates||[])[0];const ps=(c&&c.content&&c.content.parts)||[];
         const imgs=ps.filter(p=>!p.thought&&(p.inlineData||p.inline_data)&&((p.inlineData||p.inline_data).data)),img=imgs[imgs.length-1];
         if(img){const x=img.inlineData||img.inline_data;return{url:'data:'+(x.mimeType||x.mime_type||'image/png')+';base64,'+x.data,model:m}}

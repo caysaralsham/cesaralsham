@@ -45,7 +45,7 @@ select,input[type=text],input[type=email],input[type=password]{font:inherit;padd
 </style>
 <style id="sb-right">/* شريط التمرير على اليمين (كمبيوتر بس) */@media (min-width:900px) and (hover:hover){html{direction:ltr}body{direction:rtl}}</style>
 </head><body>
-<header><b>📘 صور فيسبوك</b><small>صور وفيديوهات الصفحة تنضاف لحالها كل أسبوع بدون تكرار — تصنيف، باركود، ملف مضغوط، وإضافة الناقص للموقع</small></header>
+<header><b>📘 صور فيسبوك</b><small>تُضاف صور الصفحة وفيديوهاتها تلقائيًا كل أسبوع بلا تكرار — تصنيف، وباركود، وملف مضغوط، وإضافة الناقص إلى الموقع</small></header>
 
 <form id="login"><b style="font-size:17px">تسجيل الدخول</b><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required><label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password" required><button class="btn" style="margin-top:12px;width:100%">دخول</button><div id="err"></div></form>
 
@@ -63,19 +63,19 @@ select,input[type=text],input[type=email],input[type=password]{font:inherit;padd
 <div id="phView">
 <div class="box">
   <div class="row"><button class="btn" id="go">1) صنّف صور المكتبة</button><button class="btn l" id="stop" style="display:none">وقّف</button></div>
-  <div class="hint">بيجيب كل صور صفحتك (قراءة فقط — ما بيغيّر شي على فيسبوك)، بيشيل المكرر، بيعرف الصور الموجودة بالموقع وبياخد قسمها، والباقي بيصنّفه بالذكاء الاصطناعي. فيك تصحّح القسم من كل صورة.</div>
+  <div class="hint">يجلب كل صور صفحتك (قراءة فقط — لا يغيّر شيئًا في فيسبوك)، ويزيل المكرّر، ويتعرّف على الصور الموجودة في الموقع ويأخذ قسمها، ويصنّف الباقي بالذكاء الاصطناعي. يمكنك تصحيح القسم من كل صورة.</div>
   <div id="st"></div><div class="bar"><i id="pb"></i></div>
 </div>
 <div class="box" id="tools" style="display:none">
   <div class="row" id="chips"></div>
   <div class="row" style="margin-top:8px">
-    <button class="chip on" data-f="all">الكل</button><button class="chip" data-f="new">مش بالموقع</button><button class="chip" data-f="site">بالموقع</button><button class="chip" data-f="x">مش شغل</button>
+    <button class="chip on" data-f="all">الكل</button><button class="chip" data-f="new">ليست في الموقع</button><button class="chip" data-f="site">بالموقع</button><button class="chip" data-f="x">ليست عملًا</button>
   </div>
   <div class="row" style="margin-top:10px">
     <button class="btn ok" id="zipAll">⬇️ نزّل كل الصور بالباركود (مجلد لكل نوع)</button>
     <button class="btn l" id="zip">⬇️ المعروض فقط</button>
     <button class="btn" id="add">➕ أضف المحدّدة للموقع</button>
-    <button class="btn" id="addAll" title="كل صور الشغل اللي مش بالموقع — وصور نفس المنشور (نفس العمل) بتنضم لعمل واحد">⬆️ أضف كل الناقص (نفس العمل مع بعض)</button>
+    <button class="btn" id="addAll" title="كل صور الأعمال غير الموجودة في الموقع — وصور المنشور نفسه (العمل نفسه) تنضم في عمل واحد">⬆️ أضف كل الناقص (نفس العمل مع بعض)</button>
     <span class="hint" id="selN"></span>
   </div>
   <div class="row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
@@ -84,7 +84,7 @@ select,input[type=text],input[type=email],input[type=password]{font:inherit;padd
     <button class="btn l s" id="pinStop" style="display:none">وقّف</button>
     <span class="hint" id="pinSt"></span>
   </div>
-  <div class="hint">الأحدث أولاً، بالباركود، كل صورة على لوحة قسمها بالفرنسية. الصورة اللي انعملها دبوس ما بتنعاد أبداً، والمكرّرة ما بتنحسب. ننصح بـ 25 صورة باليوم حتى ما يعتبرها Pinterest سبام.</div>
+  <div class="hint">الأحدث أولًا، بالباركود، وكل صورة على لوحة قسمها بالفرنسية. الصورة التي نُشرت دبوسًا لا تُعاد أبدًا، والمكرّرة لا تُحتسب. ننصح بـ 25 صورة يوميًا كي لا يعدّها Pinterest رسائل مزعجة.</div>
 </div>
 <div class="grid" id="grid"></div>
 </div>
@@ -97,7 +97,7 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)};
 const sleep=ms=>new Promise(z=>setTimeout(z,ms));
 let A,db,st,PH=[],CATS=[],SITE=[],F='all',CF='',STOP=false;
-const X='— مش شغل رخام —';
+const X='— ليست من أعمال الرخام —';
 let SAVED={};try{SAVED=JSON.parse(localStorage.getItem('fbs_cat')||'{}')}catch(e){}
 const saveCats=()=>{try{localStorage.setItem('fbs_cat',JSON.stringify(SAVED))}catch(e){}};
 const tok=async()=>A.currentUser.getIdToken();
@@ -147,7 +147,7 @@ let LIB=null,VIEW='ph';
 const fmtD=t=>t?new Date(t).toLocaleDateString('ar-DZ-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}):'—';
 function libStat(extra){if(!LIB)return;const last=(LIB.log||[])[0]||{};const wk=Date.now()-7*864e5;
   const nP=LIB.photos.filter(x=>x.add>wk).length,nV=LIB.videos.filter(x=>x.add>wk).length;
-  const back=LIB.back&&!(LIB.back.pDone&&LIB.back.vDone)?' — ⏳ لسا عم نكمّل سحب القديم':'';
+  const back=LIB.back&&!(LIB.back.pDone&&LIB.back.vDone)?' — ⏳ ما زلنا نكمل سحب القديم':'';
   $('#libSt').innerHTML=`${LIB.photos.length} صورة و ${LIB.videos.length} فيديو · آخر تحديث: ${fmtD(LIB.syncedAt)}${nP||nV?` · <b>جديد هذا الأسبوع: ${nP} صورة، ${nV} فيديو</b>`:''}${back}${extra?'<br>'+extra:''}`}
 async function apiLib(sync){const r=await fetch('/api/fb-lib'+(sync?'?sync=1':''),{headers:{authorization:'Bearer '+await tok()}});const d=await r.json();if(!d.ok)throw new Error(d.error||'fb-lib');LIB=d.lib;return d}
 async function loadLib(){try{await apiLib(false);libStat();restore();
@@ -155,7 +155,7 @@ async function loadLib(){try{await apiLib(false);libStat();restore();
   renderV()}
 async function syncLib(auto){const b=$('#syncNow');b.disabled=true;let tot={photos:0,videos:0};
   try{for(let i=0;i<12;i++){libStat('🔄 جارٍ السحب من فيسبوك…');const d=await apiLib(true);tot.photos+=d.added.photos;tot.videos+=d.added.videos;if(LIB.back&&LIB.back.pDone&&LIB.back.vDone)break}
-    libStat(`✓ انضاف ${tot.photos} صورة و ${tot.videos} فيديو جديد (المكرر ما بينضاف)`);if(!auto||tot.photos||tot.videos)toast('تم التحديث ✓')}
+    libStat(`✓ أُضيف ${tot.photos} صورة و ${tot.videos} فيديو جديد (لا يُضاف المكرّر)`);if(!auto||tot.photos||tot.videos)toast('تم التحديث ✓')}
   catch(e){libStat('صار خطأ بالسحب: '+e.message)}b.disabled=false;renderV()}
 let VCF='';
 function renderV(){if(!LIB)return;const wk=Date.now()-7*864e5;const vc=v=>(v.cls&&v.cls.cat)||'';
@@ -166,7 +166,7 @@ function renderV(){if(!LIB)return;const wk=Date.now()-7*864e5;const vc=v=>(v.cls
   $('#vgrid').innerHTML=LIB.videos.length?LIB.videos.filter(v=>!VCF||vc(v)===VCF).map(v=>`<div class="card" data-v="${esc(v.id)}"><img loading="lazy" src="${esc(v.thumb)}" alt="" onerror="this.style.visibility='hidden'">
    <div class="b">${v.add>wk?'<span class="tag new">جديد</span>':''}<b style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(v.title||v.text)}">${esc(v.title||v.text.slice(0,60)||'فيديو')}</b>
    <span class="hint">${fmtD(v.at)} · ${Math.round(v.len||0)} ث</span>
-   ${CATS.length?`<select data-a="vcat"><option value="">— النوع —</option>${opts.map(c=>`<option${c===vc(v)?' selected':''} value="${esc(c)}">${esc(c===X?'غير ذلك (مش شغل)':fr(c)+' — '+ar(c))}</option>`).join('')}</select>`:''}
+   ${CATS.length?`<select data-a="vcat"><option value="">— النوع —</option>${opts.map(c=>`<option${c===vc(v)?' selected':''} value="${esc(c)}">${esc(c===X?'غير ذلك (ليست عملًا)':fr(c)+' — '+ar(c))}</option>`).join('')}</select>`:''}
    <div class="row"><button class="btn s" data-a="dl">⬇️ تنزيل</button>${v.link?`<a class="btn s l" style="text-decoration:none" href="${esc(v.link)}" target="_blank" rel="noopener">↗ فيسبوك</a>`:''}</div></div></div>`).join(''):'<div class="hint">لا يوجد فيديوهات بعد</div>'}
 $('#syncNow').onclick=()=>syncLib(false);
 document.addEventListener('click',e=>{const b=e.target.closest('.chip[data-vc]');if(!b)return;VCF=b.dataset.vc;renderV()});
@@ -182,7 +182,7 @@ $('#vgo').onclick=async()=>{const b=$('#vgo');if(b.disabled)return;b.disabled=tr
   toast('تم تصنيف الفيديوهات ✓')}finally{b.disabled=false;renderV()}};
 const VPART=300e6;
 $('#vzip').onclick=async()=>{const L=LIB.videos.slice().sort((a,b)=>fold((a.cls&&a.cls.cat)||X).localeCompare(fold((b.cls&&b.cls.cat)||X))||String(a.at).localeCompare(String(b.at)));if(!L.length)return toast('لا يوجد فيديوهات');if(typeof JSZip==='undefined')return toast('انتظر ثانية وأعد المحاولة');
-  if(!confirm(`تنزيل ${L.length} فيديو (بدون باركود) في ملفات مضغوطة، مجلد لكل نوع؟\nالحجم كبير (عدة غيغا) — الأفضل من الكمبيوتر، ولا تقفل الصفحة لحد ما يخلص.`))return;
+  if(!confirm(`تنزيل ${L.length} فيديو (بدون باركود) في ملفات مضغوطة، مجلد لكل نوع؟\nالحجم كبير (عدة غيغابايت) — الأفضل من الحاسوب، ولا تغلق الصفحة حتى ينتهي.`))return;
   const btn=$('#vzip');btn.disabled=true;const cnt={},day=new Date().toISOString().slice(0,10);let z=new JSZip(),size=0,part=1,i=0,fail=0;
   const flush=async()=>{if(!size)return;btn.textContent=`تجهيز الملف ${part}…`;saveBlob(await z.generateAsync({type:'blob',compression:'STORE'}),`فيديوهات-فيسبوك-${day}-جزء${part}.zip`);part++;z=new JSZip();size=0};
   for(const v of L){i++;btn.textContent=`جارٍ ${i} من ${L.length}…`;try{const bl=await fbBlob({...v,vid:true});const f=fold((v.cls&&v.cls.cat)||X);cnt[f]=(cnt[f]||0)+1;
@@ -228,7 +228,7 @@ async function run(){STOP=false;$('#go').disabled=true;$('#stop').style.display=
   PH.forEach(p=>{if(!p.cat)p.cat=X;if(SAVED[p.id]&&p.onSite)delete SAVED[p.id]});
   if(!STOP){const m={};ALLN.forEach(p=>m[p.id]=p.dup?{dup:true}:p.bad?{bad:true}:{cat:p.cat||X,onSite:!!p.onSite,siteId:p.siteId||''});await saveCls({photos:m});ALLN.forEach(p=>{const o=LIB.photos.find(x=>x.id===p.id);if(o)o.cls=m[p.id]})}
   PH=[...KNOWN.map(fromCls),...PH];
-  setSt(`✓ ${PH.length} صورة (بدون المكرر) — ${PH.filter(p=>p.onSite).length} موجودة بالموقع، ${PH.filter(p=>!p.onSite&&p.cat!==X).length} شغل مش بالموقع، ${PH.filter(p=>p.cat===X).length} مش شغل`,1);
+  setSt(`✓ ${PH.length} صورة (بدون المكرر) — ${PH.filter(p=>p.onSite).length} موجودة بالموقع، ${PH.filter(p=>!p.onSite&&p.cat!==X).length} عمل غير موجود في الموقع، ${PH.filter(p=>p.cat===X).length} ليست عملًا`,1);
   $('#tools').style.display='';render();loadPinned().then(render)
  }catch(e){setSt('صار خطأ: '+e.message)}
  $('#go').disabled=false;$('#stop').style.display='none'}
@@ -239,7 +239,7 @@ let clsT=null,clsQ={photos:{},videos:{}};const saveSoon=(kind,id,o)=>{clsQ[kind]
 // التصنيف محفوظ بالسيرفر: الصفحة بتفتح جاهزة من أي جهاز، وزر «صنّف» بيشتغل على الجديد بس
 async function restore(){if(!LIB||PH.length)return;const k=LIB.photos.filter(p=>p.cls&&!p.cls.dup&&!p.cls.bad);if(!k.length)return;
   if(!CATS.length){try{await loadSite()}catch(e){}}PH=k.map(fromCls);const nw=LIB.photos.filter(p=>!p.cls).length;
-  setSt(`✓ جاهزة: ${PH.length} صورة مصنّفة — ${PH.filter(p=>p.onSite).length} بالموقع، ${PH.filter(p=>!p.onSite&&p.cat!==X).length} مش بالموقع، ${PH.filter(p=>p.cat===X).length} مش شغل${nw?` · ${nw} صورة جديدة بدها تصنيف — اضغط «صنّف»`:''}`,1);
+  setSt(`✓ جاهزة: ${PH.length} صورة مصنّفة — ${PH.filter(p=>p.onSite).length} بالموقع، ${PH.filter(p=>!p.onSite&&p.cat!==X).length} ليست في الموقع، ${PH.filter(p=>p.cat===X).length} ليست عملًا${nw?` · ${nw} صورة جديدة بدها تصنيف — اضغط «صنّف»`:''}`,1);
   $('#go').textContent=nw?'1) صنّف الصور الجديدة':'1) أعد التصنيف';$('#tools').style.display='';render();loadPinned().then(render)}
 function list(){return PH.filter(p=>(F==='all'?p.cat!==X:F==='new'?(!p.onSite&&p.cat!==X):F==='site'?p.onSite:p.cat===X)&&(!CF||p.cat===CF))}
 function render(){
@@ -247,7 +247,7 @@ function render(){
   $('#chips').innerHTML=`<button class="chip${CF?'':' on'}" data-c="">كل الأقسام</button>`+CATS.filter(c=>cnt[c]).map(c=>`<button class="chip${CF===c?' on':''}" data-c="${esc(c)}">${esc(fr(c))} (${cnt[c]})</button>`).join('');
   const L=list();const opts=[...CATS,X];
   $('#grid').innerHTML=L.map(p=>`<div class="card${p.cat===X?' x':''}" data-id="${p.id}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.thumb||p.src||'')}" onerror="this.style.visibility='hidden'">
-   <div class="b">${p.add>Date.now()-7*864e5?'<span class="tag new">🆕 جديد هذا الأسبوع</span>':''}${p.onSite?'<span class="tag on">✓ موجودة بالموقع</span>':'<span class="tag new">مش بالموقع</span>'}${PINNED[p.id]?`<a class="tag on" style="background:#FDE2E4;color:#B0001A;text-decoration:none" href="https://www.pinterest.com/pin/${esc(PINNED[p.id].id)}/" target="_blank" rel="noopener">📌 على Pinterest</a>`:''}
+   <div class="b">${p.add>Date.now()-7*864e5?'<span class="tag new">🆕 جديد هذا الأسبوع</span>':''}${p.onSite?'<span class="tag on">✓ موجودة بالموقع</span>':'<span class="tag new">ليست في الموقع</span>'}${PINNED[p.id]?`<a class="tag on" style="background:#FDE2E4;color:#B0001A;text-decoration:none" href="https://www.pinterest.com/pin/${esc(PINNED[p.id].id)}/" target="_blank" rel="noopener">📌 على Pinterest</a>`:''}
    <select data-a="cat">${opts.map(c=>`<option${c===p.cat?' selected':''} value="${esc(c)}">${esc(c===X?c:fr(c)+' — '+ar(c))}</option>`).join('')}</select>
    ${!p.onSite&&p.cat!==X?`<label><input type="checkbox" data-a="sel"${p.sel?' checked':''}> أضفها للموقع</label>`:''}</div></div>`).join('');
   $('#selN').textContent=PH.filter(p=>p.sel).length?`محدّد للموقع: ${PH.filter(p=>p.sel).length}`:''}
@@ -269,11 +269,11 @@ $('#zip').onclick=async()=>{const L=list().filter(p=>p.cat!==X);if(!L.length)ret
   btn.textContent='جارٍ تجهيز الملف…';const b=await z.generateAsync({type:'blob'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='صور-فيسبوك-بالباركود-'+new Date().toISOString().slice(0,10)+'.zip';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),4000);
   btn.disabled=false;btn.textContent='⬇️ المعروض فقط';toast('تم ✓')};
-// كل صور الشغل (بدون «مش شغل»)، بالباركود، مجلد لكل نوع — مقسومة لملفات كل واحد 300 صورة حتى ما يعلّق الهاتف
+// كل صور الشغل (بدون «ليست عملًا»)، بالباركود، مجلد لكل نوع — مقسومة لملفات كل واحد 300 صورة حتى ما يعلّق الهاتف
 const PART=300,saveBlob=(b,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},60000)};
 const fold=c=>((c===X?'Autres':fr(c))||'Autres').replace(/[\\/:*?"<>|]/g,'-');
 $('#zipAll').onclick=async()=>{const L=PH.filter(p=>p.cat!==X).sort((a,b)=>fold(a.cat).localeCompare(fold(b.cat))||String(a.at).localeCompare(String(b.at)));if(!L.length)return toast('صنّف الصور أولاً');if(typeof JSZip==='undefined')return toast('انتظر ثانية وأعد المحاولة');
-  const parts=Math.ceil(L.length/PART);if(!confirm(`تنزيل ${L.length} صورة بالباركود في ${parts} ${parts>1?'ملفات':'ملف'} مضغوطة (مجلد لكل نوع)؟\nلا تقفل الصفحة لحد ما يخلص.`))return;
+  const parts=Math.ceil(L.length/PART);if(!confirm(`تنزيل ${L.length} صورة بالباركود في ${parts} ${parts>1?'ملفات':'ملف'} مضغوطة (مجلد لكل نوع)؟\nلا تغلق الصفحة حتى ينتهي.`))return;
   const btn=$('#zipAll');btn.disabled=true;const cnt={};let done=0;const day=new Date().toISOString().slice(0,10);
   for(let k=0;k<parts;k++){const z=new JSZip();for(const p of L.slice(k*PART,(k+1)*PART)){done++;btn.textContent=`جارٍ ${done} من ${L.length}…`;
       try{const c=await makeQr(await fbImg(p));const f=fold(p.cat);cnt[f]=(cnt[f]||0)+1;z.folder(f).file(`${f} ${String(cnt[f]).padStart(3,'0')}.jpg`,await toBlob(c))}catch(e){}}
@@ -301,7 +301,7 @@ function workGroups(){const L=PH.filter(p=>p.cat!==X).slice().sort((a,b)=>Date.p
 $('#addAll').onclick=async()=>{const G=workGroups();const N=G.reduce((n,g)=>n+g.ps.filter(p=>!p.onSite&&!GONE[p.id]).length,0);
   if(!N)return toast('كل صور الشغل موجودة بالموقع ✓');
   const alb=G.filter(g=>g.ps.length>1&&g.ps.length<=10).length;
-  if(!confirm(`إضافة ${N} صورة للموقع بالباركود؟\n${alb} عمل فيه أكثر من صورة بينعرض كبطاقة وحدة (ألبوم)، وإذا العمل موجود بالموقع الصور الجديدة بتنضم إله.\nلا تقفل الصفحة لحد ما يخلص.`))return;
+  if(!confirm(`إضافة ${N} صورة للموقع بالباركود؟\n${alb} العمل الذي فيه أكثر من صورة يُعرض بطاقةً واحدة (ألبوم)، وإذا كان العمل موجودًا في الموقع تنضم إليه الصور الجديدة.\nلا تغلق الصفحة حتى ينتهي.`))return;
   const btn=$('#addAll');btn.disabled=true;let ok=0,done=0,buf=[];let wl=null;try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
   const flush=async()=>{if(!buf.length)return;const add=buf;buf=[];const ref=db.collection('cesar_website').doc('fb_queue');await db.runTransaction(async t=>{const d=await t.get(ref);const old=(d.exists&&d.data().items)||[];t.set(ref,{items:[...old,...add],updatedAt:Date.now()})})};
   const jobs=[];for(const g of G){const single=g.ps.length<2||g.ps.length>10;const anchor=single?null:(g.ps.find(p=>p.onSite&&p.siteId)||{}).siteId||'';let grp='',gi=anchor?100:0;
@@ -313,7 +313,7 @@ $('#addAll').onclick=async()=>{const G=workGroups();const N=G.reduce((n,g)=>n+g.
       buf.push(q);j.p.onSite=true;j.p.sel=false;ok++;if(buf.length>=20)await flush()}catch(e){console.error(e)}finally{done++;btn.textContent=`جارٍ ${done} من ${jobs.length}…`}}};
   await Promise.all([worker(),worker(),worker(),worker()]);await flush();try{localStorage.setItem('pin_gone',JSON.stringify(GONE))}catch(e){}try{wl&&wl.release()}catch(e){}
   btn.disabled=false;btn.textContent='⬆️ أضف كل الناقص (نفس العمل مع بعض)';render();
-  toast(`✓ ${ok} صورة جاهزة — افتح «لوحة الموقع» وهي بتكمل الإضافة لحالها`)};
+  toast(`✓ ${ok} صورة جاهزة — افتح «لوحة الموقع» وستُكمل الإضافة تلقائيًا`)};
 
 // ---------- Pinterest: صور فيسبوك ← دبابيس (بدون تكرار) ----------
 let PINNED={},PSTOP=false;
@@ -336,7 +336,7 @@ $('#pinGo').onclick=async()=>{await loadPinned();try{const r=await fetch('/api/o
   try{const r=await fetch('/api/oauth/boards',{headers:{authorization:'Bearer '+await tok()}});const d=await r.json();if(d.ok)BOARDS=d.boards||[]}catch(e){}
   let L=PH.filter(p=>p.cat!==X&&!PINNED[p.id]&&!GONE[p.id]).sort((a,b)=>String(b.at).localeCompare(String(a.at)));if(n)L=L.slice(0,n);
   if(!L.length)return toast('كل صور الشغل منشورة على Pinterest ✓');
-  if(!confirm(`نشر ${L.length} صورة على Pinterest (بالباركود، كل صورة على لوحة قسمها)؟\nلا تقفل الصفحة لحد ما يخلص.`))return;
+  if(!confirm(`نشر ${L.length} صورة على Pinterest (بالباركود، كل صورة على لوحة قسمها)؟\nلا تغلق الصفحة حتى ينتهي.`))return;
   const btn=$('#pinGo');btn.disabled=true;PSTOP=false;$('#pinStop').style.display='';$('#pinStop').disabled=false;let ok=0,bad=0,lastErr='';
   let wl=null;try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
   for(const p of L){if(PSTOP)break;btn.textContent=`📌 ${ok+bad+1} من ${L.length}…`;
@@ -348,7 +348,7 @@ $('#pinGo').onclick=async()=>{await loadPinned();try{const r=await fetch('/api/o
     render();pinInfo();if(!PSTOP)await sleep(6000)}
   try{wl&&wl.release()}catch(e){}
   btn.disabled=false;btn.textContent='📌 انشر على Pinterest';$('#pinStop').style.display='none';pinInfo();
-  toast(`✓ ${ok} دبوس جديد`+(bad?` — ${bad} ما انعمل`:''));if(bad&&lastErr)setSt('Pinterest: '+lastErr)};
+  toast(`✓ ${ok} دبوس جديد`+(bad?` — ${bad} لم يتم`:''));if(bad&&lastErr)setSt('Pinterest: '+lastErr)};
 
 window.addEventListener('DOMContentLoaded',()=>{
   firebase.initializeApp({apiKey:"AIzaSyDi1Pn7guMnyc0CetV8Z9IUC-k0gtav2_8",authDomain:"basel-7b29b.firebaseapp.com",projectId:"basel-7b29b",storageBucket:"basel-7b29b.firebasestorage.app",messagingSenderId:"1025769465563",appId:"1:1025769465563:web:53b5c9949dbb26364d8efe"});
