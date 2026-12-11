@@ -147,7 +147,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="قيصر الشام">
-<style id="sb-right">/* شريط التمرير على اليمين (كمبيوتر بس — عالجوال بيمنع التحريك يمين/يسار) */@media (min-width:900px) and (hover:hover){html{direction:ltr}body{direction:rtl}}</style>
+<style id="sb-right">/* شريط التمرير على اليمين (للحاسوب فقط — على الجوال يمنع التحريك يمينًا ويسارًا) */@media (min-width:900px) and (hover:hover){html{direction:ltr}body{direction:rtl}}</style>
 <link rel="stylesheet" href="/fonts/cairo.css">
 <style id="admin-2026-12">
 /* ===== لوحة التحكم الموحّدة (ديسمبر 2026): نظام تصميم قيصر الشام — رخام كريمي، بني داكن، برونزي، خط Cairo.
@@ -371,7 +371,7 @@ tbody tr:hover td{background:var(--cream);}
     <h2>طلبات السعر عبر واتساب</h2>
     <div id="adminWaStats" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:8px;"></div>
     <div id="adminWaTop" style="font-size:12.5px; color:var(--text-dim);"></div>
-    <div style="font-size:11.5px; color:var(--text-dim); margin-top:6px;">⚠️ هاد عدد الزوار اللي كبسوا على واتساب أو «اطلب السعر» بالموقع وانفتح عندهم واتساب — مش أكيد كلهم بعتوا الرسالة. «زوار» = أشخاص مختلفين (مرة باليوم).</div>
+    <div style="font-size:11.5px; color:var(--text-dim); margin-top:6px;">⚠️ هذا عدد الزوار الذين ضغطوا على واتساب أو «اطلب السعر» في الموقع ففُتح لهم واتساب — وليس بالضرورة أنهم جميعًا أرسلوا الرسالة. «زوار» = أشخاص مختلفون (مرة واحدة في اليوم).</div>
   </div>
 
     </div>
@@ -387,7 +387,7 @@ tbody tr:hover td{background:var(--cream);}
 
     <div class="panel">
       <h2>إضافة صورة جديدة</h2>
-      <div class="field"><label>الصورة — اختر عدة صور معاً إذا كانت لنفس العمل (واجهة منزل، جرن، مغسلة، شمينه...)</label><input type="file" id="upFile" accept="image/*" multiple></div>
+      <div class="field"><label>الصورة — اختر عدة صور معًا إذا كانت للعمل نفسه (واجهة منزل، جرن، مغسلة، شمينه...)</label><input type="file" id="upFile" accept="image/*" multiple></div>
       <div id="previewWrap" style="display:none; margin-bottom:14px;">
         <div id="upAlbum" style="display:none">
           <p class="up-note" id="upAlbumNote"></p>
@@ -430,51 +430,51 @@ tbody tr:hover td{background:var(--cream);}
 
   <!-- ================= تحديثات الموقع ================= -->
   <section class="view" id="view-updates">
-    <div style="font-size:13px;color:#6b5a48;margin:0 0 14px">أدوات لصيانة الموقع. كل أداة بتحفظ شغلها أول بأول — إذا طلعت من الصفحة ورجعت، اكبس نفس الزر وبتكمّل من وين وقفت.</div>
+    <div style="font-size:13px;color:#6b5a48;margin:0 0 14px">أدوات لصيانة الموقع. تحفظ كل أداة عملها أولًا بأول — إذا خرجت من الصفحة ثم عدت، فاضغط الزر نفسه لتُكمل من حيث توقّفت.</div>
     <div class="panel" id="aiPanel">
       <h2>🤖 عناوين أدق بالذكاء الاصطناعي (Gemini)</h2>
-      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">الذكاء الاصطناعي بيشوف كل صورة: لون الحجر الحقيقي، نوعه، وشو مميز فيها (زخرفة، أعمدة، قوس...) — وبيكتب عنوان خاص فيها بالعربي والفرنسي + وصف للصورة لغوغل. كل صورة بتنحلّل مرة وحدة وبيتحفظ أول بأول. اللون اللي كاتبه إنت بإيدك ما بيتغيّر. الصور الجديدة اللي بترفعها (إذا تركت العنوان فاضي) بتتحلّل لحالها.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="aiTest">1) جرّب على 3 صور</button><button class="btn" id="aiRun" style="background:#1F8F55">2) حلّل كل الصور</button><button class="btn btn-ghost" id="aiStop" style="display:none">وقّف</button></div>
+      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">يفحص الذكاء الاصطناعي كل صورة: لون الحجر الحقيقي، ونوعه، وما يميّزها (زخرفة، أعمدة، قوس...) — ثم يكتب لها عنوانًا خاصًّا بالعربية والفرنسية مع وصف للصورة لمحرّك غوغل. تُحلَّل كل صورة مرة واحدة ويُحفَظ العمل أولًا بأول. اللون الذي كتبته بنفسك لا يتغيّر. والصور الجديدة التي ترفعها (إذا تركت العنوان فارغًا) تُحلَّل تلقائيًا.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="aiTest">1) جرّب على 3 صور</button><button class="btn" id="aiRun" style="background:#1F8F55">2) حلّل كل الصور</button><button class="btn btn-ghost" id="aiStop" style="display:none">أوقِف</button></div>
       <div id="aiStatus" style="font-size:13px;margin-top:10px;font-weight:700"></div>
       <div id="aiSample" style="font-size:12.5px;margin-top:8px;line-height:1.9"></div>
     </div>
 
     <div class="panel" id="titlesPanel">
       <h2>✨ عناوين احترافية (عربي + فرنسي) لكل الصور والفيديوهات</h2>
-      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">بيكتب لكل صورة وفيديو عنوان خاص فيه، مختلف عن غيره: القسم + اللون + وصف + رقم موديل — بالعربي للصفحة العربية وبالفرنسي للصفحة الفرنسية. اللون إذا مش مكتوب بيقرّبه من الصورة. العنوان القديم بيضل محفوظ. الصور اللي بترفعها بعدين بياخدوا عنوان لحالهن إذا تركت العنوان فاضي.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="renumRun" style="background:#1F8F55">🔢 رتّب أرقام الموديلات بس</button><button class="btn" id="ttRun">حدّث كل العناوين أوتوماتيك</button><button class="btn btn-ghost" id="ttStop" style="display:none">وقّف</button></div>
+      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">يكتب لكل صورة وفيديو عنوانًا خاصًّا مختلفًا عن غيره: القسم + اللون + وصف + رقم الموديل — بالعربية للصفحة العربية وبالفرنسية للصفحة الفرنسية. إذا لم يكن اللون مكتوبًا يقدّره من الصورة. ويبقى العنوان القديم محفوظًا. والصور التي ترفعها لاحقًا تأخذ عنوانًا تلقائيًا إذا تركت العنوان فارغًا.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="renumRun" style="background:#1F8F55">🔢 رتّب أرقام الموديلات فقط</button><button class="btn" id="ttRun">حدّث كل العناوين تلقائيًا</button><button class="btn btn-ghost" id="ttStop" style="display:none">أوقِف</button></div>
       <div id="ttStatus" style="font-size:13px;margin-top:10px;font-weight:700"></div>
       <div id="ttSample" style="font-size:12.5px;margin-top:8px;line-height:1.9"></div>
     </div>
 
     <div class="panel" id="albPanel">
-      <h2>🗂 تحليل ألبومات العمل (صور نفس القطعة)</h2>
-      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">بيقارن صور كل قسم بالذكاء الاصطناعي: صور نفس القطعة بالضبط (ولو من زاوية تانية أو من منشورين مختلفين) بتصير عمل واحد بالموقع، وصور قطع مختلفة بنفس المنشور بتضل منفصلة. الألبومات اللي عملتها بإيدك بتضل. «تراجع» برجّع آخر تطبيق.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="albRun">1) حلّل</button><button class="btn" id="albApply" style="display:none;background:#1F8F55">2) طبّق على الموقع</button><button class="btn" id="albStop" style="display:none;background:#A6453D">وقّف</button><button class="btn btn-ghost" id="albUndo">↩ تراجع</button></div>
+      <h2>🗂 تحليل ألبومات العمل (صور القطعة نفسها)</h2>
+      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">يقارن صور كل قسم بالذكاء الاصطناعي: صور القطعة نفسها تمامًا (ولو من زاوية أخرى أو من منشورين مختلفين) تصبح عملًا واحدًا في الموقع، وصور القطع المختلفة في المنشور نفسه تبقى منفصلة. الألبومات التي أنشأتها بنفسك تبقى كما هي. «تراجع» يلغي آخر تطبيق.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="albRun">1) حلّل</button><button class="btn" id="albApply" style="display:none;background:#1F8F55">2) طبّق على الموقع</button><button class="btn" id="albStop" style="display:none;background:#A6453D">أوقِف</button><button class="btn btn-ghost" id="albUndo">↩ تراجع</button></div>
       <div id="albStatus" style="font-size:13px;margin-top:10px;font-weight:700"></div>
       <div id="albPreview" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div>
     </div>
 
     <div class="panel" id="qrFixPanel">
-      <h2>🔳 استبدال اللوغو بالباركود على كل الصور</h2>
-      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">بيشيل اللوغو القديم (بيقص الشريط اليمين اللي فيه) وبيحط الباركود يسار تحت مع «امسح الرمز» والرقم. الصورة القديمة بتضل محفوظة احتياط.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="qrScan">1) مثال</button><button class="btn" id="qrGo" style="display:none;background:#1F8F55">2) كمّل على كل الصور</button><button class="btn" id="qrStop" style="display:none;background:#A6453D">وقّف</button></div>
+      <h2>🔳 استبدال الشعار بالباركود على كل الصور</h2>
+      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">يزيل الشعار القديم (يقصّ الشريط الأيمن الذي يحتويه) ويضع الباركود أسفل اليسار مع «امسح الرمز» والرقم. تبقى الصورة القديمة محفوظة احتياطًا.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="qrScan">1) مثال</button><button class="btn" id="qrGo" style="display:none;background:#1F8F55">2) أكمِل على كل الصور</button><button class="btn" id="qrStop" style="display:none;background:#A6453D">أوقِف</button></div>
       <div id="qrStatus" style="font-size:13px;margin-top:10px;font-weight:700"></div>
       <div id="qrPreview" style="display:none;gap:12px;margin-top:10px;flex-wrap:wrap"><figure style="margin:0;flex:1;min-width:220px"><figcaption style="font-size:12px">قبل</figcaption><img id="qrBefore" style="width:100%;border:1px solid #e6d6bc;border-radius:8px"></figure><figure style="margin:0;flex:1;min-width:220px"><figcaption style="font-size:12px">بعد</figcaption><img id="qrAfter" style="width:100%;border:1px solid #e6d6bc;border-radius:8px"></figure></div>
     </div>
 
     <div class="panel" id="wmFixPanel">
-      <h2>🔄 تحديث اللوغو على الصور القديمة</h2>
-      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">بيلاقي الصور اللي عليها الشريط القديم («الجزائر · قيصر الشام · الرقم»)، بيقص الشريط من تحت، وبيحط اللوغو الجديد: اللوغو، تحته «الجزائر - دالي ابراهيم»، وتحته الرقم — يمين تحت. الصورة القديمة بتضل محفوظة احتياط.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="wmScan">1) افحص الصور وورّيني مثال</button><button class="btn" id="wmGo" style="display:none;background:#1F8F55">2) كمّل على كل الصور</button><button class="btn" id="wmStop" style="display:none;background:#A6453D">وقّف</button><button class="btn" id="wmNext" style="display:none">مثال تاني ←</button></div>
+      <h2>🔄 تحديث الشعار على الصور القديمة</h2>
+      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">يبحث عن الصور التي عليها الشريط القديم («الجزائر · قيصر الشام · الرقم»)، فيقصّ الشريط من الأسفل، ويضع الشعار الجديد: الشعار، وتحته «الجزائر - دالي ابراهيم»، وتحته الرقم — أسفل اليمين. تبقى الصورة القديمة محفوظة احتياطًا.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="wmScan">1) افحص الصور واعرض مثالًا</button><button class="btn" id="wmGo" style="display:none;background:#1F8F55">2) أكمِل على كل الصور</button><button class="btn" id="wmStop" style="display:none;background:#A6453D">أوقِف</button><button class="btn" id="wmNext" style="display:none">مثال آخر ←</button></div>
       <div id="wmStatus" style="font-size:13px;margin-top:10px;font-weight:700"></div>
       <div id="wmPreview" style="display:none;gap:12px;margin-top:10px;flex-wrap:wrap"><figure style="margin:0;flex:1;min-width:220px"><figcaption style="font-size:12px">قبل</figcaption><img id="wmBefore" style="width:100%;border:1px solid #e6d6bc;border-radius:8px"></figure><figure style="margin:0;flex:1;min-width:220px"><figcaption style="font-size:12px">بعد</figcaption><img id="wmAfter" style="width:100%;border:1px solid #e6d6bc;border-radius:8px"></figure></div>
     </div>
 
     <div class="panel" id="brokenPanel">
       <h2>🩺 فحص الصور والفيديوهات</h2>
-      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">بيلاقي الصور اللي ما عم تفتح (ملفها انحذف أو خربان) — هيدي بتطلع بالموقع مربع فاضي — والصور اللي بلا قسم. بتقدر تحذف الخربانة دفعة وحدة.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bkRun">افحص</button><button class="btn btn-danger" id="bkDel" style="display:none">احذف الصور الخربانة من الموقع</button></div>
+      <p style="font-size:13px;color:#6b5a48;margin:0 0 10px">يبحث عن الصور التي لا تُفتح (حُذف ملفها أو تلِف) — وهذه تظهر في الموقع مربعًا فارغًا — والصور التي بلا قسم. يمكنك حذف التالفة دفعة واحدة.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bkRun">افحص</button><button class="btn btn-danger" id="bkDel" style="display:none">احذف الصور التالفة من الموقع</button></div>
       <div id="bkStatus" style="font-size:13px;margin-top:10px;font-weight:700"></div>
       <div id="bkList" style="font-size:12.5px;margin-top:8px;line-height:1.8"></div>
     </div>
@@ -531,7 +531,7 @@ tbody tr:hover td{background:var(--cream);}
   <section class="view" id="view-categories">
     <div class="panel" style="max-width:560px;">
       <h2>إدارة الأقسام</h2>
-      <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">تعديل أو حذف اسم قسم بينطبق على كل الصور المرتبطة فيه دفعة وحدة.</div>
+      <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">تعديل اسم قسم أو حذفه ينطبق على كل الصور المرتبطة به دفعة واحدة.</div>
       <div id="categoryManager"></div>
     </div>
   </section>
@@ -540,7 +540,7 @@ tbody tr:hover td{background:var(--cream);}
   <section class="view" id="view-reviews">
     <div class="panel" style="max-width:820px;">
       <h2>آراء الزبائن</h2>
-      <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">انسخ الآراء الحقيقية من صفحتك على غوغل (<a href="https://www.google.com/maps?cid=9304963512715322872" target="_blank">افتح صفحة غوغل</a>) وحطّها هون: الاسم والنجوم والكلام. بتطلع بالصفحة الرئيسية فورًا، وبالنسخة الفرنسية خلال يوم.</div>
+      <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">انسخ الآراء الحقيقية من صفحتك على غوغل (<a href="https://www.google.com/maps?cid=9304963512715322872" target="_blank">افتح صفحة غوغل</a>) وضعها هنا: الاسم والنجوم والتعليق. تظهر في الصفحة الرئيسية فورًا، وفي النسخة الفرنسية خلال يوم.</div>
       <div id="revList"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"><button class="btn btn-ghost" id="revAdd">+ رأي جديد</button><button class="btn" id="revSave">حفظ الآراء</button><span id="revMsg" style="align-self:center; font-size:13px; color:var(--text-dim);"></span></div>
     </div>
@@ -550,9 +550,9 @@ tbody tr:hover td{background:var(--cream);}
   <section class="view" id="view-ba">
     <div class="panel" style="max-width:820px;">
       <h2>قبل وبعد</h2>
-      <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">صورتين لنفس المكان: قبل الشغل وبعده (من نفس الزاوية قدر الإمكان). بتطلع بالصفحة الرئيسية كشريط بيسحبه الزائر يمين وشمال. القسم مخفي بالموقع لحد ما تضيف أول عمل، وبيتحدّث خلال 3 ساعات.</div>
+      <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">صورتان للمكان نفسه: قبل العمل وبعده (من الزاوية نفسها قدر الإمكان). تظهران في الصفحة الرئيسية بشريط يسحبه الزائر يمينًا ويسارًا. يبقى القسم مخفيًا في الموقع حتى تضيف أول عمل، ويتحدّث خلال 3 ساعات.</div>
       <div class="ba-add" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end;">
-        <label style="grid-column:1/-1; font-size:13px; font-weight:700;">اسم العمل<input id="baTitle" type="text" placeholder="مثلاً: تغليف واجهة فيلا بالحجر البيج" style="width:100%; margin-top:4px;"></label>
+        <label style="grid-column:1/-1; font-size:13px; font-weight:700;">اسم العمل<input id="baTitle" type="text" placeholder="مثلًا: تغليف واجهة فيلا بالحجر البيج" style="width:100%; margin-top:4px;"></label>
         <label style="font-size:13px; font-weight:700;">صورة قبل<input id="baBefore" type="file" accept="image/*" style="width:100%; margin-top:4px;"></label>
         <label style="font-size:13px; font-weight:700;">صورة بعد<input id="baAfter" type="file" accept="image/*" style="width:100%; margin-top:4px;"></label>
       </div>
@@ -565,7 +565,7 @@ tbody tr:hover td{background:var(--cream);}
   <section class="view" id="view-faq">
     <div class="panel" style="max-width:820px;">
       <h2>الأسئلة الشائعة</h2>
-      <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">عدّل السؤال والجواب، رتّبهم بـ ▲▼، وبعدين اضغط «حفظ». بيتغيّروا بالموقع فورًا، ونسخة غوغل بتتحدّث خلال يوم.</div>
+      <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">عدّل السؤال والجواب، ورتّبهما بـ ▲▼، ثم اضغط «حفظ». يتغيّران في الموقع فورًا، وتتحدّث نسخة غوغل خلال يوم.</div>
       <div id="faqList"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
         <button class="btn btn-ghost" id="faqAdd">+ سؤال جديد</button>
@@ -585,7 +585,7 @@ tbody tr:hover td{background:var(--cream);}
     <img id="editItemPreview" style="width:100%; max-height:180px; object-fit:cover; border-radius:8px; margin-bottom:10px;">
     <input type="file" id="watermarkFileInput" accept="image/*" style="display:none;">
     <button class="btn btn-ghost btn-sm" style="width:100%; justify-content:center; display:flex; margin-bottom:6px;" id="btnAddWatermark">إضافة شعار الجزائر / قيصر الشام على هذه الصورة</button>
-    <div style="font-size:11px; color:var(--text-dim); margin-bottom:14px;">بيطلب منك اختيار نفس الصورة من جهازك، وبيرفعها بدل القديمة مع الشعار عليها.</div>
+    <div style="font-size:11px; color:var(--text-dim); margin-bottom:14px;">يطلب منك اختيار الصورة نفسها من جهازك، ثم يرفعها بدل القديمة مع الشعار عليها.</div>
 
     <div id="editAlbumNote" style="display:none;font-size:12.5px;font-weight:700;color:#6E4524;background:#F5ECDD;border-radius:8px;padding:8px 10px;margin-bottom:12px"></div>
     <div class="field"><label>عنوان الصورة</label><input type="text" id="editTitle"></div>
@@ -621,7 +621,7 @@ tbody tr:hover td{background:var(--cream);}
       </select>
       <input type="text" id="editVideoCategory" placeholder="اكتب اسم القسم" style="margin-top:8px;">
     </div>
-    <div class="field"><label>صورة الغلاف (بتطلع قبل ما يشتغل الفيديو)</label><input type="file" id="editVideoPoster" accept="image/*,video/*"><div style="font-size:11.5px; color:var(--text-dim); margin-top:4px;">اختار صورة، أو نفس الفيديو من جهازك وبناخد منه صورة لحالنا.</div></div>
+    <div class="field"><label>صورة الغلاف (تظهر قبل تشغيل الفيديو)</label><input type="file" id="editVideoPoster" accept="image/*,video/*"><div style="font-size:11.5px; color:var(--text-dim); margin-top:4px;">اختر صورة، أو الفيديو نفسه من جهازك وسنأخذ منه صورة تلقائيًا.</div></div>
     <div style="font-size:11.5px; color:var(--text-dim); margin-bottom:10px;">لتغيير الموسيقى، احذف الفيديو وارفعه من جديد باختيار الموسيقى الجديدة.</div>
     <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
       <button class="btn btn-ghost btn-sm" data-close="editVideoOverlay">إلغاء</button>
@@ -637,7 +637,7 @@ tbody tr:hover td{background:var(--cream);}
   try{
     const cp = localStorage.getItem('videoProcessCheckpoint');
     if(cp && !cp.includes('اكتملت المعالجة بنجاح')){
-      setTimeout(()=> alert('يبدو إن معالجة الفيديو السابقة توقفت (طاحت الصفحة) عند هالخطوة بالضبط:\n\n' + cp + '\n\nصوّر هالرسالة وابعتها.'), 500);
+      setTimeout(()=> alert('يبدو أن معالجة الفيديو السابقة توقّفت (انهارت الصفحة) عند هذه الخطوة تحديدًا:\n\n' + cp + '\n\nصوّر هذه الرسالة وأرسلها.'), 500);
     }
     localStorage.removeItem('videoProcessCheckpoint');
   }catch(e){}
@@ -781,7 +781,7 @@ async function renderVisitStats(){
     if(countriesWrap){
       const sorted = Object.entries(countryTotals).sort((a,b)=> b[1]-a[1]).slice(0,6);
       countriesWrap.textContent = sorted.length
-        ? 'أكثر الدول زيارة هالشهر: ' + sorted.map(([code,n])=> `${(()=>{try{const t=new Intl.DisplayNames(['ar'],{type:'region'}).of(String(code).toUpperCase());return t&&t!==String(code).toUpperCase()?t:code}catch(e){return code}})()} (${n})`).join(' · ')
+        ? 'أكثر الدول زيارة هذا الشهر: ' + sorted.map(([code,n])=> `${(()=>{try{const t=new Intl.DisplayNames(['ar'],{type:'region'}).of(String(code).toUpperCase());return t&&t!==String(code).toUpperCase()?t:code}catch(e){return code}})()} (${n})`).join(' · ')
         : '';
     }
   }catch(e){
@@ -804,13 +804,13 @@ async function renderWaStats(){
     let mC = 0, mU = 0, tC = 0, tU = 0; const cats = {};
     snap.forEach(d=>{ const x = d.data(); mC += x.count||0; mU += x.uniq||0; if(d.id===todayStr){ tC = x.count||0; tU = x.uniq||0; }
       Object.entries(x.cats||{}).forEach(([k,n])=>{ cats[k] = (cats[k]||0) + n; }); });
-    wrap.innerHTML = card('اليوم', tU + ' زائر', tC + ' كبسة') + card('هذا الشهر', mU + ' زائر', mC + ' كبسة');
+    wrap.innerHTML = card('اليوم', tU + ' زائر', tC + ' نقرة') + card('هذا الشهر', mU + ' زائر', mC + ' نقرة');
     const top = Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6);
-    document.getElementById('adminWaTop').textContent = top.length ? 'أكتر شي طلبوا سعره هالشهر: ' + top.map(([k,n])=>k+' ('+n+')').join(' · ') : '';
+    document.getElementById('adminWaTop').textContent = top.length ? 'الأكثر طلبًا للسعر هذا الشهر: ' + top.map(([k,n])=>k+' ('+n+')').join(' · ') : '';
   }catch(e){
     console.warn(e);
     wrap.innerHTML = card('اليوم', '—') + card('هذا الشهر', '—');
-    document.getElementById('adminWaTop').textContent = (e && /permission/i.test(e.code||e.message||'')) ? 'العدّاد لسا ما اشتغل: لازم تنشر قاعدة الصلاحيات الجديدة بـ Firebase (الخطوات بالرسالة).' : 'تعذّر تحميل العدّاد — تأكد من الإنترنت.';
+    document.getElementById('adminWaTop').textContent = (e && /permission/i.test(e.code||e.message||'')) ? 'العدّاد لم يعمل بعد: يجب نشر قاعدة الصلاحيات الجديدة في Firebase (الخطوات بالرسالة).' : 'تعذّر تحميل العدّاد — تأكد من الإنترنت.';
   }
 }
 
@@ -862,12 +862,12 @@ document.querySelectorAll('.tab[data-view]').forEach(tab=>{
 // عنوان كل قسم، والرابط بيحفظ القسم (admin-works.html#settings بيفتح الإعدادات مباشرة)
 const VIEW_META = {
   home:['نظرة عامة','زيارات الموقع وطلبات واتساب واختصارات سريعة.'],
-  images:['الصور','أضف صور الأعمال ورتّبها واجمع صور نفس القطعة بألبوم.'],
+  images:['الصور','أضف صور الأعمال ورتّبها واجمع صور القطعة نفسها في ألبوم.'],
   videos:['الفيديوهات','فيديوهات الموقع ومكتبة الموسيقى.'],
   categories:['الأقسام','أسماء الأقسام وترتيبها.'],
   ba:['قبل وبعد','صور قبل التنفيذ وبعده.'],
-  reviews:['آراء الزبائن','الآراء المكتوبة باليد (آراء Google بتنعرض تلقائياً).'],
-  faq:['الأسئلة الشائعة','الأسئلة والأجوبة اللي بتبيّن بالموقع.'],
+  reviews:['آراء الزبائن','الآراء المكتوبة باليد (آراء Google تُعرض تلقائيًا).'],
+  faq:['الأسئلة الشائعة','الأسئلة والأجوبة التي تظهر في الموقع.'],
   settings:['النصوص والإعدادات','عنوان الصفحة الرئيسية، من نحن، روابط التواصل، الدومين، والنسخة الاحتياطية.'],
   updates:['أدوات الصيانة','عناوين بالذكاء الاصطناعي، تحليل الألبومات، الختم على الصور، وفحص الملفات.']
 };
@@ -910,13 +910,13 @@ let revItems=null;
 function renderRevAdmin(){const w=document.getElementById('revList');if(!w||!revItems)return;
   w.innerHTML=revItems.map((x,i)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;display:grid;gap:8px">
     <div style="display:flex;gap:8px;align-items:center"><input type="text" data-rk="name" data-i="${i}" value="${faqEsc(x.name)}" placeholder="اسم الزبون" style="flex:1"><select data-rk="stars" data-i="${i}">${[5,4,3,2,1].map(n=>`<option value="${n}" ${+x.stars===n?'selected':''}>${'★'.repeat(n)}</option>`).join('')}</select><button class="btn btn-ghost btn-sm" data-rdel="${i}" style="color:#A6453D">حذف</button></div>
-    <textarea data-rk="text" data-i="${i}" rows="2" placeholder="الرأي كما كتبه الزبون" style="width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px">${faqEsc(x.text)}</textarea></div>`).join('')||'<div style="color:var(--text-dim)">ما في آراء بعد — اضغط «+ رأي جديد».</div>';}
-document.getElementById('revList').addEventListener('input',e=>{const t=e.target;if(t.dataset.rk){revItems[+t.dataset.i][t.dataset.rk]=t.value;document.getElementById('revMsg').textContent='في تعديلات ما انحفظت'}});
+    <textarea data-rk="text" data-i="${i}" rows="2" placeholder="الرأي كما كتبه الزبون" style="width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px">${faqEsc(x.text)}</textarea></div>`).join('')||'<div style="color:var(--text-dim)">لا توجد آراء بعد — اضغط «+ رأي جديد».</div>';}
+document.getElementById('revList').addEventListener('input',e=>{const t=e.target;if(t.dataset.rk){revItems[+t.dataset.i][t.dataset.rk]=t.value;document.getElementById('revMsg').textContent='توجد تعديلات لم تُحفَظ'}});
 document.getElementById('revList').addEventListener('change',e=>{const t=e.target;if(t.dataset.rk){revItems[+t.dataset.i][t.dataset.rk]=t.value}});
-document.getElementById('revList').addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(b&&confirm('حذف هالرأي؟')){revItems.splice(+b.dataset.rdel,1);renderRevAdmin()}});
+document.getElementById('revList').addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(b&&confirm('حذف هذا الرأي؟')){revItems.splice(+b.dataset.rdel,1);renderRevAdmin()}});
 document.getElementById('revAdd').addEventListener('click',()=>{revItems.push({name:'',stars:5,text:''});renderRevAdmin()});
 document.getElementById('revSave').addEventListener('click',async()=>{const clean=revItems.map(x=>({name:String(x.name||'').trim(),stars:+x.stars||5,text:String(x.text||'').trim()})).filter(x=>x.text);
-  try{await db.collection(FS_COLLECTION).doc('site_reviews').set({items:clean,updatedAt:Date.now()});revItems=clean;renderRevAdmin();document.getElementById('revMsg').textContent='✓ انحفظت — بتبيّن بالموقع فورًا'}catch(err){console.error(err);alert('ما انحفظت: '+(err.message||err))}});
+  try{await db.collection(FS_COLLECTION).doc('site_reviews').set({items:clean,updatedAt:Date.now()});revItems=clean;renderRevAdmin();document.getElementById('revMsg').textContent='✓ حُفِظت — تظهر في الموقع فورًا'}catch(err){console.error(err);alert('لم تُحفَظ: '+(err.message||err))}});
 document.querySelector('.tab[data-view="reviews"]').addEventListener('click',async()=>{if(revItems)return;try{const d=await db.collection(FS_COLLECTION).doc('site_reviews').get();revItems=(d.exists&&d.data().items)||[]}catch(e){revItems=[]}renderRevAdmin()});
 
 // ---------- الأسئلة الشائعة ----------
@@ -932,9 +932,9 @@ function renderFaqAdmin(){
       <button class="btn btn-ghost btn-sm" data-fq="del" data-i="${i}" style="color:#A6453D">حذف</button></div>
     <div class="field" style="margin-bottom:8px"><label>السؤال</label><input type="text" data-fk="q" data-i="${i}" value="${faqEsc(x.q)}"></div>
     <div class="field" style="margin-bottom:0"><label>الجواب</label><textarea data-fk="a" data-i="${i}" rows="3" style="width:100%; font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; resize:vertical">${faqEsc(x.a)}</textarea></div>
-  </div>`).join('') || '<div style="color:var(--text-dim)">ما في أسئلة — اضغط «+ سؤال جديد».</div>';
+  </div>`).join('') || '<div style="color:var(--text-dim)">لا توجد أسئلة — اضغط «+ سؤال جديد».</div>';
 }
-function faqMark(){ faqDirty = true; document.getElementById('faqMsg').textContent = 'في تعديلات ما انحفظت'; }
+function faqMark(){ faqDirty = true; document.getElementById('faqMsg').textContent = 'توجد تعديلات لم تُحفَظ'; }
 document.getElementById('faqList').addEventListener('input', e=>{ const t=e.target; if(t.dataset.fk){ faqItems[+t.dataset.i][t.dataset.fk]=t.value; faqMark(); } });
 document.getElementById('faqList').addEventListener('click', e=>{
   const b=e.target.closest('[data-fq]'); if(!b) return; const i=+b.dataset.i;
@@ -945,10 +945,10 @@ document.getElementById('faqList').addEventListener('click', e=>{
 document.getElementById('faqAdd').addEventListener('click', ()=>{ faqItems.push({q:'',a:''}); faqMark(); renderFaqAdmin(); const ins=document.querySelectorAll('#faqList input'); if(ins.length) ins[ins.length-1].focus(); });
 document.getElementById('faqSave').addEventListener('click', async ()=>{
   const clean = faqItems.map(x=>({q:String(x.q||'').trim(), a:String(x.a||'').trim()})).filter(x=>x.q||x.a);
-  if(clean.some(x=>!x.q||!x.a)){ alert('كل سؤال لازم يكون إلو جواب، وكل جواب إلو سؤال.'); return; }
+  if(clean.some(x=>!x.q||!x.a)){ alert('يجب أن يكون لكل سؤال جواب، ولكل جواب سؤال.'); return; }
   const btn=document.getElementById('faqSave'); btn.disabled=true;
-  try{ await db.collection(FS_COLLECTION).doc('site_faq').set({items:clean, updatedAt:Date.now()}); faqItems=clean; faqDirty=false; renderFaqAdmin(); document.getElementById('faqMsg').textContent='✓ انحفظت — بتبيّن بالموقع فورًا'; }
-  catch(err){ console.error(err); alert('ما انحفظت: '+(err.message||err)); }
+  try{ await db.collection(FS_COLLECTION).doc('site_faq').set({items:clean, updatedAt:Date.now()}); faqItems=clean; faqDirty=false; renderFaqAdmin(); document.getElementById('faqMsg').textContent='✓ حُفِظت — تظهر في الموقع فورًا'; }
+  catch(err){ console.error(err); alert('لم تُحفَظ: '+(err.message||err)); }
   btn.disabled=false;
 });
 // ===== قبل وبعد: أزواج صور بتطلع بالصفحة الرئيسية (مستند before_after، حقل pairs) =====
@@ -967,7 +967,7 @@ function renderBa(){
   el.innerHTML = (baPairs || []).map((p, i) => `<div style="display:flex; gap:10px; align-items:center; border:1px solid var(--line); border-radius:12px; padding:8px; background:#fff;">
     <img src="${faqEsc(p.before)}" alt="" style="width:72px; height:54px; object-fit:cover; border-radius:8px;"><img src="${faqEsc(p.after)}" alt="" style="width:72px; height:54px; object-fit:cover; border-radius:8px;">
     <b style="flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${faqEsc(p.title || 'بدون اسم')}</b>
-    <button class="btn btn-ghost" data-ba="${i}">حذف</button></div>`).join('') || '<div style="color:var(--text-dim); font-size:13px;">لسا ما في أعمال قبل وبعد.</div>';
+    <button class="btn btn-ghost" data-ba="${i}">حذف</button></div>`).join('') || '<div style="color:var(--text-dim); font-size:13px;">لا توجد أعمال «قبل وبعد» حتى الآن.</div>';
 }
 async function saveBa(){ await db.collection(FS_COLLECTION).doc('before_after').set({pairs: baPairs, updatedAt: Date.now()}); }
 document.querySelector('.tab[data-view="ba"]').addEventListener('click', async ()=>{
@@ -978,14 +978,14 @@ document.querySelector('.tab[data-view="ba"]').addEventListener('click', async (
 });
 document.getElementById('baList').addEventListener('click', async e=>{
   const b = e.target.closest('[data-ba]'); if(!b) return;
-  if(!confirm('حذف هذا العمل من «قبل وبعد»؟ (الصور بتضل بالتخزين)')) return;
+  if(!confirm('حذف هذا العمل من «قبل وبعد»؟ (تبقى الصور في التخزين)')) return;
   baPairs.splice(+b.dataset.ba, 1);
-  try{ await saveBa(); renderBa(); toast('✓ انحذف'); }catch(err){ alert('ما انحذف: ' + (err.message || err)); }
+  try{ await saveBa(); renderBa(); toast('✓ حُذف'); }catch(err){ alert('لم يُحذَف: ' + (err.message || err)); }
 });
 document.getElementById('baAddBtn').addEventListener('click', async ()=>{
   const fb = document.getElementById('baBefore').files[0], fa = document.getElementById('baAfter').files[0], title = document.getElementById('baTitle').value.trim();
-  if(!fb || !fa){ alert('اختار صورة «قبل» وصورة «بعد».'); return; }
-  const btn = document.getElementById('baAddBtn'), msg = document.getElementById('baMsg'); btn.disabled = true; msg.textContent = 'عم ترفع الصور...';
+  if(!fb || !fa){ alert('اختر صورة «قبل» وصورة «بعد».'); return; }
+  const btn = document.getElementById('baAddBtn'), msg = document.getElementById('baMsg'); btn.disabled = true; msg.textContent = 'جارٍ رفع الصور...';
   try{
     if(!baPairs){ const d = await db.collection(FS_COLLECTION).doc('before_after').get(); baPairs = (d.exists && Array.isArray(d.data().pairs)) ? d.data().pairs : []; }
     const id = uid();
@@ -993,8 +993,8 @@ document.getElementById('baAddBtn').addEventListener('click', async ()=>{
     baPairs.unshift({id, title, before, after, createdAt: Date.now()});
     await saveBa(); renderBa();
     document.getElementById('baTitle').value = ''; document.getElementById('baBefore').value = ''; document.getElementById('baAfter').value = '';
-    msg.textContent = '✓ انضاف — بيطلع بالصفحة الرئيسية خلال 3 ساعات';
-  }catch(err){ console.error(err); msg.textContent = ''; alert('ما انضاف: ' + (err.message || err)); }
+    msg.textContent = '✓ أُضيف — يظهر في الصفحة الرئيسية خلال 3 ساعات';
+  }catch(err){ console.error(err); msg.textContent = ''; alert('لم تتم الإضافة: ' + (err.message || err)); }
   btn.disabled = false;
 });
 async function loadFaqAdmin(){
@@ -1037,7 +1037,7 @@ async function saveNewItem(item){
       const nextIndex = ids.length ? parseInt(targetId.slice(CHUNK_PREFIX.length)) + 1 : 0;
       targetId = CHUNK_PREFIX + nextIndex;
     }
-    // نستخدم arrayUnion بدل قراءة/كتابة القائمة كاملة، حتى لو انرفعت كذا صورة بنفس اللحظة تقريبًا
+    // نستخدم arrayUnion بدل قراءة/كتابة القائمة كاملة، حتى لو رُفِعت كذا صورة بنفس اللحظة تقريبًا
     // (متل رفع دفعة كبيرة من الصور)، ما تنضاع أي صورة بسبب تعارض حفظ متزامن.
     await db.collection(FS_COLLECTION).doc(targetId).set(
       { items: firebase.firestore.FieldValue.arrayUnion(item) },
@@ -1046,8 +1046,8 @@ async function saveNewItem(item){
   }catch(e){ console.error(e); toast('تعذر حفظ الصورة على السحابة'); }
 }
 // الحذف من السحابة: بيدوّر بكل المقاطع (مش بس آخر مقطع معروف)، وبيقرأ آخر نسخة قبل ما يكتب (معاملة)،
-// فالصورة اللي إلها نسختين بمقطعين بتنحذف من الاثنين، وما في حذف بيرجّع صورة انحذفت قبله.
-// بيرجّع عدد النسخ اللي انحذفت، أو -1 إذا صار خطأ.
+// فالصورة اللي إلها نسختين بمقطعين بتنحذف من الاثنين، وما في حذف بيرجّع صورة حُذفت قبله.
+// بيرجّع عدد النسخ اللي حُذفت، أو -1 إذا صار خطأ.
 async function removeIdsCloud(ids, prefix){
   if(!fbReady) return -1;
   const idset = new Set(ids);
@@ -1072,12 +1072,12 @@ async function removeIdsCloud(ids, prefix){
 }
 async function removeItemCloud(id){
   const n = await removeIdsCloud([id], CHUNK_PREFIX);
-  if(n < 0) toast('⚠️ تعذر الحذف من السحابة — تأكد من الإنترنت وجرّب مرة تانية');
+  if(n < 0) toast('⚠️ تعذر الحذف من السحابة — تأكد من الإنترنت وحاول مرة أخرى');
   return n;
 }
 async function updateItemInCloud(updatedItem){
   const ok = await saveItemsBatch({[updatedItem.id]: updatedItem});
-  if(!ok) toast('تعذر حفظ التعديل — تأكد من الإنترنت وجرّب مرة تانية');
+  if(!ok) toast('تعذر حفظ التعديل — تأكد من الإنترنت وحاول مرة أخرى');
 }
 async function updateVideoInCloud(updatedVideo){
   if(!fbReady) return false;
@@ -1118,13 +1118,13 @@ async function saveNewVideo(video){
 }
 async function removeVideoCloud(id){
   const n = await removeIdsCloud([id], VCHUNK_PREFIX);
-  if(n < 0) toast('⚠️ تعذر حذف الفيديو من السحابة — تأكد من الإنترنت وجرّب مرة تانية');
+  if(n < 0) toast('⚠️ تعذر حذف الفيديو من السحابة — تأكد من الإنترنت وحاول مرة أخرى');
   return n;
 }
 
 // الصور المكررة المخفية من الموقع (مستند site_hidden) — مش محذوفة، وكبسة «إظهار» بترجّعها
 let hiddenMap = {};
-const pendingDel = new Set();   // صور عم تنحذف هلأ — ما منرجّعها عالشاشة لحتى يخلص الحذف
+const pendingDel = new Set();   // صور عم تنحذف هلأ — ما منرجّعها عالشاشة لحتى ياكتمل الحذف
 // بصمة القائمة: إذا السحابة رجّعت نفس القائمة (صدى حذف عملناه هون) ما منعيد رسمها
 var lastItemsSig = '';
 function itemsSig(list){ try{ return JSON.stringify([list.map(it=>[it.id,it.img,it.title,it.category,it.cover,it.order,it.size,it.color,it.type,it.grp,it.gi]), Object.keys(hiddenMap).sort()]); }catch(e){ return String(Math.random()); } }
@@ -1132,8 +1132,8 @@ async function unhideItem(id){
   try{
     const ref = db.collection(FS_COLLECTION).doc('site_hidden');
     await db.runTransaction(async t=>{ const d = await t.get(ref); const arr = (d.exists && d.data().items) || []; t.set(ref, {items: arr.filter(x => x && x.id !== id)}); });
-    toast('رجعت الصورة للموقع ✓');
-  }catch(e){ console.error(e); toast('ما زبط — تأكد من الإنترنت'); }
+    toast('عادت الصورة إلى الموقع ✓');
+  }catch(e){ console.error(e); toast('تعذّر التنفيذ — تأكد من الإنترنت'); }
 }
 function startSync(){
   db.collection(FS_COLLECTION).onSnapshot((snap)=>{
@@ -1401,7 +1401,7 @@ async function renameCategory(oldName){
   const newName = prompt('اكتب الاسم الجديد للقسم (عربي | Français):', oldName);
   if(newName === null) return;
   const trimmed = newName.trim().replace(/\s*\|\s*/g,' | ');
-  if(!trimmed){ toast('الاسم ما ينفع يكون فاضي'); return; }
+  if(!trimmed){ toast('لا يمكن أن يكون الاسم فارغًا'); return; }
   if(trimmed === oldName) return;
   // الاسم بيتغيّر بالصور والفيديوهات، وبالعناوين والأوصاف اللي مكتوب فيها الاسم القديم
   const sp = c => { const [a,f] = String(c||'').split('|').map(x=>(x||'').trim()); return {ar:a||'', fr:f||''}; };
@@ -1422,11 +1422,11 @@ async function renameCategory(oldName){
   if(typeof renderCategoryFilters==='function') renderCategoryFilters();
   if(typeof renderItemsTable==='function') renderItemsTable();
   if(typeof renderVideosTable==='function') renderVideosTable();
-  toast('تم تعديل اسم القسم ('+Object.keys(mi).length+' صورة، '+Object.keys(mv).length+' فيديو) — صفحات الموقع بتتحدّث خلال 3 ساعات بالكتير');
+  toast('تم تعديل اسم القسم ('+Object.keys(mi).length+' صورة، '+Object.keys(mv).length+' فيديو) — تتحدّث صفحات الموقع خلال 3 ساعات على الأكثر');
 }
 async function deleteCategory(name){
   const count = items.filter(it => (it.category||'').trim() === name).length;
-  if(!confirm(`حذف قسم "${name}"؟ (${count} صورة) — الصور رح تضل موجودة بس بدون قسم.`)) return;
+  if(!confirm(`حذف قسم "${name}"؟ (${count} صورة) — ستبقى الصور موجودة ولكن بلا قسم.`)) return;
   items = items.map(it => (it.category||'').trim() === name ? {...it, category: ''} : it);
   await chunkAndWriteItems(items);
   toast('تم حذف القسم');
@@ -1446,15 +1446,15 @@ function requestSiteRebuild(){
       const u=firebase.auth().currentUser; if(!u) return;
       const r=await fetch('/api/rebuild',{method:'POST',headers:{authorization:'Bearer '+await u.getIdToken()}});
       const d=await r.json().catch(()=>({}));
-      if(d.ok) toast('🔄 صفحات الأقسام عم تتحدّث — بتبيّن التعديلات بالموقع خلال 5 دقايق تقريباً');
-      else if(d.code==='no_token') console.info('تحديث صفحات الأقسام: ما في GH_TOKEN بـ Cloudflare — التحديث بيصير مع الجدولة كل 3 ساعات');
+      if(d.ok) toast('🔄 جارٍ تحديث صفحات الأقسام — تظهر التعديلات في الموقع خلال 5 دقائق تقريبًا');
+      else if(d.code==='no_token') console.info('تحديث صفحات الأقسام: لا يوجد GH_TOKEN بـ Cloudflare — يتم التحديث مع الجدولة كل 3 ساعات');
     }catch(e){ console.warn(e); }
   },120000);
 }
 // بيرجّع true إذا انحفظ كل شي. الصورة اللي إلها نسختين بمقطعين بتنحفظ بالنسختين —
 // قبل كان التعديل يروح لنسخة وحدة، والموقع يعرض التانية القديمة (فالضمّ ما كان يبيّن أو يرجع).
 async function saveItemsBatch(map){ // id -> item (تعديل) أو null (حذف)
-  if(!fbReady){ toast('لسا ما اتصلت اللوحة بالسحابة — استنى ثواني وجرّب'); return false; }
+  if(!fbReady){ toast('لم تتصل اللوحة بالسحابة بعد — انتظر ثوانيَ ثم حاول'); return false; }
   const byChunk={}, missing=[];
   Object.keys(map).forEach(id=>{
     let cs=chunksOf[id]||(chunkOf[id]?[chunkOf[id]]:[]);
@@ -1468,8 +1468,8 @@ async function saveItemsBatch(map){ // id -> item (تعديل) أو null (حذف
     try{ if(arr.length) await db.collection(FS_COLLECTION).doc(c).set({items:arr}); else await db.collection(FS_COLLECTION).doc(c).delete(); }
     catch(e){ console.error(e); ok=false; }
   }
-  if(missing.length) toast('⚠️ '+missing.length+' صورة ما لقيتها بالسحابة — حدّث الصفحة وجرّب مرة تانية');
-  else if(!ok) toast('⚠️ تعذر الحفظ على السحابة — تأكد من الإنترنت وجرّب مرة تانية');
+  if(missing.length) toast('⚠️ '+missing.length+' صورة لم أجدها في السحابة — حدّث الصفحة وحاول مرة أخرى');
+  else if(!ok) toast('⚠️ تعذر الحفظ على السحابة — تأكد من الإنترنت وحاول مرة أخرى');
   if(ok) requestSiteRebuild();
   return ok;
 }
@@ -1481,7 +1481,7 @@ async function setCover(id){
   const it=items.find(x=>x.id===id); if(!it) return;
   const cat=(it.category||'').trim(), map={};
   items.filter(x=>(x.category||'').trim()===cat).forEach(x=>{ const want=x.id===id; if(!!x.cover!==want) map[x.id]={...x, cover:want}; });
-  applyLocal(map); await saveItemsBatch(map); toast('صارت صورة القسم ⭐');
+  applyLocal(map); await saveItemsBatch(map); toast('أصبحت صورة القسم ⭐');
 }
 // ---------- ألبوم العمل: عدة صور لنفس القطعة = بطاقة وحدة بالموقع (نفس منطق js/album.js) ----------
 // الصور اللي إلها نفس grp (أو grp تبعها = رقم صورة تانية) بنفس القسم = عمل واحد. الغلاف = الأصغر gi ثم الأقدم.
@@ -1499,7 +1499,7 @@ async function setAlbumCover(id){
   const pics=albumOf(it); if(pics.length<2) return;
   const arr=[it, ...pics.filter(x=>x.id!==id)], g=it.grp||pics.find(x=>x.grp)?.grp||it.id, map={};
   arr.forEach((x,k)=>{ if(x.gi!==k || x.grp!==g) map[x.id]={...x, grp:g, gi:k}; });
-  applyLocal(map); await saveItemsBatch(map); toast('صارت غلاف العمل 🖼');
+  applyLocal(map); await saveItemsBatch(map); toast('أصبحت غلاف العمل 🖼');
 }
 // ضمّ الصور المحددة كعمل واحد (ألبوم): بتنضاف لعمل أول صورة محددة، وبيضل ترتيبها متل ما هو
 // ضمّ الصور المحددة لموديل واحد: أول صورة حددتها = الموديل الأساسي (تفاصيله بتضل متل ما هي).
@@ -1507,16 +1507,16 @@ async function setAlbumCover(id){
 async function joinSelected(){
   const ids=[...selected], byId=Object.fromEntries(items.map(x=>[x.id,x]));
   const sel=ids.map(i=>byId[i]).filter(Boolean);
-  if(sel.length<2){ toast('حدّد صورتين أو أكثر لنفس الموديل'); return; }
+  if(sel.length<2){ toast('حدّد صورتين أو أكثر للموديل نفسه'); return; }
   const anchor=sel[0], cat=(anchor.category||'').trim();
   const moving=sel.slice(1).filter(x=>!albumOf(anchor).some(y=>y.id===x.id));
   const wrongCat=moving.filter(x=>(x.category||'').trim()!==cat).length;
   const fromOther=moving.filter(x=>albumOf(x).length>1).length;
-  if(!moving.length){ toast('هالصور أصلاً بنفس الموديل'); return; }
+  if(!moving.length){ toast('هذه الصور في الموديل نفسه أصلًا'); return; }
   if(!confirm('ضمّ '+picsAr(moving.length)+' لموديل «'+((anchor.title||'').split(' | ')[0]||'أول صورة حددتها')+'»؟'
-    +(wrongCat?'\n• '+wrongCat+' منها بقسم تاني — رح تنتقل لقسم '+cat.split('|')[0].trim():'')
-    +(fromOther?'\n• '+fromOther+' منها كانت بموديل تاني — رح تطلع منه وتنضم لهاد':'')
-    +'\nتفاصيل الموديل (السعر، القياس، اللون، النوع) بتضل، والفاضي بالصور المنضمة بيتعبّى منها.')) return;
+    +(wrongCat?'\n• '+wrongCat+' منها في قسم آخر — ستنتقل إلى قسم '+cat.split('|')[0].trim():'')
+    +(fromOther?'\n• '+fromOther+' منها كانت في موديل آخر — ستخرج منه وتنضم إلى هذا':'')
+    +'\nتبقى تفاصيل الموديل (السعر، القياس، اللون، النوع)، وتُملأ الحقول الفارغة في الصور المنضمة منها.')) return;
   const map={}, g=anchor.grp||anchor.id;
   // صور كانت بموديل رقمه = رقم صورة عم تنتقل: الباقي منها بياخد رقم جديد حتى ما يلحقها
   moving.forEach(x=>{ const k=(x.category||'').trim(); const rest=items.filter(y=>y.grp===x.id&&y.id!==x.id&&!selected.has(y.id)&&(y.category||'').trim()===k); if(rest.length){ const ng=uid(); rest.forEach(y=>{ map[y.id]={...y,grp:ng}; }); } });
@@ -1525,7 +1525,7 @@ async function joinSelected(){
   const DET=['size','color','type','price'];
   moving.forEach(x=>{ const u={...(map[x.id]||x),category:anchor.category,grp:g,gi:k++}; DET.forEach(f=>{ if(!String(u[f]||'').trim()&&String(anchor[f]||'').trim()) u[f]=anchor[f]; }); delete u.cover; map[x.id]=u; });
   selected.clear(); applyLocal(map);
-  if(await saveItemsBatch(map)) toast('✓ صار الموديل فيه '+picsAr(base.length+moving.length)+' — بيبيّن بصفحات الأقسام بالموقع خلال ربع ساعة تقريباً 🗂');
+  if(await saveItemsBatch(map)) toast('✓ أصبح الموديل يضم '+picsAr(base.length+moving.length)+' — يظهر في صفحات الأقسام بالموقع خلال ربع ساعة تقريبًا 🗂');
 }
 // فكّ صور من عملها: بترجع كل وحدة بطاقة لحالها
 async function ungroupItems(ids){
@@ -1534,7 +1534,7 @@ async function ungroupItems(ids){
   // صور كان رقم عملها هو رقم صورة انفكّت: بتاخد رقم عمل جديد حتى ما ترجع تنضم إلها
   ids.forEach(id=>{ const rest=items.filter(y=>y.grp===id && !set.has(y.id)); if(rest.length){ const g=uid(); rest.forEach(y=>{ map[y.id]={...y, grp:g}; }); } });
   if(!Object.keys(map).length) return;
-  ids.forEach(id=>selected.delete(id)); applyLocal(map); await saveItemsBatch(map); toast('انفكّت من العمل ✓');
+  ids.forEach(id=>selected.delete(id)); applyLocal(map); await saveItemsBatch(map); toast('فُصِلت عن العمل ✓');
 }
 // ▲▼ بتحرّك العمل كله (بكل صوره) مكان واحد
 async function moveItem(id, dir){
@@ -1552,10 +1552,10 @@ function renderBulkBar(){
   if(!bar){ bar=document.createElement('div'); bar.id='bulkBar'; document.body.appendChild(bar); }
   const cats=[...new Set(items.map(it=>(it.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
   bar.innerHTML=`<b>${selected.size} صورة محددة</b>${selected.size>1?'<span style="font-size:11.5px;opacity:.85;white-space:nowrap">(أول صورة حددتها = الموديل الأساسي)</span>':''}
-    <select id="bulkCat"><option value="">— اختار القسم —</option>${cats.map(c=>`<option value="${c.replace(/"/g,'&quot;')}">${c.split('|')[0].trim()}</option>`).join('')}<option value="__new__">➕ قسم جديد...</option></select>
+    <select id="bulkCat"><option value="">— اختر القسم —</option>${cats.map(c=>`<option value="${c.replace(/"/g,'&quot;')}">${c.split('|')[0].trim()}</option>`).join('')}<option value="__new__">➕ قسم جديد...</option></select>
     <button class="btn btn-sm" id="bulkMove">نقل للقسم</button>
-    ${selected.size>1?'<button class="btn btn-sm" id="bulkJoin" title="حدّد أول شي صورة من الموديل الصح، بعدين باقي الصور: بتنضم لهالموديل وبتنتقل لقسمه إذا كانت غلط، وتفاصيله بتضل">🗂 ضمّ لنفس الموديل</button>':''}
-    ${items.some(x=>selected.has(x.id)&&albumOf(x).length>1)?'<button class="btn btn-ghost btn-sm" id="bulkSplit" style="color:#fff;border-color:#777">✂ فكّ من العمل</button>':''}
+    ${selected.size>1?'<button class="btn btn-sm" id="bulkJoin" title="حدّد أولًا صورة من الموديل الصحيح، ثم بقية الصور: تنضم إلى هذا الموديل وتنتقل إلى قسمه إن كانت في قسم خطأ، وتبقى تفاصيله">🗂 ضمّ إلى الموديل نفسه</button>':''}
+    ${items.some(x=>selected.has(x.id)&&albumOf(x).length>1)?'<button class="btn btn-ghost btn-sm" id="bulkSplit" style="color:#fff;border-color:#777">✂ افصل عن العمل</button>':''}
     <button class="btn btn-danger btn-sm" id="bulkDel">🗑 حذف</button>
     <button class="btn btn-ghost btn-sm" id="bulkClear">إلغاء التحديد</button>`;
   document.getElementById('bulkClear').onclick=()=>{selected.clear();renderItemsTable();};
@@ -1564,7 +1564,7 @@ function renderBulkBar(){
   document.getElementById('bulkMove').onclick=async()=>{
     let c=document.getElementById('bulkCat').value;
     if(c==='__new__'){ c=(prompt('اكتب اسم القسم الجديد:')||'').trim(); }
-    if(!c){ toast('اختار القسم أول'); return; }
+    if(!c){ toast('اختر القسم أولًا'); return; }
     const map={}; items.filter(x=>selected.has(x.id)).forEach(x=>{ map[x.id]={...x, category:c, cover:false}; delete map[x.id].order; });
     selected.clear(); applyLocal(map); await saveItemsBatch(map); toast('انتقلت الصور');
   };
@@ -1576,7 +1576,7 @@ function renderBulkBar(){
     selected.clear(); ids.forEach(id=>pendingDel.add(id)); applyLocal(map);
     const n = await removeIdsCloud(ids, CHUNK_PREFIX);
     ids.forEach(id=>pendingDel.delete(id));
-    if(n < 0){ items = [...keepCopies, ...items]; renderItemsTable(); toast('⚠️ تعذر الحذف من السحابة — تأكد من الإنترنت وجرّب مرة تانية'); return; }
+    if(n < 0){ items = [...keepCopies, ...items]; renderItemsTable(); toast('⚠️ تعذر الحذف من السحابة — تأكد من الإنترنت وحاول مرة أخرى'); return; }
     for(const id of ids) await safeDelFile('gallery/' + id + '.jpg');
     for(const u of imgs) await safeDelFile(u);
     toast('تم حذف '+ids.length+' صورة ✓');
@@ -1606,11 +1606,11 @@ function groupHTML(list, kind){
     const warn=(noTitle?`<span class="tag warn">${noTitle} بلا عنوان</span>`:'')+(dup?`<span class="tag warn">${dup} عنوان مكرر</span>`:'');
     const cards=arr.map((x,k)=>`
       <div class="acard${selected.has(x.id)?' picked':''}${al[x.id]&&al[x.id].n>1?' in-alb':''}" data-card="${x.id}">
-        ${kind==='img'?`<label class="sel"><input type="checkbox" class="sel-cb" data-id="${x.id}"${selected.has(x.id)?' checked':''}></label>${x.cover?'<span class="cover-badge">⭐ صورة القسم</span>':''}${hiddenMap[x.id]?`<span class="cover-badge" style="background:#7a1f1f;color:#fff">🙈 مخفية (مكررة)</span>`:''}<div class="img-box"><img src="${x.img}" loading="lazy" decoding="async" alt=""${hiddenMap[x.id]?' data-dim="1"':''}>${al[x.id].n>1?`<span class="alb-tag${al[x.id].i?'':' c'}">${al[x.id].i?'🗂 '+(al[x.id].i+1)+' من '+al[x.id].n:'🖼 غلاف عمل · '+picsAr(al[x.id].n)}</span>`:''}${al[x.id].n>1&&!al[x.id].i?`<button type="button" class="btn btn-sm alb-open" onclick="toggleAlb('${x.id}')" style="position:absolute;top:8px;left:8px;z-index:3;padding:3px 9px;font-size:12px">${openAlbs.has(workKey(x))?'▲ سكّر العمل':'▼ افتح العمل ('+al[x.id].n+')'}</button>`:''}</div>`:`<video src="${x.url}" muted preload="none"${x.poster?` poster="${x.poster}"`:''}></video>${x.poster?'':'<span class="cover-badge" style="background:#FCEBD9;color:#A0640C">بلا غلاف</span>'}`}
+        ${kind==='img'?`<label class="sel"><input type="checkbox" class="sel-cb" data-id="${x.id}"${selected.has(x.id)?' checked':''}></label>${x.cover?'<span class="cover-badge">⭐ صورة القسم</span>':''}${hiddenMap[x.id]?`<span class="cover-badge" style="background:#7a1f1f;color:#fff">🙈 مخفية (مكررة)</span>`:''}<div class="img-box"><img src="${x.img}" loading="lazy" decoding="async" alt=""${hiddenMap[x.id]?' data-dim="1"':''}>${al[x.id].n>1?`<span class="alb-tag${al[x.id].i?'':' c'}">${al[x.id].i?'🗂 '+(al[x.id].i+1)+' من '+al[x.id].n:'🖼 غلاف عمل · '+picsAr(al[x.id].n)}</span>`:''}${al[x.id].n>1&&!al[x.id].i?`<button type="button" class="btn btn-sm alb-open" onclick="toggleAlb('${x.id}')" style="position:absolute;top:8px;left:8px;z-index:3;padding:3px 9px;font-size:12px">${openAlbs.has(workKey(x))?'▲ أغلق العمل':'▼ افتح العمل ('+al[x.id].n+')'}</button>`:''}</div>`:`<video src="${x.url}" muted preload="none"${x.poster?` poster="${x.poster}"`:''}></video>${x.poster?'':'<span class="cover-badge" style="background:#FCEBD9;color:#A0640C">بلا غلاف</span>'}`}
         <div class="acard-b">
           <div class="acard-t">${(x.title||'').trim()||'<span style="color:var(--danger);">بلا عنوان</span>'}${(x.title||'').trim()&&titleCount[(x.title||'').trim()]>1?' <span class="tag warn">مكرر</span>':''}</div>
           <div class="row-actions">
-            ${kind==='img'?`${hiddenMap[x.id]?`<button class="btn btn-ghost btn-sm" onclick="unhideItem('${x.id}')" title="رجّعها تبين بالموقع">👁 إظهار</button>`:''}<button class="btn btn-ghost btn-sm" onclick="openEditItem('${x.id}')" title="تعديل">✎</button>${x.cover?'':`<button class="btn btn-ghost btn-sm" onclick="setCover('${x.id}')" title="خليها صورة القسم">⭐</button>`}${al[x.id].n>1&&al[x.id].i?`<button class="btn btn-ghost btn-sm" onclick="setAlbumCover('${x.id}')" title="خليها غلاف العمل">🖼</button>`:''}${al[x.id].n>1?`<button class="btn btn-ghost btn-sm" onclick="ungroupItems(['${x.id}'])" title="فكّها من العمل (بترجع بطاقة لحالها)">✂</button>`:''}<button class="btn btn-ghost btn-sm" onclick="moveItem('${x.id}',-1)" title="لقدّام"${al[x.id].wi===0?' disabled':''}>▲</button><button class="btn btn-ghost btn-sm" onclick="moveItem('${x.id}',1)" title="لورا"${al[x.id].wi===works.length-1?' disabled':''}>▼</button><button class="btn btn-danger btn-sm" onclick="deleteItem('${x.id}')" title="حذف">🗑</button>`
+            ${kind==='img'?`${hiddenMap[x.id]?`<button class="btn btn-ghost btn-sm" onclick="unhideItem('${x.id}')" title="أعِدها لتظهر في الموقع">👁 إظهار</button>`:''}<button class="btn btn-ghost btn-sm" onclick="openEditItem('${x.id}')" title="تعديل">✎</button>${x.cover?'':`<button class="btn btn-ghost btn-sm" onclick="setCover('${x.id}')" title="اجعلها صورة القسم">⭐</button>`}${al[x.id].n>1&&al[x.id].i?`<button class="btn btn-ghost btn-sm" onclick="setAlbumCover('${x.id}')" title="اجعلها غلاف العمل">🖼</button>`:''}${al[x.id].n>1?`<button class="btn btn-ghost btn-sm" onclick="ungroupItems(['${x.id}'])" title="افصلها عن العمل (تعود بطاقة مستقلة)">✂</button>`:''}<button class="btn btn-ghost btn-sm" onclick="moveItem('${x.id}',-1)" title="إلى الأمام"${al[x.id].wi===0?' disabled':''}>▲</button><button class="btn btn-ghost btn-sm" onclick="moveItem('${x.id}',1)" title="إلى الخلف"${al[x.id].wi===works.length-1?' disabled':''}>▼</button><button class="btn btn-danger btn-sm" onclick="deleteItem('${x.id}')" title="حذف">🗑</button>`
               :`<button class="btn btn-sm btn-edit-video" data-video-id="${x.id}" title="تعديل">✎ تعديل</button><button class="btn btn-danger btn-sm btn-delete-video" data-video-id="${x.id}" title="حذف">🗑</button>`}
           </div>
         </div>
@@ -1638,7 +1638,7 @@ function renderMissBtn(){let b=document.getElementById('missFix');
   if(!b){b=document.createElement('button');b.id='missFix';b.type='button';b.className='btn';b.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;box-shadow:0 8px 22px rgba(60,35,15,.35);white-space:nowrap';b.onclick=repairMissing;document.body.appendChild(b)}
   if(!b.disabled)b.textContent='🛟 إرجاع '+MISS.size+' صورة مفقودة من النسخة الاحتياطية'}
 async function repairMissing(){const b=document.getElementById('missFix');if(!b||b.disabled)return;
-  if(!confirm('هذه الصور انحذف ملفها من التخزين، وموجودة في النسخة الاحتياطية الأسبوعية.\nإرجاع '+MISS.size+' صورة إلى الموقع واللوحة؟'))return;
+  if(!confirm('هذه الصور حُذف ملفها من التخزين، وموجودة في النسخة الاحتياطية الأسبوعية.\nإرجاع '+MISS.size+' صورة إلى الموقع واللوحة؟'))return;
   b.disabled=true;const map={},done=new Map();let ok=0,bad=0,i=0;const ids=[...MISS];
   for(const id of ids){i++;b.textContent='⏳ إرجاع الصور… '+i+' من '+ids.length;
     const it=items.find(x=>x.id===id);if(!it){MISS.delete(id);continue}
@@ -1649,14 +1649,14 @@ async function repairMissing(){const b=document.getElementById('missFix');if(!b|
       items.filter(x=>x.img===it.img).forEach(x=>{map[x.id]={...(map[x.id]||x),img:nu};MISS.delete(x.id)});ok++}
     catch(e){console.warn('repair',id,e);bad++;MISS.delete(id)}}
   if(Object.keys(map).length){applyLocal(map);await saveItemsBatch(map)}
-  b.disabled=false;renderMissBtn();toast(bad?('رجعت '+ok+' صورة — '+bad+' ما إلها نسخة احتياطية'):('✓ رجعت '+ok+' صورة'),7000)}
+  b.disabled=false;renderMissBtn();toast(bad?('أُعيدت '+ok+' صورة — '+bad+' ليس لها نسخة احتياطية'):('✓ رجعت '+ok+' صورة'),7000)}
 document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.closest('.acard'))return;
   const card=im.closest('.acard'),id=card&&card.dataset.card,it=id&&items.find(x=>x.id===id);
   if(!im.dataset.bk&&it&&it.img&&bkUrl(it.img)){im.dataset.bk='1';im.classList.remove('bad');MISS.add(id);renderMissBtn();im.src=bkUrl(it.img);
     const b=im.closest('.img-box');if(b&&!b.querySelector('.bk-tag'))b.insertAdjacentHTML('beforeend','<span class="bk-tag" style="position:absolute;bottom:6px;right:6px;z-index:3;background:#7a1f1f;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px">🛟 من النسخة الاحتياطية</span>');return}
   if(im.dataset.bk&&id){MISS.delete(id);renderMissBtn();const t=im.closest('.img-box')&&im.closest('.img-box').querySelector('.bk-tag');if(t)t.remove()}
-  im.classList.add('bad');const b=im.closest('.img-box');if(b){b.classList.add('ok');if(!b.querySelector('.img-err'))b.insertAdjacentHTML('beforeend','<div class="img-err">⚠️ الصورة ما تحمّلت'+(im.dataset.bk?' — ولا يوجد لها نسخة احتياطية':'')+'</div>')}},true);
-// قبل حذف ملف من التخزين: نتأكد إنه ما في صورة أو فيديو تاني بالموقع بيستعمل نفس الملف (هيك انحذفت صور مكررة مع أصلها)
+  im.classList.add('bad');const b=im.closest('.img-box');if(b){b.classList.add('ok');if(!b.querySelector('.img-err'))b.insertAdjacentHTML('beforeend','<div class="img-err">⚠️ لم تُحمَّل الصورة'+(im.dataset.bk?' — ولا يوجد لها نسخة احتياطية':'')+'</div>')}},true);
+// قبل حذف ملف من التخزين: نتأكد إنه ما في صورة أو فيديو تاني بالموقع بيستعمل نفس الملف (هيك حُذفت صور مكررة مع أصلها)
 function fileInUse(path){if(!path)return false;return items.some(x=>[x.img,x.oldImg].some(u=>fbPath(u)===path))||videos.some(v=>[v.url,v.poster].some(u=>fbPath(u)===path))}
 async function safeDelFile(pathOrUrl){const p=/^https?:/.test(pathOrUrl)?fbPath(pathOrUrl):pathOrUrl;if(!p||fileInUse(p))return;try{await storage.ref(p).delete()}catch(e){}}
 function filterList(list){
@@ -1671,9 +1671,9 @@ function renderItemsTable(){
   if(!items.length){ wrap.innerHTML = '<div class="empty-state">لا توجد صور بعد.</div>'; return; }
   const list=filterList(items);
   renderBulkBar();
-  wrap.innerHTML = `<div style="font-size:12px;color:var(--text-dim);margin-bottom:8px">⭐ = الصورة اللي بتطلع للقسم بالموقع · ▲▼ = ترتيب الصور · علّم على كذا صورة لتنقلهن أو تحذفهن مرة وحدة · 🗂 علّم على صور نفس القطعة واكبس «ضمّ كعمل واحد» لتظهر في الموقع بطاقة واحدة تتقلّب صورها</div><div class="admin-tools"><input type="search" id="adminSearchImg" placeholder="🔍 دوّر على صورة بالعنوان أو القسم أو اللون..." value="${adminSearch.replace(/"/g,'&quot;')}">
-    <button class="btn btn-ghost btn-sm" id="btnOpenAll">فتح الكل</button><button class="btn btn-ghost btn-sm" id="btnCloseAll">سكّر الكل</button></div>`
-    + (list.length?groupHTML(list,'img'):'<div class="empty-state">ما في نتائج.</div>');
+  wrap.innerHTML = `<div style="font-size:12px;color:var(--text-dim);margin-bottom:8px">⭐ = الصورة التي تظهر للقسم في الموقع · ▲▼ = ترتيب الصور · حدّد عدة صور لنقلها أو حذفها دفعة واحدة · 🗂 حدّد صور القطعة نفسها واضغط «ضمّ كعمل واحد» لتظهر في الموقع بطاقة واحدة تتقلّب صورها</div><div class="admin-tools"><input type="search" id="adminSearchImg" placeholder="🔍 ابحث عن صورة بالعنوان أو القسم أو اللون..." value="${adminSearch.replace(/"/g,'&quot;')}">
+    <button class="btn btn-ghost btn-sm" id="btnOpenAll">فتح الكل</button><button class="btn btn-ghost btn-sm" id="btnCloseAll">أغلق الكل</button></div>`
+    + (list.length?groupHTML(list,'img'):'<div class="empty-state">لا توجد نتائج.</div>');
   const si=document.getElementById('adminSearchImg');
   si.addEventListener('input',()=>{adminSearch=si.value;const pos=si.selectionStart;renderItemsTable();const n=document.getElementById('adminSearchImg');n.focus();n.setSelectionRange(pos,pos);});
   document.getElementById('btnOpenAll').onclick=()=>{wrap.querySelectorAll('.cat-group').forEach(d=>{d.dataset.bulk='1';d.open=true;openCats.add(d.dataset.key);setTimeout(()=>delete d.dataset.bulk,50)})};
@@ -1725,10 +1725,10 @@ async function deleteItem(id){
   pendingDel.add(id);
   const n = await removeItemCloud(id);
   pendingDel.delete(id);
-  if(n < 0){ if(del){ items = [del, ...items]; } renderItemsTable(); return; }   // ما انحذفت: بترجع تبيّن
+  if(n < 0){ if(del){ items = [del, ...items]; } renderItemsTable(); return; }   // ما حُذفت: بترجع تبيّن
   await safeDelFile('gallery/' + id + '.jpg');
   for(const u of [del&&del.img,del&&del.oldImg]){ if(u&&/firebasestorage/.test(u)) await safeDelFile(u); }
-  toast(n > 1 ? `تم الحذف ✓ (كانت محفوظة ${n} مرات وانحذفت كلها)` : 'تم الحذف ✓');
+  toast(n > 1 ? `تم الحذف ✓ (كانت محفوظة ${n} مرات وحُذفت كلها)` : 'تم الحذف ✓');
 }
 
 // ---------- videos table ----------
@@ -1773,7 +1773,7 @@ document.getElementById('btnSaveEditVideo').addEventListener('click', async ()=>
   const v = videos.find(x => x.id === editingVideoId);
   if(!v) return;
   const btn = document.getElementById('btnSaveEditVideo');
-  btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+  btn.disabled = true; btn.textContent = 'جارٍ الحفظ...';
   const newTitle = document.getElementById('editVideoTitle').value.trim();
   const newCategory = document.getElementById('editVideoCategory').value.trim();
   const updated = { ...v, title: newTitle, category: newCategory };
@@ -1826,10 +1826,10 @@ async function autoPosters(){
   let ok = 0, fail = 0;
   for(let i = 0; i < list.length; i++){
     const v = list[i];
-    st.textContent = `عم يعمل غلاف ${i+1} من ${list.length}…`;
+    st.textContent = `جارٍ إنشاء غلاف ${i+1} من ${list.length}…`;
     try{
       const pb = await posterFromUrl(v.url);
-      if(!pb) throw new Error('ما قدرنا ناخد صورة من الفيديو');
+      if(!pb) throw new Error('تعذّر أخذ صورة من الفيديو');
       const pr = storage.ref('gallery/posters/' + v.id + '.jpg');
       await pr.put(pb, {contentType:'image/jpeg'});
       const updated = { ...v, poster: await pr.getDownloadURL() };
@@ -1842,8 +1842,8 @@ async function autoPosters(){
   }
   autoPostersBusy = false; btn.disabled = false;
   renderVideosTable();
-  st.textContent = fail ? `انعمل ${ok} غلاف، و${fail} فيديو ما زبط (جرّب «تعديل» واختار صورة).` : `انعمل ${ok} غلاف ✔`;
-  toast(`انعمل ${ok} غلاف`);
+  st.textContent = fail ? `تم ${ok} غلاف، و${fail} فيديو تعذّر (جرّب «تعديل» واختر صورة).` : `تم ${ok} غلاف ✔`;
+  toast(`تم ${ok} غلاف`);
 }
 document.getElementById('btnAutoPosters').addEventListener('click', autoPosters);
 
@@ -2044,28 +2044,28 @@ const TT=(()=>{
   const loadImgEl=u=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('img'));im.src='/img-proxy?u='+encodeURIComponent(u)});
   $('ttStop').onclick=()=>{stop=true};
   $('ttRun').onclick=async()=>{
-    if(!confirm('تحديث عناوين كل الصور ('+items.length+') والفيديوهات ('+videos.length+')؟ العناوين القديمة بتضل محفوظة.'))return;
+    if(!confirm('تحديث عناوين كل الصور ('+items.length+') والفيديوهات ('+videos.length+')؟ تبقى العناوين القديمة محفوظة.'))return;
     stop=false;window.__bgBusy=true;keepAwake(true);$('ttRun').disabled=true;$('ttStop').style.display='';
     try{
       // 1) لون تقريبي للصور اللي ما إلها لون (بيتحفظ كل 10 صور — إذا طلعت من الصفحة بيكمّل من وين وقف)
       const need=items.filter(it=>it.img&&((!String(it.color||'').trim()&&!it.colorAuto)||(it.colorAuto&&it.colorAutoV!==2)));let pend={},k=0;
-      for(const it of need){if(stop)break;k++;$('ttStatus').textContent='بقرّب ألوان الصور: '+k+' من '+need.length;
+      for(const it of need){if(stop)break;k++;$('ttStatus').textContent='جارٍ تقدير ألوان الصور: '+k+' من '+need.length;
         try{const im=await loadImgEl(it.img);const c=TT.guessColor(im);pend[it.id]={color:c,colorAuto:true,colorAutoV:2};it.color=c;it.colorAuto=true;it.colorAutoV=2}catch(e){}
         if(Object.keys(pend).length>=10){await saveFresh(pend,CHUNK_PREFIX);pend={}}}
       if(Object.keys(pend).length)await saveFresh(pend,CHUNK_PREFIX);
       if(stop)throw new Error('stopped');
       // 2) العناوين
-      $('ttStatus').textContent='بكتب العناوين...';
+      $('ttStatus').textContent='جارٍ كتابة العناوين...';
       const ti=TT.make(items,false),tv=TT.make(videos,true);
       for(const it of items){if(ti[it.id]){ti[it.id].oldTitle=it.oldTitle||it.title||'';ti[it.id].titleV2=true}}
       for(const v of videos){if(tv[v.id]){tv[v.id].oldTitle=v.oldTitle||v.title||'';tv[v.id].titleV2=true}}
-      $('ttStatus').textContent='بحفظ...';
+      $('ttStatus').textContent='جارٍ الحفظ...';
       const a=await saveFresh(ti,CHUNK_PREFIX),b=await saveFresh(tv,VCHUNK_PREFIX);
       items=items.map(it=>ti[it.id]?{...it,...ti[it.id]}:it);videos=videos.map(v=>tv[v.id]?{...v,...tv[v.id]}:v);
       renderItemsTable();if(typeof renderVideosTable==='function')renderVideosTable();
       const ex=items.slice(0,4).map(it=>'• '+it.title.replace(' | ','<br><span style="color:#888" dir="ltr">')+'</span>').join('<br>');
-      $('ttStatus').textContent='خلص ✓ — انحدّثت '+a+' صورة و'+b+' فيديو. الصفحات بتتحدّث لحالها خلال 3 ساعات.';$('ttSample').innerHTML=ex;
-    }catch(e){$('ttStatus').textContent=e.message==='stopped'?'وقّفت — اكبس الزر مرة تانية بيكمّل من وين وقف':'ما زبط: '+(e.message||e);console.error(e)}
+      $('ttStatus').textContent='اكتمل ✓ — حُدِّثت '+a+' صورة و'+b+' فيديو. تتحدّث الصفحات تلقائيًا خلال 3 ساعات.';$('ttSample').innerHTML=ex;
+    }catch(e){$('ttStatus').textContent=e.message==='stopped'?'توقّفت — اضغط الزر مرة أخرى ليُكمل من حيث توقّف':'تعذّر التنفيذ: '+(e.message||e);console.error(e)}
     finally{window.__bgBusy=false;keepAwake(false);$('ttRun').disabled=false;$('ttStop').style.display='none'}
   };
 })();
@@ -2092,16 +2092,16 @@ const TT=(()=>{
   }
   $('renumRun').onclick=async()=>{
     const pi=plan(items), pv=plan(videos);
-    if(!pi.changed && !pv.changed){ $('ttStatus').textContent='✓ أرقام الموديلات مرتّبة، ما في شي يتغيّر'; return; }
+    if(!pi.changed && !pv.changed){ $('ttStatus').textContent='✓ أرقام الموديلات مرتّبة، لا يوجد ما يتغيّر'; return; }
     const ex=Object.keys(pi.out).slice(0,3).map(id=>{ const it=items.find(x=>x.id===id); return '• '+(it.title||'').split('|')[0].trim()+'  ←  '+pi.out[id].title.split('|')[0].trim(); }).join('\n');
-    if(!confirm('رح يتغيّر رقم الموديل بـ '+pi.changed+' صورة و'+pv.changed+' فيديو (كل قسم بيبلش من 01 وبلا فراغات، وصور نفس الموديل بياخدوا نفس الرقم). العنوان والوصف ما بيتغيّروا.\n\nمثال:\n'+ex+'\n\nمتابعة؟')) return;
-    $('renumRun').disabled=true; $('ttStatus').textContent='بحفظ الأرقام الجديدة...';
+    if(!confirm('سيتغيّر رقم الموديل في '+pi.changed+' صورة و'+pv.changed+' فيديو (يبدأ كل قسم من 01 بلا فراغات، وتأخذ صور الموديل نفسه الرقم نفسه). العنوان والوصف لا يتغيّران.\n\nمثال:\n'+ex+'\n\nمتابعة؟')) return;
+    $('renumRun').disabled=true; $('ttStatus').textContent='جارٍ حفظ الأرقام الجديدة...';
     try{
       const a=await saveFresh(pi.out,CHUNK_PREFIX), b=await saveFresh(pv.out,VCHUNK_PREFIX);
       items=items.map(it=>pi.out[it.id]?{...it,...pi.out[it.id]}:it); videos=videos.map(v=>pv.out[v.id]?{...v,...pv.out[v.id]}:v);
       renderItemsTable(); if(typeof renderVideosTable==='function') renderVideosTable();
-      $('ttStatus').textContent='خلص ✓ — انرتّبت أرقام '+a+' صورة و'+b+' فيديو. الصفحات بتتحدّث لحالها خلال 3 ساعات.';
-    }catch(e){ console.error(e); $('ttStatus').textContent='ما زبط: '+(e.message||e); }
+      $('ttStatus').textContent='اكتمل ✓ — رُتِّبت أرقام '+a+' صورة و'+b+' فيديو. تتحدّث الصفحات تلقائيًا خلال 3 ساعات.';
+    }catch(e){ console.error(e); $('ttStatus').textContent='تعذّر التنفيذ: '+(e.message||e); }
     finally{ $('renumRun').disabled=false; }
   };
 })();
@@ -2109,10 +2109,10 @@ const TT=(()=>{
 // ---------- عناوين بالذكاء الاصطناعي ----------
 (function(){
   const $=id=>document.getElementById(id);let stop=false;
-  const ERR={'no-key':'لازم ينحط مفتاح Gemini بـ Cloudflare (GEMINI_API_KEY)','rate':'غوغل طلب نستنّى شوي (حد الطلبات)','not-allowed':'صورة مش من معرضنا','login':'انتهت الجلسة — سجّل خروج ودخول من جديد'};
+  const ERR={'no-key':'يجب وضع مفتاح Gemini بـ Cloudflare (GEMINI_API_KEY)','rate':'طلبت غوغل الانتظار قليلًا (حدّ الطلبات)','not-allowed':'صورة ليست من أعمالنا','login':'انتهت الجلسة — سجّل الخروج ثم الدخول من جديد'};
   async function ask(it){
     for(let t=0;t<4;t++){
-      const u=firebase.auth().currentUser;if(!u){const e=new Error('سجّل دخول أول');e.code='login';throw e}
+      const u=firebase.auth().currentUser;if(!u){const e=new Error('سجّل الدخول أولًا');e.code='login';throw e}
       const r=await fetch('/api/ai-title',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(await u.getIdToken(t>0))},body:JSON.stringify({img:it.img,cat:it.category||''})});
       const d=await r.json().catch(()=>({ok:false,error:'http-'+r.status}));
       if(d.ok)return d;
@@ -2126,34 +2126,34 @@ const TT=(()=>{
   window.aiAnalyze=async it=>pack(await ask(it));
   $('aiStop').onclick=()=>{stop=true};
   $('aiTest').onclick=async()=>{
-    const pick=items.filter(it=>it.img).sort(()=>Math.random()-.5).slice(0,3);$('aiSample').innerHTML='';$('aiStatus').textContent='عم حلّل 3 صور...';
+    const pick=items.filter(it=>it.img).sort(()=>Math.random()-.5).slice(0,3);$('aiSample').innerHTML='';$('aiStatus').textContent='جارٍ تحليل 3 صور...';
     try{let h='';for(const it of pick){const d=await ask(it);const t={...it,...pack(d)};
         const ti=TT.make([...items.filter(x=>(x.category||'').trim()===(it.category||'').trim()&&x.id!==it.id),t],false)[it.id];
-        h+=`<div style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><img src="${it.img}" style="width:110px;border-radius:8px;border:1px solid #e6d6bc"><div><b>${ti.title.split(' | ')[0]}</b><br><span dir="ltr" style="color:#888">${ti.title.split(' | ')[1]||''}</span><br><span style="color:#6b5a48">${d.altAr}</span>${d.kindOk?'':'<br><b style="color:#A6453D">⚠️ يمكن هالصورة مش بقسمها الصح</b>'}</div></div>`}
-      $('aiSample').innerHTML=h;$('aiStatus').textContent='هيك رح تطلع العناوين ✓ — إذا عجبوك اكبس «حلّل كل الصور»';
-    }catch(e){$('aiStatus').textContent='ما زبط: '+e.message}
+        h+=`<div style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><img src="${it.img}" style="width:110px;border-radius:8px;border:1px solid #e6d6bc"><div><b>${ti.title.split(' | ')[0]}</b><br><span dir="ltr" style="color:#888">${ti.title.split(' | ')[1]||''}</span><br><span style="color:#6b5a48">${d.altAr}</span>${d.kindOk?'':'<br><b style="color:#A6453D">⚠️ قد تكون هذه الصورة في غير قسمها الصحيح</b>'}</div></div>`}
+      $('aiSample').innerHTML=h;$('aiStatus').textContent='هكذا ستظهر العناوين ✓ — إذا أعجبتك فاضغط «حلّل كل الصور»';
+    }catch(e){$('aiStatus').textContent='تعذّر التنفيذ: '+e.message}
   };
   $('aiRun').onclick=async()=>{
     const need=items.filter(it=>it.img&&it.aiV!==1);
-    if(!need.length&&!confirm('كل الصور محلّلة. بدك بس تعيد كتابة العناوين؟'))return;
-    if(need.length&&!confirm('تحليل '+need.length+' صورة بالذكاء الاصطناعي وكتابة عناوين جديدة؟ العناوين القديمة بتضل محفوظة.'))return;
+    if(!need.length&&!confirm('كل الصور محلّلة. هل تريد إعادة كتابة العناوين فقط؟'))return;
+    if(need.length&&!confirm('تحليل '+need.length+' صورة بالذكاء الاصطناعي وكتابة عناوين جديدة؟ تبقى العناوين القديمة محفوظة.'))return;
     stop=false;window.__bgBusy=true;keepAwake(true);$('aiRun').disabled=true;$('aiTest').disabled=true;$('aiStop').style.display='';
     let pend={},k=0,bad=0,wrong=[];
     try{
-      for(const it of need){if(stop)break;k++;$('aiStatus').textContent='عم حلّل الصور: '+k+' من '+need.length+(bad?' (ما زبط '+bad+')':'');
+      for(const it of need){if(stop)break;k++;$('aiStatus').textContent='جارٍ تحليل الصور: '+k+' من '+need.length+(bad?' (تعذّر التنفيذ '+bad+')':'');
         try{const d=await ask(it);const p=pack(d);pend[it.id]=p;Object.assign(it,p);if(!d.kindOk)wrong.push(it)}
         catch(e){if(e.code==='no-key'||e.code==='rate')throw e;bad++}
         if(Object.keys(pend).length>=10){await saveFresh(pend,CHUNK_PREFIX);pend={}}}
       if(Object.keys(pend).length){await saveFresh(pend,CHUNK_PREFIX);pend={}}
       if(stop)throw new Error('stopped');
-      $('aiStatus').textContent='بكتب العناوين...';
+      $('aiStatus').textContent='جارٍ كتابة العناوين...';
       const ti=TT.make(items,false);
       for(const it of items){if(ti[it.id]){ti[it.id].oldTitle=it.oldTitle||it.title||'';ti[it.id].titleV2=true}}
       const a=await saveFresh(ti,CHUNK_PREFIX);items=items.map(it=>ti[it.id]?{...it,...ti[it.id]}:it);renderItemsTable();
-      $('aiStatus').textContent='خلص ✓ — '+a+' صورة صار إلها عنوان ذكي'+(bad?' ('+bad+' ما زبطت — اكبس مرة تانية بيحاول فيهن)':'')+'. الصفحات بتتحدّث لحالها خلال 3 ساعات.';
-      $('aiSample').innerHTML=(wrong.length?'<b style="color:#A6453D">⚠️ صور يمكن مش بقسمها الصح ('+wrong.length+'):</b><br>'+wrong.slice(0,30).map(it=>`<a href="${it.img}" target="_blank"><img src="${it.img}" style="width:70px;height:70px;object-fit:cover;border-radius:6px;margin:2px"></a>`).join('')+'<br>':'')+items.filter(it=>it.aiV===1).slice(0,4).map(it=>'• '+it.title.replace(' | ','<br><span style="color:#888" dir="ltr">')+'</span>').join('<br>');
+      $('aiStatus').textContent='اكتمل ✓ — '+a+' صورة أصبح لها عنوان ذكي'+(bad?' ('+bad+' تعذّرت — اضغط مرة أخرى ليعيد المحاولة)':'')+'. تتحدّث الصفحات تلقائيًا خلال 3 ساعات.';
+      $('aiSample').innerHTML=(wrong.length?'<b style="color:#A6453D">⚠️ صور قد تكون في غير قسمها الصحيح ('+wrong.length+'):</b><br>'+wrong.slice(0,30).map(it=>`<a href="${it.img}" target="_blank"><img src="${it.img}" style="width:70px;height:70px;object-fit:cover;border-radius:6px;margin:2px"></a>`).join('')+'<br>':'')+items.filter(it=>it.aiV===1).slice(0,4).map(it=>'• '+it.title.replace(' | ','<br><span style="color:#888" dir="ltr">')+'</span>').join('<br>');
     }catch(e){if(Object.keys(pend).length)try{await saveFresh(pend,CHUNK_PREFIX)}catch(_){}
-      $('aiStatus').textContent=e.message==='stopped'?'وقّفت — اكبس الزر مرة تانية بيكمّل من وين وقف':'وقف: '+e.message+' — اكبس مرة تانية بيكمّل من وين وقف'}
+      $('aiStatus').textContent=e.message==='stopped'?'توقّفت — اضغط الزر مرة أخرى ليُكمل من حيث توقّف':'وقف: '+e.message+' — اضغط مرة أخرى ليُكمل من حيث توقّف'}
     finally{window.__bgBusy=false;keepAwake(false);$('aiRun').disabled=false;$('aiTest').disabled=false;$('aiStop').style.display='none'}
   };
 })();
@@ -2165,25 +2165,25 @@ const TT=(()=>{
   $('bkRun').onclick=async()=>{bad=[];$('bkDel').style.display='none';$('bkList').innerHTML='';window.__bgBusy=true;keepAwake(true);
     const noCat=items.filter(it=>!(it.category||'').trim()),noVidCat=videos.filter(v=>!(v.category||'').trim());let k=0;
     for(let i=0;i<items.length;i+=6){const part=items.slice(i,i+6);const rs=await Promise.all(part.map(it=>ok(it.img)));
-      part.forEach((it,j)=>{if(!rs[j])bad.push(it)});k+=part.length;$('bkStatus').textContent='بفحص '+k+' من '+items.length+' — خربانة: '+bad.length}
+      part.forEach((it,j)=>{if(!rs[j])bad.push(it)});k+=part.length;$('bkStatus').textContent='جارٍ الفحص '+k+' من '+items.length+' — تالفة: '+bad.length}
     const vb=videos.filter(v=>v.poster).length?(await Promise.all(videos.filter(v=>v.poster).map(v=>ok(v.poster).then(r=>r?null:v)))).filter(Boolean):[];
     window.__bgBusy=false;keepAwake(false);
-    // إذا كتير صور فشلت: غالباً المخزن نفسه موقف (فاتورة Google مثلاً) مش الصور خربانة — منقرا السبب وما منعرض الحذف
+    // إذا كتير صور فشلت: غالباً المخزن نفسه موقف (فاتورة Google مثلاً) مش الصور تالفة — منقرا السبب وما منعرض الحذف
     if(bad.length&&bad.length>=Math.max(5,items.length*0.3)){let why='';
-      try{const r=await fetch(bad[0].img);if(!r.ok){const t=await r.text();why=r.status+' '+((t.match(/"message"\s*:\s*"([^"]+)"/)||[])[1]||'')}}catch(e){why='ما في اتصال'}
+      try{const r=await fetch(bad[0].img);if(!r.ok){const t=await r.text();why=r.status+' '+((t.match(/"message"\s*:\s*"([^"]+)"/)||[])[1]||'')}}catch(e){why='لا يوجد اتصال'}
       const bill=/billing|delinquent|402/i.test(why);
-      $('bkList').innerHTML='<b style="color:#A6453D">⚠️ '+bad.length+' من '+items.length+' صورة ما عم تفتح — الصور مش خربانة، المشكلة بمخزن الصور نفسه.</b><br>'+(bill?'حساب الفوترة بـ Google Cloud (مشروع basel-7b29b) موقوف بسبب فاتورة ما انسددت. ادفع الفاتورة من console.cloud.google.com/billing وبترجع كل الصور لحالها خلال دقائق.':'السبب: '+why)+'<br>لا تحذف شي — الصور كلها محفوظة.';
-      $('bkStatus').textContent='خلص الفحص — شوف التفاصيل تحت';$('bkDel').style.display='none';bad=[];return}
+      $('bkList').innerHTML='<b style="color:#A6453D">⚠️ '+bad.length+' من '+items.length+' صورة لا تُفتح — الصور ليست تالفة، المشكلة في مخزن الصور نفسه.</b><br>'+(bill?'حساب الفوترة في Google Cloud (مشروع basel-7b29b) موقوف بسبب فاتورة غير مسدّدة. ادفع الفاتورة من console.cloud.google.com/billing وستعود كل الصور تلقائيًا خلال دقائق.':'السبب: '+why)+'<br>لا تحذف شيئًا — الصور كلها محفوظة.';
+      $('bkStatus').textContent='انتهى الفحص — التفاصيل في الأسفل';$('bkDel').style.display='none';bad=[];return}
     const lines=[];
-    if(bad.length)lines.push('<b>صور ما عم تفتح ('+bad.length+'):</b><br>'+bad.map(it=>'• '+((it.title||'').split('|')[0].trim()||it.category||it.id)).join('<br>'));
-    if(noCat.length)lines.push('<b>صور بلا قسم ('+noCat.length+'):</b> افتحها من «الصور» وحطلها قسم.');
+    if(bad.length)lines.push('<b>صور لا تُفتح ('+bad.length+'):</b><br>'+bad.map(it=>'• '+((it.title||'').split('|')[0].trim()||it.category||it.id)).join('<br>'));
+    if(noCat.length)lines.push('<b>صور بلا قسم ('+noCat.length+'):</b> افتحها من «الصور» وضع لها قسمًا.');
     if(noVidCat.length)lines.push('<b>فيديوهات بلا قسم ('+noVidCat.length+')</b>');
-    if(vb.length)lines.push('<b>فيديوهات صورة غلافها ما عم تفتح ('+vb.length+'):</b> '+vb.map(v=>(v.title||'').split('|')[0].trim()||v.id).join('، '));
+    if(vb.length)lines.push('<b>فيديوهات لا تُفتح صورة غلافها ('+vb.length+'):</b> '+vb.map(v=>(v.title||'').split('|')[0].trim()||v.id).join('، '));
     $('bkList').innerHTML=lines.join('<br><br>');
-    $('bkStatus').textContent=lines.length?'خلص الفحص — شوف التفاصيل تحت':'خلص الفحص ✓ — كل الصور والفيديوهات تمام';
+    $('bkStatus').textContent=lines.length?'انتهى الفحص — التفاصيل في الأسفل':'انتهى الفحص ✓ — كل الصور والفيديوهات سليمة';
     $('bkDel').style.display=bad.length?'':'none';};
-  $('bkDel').onclick=async()=>{if(!bad.length||!confirm('حذف '+bad.length+' صورة خربانة من الموقع؟'))return;const map={};bad.forEach(it=>map[it.id]=null);const ids=bad.map(it=>it.id);ids.forEach(id=>pendingDel.add(id));applyLocal(map);const nDel=await removeIdsCloud(ids,CHUNK_PREFIX);ids.forEach(id=>pendingDel.delete(id));if(nDel<0){toast('⚠️ تعذر الحذف من السحابة — جرّب مرة تانية');return}
-    $('bkStatus').textContent='انحذفت '+bad.length+' صورة خربانة ✓';$('bkList').innerHTML='';$('bkDel').style.display='none';bad=[]};
+  $('bkDel').onclick=async()=>{if(!bad.length||!confirm('حذف '+bad.length+' صورة تالفة من الموقع؟'))return;const map={};bad.forEach(it=>map[it.id]=null);const ids=bad.map(it=>it.id);ids.forEach(id=>pendingDel.add(id));applyLocal(map);const nDel=await removeIdsCloud(ids,CHUNK_PREFIX);ids.forEach(id=>pendingDel.delete(id));if(nDel<0){toast('⚠️ تعذر الحذف من السحابة — حاول مرة أخرى');return}
+    $('bkStatus').textContent='حُذفت '+bad.length+' صورة تالفة ✓';$('bkList').innerHTML='';$('bkDel').style.display='none';bad=[]};
 })();
 
 
@@ -2197,7 +2197,7 @@ async function processFbQueue(){
   for(let i=0;i<40&&!Object.keys(chunkCache||{}).length;i++)await new Promise(r=>setTimeout(r,500));
   const ref=db.collection(FS_COLLECTION).doc('fb_queue');let q=[];
   try{const d=await ref.get();q=(d.exists&&d.data().items)||[]}catch(e){return}
-  if(!q.length)return;fbQueueBusy=true;toast('عم ضيف '+q.length+' صورة من فيسبوك للموقع...');let ok=0;
+  if(!q.length)return;fbQueueBusy=true;toast('جارٍ الإضافة '+q.length+' صورة من فيسبوك للموقع...');let ok=0;
   let qi=0,qd=0;const one=async x=>{
     try{
       if(items.some(it=>it.id===x.id||(x.fbId&&it.fbId===x.fbId))){ok++;return}
@@ -2212,8 +2212,8 @@ async function processFbQueue(){
   // 6 صور بنفس الوقت (العنوان بالذكاء هو الأبطأ)
   await Promise.all(Array.from({length:6},async()=>{while(qi<q.length)await one(q[qi++])}));
   try{await db.runTransaction(async t=>{const d=await t.get(ref);const cur=(d.exists&&d.data().items)||[];const done=new Set(q.map(x=>x.id));const rest=cur.filter(x=>!done.has(x.id));if(rest.length)t.set(ref,{items:rest,updatedAt:Date.now()});else t.delete(ref)})}catch(e){}
-  renderItemsTable();fbQueueBusy=false;toast('✓ انضافت '+ok+' صورة من فيسبوك للموقع');
-  setTimeout(()=>{try{processFbQueue()}catch(e){}},5000); // إذا انضافت صور جديدة للقائمة بالأثناء
+  renderItemsTable();fbQueueBusy=false;toast('✓ أُضيفت '+ok+' صورة من فيسبوك للموقع');
+  setTimeout(()=>{try{processFbQueue()}catch(e){}},5000); // إذا أُضيفت صور جديدة للقائمة بالأثناء
 }
 // ---------- تحليل ألبومات العمل بالذكاء (ai-same) ----------
 (function(){
@@ -2221,7 +2221,7 @@ async function processFbQueue(){
   // الصور اللي انقارنت قبل (كأساس) ما بتنعاد — توفير رصيد
   let DONE={};try{DONE=JSON.parse(localStorage.getItem('alb_done')||'{}')}catch(e){}const saveDone=()=>{try{localStorage.setItem('alb_done',JSON.stringify(DONE))}catch(e){}};
   const loadOne=(src,co)=>new Promise((res,rej)=>{const im=new Image();if(co)im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>rej(new Error('img'));im.src=src});
-  // مباشرة من Firebase (أسرع)، وإذا ما زبط عبر /img-proxy
+  // مباشرة من Firebase (أسرع)، وإذا تعذّر التنفيذ عبر /img-proxy
   const loadEl=async u=>{try{return await loadOne(u,true)}catch(e){return loadOne('/img-proxy?u='+encodeURIComponent(u))}};
   const FEAT={};
   async function feat(it){if(FEAT[it.id])return FEAT[it.id];const im=await loadEl(it.img);const s=Math.min(1,320/Math.max(im.naturalWidth,im.naturalHeight));
@@ -2233,12 +2233,12 @@ async function processFbQueue(){
   async function same(anchor,cands){const u=firebase.auth().currentUser;for(let t=0;t<4;t++){try{
     const r=await fetch('/api/ai-same',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(await u.getIdToken(t>0))},body:JSON.stringify({anchor:anchor.thumb,cands:cands.map(c=>c.thumb)})});
     const d=await r.json().catch(()=>({}));if(d.ok){FAILS=0;return d.same}
-    if(/gemini-(402|403)/.test(d.error||'')||/credit|spend cap|billing/i.test(d.msg||'')){STOPA=true;HALT='الرصيد أو سقف الصرف الشهري خلص — كمّل بعدين';return null}
+    if(/gemini-(402|403)/.test(d.error||'')||/credit|spend cap|billing/i.test(d.msg||'')){STOPA=true;HALT='نفد الرصيد أو سقف الإنفاق الشهري — أكمل لاحقًا';return null}
     if(d.error==='rate'||r.status===429){await new Promise(z=>setTimeout(z,4000*(t+1)));continue}}catch(e){}await new Promise(z=>setTimeout(z,1500))}
-    if(++FAILS>=5){STOPA=true;HALT='Gemini ما عم يرد — وقفت'}return null}
+    if(++FAILS>=5){STOPA=true;HALT='Gemini لا يستجيب — توقّفت'}return null}
   async function analyse(){STOPA=false;FAILS=0;HALT='';$('albRun').disabled=true;$('albStop').style.display='';$('albApply').style.display='none';$('albPreview').innerHTML='';
     const st=$('albStatus');const all=items.filter(x=>x&&x.img);const cats=[...new Set(all.map(x=>(x.category||'').trim()))];
-    // الألبومات القديمة اللي انعملت بالإيد = نقطة البداية
+    // الألبومات القديمة اللي تمت بالإيد = نقطة البداية
     const par={};const find=a=>{while(par[a]&&par[a]!==a)a=par[a]=par[par[a]]||par[a];return a};const uni=(a,b)=>{a=find(a);b=find(b);if(a!==b)par[b]=a};
     all.forEach(x=>par[x.id]=x.id);const byKey={};all.forEach(x=>{if(x.grp){const k=x.grp+'|'+(x.category||'').trim();(byKey[k]=byKey[k]||[]).push(x.id)}});Object.values(byKey).forEach(ids=>ids.forEach(i=>uni(ids[0],i)));
     const allBy={};all.forEach(x=>{if(!byKey[(x.grp||'')+'|'+(x.category||'').trim()])return;const k=(x.grp)+'|'+(x.category||'').trim();});
@@ -2252,32 +2252,32 @@ async function processFbQueue(){
         const cands=ok.filter(b=>find(b.id)!==ra).map(b=>({b,s:hd(fa.hst,FEAT[b.id].hst)-(Math.abs(tOf(b)-ta)<=36e5*24*3?0.25:0)})).sort((p,q)=>p.s-q.s).slice(0,10).map(p=>p.b);
         if(!cands.length)continue;calls++;const r=await same(fa,cands.map(b=>FEAT[b.id]));
         if(r){DONE[a.id]=1;if(calls%10===0)saveDone();r.forEach(n=>{const b=cands[n-1];if(b&&find(b.id)!==find(a.id)){uni(a.id,b.id);joined++}})}
-        st.textContent=`مقارنة بالذكاء: ${calls} مقارنة — ${joined} صورة انضمت لعمل غيرها…`}};
+        st.textContent=`مقارنة بالذكاء: ${calls} مقارنة — ${joined} صورة انضمت إلى عمل آخر…`}};
     let ci=0;await Promise.all([0,1,2,3].map(async()=>{while(ci<cats.length&&!STOPA)await runCat(cats[ci++])}));
     // الخطة
     const groups={};all.forEach(x=>{const r=find(x.id);(groups[r]=groups[r]||[]).push(x)});const map={},backup={};let albums=0,inAlb=0;
     Object.values(groups).forEach(g=>{if(g.length<2){const x=g[0];if(x.grp!=null||x.gi!=null){const u={...x};delete u.grp;delete u.gi;
-        // صورة لحالها كانت بعمل: نفكّها بس إذا العمل القديم انعمل من التجميع التلقائي (مش بالإيد) — هون كل الألبومات القديمة دخلت كنقطة بداية فما بتنفك
+        // صورة لحالها كانت بعمل: نفكّها بس إذا العمل القديم تم من التجميع التلقائي (مش بالإيد) — هون كل الألبومات القديمة دخلت كنقطة بداية فما بتنفك
         }return}
       albums++;inAlb+=g.length;const old=g.find(x=>x.grp)?.grp;const grp=old||g.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0].id;
       const ord=g.slice().sort((a,b)=>((a.gi??1e9)-(b.gi??1e9))||((a.createdAt||0)-(b.createdAt||0)));
       ord.forEach((x,k)=>{if(x.grp!==grp||x.gi!==k){backup[x.id]={grp:x.grp??null,gi:x.gi??null};map[x.id]={...x,grp,gi:k}}})});
     saveDone();PLAN={map,backup};$('albRun').disabled=false;$('albStop').style.display='none';
-    st.textContent=`✓ ${albums} عمل فيه أكثر من صورة (${inAlb} صورة) — ${Object.keys(map).length} صورة رح تتغيّر. ${STOPA?'(انوقف قبل ما يخلص'+(HALT?': '+HALT:'')+')':''}`;
+    st.textContent=`✓ ${albums} عمل فيه أكثر من صورة (${inAlb} صورة) — ${Object.keys(map).length} صورة ستتغيّر. ${STOPA?'(توقّف قبل أن ينتهي'+(HALT?': '+HALT:'')+')':''}`;
     const show=Object.values(groups).filter(g=>g.length>1&&g.some(x=>map[x.id])).slice(0,12);
     $('albPreview').innerHTML=show.map(g=>`<div style="display:flex;gap:4px;align-items:center;overflow-x:auto;white-space:nowrap;border:1px solid #e6d6bc;border-radius:8px;padding:4px"><b style="font-size:12px;min-width:70px">${g.length} صور</b>${g.map(x=>`<img src="${FEAT[x.id]?FEAT[x.id].thumb:''}" style="height:64px;border-radius:4px">`).join('')}</div>`).join('');
     if(Object.keys(map).length)$('albApply').style.display='';}
   $('albRun').onclick=()=>analyse().catch(e=>{$('albStatus').textContent='خطأ: '+e.message;$('albRun').disabled=false});
   $('albStop').onclick=()=>{STOPA=true};
-  $('albApply').onclick=async()=>{if(!PLAN)return;const n=Object.keys(PLAN.map).length;if(!confirm('تطبيق '+n+' تغيير على ألبومات الموقع؟ (فيك ترجع بـ«تراجع»)'))return;
+  $('albApply').onclick=async()=>{if(!PLAN)return;const n=Object.keys(PLAN.map).length;if(!confirm('تطبيق '+n+' تغيير على ألبومات الموقع؟ (يمكنك الرجوع بـ«تراجع»)'))return;
     await db.collection(FS_COLLECTION).doc('album_backup').set({at:Date.now(),items:PLAN.backup});
-    applyLocal(PLAN.map);await saveItemsBatch(PLAN.map);$('albApply').style.display='none';$('albStatus').textContent='✓ انطبق — '+n+' صورة صارت ضمن أعمالها';PLAN=null};
-  $('albUndo').onclick=async()=>{const d=await db.collection(FS_COLLECTION).doc('album_backup').get();if(!d.exists)return toast('ما في شي ترجعله');const b=d.data().items||{};
-    if(!confirm('ترجيع آخر تحليل ('+Object.keys(b).length+' صورة)؟'))return;const map={};items.forEach(x=>{if(b[x.id]){const u={...x};if(b[x.id].grp==null)delete u.grp;else u.grp=b[x.id].grp;if(b[x.id].gi==null)delete u.gi;else u.gi=b[x.id].gi;map[x.id]=u}});
-    applyLocal(map);await saveItemsBatch(map);await db.collection(FS_COLLECTION).doc('album_backup').delete();$('albStatus').textContent='↩ رجعت الألبومات متل قبل'};
+    applyLocal(PLAN.map);await saveItemsBatch(PLAN.map);$('albApply').style.display='none';$('albStatus').textContent='✓ انطبق — '+n+' صورة أصبحت ضمن أعمالها';PLAN=null};
+  $('albUndo').onclick=async()=>{const d=await db.collection(FS_COLLECTION).doc('album_backup').get();if(!d.exists)return toast('لا يوجد ما يمكن الرجوع إليه');const b=d.data().items||{};
+    if(!confirm('التراجع عن آخر تحليل ('+Object.keys(b).length+' صورة)؟'))return;const map={};items.forEach(x=>{if(b[x.id]){const u={...x};if(b[x.id].grp==null)delete u.grp;else u.grp=b[x.id].grp;if(b[x.id].gi==null)delete u.gi;else u.gi=b[x.id].gi;map[x.id]=u}});
+    applyLocal(map);await saveItemsBatch(map);await db.collection(FS_COLLECTION).doc('album_backup').delete();$('albStatus').textContent='↩ عادت الألبومات كما كانت'};
 })();
 
-// ---------- استبدال اللوغو بالباركود ----------
+// ---------- استبدال الشعار بالباركود ----------
 (function(){
   const $=id=>document.getElementById(id);let stop=false;
   const loadImgEl=u=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('تعذر فتح الصورة'));im.src='/img-proxy?u='+encodeURIComponent(u)});
@@ -2285,19 +2285,19 @@ async function processFbQueue(){
   window.__qrList=()=>items.filter(it=>it.img&&!it.qrV1);
   $('qrScan').onclick=async()=>{const l=__qrList();if(!l.length){$('qrStatus').textContent='كل الصور عليها الباركود 👍';return}
     try{const im=await loadImgEl(l[0].img);const c=await makeQr(im);$('qrBefore').src=im.src;$('qrAfter').src=c.toDataURL('image/jpeg',.85);$('qrPreview').style.display='flex'}catch(e){}
-    $('qrStatus').textContent=l.length+' صورة لسا عليها اللوغو. إذا المثال تمام اكبس «كمّل».';$('qrGo').style.display=''};
+    $('qrStatus').textContent=l.length+' صورة ما زال عليها الشعار. إذا كان المثال مناسبًا فاضغط «أكمِل».';$('qrGo').style.display=''};
   $('qrStop').onclick=()=>{stop=true};
   window.__qrRun=async function(){const l=__qrList();stop=false;$('qrGo').style.display='none';$('qrStop').style.display='';let ok=0,bad=0,done={};window.__bgBusy=true;keepAwake(true);
-    for(const [k,it] of l.entries()){if(stop)break;$('qrStatus').textContent='جاري '+(k+1)+' من '+l.length+' — تم '+ok+(bad?(' — فشل '+bad):'');
+    for(const [k,it] of l.entries()){if(stop)break;$('qrStatus').textContent='جارٍ '+(k+1)+' من '+l.length+' — تم '+ok+(bad?(' — فشلت '+bad):'');
       try{const im=await loadImgEl(it.img);const c=await makeQr(im);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
         const ref=storage.ref('gallery/'+it.id+'-qr-'+Date.now().toString(36)+'.jpg');await ref.put(blob,{contentType:'image/jpeg'});const url=await ref.getDownloadURL();
         done[it.id]={img:url,qrV1:true,oldImg:it.img};items=items.map(x=>x.id===it.id?{...x,...done[it.id]}:x);ok++;
         if(Object.keys(done).length>=5){await saveFresh(done,CHUNK_PREFIX);done={}}}catch(e){console.error(it.id,e);bad++}}
     if(Object.keys(done).length)await saveFresh(done,CHUNK_PREFIX);window.__bgBusy=false;keepAwake(false);
-    $('qrStop').style.display='none';renderItemsTable();$('qrStatus').textContent='✅ خلص: '+ok+' صورة'+(bad?(' — فشل '+bad+' (اكبس مثال وكمّل مرة تانية)'):'');window.__qrDone={ok,bad};return {ok,bad}};
-  $('qrGo').onclick=()=>{if(confirm('تبديل اللوغو بالباركود على '+__qrList().length+' صورة؟'))__qrRun()};
+    $('qrStop').style.display='none';renderItemsTable();$('qrStatus').textContent='✅ اكتمل: '+ok+' صورة'+(bad?(' — فشلت '+bad+' (اضغط «مثال» ثم «أكمِل» مرة أخرى)'):'');window.__qrDone={ok,bad};return {ok,bad}};
+  $('qrGo').onclick=()=>{if(confirm('استبدال الشعار بالباركود على '+__qrList().length+' صورة؟'))__qrRun()};
 })();
-// ---------- تحديث اللوغو على الصور القديمة (الشريط القديم ← اللوغو الجديد) ----------
+// ---------- تحديث الشعار على الصور القديمة (الشريط القديم ← اللوغو الجديد) ----------
 (function(){
   const $=id=>document.getElementById(id);let stop=false,found=[];
   const loadImgEl=u=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('تعذر فتح الصورة'));im.src='/img-proxy?u='+encodeURIComponent(u)});
@@ -2331,28 +2331,28 @@ async function processFbQueue(){
   $('wmScan').onclick=async()=>{
     stop=false;found=[];$('wmGo').style.display='none';$('wmNext').style.display='none';$('wmPreview').style.display='none';$('wmStop').style.display='';
     const list=items.filter(it=>it.img&&!it.wmV2);let i=0;
-    for(const it of list){if(stop)break;i++;$('wmStatus').textContent='جاري الفحص '+i+' من '+list.length+' — لقيت '+found.length+' صورة عليها الشريط القديم';
+    for(const it of list){if(stop)break;i++;$('wmStatus').textContent='جارٍ الفحص '+i+' من '+list.length+' — لقيت '+found.length+' صورة عليها الشريط القديم';
       try{const im=await loadImgEl(it.img);const cut=findStrip(im);if(cut){found.push({it,cut});
         if(found.length===1){const c=await makeNew(im,cut);$('wmBefore').src=im.src;$('wmAfter').src=c.toDataURL('image/jpeg',.85);$('wmPreview').style.display='flex'}}}catch(e){console.warn(it.id,e)}}
     $('wmStop').style.display='none';
-    $('wmStatus').textContent=found.length?('لقيت '+found.length+' صورة عليها الشريط القديم. شوف المثال تحت — إذا تمام اكبس «كمّل على كل الصور».'):'ما في صور عليها الشريط القديم 👍';
+    $('wmStatus').textContent=found.length?('وجدت '+found.length+' صورة عليها الشريط القديم. انظر المثال في الأسفل — إذا كان مناسبًا فاضغط «أكمِل على كل الصور».'):'لا توجد صور عليها الشريط القديم 👍';
     $('wmGo').style.display=found.length?'':'none';$('wmNext').style.display=found.length>1?'':'none';ex=0;
   };
   $('wmStop').onclick=()=>{stop=true};
   let ex=0;$('wmNext').onclick=async()=>{if(!found.length)return;ex=(ex+1)%found.length;const f=found[ex];try{const im=await loadImgEl(f.it.img);const c=await makeNew(im,f.cut);$('wmBefore').src=im.src;$('wmAfter').src=c.toDataURL('image/jpeg',.85);$('wmStatus').textContent='مثال '+(ex+1)+' من '+found.length+(f.it.title?(' — '+f.it.title):'')}catch(e){}};
   $('wmGo').onclick=async()=>{
-    if(!found.length||!confirm('تحديث اللوغو على '+found.length+' صورة؟ الصور القديمة بتضل محفوظة احتياط.'))return;
+    if(!found.length||!confirm('تحديث الشعار على '+found.length+' صورة؟ تبقى الصور القديمة محفوظة احتياطًا.'))return;
     stop=false;$('wmGo').style.display='none';$('wmStop').style.display='';let ok=0,bad=0;let done={};window.__bgBusy=true;keepAwake(true);
-    for(const [k,f] of found.entries()){if(stop)break;$('wmStatus').textContent='جاري التحديث '+(k+1)+' من '+found.length+'...';
+    for(const [k,f] of found.entries()){if(stop)break;$('wmStatus').textContent='جارٍ التحديث '+(k+1)+' من '+found.length+'...';
       try{const im=await loadImgEl(f.it.img);const c=await makeNew(im,f.cut);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
         const ref=storage.ref('gallery/'+f.it.id+'-v2-'+Date.now().toString(36)+'.jpg');await ref.put(blob,{contentType:'image/jpeg'});const url=await ref.getDownloadURL();
         const updated={...f.it,img:url,wmV2:true,oldImg:f.it.img};done[updated.id]={img:url,wmV2:true,oldImg:f.it.img};items=items.map(x=>x.id===updated.id?updated:x);ok++;
         if(Object.keys(done).length>=5){await saveFresh(done,CHUNK_PREFIX);done={}}}
       catch(e){console.error(e);bad++}}
     // حفظ كل التعديلات دفعة وحدة (حتى ما يكتب تعديل فوق تعديل)
-    if(Object.keys(done).length){$('wmStatus').textContent='جاري الحفظ...';await saveFresh(done,CHUNK_PREFIX)}window.__bgBusy=false;keepAwake(false);
+    if(Object.keys(done).length){$('wmStatus').textContent='جارٍ الحفظ...';await saveFresh(done,CHUNK_PREFIX)}window.__bgBusy=false;keepAwake(false);
     $('wmStop').style.display='none';renderItemsTable();found=[];
-    $('wmStatus').textContent='خلص ✓ — انحدّثت '+ok+' صورة'+(bad?(' — وما زبطت '+bad+' (جرّب افحص من جديد)'):'')+'. الصور القديمة محفوظة احتياط.';
+    $('wmStatus').textContent='اكتمل ✓ — حُدِّثت '+ok+' صورة'+(bad?(' — وتعذّرت '+bad+' (افحص من جديد)'):'')+'. الصور القديمة محفوظة احتياط.';
   };
 })();
 
@@ -2394,7 +2394,7 @@ document.getElementById('btnUpCover').addEventListener('click', ()=>{ if(upSel>0
 document.getElementById('upFile').addEventListener('change', async (e)=>{
   const files = [...e.target.files];
   if(!files.length) return;
-  if(files.some(f=>/\.hei[cf]$/i.test(f.name) || /hei[cf]/.test(f.type))) toast('جاري تحويل صور الآيفون...');
+  if(files.some(f=>/\.hei[cf]$/i.test(f.name) || /hei[cf]/.test(f.type))) toast('جارٍ تحويل صور الآيفون...');
   const list = []; let bad = 0;
   for(const f of files){ try{ list.push({img: await fileToImage(f), rotation: 0}); }catch(err){ console.error('image load failed', err); bad++; } }
   if(bad) toast(list.length ? `تعذّر فتح ${bad} من الصور — الباقي جاهز` : 'تعذّر فتح الصورة — جرّب صورة أخرى');
@@ -2441,7 +2441,7 @@ document.getElementById('btnUpload').addEventListener('click', async ()=>{
   const done = [];
   try{
     for(let i=0;i<n;i++){
-      uploadBtn.textContent = n>1 ? `جاري الرفع... ${i+1} من ${n}` : 'جاري الرفع...';
+      uploadBtn.textContent = n>1 ? `جارٍ الرفع... ${i+1} من ${n}` : 'جارٍ الرفع...';
       const blob = await upRender(list[i], wm);
       if(!blob) throw new Error('blob');
       const itemId = uid();
@@ -2449,7 +2449,7 @@ document.getElementById('btnUpload').addEventListener('click', async ()=>{
       await storageRef.put(blob, { contentType: 'image/jpeg' });
       const newItem = { id: itemId, createdAt: t0 + i, ...meta, img: await storageRef.getDownloadURL(), ...(grp ? {grp, gi: i} : {}) };
       if(i === 0){ // العنوان التلقائي بينحسب للغلاف، وباقي صور العمل بتاخد نفس العنوان
-        if(!newItem.title&&window.aiAnalyze){try{toast('عم يحلّل الصورة بالذكاء الاصطناعي...');Object.assign(newItem,await Promise.race([window.aiAnalyze(newItem),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),25000))]))}catch(e){}}
+        if(!newItem.title&&window.aiAnalyze){try{toast('جارٍ تحليل الصورة بالذكاء الاصطناعي...');Object.assign(newItem,await Promise.race([window.aiAnalyze(newItem),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),25000))]))}catch(e){}}
         if(!newItem.title){try{const cat=(newItem.category||'').trim(),t=TT.make([...items.filter(x=>(x.category||'').trim()===cat),newItem],false)[newItem.id];if(t){newItem.title=t.title;newItem.titleV2=true}}catch(e){}}
         if(grp){ newItem.grp = grp; newItem.gi = 0; }
         meta.title = newItem.title; if(newItem.titleV2) meta.titleV2 = true;
@@ -2473,7 +2473,7 @@ document.getElementById('btnUpload').addEventListener('click', async ()=>{
   }catch(e){
     console.error(e);
     // اللي انرفع بيضل محفوظ، والباقي بيضل بالقائمة لتعيد المحاولة
-    if(done.length){ upList = list.slice(done.length); upSel = 0; toast(`انرفعت ${done.length} من ${n} — تعذّر رفع الباقي، اكبس الرفع مرة تانية لإكماله ثم ضمّها كعمل واحد`); }
+    if(done.length){ upList = list.slice(done.length); upSel = 0; toast(`رُفِعت ${done.length} من ${n} — تعذّر رفع الباقي، اضغط الرفع مرة أخرى لإكماله ثم ضمّها كعمل واحد`); }
     else toast('تعذر رفع الصورة — حاول من جديد');
   }
   finally{ uploadBtn.disabled = false; renderUpPreview(); }
@@ -2484,13 +2484,13 @@ let ffmpegInstance = null;
 let ffmpegProgressCallback = null;
 async function execWithTimeout(ffmpeg, args, timeoutMs){
   const execPromise = ffmpeg.exec(args);
-  const timeout = new Promise((_, reject)=> setTimeout(()=> reject(new Error('انتهى الوقت — المعالجة أخذت وقت أطول من المتوقع (' + Math.round(timeoutMs/1000) + ' ثانية)، جرب فيديو أقصر أو أخف حجمًا')), timeoutMs));
+  const timeout = new Promise((_, reject)=> setTimeout(()=> reject(new Error('انتهى الوقت — استغرقت المعالجة وقتًا أطول من المتوقع (' + Math.round(timeoutMs/1000) + ' ثانية)، جرب فيديو أقصر أو أخف حجمًا')), timeoutMs));
   await Promise.race([execPromise, timeout]);
 }
 async function getFFmpegInstance(){
   if(ffmpegInstance) return ffmpegInstance;
   if(typeof FFmpegWASM === 'undefined' || typeof FFmpegUtil === 'undefined'){
-    const msg = 'مكتبة معالجة الفيديو ما تحمّلتش (تأكد من الاتصال بالإنترنت وحاول تحديث الصفحة)';
+    const msg = 'مكتبة معالجة الفيديو لم تُحمَّل (تأكد من الاتصال بالإنترنت وحاول تحديث الصفحة)';
     alert(msg);
     throw new Error(msg);
   }
@@ -2510,7 +2510,7 @@ async function getFFmpegInstance(){
         classWorkerURL: await toBlobURL(`${ffmpegBaseURL}/814.ffmpeg.js`, 'text/javascript'),
       });
     })();
-    const timeout = new Promise((_, reject)=> setTimeout(()=> reject(new Error('انتهى الوقت — محرك الفيديو ما ردّش بعد 90 ثانية')), 90000));
+    const timeout = new Promise((_, reject)=> setTimeout(()=> reject(new Error('انتهى الوقت — محرك الفيديو لم يستجب بعد 90 ثانية')), 90000));
     await Promise.race([loadWithTimeout, timeout]);
   }catch(err){
     console.error('ffmpeg load error (raw)', err);
@@ -2667,9 +2667,9 @@ async function processVideoForUpload(videoFile, opts, onProgress){
   ffmpegProgressCallback = onProgress || null;
   mark('بدء exec (المعالجة الفعلية) — الأوامر: ' + args.join(' '));
   await execWithTimeout(ffmpeg, args, 240000);
-  mark('انتهى exec، جاري قراءة الملف الناتج');
+  mark('انتهى exec، جارٍ قراءة الملف الناتج');
   const data = await ffmpeg.readFile(outputName);
-  mark('تمت القراءة، جاري التنظيف');
+  mark('تمت القراءة، جارٍ التنظيف');
   try{
     await ffmpeg.deleteFile(videoIn);
     if(musicIn) await ffmpeg.deleteFile(musicIn);
@@ -2693,12 +2693,12 @@ document.getElementById('upVideoFile').addEventListener('change', async (e)=>{
   videoNeedsReencode = false;
   document.getElementById('videoPreviewWrap').style.display = 'none';
   statusEl.style.display = 'block';
-  statusEl.textContent = 'جاري التحقق من توافق الفيديو مع المتصفح...';
+  statusEl.textContent = 'جارٍ التحقق من توافق الفيديو مع المتصفح...';
 
   const playable = await canBrowserPlayVideo(file);
   if(!playable){
     videoNeedsReencode = true;
-    statusEl.textContent = 'هذا الفيديو بصيغة غير مدعومة مباشرة (شائع في فيديوهات الآيفون) — رح يتحول تلقائيًا وقت الرفع.';
+    statusEl.textContent = 'هذا الفيديو بصيغة غير مدعومة مباشرة (شائع في فيديوهات الآيفون) — سيُحوَّل تلقائيًا عند الرفع.';
   } else {
     statusEl.style.display = 'none';
   }
@@ -2714,7 +2714,7 @@ document.getElementById('btnUploadVideo').addEventListener('click', async ()=>{
   const chosenCategory = document.getElementById('upVideoCategory').value.trim();
   const videoId = uid();
   const uploadBtn = document.getElementById('btnUploadVideo');
-  uploadBtn.disabled = true; uploadBtn.textContent = 'جاري الرفع...';
+  uploadBtn.disabled = true; uploadBtn.textContent = 'جارٍ الرفع...';
 
   const selectedSlot = document.getElementById('upVideoMusicSelect').value;
   const wantsMusic = selectedSlot !== '';
@@ -2722,15 +2722,15 @@ document.getElementById('btnUploadVideo').addEventListener('click', async ()=>{
 
   if(videoNeedsReencode || wantsMusic){
     statusEl.style.display = 'block';
-    statusEl.textContent = 'جاري تجهيز الفيديو...';
+    statusEl.textContent = 'جارٍ تجهيز الفيديو...';
     try{
       let musicFile = null;
       if(wantsMusic){
-        statusEl.textContent = 'جاري تجهيز الموسيقى...';
+        statusEl.textContent = 'جارٍ تجهيز الموسيقى...';
         musicFile = await getMusicFileForSlot(Number(selectedSlot));
       }
       const processedBlob = await processVideoForUpload(loadedVideoFile, { musicFile, needsReencode: videoNeedsReencode }, (pct)=>{
-        statusEl.textContent = `جاري معالجة الفيديو... ${pct}%`;
+        statusEl.textContent = `جارٍ معالجة الفيديو... ${pct}%`;
       });
       loadedVideoFile = new File([processedBlob], loadedVideoFile.name.replace(/\.\w+$/, '') + '-final.mp4', { type: 'video/mp4' });
       statusEl.textContent = 'تم تجهيز الفيديو ✓';
@@ -2748,7 +2748,7 @@ document.getElementById('btnUploadVideo').addEventListener('click', async ()=>{
     await withTimeout(storageRef.put(loadedVideoFile, { contentType: loadedVideoFile.type || 'video/mp4' }), 180000, 'انتهى الوقت — تعذر رفع الفيديو للسحابة (تأكد من الاتصال)');
     const videoUrl = await storageRef.getDownloadURL();
     let poster = '';
-    try{ statusEl.style.display='block'; statusEl.textContent='جاري عمل صورة غلاف...'; const pb = await posterFromFile(loadedVideoFile); if(pb){ const pr = storage.ref('gallery/posters/' + videoId + '.jpg'); await pr.put(pb, {contentType:'image/jpeg'}); poster = await pr.getDownloadURL(); } }catch(e){ console.warn('poster', e); }
+    try{ statusEl.style.display='block'; statusEl.textContent='جارٍ إنشاء صورة غلاف...'; const pb = await posterFromFile(loadedVideoFile); if(pb){ const pr = storage.ref('gallery/posters/' + videoId + '.jpg'); await pr.put(pb, {contentType:'image/jpeg'}); poster = await pr.getDownloadURL(); } }catch(e){ console.warn('poster', e); }
     const newVideo = {
       poster,
       id: videoId,
@@ -2777,7 +2777,7 @@ document.getElementById('btnUploadVideo').addEventListener('click', async ()=>{
 });
 </script>
 <script src="/js/my-back.js" defer></script>
-<script src="/js/admin-pro.js?v=5" defer></script>
+<script src="/js/admin-pro.js?v=6" defer></script>
 <script id="latin-digits">/* أرقام لاتينية دائماً (0-9): أي رقم عربي ٠-٩ أو فارسي ۰-۹ يُكتب أو يُلصق في أي خانة يتحول فوراً */
 (function(){
   var AR=/[٠-٩۰-۹]/, AR_G=/[٠-٩۰-۹]/g;

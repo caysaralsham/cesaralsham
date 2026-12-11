@@ -94,13 +94,13 @@
 
   // ================= التبويبات الجديدة =================
   const VIEWS = {
-    health: ['صحة الموقع', 'فحص تلقائي كل 3 ساعات للصور والفيديوهات والصفحات وحساب الدفع بجوجل، مع تنبيه بالإيميل.'],
-    stats: ['الإحصائيات', 'الزوار ومن وين جايين، أكثر الصفحات والموديلات مشاهدة، وطلبات السعر.'],
-    models: ['الموديلات', 'كل موديل ببطاقة وحدة: صوره، تفاصيله، مشاهداته وطلبات سعره. اسحب البطاقات لترتيبها.'],
-    seo: ['مركز SEO', 'علامة لكل صفحة وقائمة بالمشاكل اللي بتأخّر ظهورك بجوجل، مع طريقة الإصلاح.'],
+    health: ['صحة الموقع', 'فحص تلقائي كل 3 ساعات للصور والفيديوهات والصفحات وحساب الدفع في غوغل، مع تنبيه بالبريد الإلكتروني.'],
+    stats: ['الإحصائيات', 'الزوار ومصادرهم، والصفحات والموديلات الأكثر مشاهدة، وطلبات السعر.'],
+    models: ['الموديلات', 'كل موديل في بطاقة واحدة: صوره وتفاصيله ومشاهداته وطلبات سعره. اسحب البطاقات لترتيبها.'],
+    seo: ['مركز SEO', 'علامة لكل صفحة، وقائمة بالمشكلات التي تؤخّر ظهورك في غوغل، مع طريقة إصلاحها.'],
     costs: ['المساحة والتكاليف', 'حجم صور وفيديوهات الموقع، والمصاريف الشهرية عند Google.'],
     backup: ['النسخ الاحتياطي', 'نسخة الآن، تنزيل نسخة، واسترجاع الموقع لتاريخ سابق.'],
-    log: ['سجل التغييرات', 'كل تعديل عملته على الصور مع زر «تراجع».']
+    log: ['سجل التغييرات', 'كل تعديل أجريته على الصور مع زر «تراجع».']
   };
   Object.entries(VIEWS).forEach(([k, m]) => { try { VIEW_META[k] = m; } catch (e) {} });
   const main = document.querySelector('main.main');
@@ -140,54 +140,54 @@
     return HEALTH;
   }
   function stripHTML(h) {
-    if (!h) return `<div class="pro-strip warn"><span class="dot"></span><b>لسا ما صار أول فحص تلقائي</b><span class="sp"></span><button class="btn btn-sm" data-pro="hc-run">افحص الآن</button></div>`;
-    const t = h.level === 'ok' ? 'الموقع سليم — كل الصور والفيديوهات والصفحات شغّالة' : h.level === 'bad' ? (h.problems[0] || {}).title || 'في مشكلة بالموقع' : (h.problems.length + ' ملاحظة بسيطة بالموقع');
+    if (!h) return `<div class="pro-strip warn"><span class="dot"></span><b>لم يُجرَ أول فحص تلقائي بعد</b><span class="sp"></span><button class="btn btn-sm" data-pro="hc-run">افحص الآن</button></div>`;
+    const t = h.level === 'ok' ? 'الموقع سليم — كل الصور والفيديوهات والصفحات تعمل' : h.level === 'bad' ? (h.problems[0] || {}).title || 'توجد مشكلة في الموقع' : (h.problems.length + ' ملاحظة بسيطة في الموقع');
     return `<div class="pro-strip ${h.level}" role="status"><span class="dot"></span><div><b>${esc(t)}</b><br><small>آخر فحص ${ago(h.at)} · ${nf(h.stats.filesOk)} من ${nf(h.stats.files)} ملف · ${nf(h.stats.pages - h.stats.pagesBad)} من ${nf(h.stats.pages)} صفحة</small></div><span class="sp"></span><button class="btn btn-ghost btn-sm" data-pro="go-health">التفاصيل</button></div>`;
   }
   function paintStrip() {
     let s = $('proStrip'); if (!s) { s = document.createElement('div'); s.id = 'proStrip'; $('view-home').prepend(s); }
     s.innerHTML = stripHTML(HEALTH);
     const tab = nav.querySelector('.tab[data-view="health"]'); const dot = tab.querySelector('.nb');
-    if (HEALTH && HEALTH.level === 'bad') { if (!dot) tab.insertAdjacentHTML('beforeend', '<span class="nb" aria-label="في مشكلة"></span>'); } else if (dot) dot.remove();
+    if (HEALTH && HEALTH.level === 'bad') { if (!dot) tab.insertAdjacentHTML('beforeend', '<span class="nb" aria-label="توجد مشكلة"></span>'); } else if (dot) dot.remove();
   }
   async function renderHealth() {
-    const el = $('view-health'); el.innerHTML = '<div class="panel">بجيب نتيجة آخر فحص…</div>';
+    const el = $('view-health'); el.innerHTML = '<div class="panel">جارٍ جلب نتيجة آخر فحص…</div>';
     const h = await fetchHealth(); paintStrip();
-    if (!h) { el.innerHTML = stripHTML(null) + '<div class="panel"><p class="pro-note">الفحص التلقائي بيشتغل كل 3 ساعات. اكبس «افحص الآن» وبتطلع النتيجة هون خلال دقيقتين تقريباً.</p></div>'; return; }
+    if (!h) { el.innerHTML = stripHTML(null) + '<div class="panel"><p class="pro-note">يعمل الفحص التلقائي كل 3 ساعات. اضغط «افحص الآن» وستظهر النتيجة هنا خلال دقيقتين تقريبًا.</p></div>'; return; }
     const hist = (h.history || []).slice(0, 56).reverse();
     const lvlTxt = { ok: 'سليم', warn: 'ملاحظات', bad: 'مشكلة' };
     el.innerHTML = stripHTML(h) + `
       <div class="panel"><div class="pro-tools"><h2 style="margin:0;flex:1">نتيجة آخر فحص <small style="font-weight:400;color:var(--text-dim)">${when(h.at)}</small></h2>
         <button class="btn btn-sm" data-pro="hc-run">افحص الآن</button></div><div id="hcRunNote" class="pro-note"></div>
-        ${h.problems.length ? h.problems.map(p => `<div class="pro-prob ${p.level}"><h3>${p.level === 'bad' ? '🔴' : '🟠'} ${esc(p.title)}</h3><p>${esc(p.detail)}</p><p class="fix"><b>الحل:</b> ${esc(p.fix)}</p></div>`).join('') : '<p style="margin:0">✓ ما في أي مشكلة. بيوصلك إيميل من GitHub إذا صار شي بأي فحص جاي.</p>'}
+        ${h.problems.length ? h.problems.map(p => `<div class="pro-prob ${p.level}"><h3>${p.level === 'bad' ? '🔴' : '🟠'} ${esc(p.title)}</h3><p>${esc(p.detail)}</p><p class="fix"><b>الحل:</b> ${esc(p.fix)}</p></div>`).join('') : '<p style="margin:0">✓ لا توجد أي مشكلة. ستصلك رسالة بريد من GitHub إذا ظهرت مشكلة في أي فحص قادم.</p>'}
       </div>
       <div class="pro-grid2">
         <div class="panel"><h2>آخر الفحوصات</h2>
           <div class="pro-chart" aria-label="نتيجة آخر الفحوصات">${hist.map(x => `<div style="height:100%;background:${x.level === 'ok' ? '#BFE0CB' : x.level === 'bad' ? '#E3A79F' : '#F2CF9B'}" data-t="${when(x.at)} — ${lvlTxt[x.level]}${x.broken ? ' — ' + x.broken + ' ملف' : ''}"></div>`).join('')}</div>
           <p class="pro-note">كل عمود = فحص (كل 3 ساعات). أخضر سليم، برتقالي ملاحظات، أحمر مشكلة.</p></div>
-        <div class="panel"><h2>شو بيفحص؟</h2><p class="pro-note" style="margin:0">• كل صورة وفيديو بمخزن الموقع (${nf(h.stats.files)} ملف) — وبيكشف فوراً إذا حساب الدفع بجوجل وقف.<br>• كل صفحة بخريطة الموقع (${nf(h.stats.pages)} صفحة).<br>• إن بيانات الموقع عم تنقرا، والصفحة الرئيسية فيها المحتوى.<br>• صور بلا قسم.<br>إذا لقى مشكلة: بيبعتلك إيميل من GitHub بالمشكلة والحل، وبيسكّرها لحاله لما تنحل.</p></div>
+        <div class="panel"><h2>ماذا يفحص؟</h2><p class="pro-note" style="margin:0">• كل صورة وفيديو في مخزن الموقع (${nf(h.stats.files)} ملف) — ويكتشف فورًا توقّف حساب الدفع في غوغل.<br>• كل صفحة في خريطة الموقع (${nf(h.stats.pages)} صفحة).<br>• أن بيانات الموقع تُقرأ، وأن الصفحة الرئيسية تحتوي المحتوى.<br>• صور بلا قسم.<br>إذا وجد مشكلة: يرسل إليك بريدًا من GitHub بالمشكلة والحل، ويغلقها تلقائيًا عند حلّها.</p></div>
       </div>
-      ${(h.broken || []).length ? `<div class="panel"><div class="pro-tools"><h2 style="margin:0;flex:1">ملفات ما عم تفتح (${nf(h.broken.length)})</h2>${h.broken.some(b => !b.video) ? '<button class="btn btn-sm" data-pro="repair">رجّع الصور من النسخة الاحتياطية</button>' : ''}</div><div id="repNote" class="pro-note"></div><table class="pro-table"><tr><th>الملف</th><th>النوع</th><th>الرمز</th><th></th></tr>${h.broken.slice(0, 100).map(b => `<tr><td class="w" onclick="this.classList.toggle('open')">${esc(b.title || b.id)}</td><td>${b.video ? 'فيديو' : 'صورة'}</td><td>${esc(b.status)}</td><td>${b.video ? '' : `<button class="btn btn-ghost btn-sm" data-pro="edit" data-id="${esc(b.id)}">فتح</button>`}</td></tr>`).join('')}</table></div>` : ''}
-      ${(h.pagesBad || []).length ? `<div class="panel"><h2>صفحات ما عم تفتح</h2>${h.pagesBad.map(p => `<div><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a> — ${esc(p.status)}</div>`).join('')}</div>` : ''}`;
+      ${(h.broken || []).length ? `<div class="panel"><div class="pro-tools"><h2 style="margin:0;flex:1">ملفات لا تُفتح (${nf(h.broken.length)})</h2>${h.broken.some(b => !b.video) ? '<button class="btn btn-sm" data-pro="repair">استرجع الصور من النسخة الاحتياطية</button>' : ''}</div><div id="repNote" class="pro-note"></div><table class="pro-table"><tr><th>الملف</th><th>النوع</th><th>الرمز</th><th></th></tr>${h.broken.slice(0, 100).map(b => `<tr><td class="w" onclick="this.classList.toggle('open')">${esc(b.title || b.id)}</td><td>${b.video ? 'فيديو' : 'صورة'}</td><td>${esc(b.status)}</td><td>${b.video ? '' : `<button class="btn btn-ghost btn-sm" data-pro="edit" data-id="${esc(b.id)}">فتح</button>`}</td></tr>`).join('')}</table></div>` : ''}
+      ${(h.pagesBad || []).length ? `<div class="panel"><h2>صفحات لا تُفتح</h2>${h.pagesBad.map(p => `<div><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a> — ${esc(p.status)}</div>`).join('')}</div>` : ''}`;
   }
   async function runHealthNow(btn) {
     btn.disabled = true; const before = HEALTH && HEALTH.at; const note = $('hcRunNote');
     const d = await api('/api/gh-run', { wf: 'health' }).catch(() => ({}));
-    if (!d.ok) { btn.disabled = false; if (note) note.textContent = d.code === 'no_token' ? 'ما في مفتاح GitHub (GH_TOKEN) بـ Cloudflare — الفحص التلقائي كل 3 ساعات شغّال عادي.' : 'ما قدرت أشغّل الفحص هلأ — جرّب بعد دقيقة.'; return; }
-    if (note) note.textContent = '⏳ الفحص شغّال… بياخد دقيقتين لـ 5 دقايق. خليك بالصفحة.';
-    for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 20000)); const h = await fetchHealth(); if (h && h.at !== before) { renderHealth(); toast('✓ خلص الفحص'); return; } }
-    btn.disabled = false; if (note) note.textContent = 'الفحص لسا ما خلص — ارجع بعد شوي.';
+    if (!d.ok) { btn.disabled = false; if (note) note.textContent = d.code === 'no_token' ? 'لا يوجد مفتاح GitHub (GH_TOKEN) في Cloudflare — الفحص التلقائي كل 3 ساعات يعمل بشكل طبيعي.' : 'تعذّر تشغيل الفحص الآن — حاول بعد دقيقة.'; return; }
+    if (note) note.textContent = '⏳ الفحص جارٍ… يستغرق من دقيقتين إلى 5 دقائق. ابقَ في الصفحة.';
+    for (let i = 0; i < 30; i++) { await new Promise(r => setTimeout(r, 20000)); const h = await fetchHealth(); if (h && h.at !== before) { renderHealth(); toast('✓ انتهى الفحص'); return; } }
+    btn.disabled = false; if (note) note.textContent = 'لم ينتهِ الفحص بعد — عُد بعد قليل.';
   }
   // ترجيع صور مفقودة من مخزن Firebase من النسخة الاحتياطية الأسبوعية (فرع gallery-backup)
   async function repairFromBackup(btn) {
     const note = $('repNote'); btn.disabled = true;
     const ids = new Set((HEALTH.broken || []).filter(b => !b.video).map(b => b.id));
     const list = I().filter(x => ids.has(x.id) && x.img);
-    note.textContent = 'بجيب فهرس النسخة الاحتياطية…';
-    let idx = {}; try { idx = await (await fetch(RAW + '/gallery-backup/files-index.json')).json(); } catch (e) { note.textContent = 'ما قدرت أقرا النسخة الاحتياطية.'; btn.disabled = false; return; }
+    note.textContent = 'جارٍ جلب فهرس النسخة الاحتياطية…';
+    let idx = {}; try { idx = await (await fetch(RAW + '/gallery-backup/files-index.json')).json(); } catch (e) { note.textContent = 'تعذّرت قراءة النسخة الاحتياطية.'; btn.disabled = false; return; }
     const map = {}; let ok = 0, miss = 0, k = 0;
     for (const it of list) {
-      k++; note.textContent = 'عم رجّع ' + k + ' من ' + list.length + '…';
+      k++; note.textContent = 'جارٍ استرجاع ' + k + ' من ' + list.length + '…';
       try {
         const m = /\/o\/([^?]+)/.exec(it.img); const p = m && decodeURIComponent(m[1]); const rel = p && idx[p];
         if (!rel) { miss++; continue; }
@@ -198,7 +198,7 @@
       } catch (e) { console.warn(e); miss++; }
     }
     if (ok) { applyLocal(map); await saveItemsBatch(map); }
-    note.textContent = '✓ رجعت ' + ok + ' صورة' + (miss ? ' — وما لقيت ' + miss + ' بالنسخة' : '') + '. اكبس «افحص الآن» لتتأكد.'; btn.disabled = false;
+    note.textContent = '✓ استُرجعت ' + ok + ' صورة' + (miss ? ' — ولم أجد ' + miss + ' في النسخة' : '') + '. اضغط «افحص الآن» للتأكد.'; btn.disabled = false;
   }
   LOAD.health = renderHealth;
 
@@ -212,14 +212,14 @@
   }
   const sumMaps = (docs, f) => { const o = {}; Object.values(docs).forEach(d => Object.entries(d[f] || {}).forEach(([k, n]) => o[k] = (o[k] || 0) + (n || 0))); return o; };
   const bars = (obj, lim, lab) => { const e = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, lim || 10); const mx = e.length ? e[0][1] : 1;
-    return e.length ? `<div class="pro-bars">${e.map(([k, n]) => `<div class="pro-bar"><span class="lb" title="${esc(lab ? lab(k) : k)}">${esc(lab ? lab(k) : k)}</span><span><i style="width:${Math.max(1, n / mx * 100)}%"></i></span><b>${nf(n)}</b></div>`).join('')}</div>` : '<p class="pro-note">لسا ما في بيانات.</p>'; };
+    return e.length ? `<div class="pro-bars">${e.map(([k, n]) => `<div class="pro-bar"><span class="lb" title="${esc(lab ? lab(k) : k)}">${esc(lab ? lab(k) : k)}</span><span><i style="width:${Math.max(1, n / mx * 100)}%"></i></span><b>${nf(n)}</b></div>`).join('')}</div>` : '<p class="pro-note">لا توجد بيانات بعد.</p>'; };
   const workIndex = () => { const m = {}; groupWorks(I()).forEach(e => e.pics.forEach(p => m[p.id] = e)); return m; };
   const countryAr = c => { try { const t = new Intl.DisplayNames(['ar'], { type: 'region' }).of(String(c).toUpperCase()); return t && t !== c ? t : c; } catch (e) { return c; } };
   const pageAr = p => { if (p === '/' || p === '_') return 'الرئيسية'; const s = String(p).replace(/^_/, '/'); try { const sl = s.replace(/^\/(fr\/)?/, ''); const c = Object.entries(SLUGS || {}).find(([, v]) => v === sl); if (c) return (s.startsWith('/fr') ? '🇫🇷 ' : '') + arT(c[0]); } catch (e) {} return s; };
   let SLUGS = null; fetch('/tools/seo-slugs.json').then(r => r.ok ? r.json() : null).then(j => SLUGS = j).catch(() => {});
   async function renderStats() {
     const el = $('view-stats');
-    el.innerHTML = `<div class="pro-tools">${[7, 30, 90].map(d => `<button class="pro-chip${d === statDays ? ' on' : ''}" data-pro="days" data-d="${d}">آخر ${d} يوم</button>`).join('')}</div><div id="stBody"><div class="panel">بجيب الأرقام…</div></div>`;
+    el.innerHTML = `<div class="pro-tools">${[7, 30, 90].map(d => `<button class="pro-chip${d === statDays ? ' on' : ''}" data-pro="days" data-d="${d}">آخر ${d} يوم</button>`).join('')}</div><div id="stBody"><div class="panel">جارٍ جلب الأرقام…</div></div>`;
     let hits = {}, visits = {}, wa = {}, hitsErr = '';
     try { [visits, wa] = await Promise.all([readRange('cesar_stats', statDays), readRange('cesar_price_clicks', statDays)]); } catch (e) { console.warn(e); }
     try { hits = await readRange('cesar_hits', statDays); } catch (e) { hitsErr = /permission/i.test(e.code || e.message || '') ? 'perm' : 'err'; }
@@ -234,22 +234,22 @@
     const topWHtml = await Promise.all(topW.map(async ([id, n]) => { const it = I().find(x => x.id === id); if (!it) return ''; const t = await thumbOf(it.img);
       return `<div class="pro-log" style="cursor:pointer" data-pro="model" data-id="${esc(id)}">${imgTag(t, it.img, '', '')}<span class="sp" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(arT(it.title) || it.category)}</span><b>${nf(n)}</b></div>`; }));
     $('stBody').innerHTML = `
-      ${hitsErr === 'perm' ? `<div class="pro-prob"><h3>عدّاد المصادر والموديلات لسا ما اشتغل</h3><p>محتاج قاعدة صلاحيات جديدة بـ Firebase (cesar_hits). لحد ما تنحط، بتبيّن الزيارات وطلبات واتساب بس.</p></div>` : ''}
+      ${hitsErr === 'perm' ? `<div class="pro-prob"><h3>عدّاد المصادر والموديلات لم يعمل بعد</h3><p>يحتاج إلى قاعدة صلاحيات جديدة في Firebase (cesar_hits). وإلى أن تُنشر، تظهر الزيارات وطلبات واتساب فقط.</p></div>` : ''}
       <div class="pro-kpis">
         <div class="pro-kpi"><span>زيارات</span><b>${nf(tv)}</b><small>آخر ${statDays} يوم</small></div>
-        <div class="pro-kpi"><span>زوار مختلفين</span><b>${hitsErr ? '—' : nf(tu)}</b><small>مرة باليوم لكل زائر</small></div>
-        <div class="pro-kpi"><span>صفحات انفتحت</span><b>${hitsErr ? '—' : nf(tpv)}</b><small>${tu ? (tpv / tu).toFixed(1) + ' صفحة لكل زائر' : ''}</small></div>
-        <div class="pro-kpi"><span>طلبوا السعر بواتساب</span><b>${nf(waU)}</b><small>${nf(waC)} كبسة${tu ? ' · ' + (waU / tu * 100).toFixed(1) + '% من الزوار' : ''}</small></div>
+        <div class="pro-kpi"><span>زوار مختلفون</span><b>${hitsErr ? '—' : nf(tu)}</b><small>مرة واحدة يوميًا لكل زائر</small></div>
+        <div class="pro-kpi"><span>صفحات فُتحت</span><b>${hitsErr ? '—' : nf(tpv)}</b><small>${tu ? (tpv / tu).toFixed(1) + ' صفحة لكل زائر' : ''}</small></div>
+        <div class="pro-kpi"><span>طلبوا السعر عبر واتساب</span><b>${nf(waU)}</b><small>${nf(waC)} نقرة${tu ? ' · ' + (waU / tu * 100).toFixed(1) + '% من الزوار' : ''}</small></div>
       </div>
-      <div class="panel"><h2>الزيارات يوم بيوم</h2>
+      <div class="panel"><h2>الزيارات يومًا بيوم</h2>
         <div class="pro-chart">${days.map(d => { const v = (visits[d] || {}).count || 0, p = (hits[d] || {}).views || 0, w = (wa[d] || {}).uniq || 0; return `<div class="${w ? 'u' : ''}" style="height:${Math.max(v, p) / mx * 100}%" data-t="${d}: ${nf(v)} زيارة${p ? ' · ' + nf(p) + ' صفحة' : ''}${w ? ' · ' + w + ' طلب سعر' : ''}"></div>`; }).join('')}</div>
-        <p class="pro-note">الأعمدة الذهبية = أيام فيها طلب سعر بواتساب. مرّر الماوس على العمود لتشوف الأرقام.</p></div>
+        <p class="pro-note">الأعمدة الذهبية = أيام فيها طلب سعر عبر واتساب. مرّر الفأرة على العمود لترى الأرقام.</p></div>
       <div class="pro-grid2">
-        <div class="panel"><h2>من وين جايين الزوار</h2>${hitsErr ? '<p class="pro-note">بيبلش يتسجّل بعد تفعيل العدّاد.</p>' : bars(sumMaps(hits, 'refs'), 12)}</div>
+        <div class="panel"><h2>مصادر الزوار</h2>${hitsErr ? '<p class="pro-note">يبدأ التسجيل بعد تفعيل العدّاد.</p>' : bars(sumMaps(hits, 'refs'), 12)}</div>
         <div class="panel"><h2>من أي دولة</h2>${bars(sumMaps(visits, 'countries'), 10, countryAr)}</div>
-        <div class="panel"><h2>أكثر الصفحات فتحاً</h2>${hitsErr ? '<p class="pro-note">بيبلش يتسجّل بعد تفعيل العدّاد.</p>' : bars(sumMaps(hits, 'pages'), 12, pageAr)}</div>
-        <div class="panel"><h2>أكثر الموديلات مشاهدة</h2>${hitsErr ? '<p class="pro-note">بيبلش يتسجّل بعد تفعيل العدّاد.</p>' : (topWHtml.join('') || '<p class="pro-note">لسا ما حدا فتح موديل بهالفترة.</p>')}</div>
-        <div class="panel" style="grid-column:1/-1"><h2>أكثر شي طلبوا سعره</h2>${bars(sumMaps(wa, 'cats'), 12)}</div>
+        <div class="panel"><h2>الصفحات الأكثر فتحًا</h2>${hitsErr ? '<p class="pro-note">يبدأ التسجيل بعد تفعيل العدّاد.</p>' : bars(sumMaps(hits, 'pages'), 12, pageAr)}</div>
+        <div class="panel"><h2>الموديلات الأكثر مشاهدة</h2>${hitsErr ? '<p class="pro-note">يبدأ التسجيل بعد تفعيل العدّاد.</p>' : (topWHtml.join('') || '<p class="pro-note">لم يفتح أحد أي موديل في هذه الفترة.</p>')}</div>
+        <div class="panel" style="grid-column:1/-1"><h2>الأكثر طلبًا للسعر</h2>${bars(sumMaps(wa, 'cats'), 12)}</div>
       </div>`;
     $('stBody').querySelectorAll('.pro-log img').forEach(i => { i.style.cssText = 'width:44px;height:44px;object-fit:cover;border-radius:8px'; });
   }
@@ -280,10 +280,10 @@
     const el = $('view-models');
     if (!el.dataset.on) {
       el.dataset.on = 1;
-      el.innerHTML = `<div class="panel"><div class="pro-tools"><input type="search" id="mQ" placeholder="دوّر بالاسم، القسم، اللون، القياس…  (اختصار: /)" aria-label="بحث بالموديلات">
+      el.innerHTML = `<div class="panel"><div class="pro-tools"><input type="search" id="mQ" placeholder="ابحث بالاسم أو القسم أو اللون أو القياس…  (اختصار: /)" aria-label="البحث في الموديلات">
         <select id="mCat" aria-label="القسم"><option value="">كل الأقسام</option></select>
-        <select id="mSort" aria-label="الترتيب"><option value="site">ترتيب الموقع</option><option value="new">الأحدث</option><option value="views">الأكثر مشاهدة</option><option value="wa">الأكثر طلب سعر</option><option value="pics">الأكثر صور</option></select></div>
-        <div class="pro-tools" id="mFlags">${[['', 'الكل'], ['noprice', 'بلا سعر'], ['one', 'صورة وحدة'], ['nofr', 'بلا عنوان فرنسي'], ['noalt', 'بلا وصف للصور'], ['nocat', 'بلا قسم']].map(([k, t]) => `<button class="pro-chip${MS.f === k ? ' on' : ''}" data-pro="mflag" data-f="${k}">${t}</button>`).join('')}</div>
+        <select id="mSort" aria-label="الترتيب"><option value="site">ترتيب الموقع</option><option value="new">الأحدث</option><option value="views">الأكثر مشاهدة</option><option value="wa">الأكثر طلبًا للسعر</option><option value="pics">الأكثر صور</option></select></div>
+        <div class="pro-tools" id="mFlags">${[['', 'الكل'], ['noprice', 'بلا سعر'], ['one', 'صورة واحدة'], ['nofr', 'بلا عنوان فرنسي'], ['noalt', 'بلا وصف للصور'], ['nocat', 'بلا قسم']].map(([k, t]) => `<button class="pro-chip${MS.f === k ? ' on' : ''}" data-pro="mflag" data-f="${k}">${t}</button>`).join('')}</div>
         <div id="mInfo" class="pro-note" style="margin:0 0 10px"></div><div id="mGrid" class="pro-mgrid"></div></div>`;
       $('mQ').addEventListener('input', e => { MS.q = e.target.value; paintModels(); });
       $('mCat').addEventListener('change', e => { MS.cat = e.target.value; paintModels(); });
@@ -305,15 +305,15 @@
       const S = { new: (a, b) => (b.it.createdAt || 0) - (a.it.createdAt || 0), views: (a, b) => b.views - a.views, wa: (a, b) => b.wa - a.wa, pics: (a, b) => b.e.pics.length - a.e.pics.length };
       if (S[MS.sort]) rows.sort(S[MS.sort]); else rows.sort((a, b) => a.cat.localeCompare(b.cat, 'ar') || a.pos - b.pos);
       const canDrag = MS.cat && MS.sort === 'site' && !q && !MS.f;
-      $('mInfo').textContent = nf(rows.length) + ' موديل' + (canDrag ? ' — اسحب أي بطاقة لمكان تاني لتغيّر ترتيبها بالموقع (أو استعمل ↑↓)' : (MS.cat ? '' : ' — اختار قسم لتقدر ترتّب الموديلات بالسحب'));
+      $('mInfo').textContent = nf(rows.length) + ' موديل' + (canDrag ? ' — اسحب أي بطاقة إلى مكان آخر لتغيير ترتيبها في الموقع (أو استخدم ↑↓)' : (MS.cat ? '' : ' — اختر قسمًا لتتمكّن من ترتيب الموديلات بالسحب'));
       const shown = rows.slice(0, 240);
       const cards = await Promise.all(shown.map(async r => { const t = await thumbOf(r.it.img);
         return `<div class="pro-m" tabindex="0" role="button" data-pro="model" data-id="${esc(r.it.id)}"${canDrag ? ' draggable="true"' : ''}>
           <div class="ph">${imgTag(t, r.it.img, '', '')}${r.e.pics.length > 1 ? `<span class="n">${r.e.pics.length} صور</span>` : ''}
-          ${canDrag ? `<div class="mv"><button data-pro="mv" data-d="-1" data-id="${esc(r.it.id)}" aria-label="لقدّام" title="لقدّام">↑</button><button data-pro="mv" data-d="1" data-id="${esc(r.it.id)}" aria-label="لورا" title="لورا">↓</button></div>` : ''}</div>
+          ${canDrag ? `<div class="mv"><button data-pro="mv" data-d="-1" data-id="${esc(r.it.id)}" aria-label="إلى الأمام" title="إلى الأمام">↑</button><button data-pro="mv" data-d="1" data-id="${esc(r.it.id)}" aria-label="إلى الخلف" title="إلى الخلف">↓</button></div>` : ''}</div>
           <div class="bd"><div class="t" title="${esc(arT(r.it.title))}">${esc(arT(r.it.title) || 'بلا عنوان')}</div>
           <div class="mt"><span>${r.price ? esc(r.price) : '<span class="flag">بلا سعر</span>'}</span><span>👁 ${nf(r.views)}</span><span>💬 ${nf(r.wa)}</span></div></div></div>`; }));
-      $('mGrid').innerHTML = cards.join('') + (rows.length > shown.length ? `<p class="pro-note">عم بعرض أول ${shown.length} — استعمل البحث أو القسم لتشوف الباقي.</p>` : '') || '<div class="empty-state">ما في موديلات بهالفلتر.</div>';
+      $('mGrid').innerHTML = cards.join('') + (rows.length > shown.length ? `<p class="pro-note">أعرض أول ${shown.length} — استخدم البحث أو القسم لرؤية الباقي.</p>` : '') || '<div class="empty-state">لا توجد موديلات بهذا الفلتر.</div>';
       if (canDrag) bindDrag();
     }, 60);
   }
@@ -336,7 +336,7 @@
     const map = {}; ws.flatMap(e => e.pics).forEach((x, k) => { if (x.order !== k || x.cover) map[x.id] = { ...x, order: k, cover: false }; });
     // صورة القسم (⭐) بتضل أول وحدة بالترتيب
     const first = ws[0].pics[0]; map[first.id] = { ...(map[first.id] || first), cover: true };
-    applyLocal(map); await saveItemsBatch(map); paintModels(); toast('✓ انحفظ الترتيب');
+    applyLocal(map); await saveItemsBatch(map); paintModels(); toast('✓ حُفِظ الترتيب');
   }
   // درج الموديل
   const shade = document.createElement('div'); shade.className = 'pro-shade'; document.body.appendChild(shade);
@@ -350,20 +350,20 @@
     const views = pics.reduce((a, p) => a + (st.views[p.id] || 0), 0), wa = st.wa[waKey(it.title)] || 0;
     const slug = SLUGS && SLUGS[(it.category || '').trim()];
     const th = await Promise.all(pics.map(p => thumbOf(p.img)));
-    drawer.innerHTML = `<div class="pro-tools"><h3 style="flex:1;margin:0">${esc(arT(it.title) || 'موديل بلا عنوان')}</h3><button class="btn btn-ghost btn-sm" data-pro="close" aria-label="سكّر">✕</button></div>
+    drawer.innerHTML = `<div class="pro-tools"><h3 style="flex:1;margin:0">${esc(arT(it.title) || 'موديل بلا عنوان')}</h3><button class="btn btn-ghost btn-sm" data-pro="close" aria-label="إغلاق">✕</button></div>
       <div class="pro-kpis"><div class="pro-kpi"><span>صور</span><b>${pics.length}</b></div><div class="pro-kpi"><span>مشاهدات (30 يوم)</span><b>${nf(views)}</b></div><div class="pro-kpi"><span>طلب سعر (30 يوم)</span><b>${nf(wa)}</b></div></div>
-      <div class="pro-pics">${pics.map((p, k) => `<figure class="${k === 0 ? 'c' : ''}">${imgTag(th[k], p.img, '', '')}${k ? `<button data-pro="mcover" data-id="${esc(p.id)}">خليها الغلاف</button>` : ''}</figure>`).join('')}</div>
+      <div class="pro-pics">${pics.map((p, k) => `<figure class="${k === 0 ? 'c' : ''}">${imgTag(th[k], p.img, '', '')}${k ? `<button data-pro="mcover" data-id="${esc(p.id)}">اجعلها الغلاف</button>` : ''}</figure>`).join('')}</div>
       <div class="pro-f">
-        <label class="w">العنوان بالعربي<input id="mfAr" value="${esc(arT(it.title))}"></label>
-        <label class="w">العنوان بالفرنسي<input id="mfFr" dir="ltr" value="${esc(frT(it.title))}"></label>
-        <label>السعر<input id="mfPrice" value="${esc(it.price || '')}" placeholder="مثلاً: من 50,000 دج"></label>
+        <label class="w">العنوان بالعربية<input id="mfAr" value="${esc(arT(it.title))}"></label>
+        <label class="w">العنوان بالفرنسية<input id="mfFr" dir="ltr" value="${esc(frT(it.title))}"></label>
+        <label>السعر<input id="mfPrice" value="${esc(it.price || '')}" placeholder="مثلًا: من 50,000 دج"></label>
         <label>القياس<input id="mfSize" value="${esc(it.size || '')}"></label>
         <label>اللون<input id="mfColor" value="${esc(it.color || '')}"></label>
         <label>نوع الحجر<input id="mfType" value="${esc(it.type || '')}"></label>
       </div>
-      <p class="pro-note">القسم: ${esc(arT(it.category) || 'بلا قسم')} — التعديل بيتطبّق على كل صور الموديل.</p>
+      <p class="pro-note">القسم: ${esc(arT(it.category) || 'بلا قسم')} — يُطبَّق التعديل على كل صور الموديل.</p>
       <div class="pro-tools" style="margin-top:12px"><button class="btn" data-pro="msave" data-id="${esc(it.id)}">حفظ التعديلات</button>
-        ${slug ? `<a class="btn btn-ghost" href="/${esc(slug)}" target="_blank" rel="noopener">فتح بالموقع ↗</a>` : ''}
+        ${slug ? `<a class="btn btn-ghost" href="/${esc(slug)}" target="_blank" rel="noopener">فتح في الموقع ↗</a>` : ''}
         <button class="btn btn-ghost" data-pro="edit" data-id="${esc(it.id)}">تعديل متقدم</button></div>`;
     drawer.classList.add('on'); shade.classList.add('on'); setTimeout(() => $('mfAr') && $('mfAr').focus(), 50);
   }
@@ -373,13 +373,13 @@
     const v = { price: $('mfPrice').value.trim(), size: $('mfSize').value.trim(), color: $('mfColor').value.trim(), type: $('mfType').value.trim() };
     const title = fr ? ar + ' | ' + fr : ar; const map = {};
     pics.forEach(p => { const u = { ...p, ...v }; if (ar) { u.title = title; if (p.title !== title) u.oldTitle = p.oldTitle || p.title || ''; } map[p.id] = u; });
-    applyLocal(map); if (await saveItemsBatch(map)) { toast('✓ انحفظ الموديل'); closeDrawer(); paintModels(); }
+    applyLocal(map); if (await saveItemsBatch(map)) { toast('✓ حُفِظ الموديل'); closeDrawer(); paintModels(); }
   }
   LOAD.models = () => whenReady().then(renderModels);
 
   // ================= مركز SEO =================
   async function renderSeo() {
-    const el = $('view-seo'); el.innerHTML = '<div class="panel">بفحص الصور والصفحات…</div>';
+    const el = $('view-seo'); el.innerHTML = '<div class="panel">جارٍ فحص الصور والصفحات…</div>';
     await whenReady();
     const its = I(), rows = workRows();
     const noAlt = its.filter(x => !x.aiAltAr).length, noFr = rows.filter(r => !r.fr).length;
@@ -391,38 +391,38 @@
     const noCat = its.filter(x => !(x.category || '').trim()).length;
     const vNo = V().filter(v => !String(v.title || '').trim() || !String(v.category || '').trim()).length;
     const issues = [
-      [noAlt, 'bad', 'صور بلا وصف (alt)', 'جوجل ما بيعرف شو بالصورة، فما بتطلع ببحث الصور.', 'من «أدوات الصيانة» ← «عناوين بالذكاء الاصطناعي» اكبس تشغيل: بيكتب وصف لكل صورة ناقصة.', 'updates'],
-      [noFr, 'warn', 'موديلات بلا عنوان فرنسي', 'الصفحات الفرنسية بتطلع بعنوان عربي — خسارة لزوار فرنسا.', 'نفس أداة العناوين بالذكاء بتكتب الفرنسي، أو عدّل الموديل من «الموديلات».', 'models:nofr'],
-      [dup, 'warn', 'موديلات بنفس العنوان', 'العناوين المكررة بتخلّي جوجل يعتبرها نفس الصفحة.', 'من «أدوات الصيانة» ← «رتّب أرقام الموديلات» بيعطي كل موديل رقم مختلف.', 'updates'],
-      [short, 'warn', 'عناوين قصيرة كتير', 'عنوان أقل من 15 حرف ما بيوصف القطعة (اللون، الحجر، الشكل).', 'عدّلها من «الموديلات» أو بأداة العناوين بالذكاء.', 'models'],
-      [thin.length, 'warn', 'أقسام فيها أقل من 4 موديلات', thin.map(([c, n]) => arT(c) + ' (' + n + ')').join('، '), 'زيد صور لهالأقسام — صفحة فيها موديلات قليلة بتطلع أضعف بجوجل.', 'images'],
-      [noCat, 'bad', 'صور بلا قسم', 'ما بتبيّن بأي صفحة بالموقع.', 'افتح «الصور» وحطلها قسم.', 'images'],
-      [vNo, 'warn', 'فيديوهات بلا عنوان أو قسم', 'جوجل ما بيعرف عن شو الفيديو.', 'افتح «الفيديوهات» وكمّل العنوان والقسم.', 'videos'],
+      [noAlt, 'bad', 'صور بلا وصف (alt)', 'لا يعرف غوغل محتوى الصورة، فلا تظهر في البحث عن الصور.', 'من «أدوات الصيانة» ← «عناوين بالذكاء الاصطناعي» اضغط تشغيل: يكتب وصفًا لكل صورة ينقصها.', 'updates'],
+      [noFr, 'warn', 'موديلات بلا عنوان فرنسي', 'تظهر الصفحات الفرنسية بعنوان عربي — وهذا خسارة لزوار فرنسا.', 'أداة العناوين بالذكاء نفسها تكتب الفرنسي، أو عدّل الموديل من «الموديلات».', 'models:nofr'],
+      [dup, 'warn', 'موديلات بالعنوان نفسه', 'العناوين المكرّرة تجعل غوغل يعدّها الصفحة نفسها.', 'من «أدوات الصيانة» ← «رتّب أرقام الموديلات» يعطي كل موديل رقمًا مختلفًا.', 'updates'],
+      [short, 'warn', 'عناوين قصيرة جدًا', 'العنوان الأقصر من 15 حرفًا لا يصف القطعة (اللون، الحجر، الشكل).', 'عدّلها من «الموديلات» أو بأداة العناوين بالذكاء.', 'models'],
+      [thin.length, 'warn', 'أقسام فيها أقل من 4 موديلات', thin.map(([c, n]) => arT(c) + ' (' + n + ')').join('، '), 'أضف صورًا لهذه الأقسام — الصفحة ذات الموديلات القليلة تظهر أضعف في غوغل.', 'images'],
+      [noCat, 'bad', 'صور بلا قسم', 'لا تظهر في أي صفحة من الموقع.', 'افتح «الصور» وضع لها قسمًا.', 'images'],
+      [vNo, 'warn', 'فيديوهات بلا عنوان أو قسم', 'لا يعرف غوغل موضوع الفيديو.', 'افتح «الفيديوهات» وأكمِل العنوان والقسم.', 'videos'],
     ].filter(x => x[0]);
-    el.innerHTML = `<div class="pro-grid2"><div class="panel"><h2>علامة الموقع</h2><div id="seoScore" class="pro-big">…</div><p class="pro-note">معدّل علامات كل الصفحات (من 100). فوق 85 ممتاز.</p></div>
+    el.innerHTML = `<div class="pro-grid2"><div class="panel"><h2>علامة الموقع</h2><div id="seoScore" class="pro-big">…</div><p class="pro-note">معدّل علامات كل الصفحات (من 100). ما فوق 85 ممتاز.</p></div>
       <div class="panel"><h2>مشاكل المحتوى</h2>${issues.length ? issues.map(([n, lv, t, d, f, g]) => `<div class="pro-prob ${lv}"><h3>${esc(t)}: ${nf(n)}</h3><p>${esc(d)}</p><p class="fix"><b>الحل:</b> ${esc(f)} <button class="btn btn-ghost btn-sm" data-pro="goto" data-v="${g}">افتح</button></p></div>`).join('') : '<p>✓ المحتوى نظيف.</p>'}</div></div>
-      <div class="panel"><h2>علامة كل صفحة</h2><div id="seoPages" class="pro-note">بفحص الصفحات…</div></div>`;
+      <div class="panel"><h2>علامة كل صفحة</h2><div id="seoPages" class="pro-note">جارٍ فحص الصفحات…</div></div>`;
     // فحص الصفحات نفسها
     let urls = [];
     try { const sm = await (await fetch('/sitemap.xml', { cache: 'no-store' })).text(); urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname); } catch (e) {}
     urls = [...new Set(urls)].slice(0, 120);
     const res = []; let k = 0;
-    await Promise.all(Array.from({ length: 6 }, async () => { while (urls.length) { const p = urls.shift(); k++; const s = $('seoPages'); if (s && !res.length) s.textContent = 'بفحص الصفحات… ' + k; res.push(await auditPage(p)); } }));
+    await Promise.all(Array.from({ length: 6 }, async () => { while (urls.length) { const p = urls.shift(); k++; const s = $('seoPages'); if (s && !res.length) s.textContent = 'جارٍ فحص الصفحات… ' + k; res.push(await auditPage(p)); } }));
     res.sort((a, b) => a.score - b.score);
     const avg = res.length ? Math.round(res.reduce((a, r) => a + r.score, 0) / res.length) : 0;
     const cls = s => s >= 85 ? 's-g' : s >= 65 ? 's-m' : 's-b';
     $('seoScore').innerHTML = `<span class="pro-score ${cls(avg)}" style="font-size:42px;padding:6px 14px">${avg}</span>`;
-    $('seoPages').innerHTML = res.length ? `<table class="pro-table"><tr><th>الصفحة</th><th>العلامة</th><th>شو ناقص</th></tr>${res.map(r => `<tr><td><a href="${esc(r.p)}" target="_blank" rel="noopener">${esc(pageAr(r.p.replace(/\.html$/, '')))}</a></td><td><span class="pro-score ${cls(r.score)}">${r.score}</span></td><td class="w" onclick="this.classList.toggle('open')">${esc(r.notes.join('، ') || '✓ كاملة')}</td></tr>`).join('')}</table><p class="pro-note">صفحات الأقسام بتنبنى تلقائياً من صورك وعناوينك: لما تصلّح مشاكل المحتوى فوق، علامتها بتطلع بالتحديث الجاي (كل 3 ساعات).</p>` : 'ما قدرت أقرا خريطة الموقع.';
+    $('seoPages').innerHTML = res.length ? `<table class="pro-table"><tr><th>الصفحة</th><th>العلامة</th><th>ما الذي ينقص</th></tr>${res.map(r => `<tr><td><a href="${esc(r.p)}" target="_blank" rel="noopener">${esc(pageAr(r.p.replace(/\.html$/, '')))}</a></td><td><span class="pro-score ${cls(r.score)}">${r.score}</span></td><td class="w" onclick="this.classList.toggle('open')">${esc(r.notes.join('، ') || '✓ كاملة')}</td></tr>`).join('')}</table><p class="pro-note">تُبنى صفحات الأقسام تلقائيًا من صورك وعناوينك: عندما تصلح مشكلات المحتوى أعلاه، ترتفع علامتها في التحديث القادم (كل 3 ساعات).</p>` : 'تعذّرت قراءة خريطة الموقع.';
   }
   async function auditPage(p) {
     const notes = []; let score = 100;
     try {
-      const r = await fetch(p, { cache: 'no-store' }); if (!r.ok) return { p, score: 0, notes: ['الصفحة ما عم تفتح (' + r.status + ')'] };
+      const r = await fetch(p, { cache: 'no-store' }); if (!r.ok) return { p, score: 0, notes: ['الصفحة لا تُفتح (' + r.status + ')'] };
       const d = new DOMParser().parseFromString(await r.text(), 'text/html');
       const t = (d.querySelector('title') || {}).textContent || '', md = (d.querySelector('meta[name="description"]') || {}).content || '';
       if (!t) { score -= 25; notes.push('بلا عنوان'); } else if (t.length < 25) { score -= 8; notes.push('العنوان قصير (' + t.length + ' حرف)'); } else if (t.length > 70) { score -= 6; notes.push('العنوان طويل (' + t.length + ' حرف)'); }
       if (!md) { score -= 20; notes.push('بلا وصف للبحث'); } else if (md.length < 70) { score -= 8; notes.push('الوصف قصير'); } else if (md.length > 170) { score -= 4; notes.push('الوصف طويل'); }
-      const h1 = d.querySelectorAll('h1').length; if (h1 !== 1) { score -= 10; notes.push(h1 ? h1 + ' عناوين رئيسية (لازم وحدة)' : 'بلا عنوان رئيسي H1'); }
+      const h1 = d.querySelectorAll('h1').length; if (h1 !== 1) { score -= 10; notes.push(h1 ? h1 + ' عناوين رئيسية (يجب أن يكون واحدًا)' : 'بلا عنوان رئيسي H1'); }
       if (!d.querySelector('link[rel="canonical"]')) { score -= 8; notes.push('بلا رابط أساسي (canonical)'); }
       if (!d.querySelector('meta[property="og:image"]')) { score -= 6; notes.push('بلا صورة للمشاركة'); }
       if (!d.querySelector('script[type="application/ld+json"]')) { score -= 6; notes.push('بلا بيانات منظّمة'); }
@@ -430,14 +430,14 @@
       const imgs = [...d.querySelectorAll('img')], na = imgs.filter(i => !(i.getAttribute('alt') || '').trim()).length;
       if (na) { score -= Math.min(15, na * 2); notes.push(na + ' صورة بلا وصف'); }
       const words = (d.body ? d.body.textContent : '').trim().split(/\s+/).length; if (words < 150) { score -= 8; notes.push('نص قليل (' + words + ' كلمة)'); }
-    } catch (e) { return { p, score: 0, notes: ['ما قدرت أقرا الصفحة'] }; }
+    } catch (e) { return { p, score: 0, notes: ['تعذّرت قراءة الصفحة'] }; }
     return { p, score: Math.max(0, score), notes };
   }
   LOAD.seo = renderSeo;
 
   // ================= المساحة والتكاليف =================
   async function renderCosts() {
-    const el = $('view-costs'); el.innerHTML = '<div class="panel">بجيب الأرقام…</div>';
+    const el = $('view-costs'); el.innerHTML = '<div class="panel">جارٍ جلب الأرقام…</div>';
     const h = await fetchHealth(); const s = (h && h.stats) || null;
     let ai = null; try { ai = await api('/api/ai-post?stats=1'); } catch (e) {}
     const tot = s ? s.imgBytes + s.vidBytes : 0, free = 5e9;
@@ -447,16 +447,16 @@
         <div class="pro-kpi"><span>حجم المخزن</span><b>${s ? gb(tot) : '—'}</b><small>${s ? nf(s.files) + ' ملف' : 'بعد أول فحص'}</small></div>
         <div class="pro-kpi"><span>الصور</span><b>${s ? mb(s.imgBytes) : '—'}</b><small>${s ? nf(s.images) + ' صورة' : ''}</small></div>
         <div class="pro-kpi"><span>الفيديوهات</span><b>${s ? mb(s.vidBytes) : '—'}</b><small>${s ? nf(s.videos) + ' فيديو' : ''}</small></div>
-        <div class="pro-kpi"><span>تقدير كلفة المخزن</span><b>${s ? '$' + est.toFixed(2) : '—'}</b><small>بالشهر (أول 5 GB مجانية عادةً)</small></div>
-        <div class="pro-kpi"><span>اقتراحات المنشورات بالذكاء</span><b>${ai && ai.ok ? '€' + Number(ai.eur || 0).toFixed(2) : '—'}</b><small>${ai && ai.ok ? nf(ai.n) + ' اقتراح هالشهر' : ''}</small></div>
+        <div class="pro-kpi"><span>تقدير كلفة المخزن</span><b>${s ? '$' + est.toFixed(2) : '—'}</b><small>شهريًا (أول 5 GB مجانية عادةً)</small></div>
+        <div class="pro-kpi"><span>اقتراحات المنشورات بالذكاء</span><b>${ai && ai.ok ? '€' + Number(ai.eur || 0).toFixed(2) : '—'}</b><small>${ai && ai.ok ? nf(ai.n) + ' اقتراح هذا الشهر' : ''}</small></div>
       </div>
-      <div class="panel"><h2>حجم المخزن مع الوقت</h2>${hist.length ? `<div class="pro-chart">${hist.map(x => `<div style="height:${x.bytes / mx * 100}%" data-t="${when(x.at)} — ${gb(x.bytes)}"></div>`).join('')}</div>` : '<p class="pro-note">بيبلش يتسجّل مع الفحص التلقائي.</p>'}</div>
+      <div class="panel"><h2>حجم المخزن مع الوقت</h2>${hist.length ? `<div class="pro-chart">${hist.map(x => `<div style="height:${x.bytes / mx * 100}%" data-t="${when(x.at)} — ${gb(x.bytes)}"></div>`).join('')}</div>` : '<p class="pro-note">يبدأ التسجيل مع الفحص التلقائي.</p>'}</div>
       <div class="panel"><h2>الكلفة الحقيقية والحدود</h2><p class="pro-note" style="margin:0">
-        • <b>Google Cloud / Firebase</b> (المخزن وقاعدة البيانات): بيقطع من البطاقة 2324 كل شهر. الفاتورة الحقيقية: <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener">console.cloud.google.com/billing</a><br>
-        • <b>Gemini</b> (العناوين والمنشورات بالذكاء): مسبق الدفع، وسقفه 5$ بالشهر — <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener">aistudio.google.com/usage</a><br>
+        • <b>Google Cloud / Firebase</b> (المخزن وقاعدة البيانات): يُخصم من البطاقة 2324 كل شهر. الفاتورة الحقيقية: <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener">console.cloud.google.com/billing</a><br>
+        • <b>Gemini</b> (العناوين والمنشورات بالذكاء): مسبق الدفع، وسقفه 5$ شهريًا — <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener">aistudio.google.com/usage</a><br>
         • <b>Cloudflare Pages</b> (استضافة الموقع): مجاني.<br>
         • <b>GitHub</b> (النسخ الاحتياطية والفحص): مجاني.<br>
-        التقدير فوق تقريبي من حجم الملفات — المرجع هو فاتورة Google.</p></div>`;
+        التقدير أعلاه تقريبي من حجم الملفات — المرجع هو فاتورة Google.</p></div>`;
   }
   LOAD.costs = renderCosts;
 
@@ -465,16 +465,16 @@
   function download(obj, name) { const b = new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
   async function renderBackup() {
     const el = $('view-backup');
-    el.innerHTML = `<div class="pro-grid2"><div class="panel"><h2>نسخة الآن</h2><p class="pro-note" style="margin:0 0 10px">بتنحفظ كل الصور والفيديوهات والعناوين والأقسام بنسخة على GitHub (تلقائياً كل جمعة كمان).</p>
-        <div class="pro-tools"><button class="btn" data-pro="bk-run">اعمل نسخة الآن</button><button class="btn btn-ghost" data-pro="bk-dl">نزّل البيانات على جهازي</button></div><div id="bkNote" class="pro-note"></div></div>
-      <div class="panel"><h2>استرجاع من ملف</h2><p class="pro-note" style="margin:0 0 10px">ملف النسخة اليومية اللي بينزل لحاله بمجلد التنزيلات (qaysar-alsham-backup…json) أو اللي نزّلته من هون.</p>
+    el.innerHTML = `<div class="pro-grid2"><div class="panel"><h2>نسخة الآن</h2><p class="pro-note" style="margin:0 0 10px">تُحفظ كل الصور والفيديوهات والعناوين والأقسام في نسخة على GitHub (وتلقائيًا كل جمعة أيضًا).</p>
+        <div class="pro-tools"><button class="btn" data-pro="bk-run">أنشئ نسخة الآن</button><button class="btn btn-ghost" data-pro="bk-dl">نزّل البيانات إلى جهازي</button></div><div id="bkNote" class="pro-note"></div></div>
+      <div class="panel"><h2>استرجاع من ملف</h2><p class="pro-note" style="margin:0 0 10px">ملف النسخة اليومية الذي يُنزَّل تلقائيًا في مجلد التنزيلات (qaysar-alsham-backup…json) أو الذي نزّلته من هنا.</p>
         <input type="file" id="bkFile" accept=".json,application/json"></div></div>
-      <div class="panel"><h2>النسخ المحفوظة</h2><div id="bkList" class="pro-note">بجيب القائمة…</div></div>`;
-    $('bkFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); restoreFlow(fromFile(j), 'الملف ' + f.name); } catch (x) { toast('الملف مش نسخة صالحة'); } e.target.value = ''; });
+      <div class="panel"><h2>النسخ المحفوظة</h2><div id="bkList" class="pro-note">جارٍ جلب القائمة…</div></div>`;
+    $('bkFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); restoreFlow(fromFile(j), 'الملف ' + f.name); } catch (x) { toast('الملف ليس نسخة صالحة'); } e.target.value = ''; });
     try {
       const r = await fetch(RAW + '/status/backups.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }); const cs = r.ok ? await r.json() : [];
-      $('bkList').innerHTML = Array.isArray(cs) && cs.length ? cs.map(c => `<div class="pro-log"><span class="sp">${when(c.at)} <small>${ago(c.at)}</small></span><button class="btn btn-ghost btn-sm" data-pro="bk-restore" data-sha="${esc(c.sha)}">استرجع الموقع لهالنسخة</button></div>`).join('') : 'القائمة بتبيّن بعد الفحص التلقائي الجاي (كل 3 ساعات).';
-    } catch (e) { $('bkList').textContent = 'ما قدرت أجيب القائمة.'; }
+      $('bkList').innerHTML = Array.isArray(cs) && cs.length ? cs.map(c => `<div class="pro-log"><span class="sp">${when(c.at)} <small>${ago(c.at)}</small></span><button class="btn btn-ghost btn-sm" data-pro="bk-restore" data-sha="${esc(c.sha)}">استرجع الموقع إلى هذه النسخة</button></div>`).join('') : 'تظهر القائمة بعد الفحص التلقائي القادم (كل 3 ساعات).';
+    } catch (e) { $('bkList').textContent = 'تعذّر جلب القائمة.'; }
   }
   function fromFile(j) {
     if (j && j.type === 'qaysar-alsham-backup') return { items: j.items || [], videos: j.videos || [], faq: j.faq, reviews: j.reviews, settings: j.settings };
@@ -489,7 +489,7 @@
   }
   function modal(html) { const m = document.createElement('div'); m.className = 'pro-modal'; m.innerHTML = '<div role="dialog" aria-modal="true">' + html + '</div>'; document.body.appendChild(m); m.addEventListener('click', e => { if (e.target === m) m.remove(); }); return m; }
   function restoreFlow(st, label) {
-    const m = modal(`<h3>استرجاع الموقع من ${esc(label)}</h3><p class="pro-note">النسخة فيها: <b>${nf(st.items.length)}</b> صورة و<b>${nf(st.videos.length)}</b> فيديو${st.settings ? '، والنصوص والإعدادات' : ''}${st.faq ? '، والأسئلة' : ''}${st.reviews ? '، والآراء' : ''}.<br>الموقع هلأ فيه: ${nf(I().length)} صورة و${nf(V().length)} فيديو.<br>قبل الاسترجاع بنزّل نسخة من الوضع الحالي على جهازك (احتياط).</p>
+    const m = modal(`<h3>استرجاع الموقع من ${esc(label)}</h3><p class="pro-note">النسخة فيها: <b>${nf(st.items.length)}</b> صورة و<b>${nf(st.videos.length)}</b> فيديو${st.settings ? '، والنصوص والإعدادات' : ''}${st.faq ? '، والأسئلة' : ''}${st.reviews ? '، والآراء' : ''}.<br>يحتوي الموقع الآن على: ${nf(I().length)} صورة و${nf(V().length)} فيديو.<br>قبل الاسترجاع تُنزَّل نسخة من الوضع الحالي إلى جهازك (احتياطًا).</p>
       <label class="pro-note">لتأكيد الاسترجاع اكتب: <b>استرجع</b><input id="rsOk" autocomplete="off"></label>
       <div class="pro-tools" style="justify-content:flex-end"><button class="btn btn-ghost" data-x>إلغاء</button><button class="btn btn-danger" id="rsGo" disabled>استرجع</button></div><div id="rsNote" class="pro-note"></div>`);
     m.querySelector('[data-x]').onclick = () => m.remove();
@@ -498,10 +498,10 @@
     btn.onclick = async () => {
       btn.disabled = true; const note = m.querySelector('#rsNote');
       try {
-        note.textContent = 'بنزّل نسخة من الوضع الحالي…'; download({ docs: await allDocs(), exportedAt: new Date().toISOString() }, 'qaysar-before-restore-' + ymd(new Date()) + '.json');
-        note.textContent = 'عم استرجع…'; await writeState(st);
-        note.textContent = '✓ رجع الموقع للنسخة. صفحات الأقسام بتتحدّث خلال دقايق.'; toast('✓ انسترجع الموقع'); requestSiteRebuild(); setTimeout(() => m.remove(), 2500);
-      } catch (e) { console.error(e); note.textContent = 'ما زبط: ' + (e.message || e) + ' — ما تغيّر شي إلا اللي انكتب. النسخة الاحتياطية للوضع القديم بمجلد التنزيلات.'; }
+        note.textContent = 'جارٍ تنزيل نسخة من الوضع الحالي…'; download({ docs: await allDocs(), exportedAt: new Date().toISOString() }, 'qaysar-before-restore-' + ymd(new Date()) + '.json');
+        note.textContent = 'جارٍ الاسترجاع…'; await writeState(st);
+        note.textContent = '✓ عاد الموقع إلى النسخة. تتحدّث صفحات الأقسام خلال دقائق.'; toast('✓ استُرجع الموقع'); requestSiteRebuild(); setTimeout(() => m.remove(), 2500);
+      } catch (e) { console.error(e); note.textContent = 'تعذّر التنفيذ: ' + (e.message || e) + ' — لم يتغيّر إلا ما كُتب. النسخة الاحتياطية للوضع القديم في مجلد التنزيلات.'; }
     };
   }
   async function writeState(st) {
@@ -545,7 +545,7 @@
   if (typeof saveFresh === 'function') { const o = saveFresh; window.saveFresh = saveFresh = async function (map, prefix) { if (!window.__proNoLog) record(map, prefix === VCHUNK_PREFIX); return o.apply(this, arguments); }; }
   async function undoEntry(i) {
     const ref = db.collection(FS_COLLECTION).doc(LOG_DOC); const d = await ref.get(); const es = (d.exists && d.data().entries) || []; const e = es[i];
-    if (!e || !e.before || e.undone) return toast('هالتعديل ما بينفع التراجع عنه');
+    if (!e || !e.before || e.undone) return toast('لا يمكن التراجع عن هذا التعديل');
     const prefix = e.vid ? VCHUNK_PREFIX : CHUNK_PREFIX; const snap = await db.collection(FS_COLLECTION).get();
     const docs = snap.docs.filter(x => x.id.startsWith(prefix)).map(x => ({ id: x.id, items: (x.data().items || []).slice() }));
     if (!docs.length) docs.push({ id: prefix + '0', items: [] });
@@ -557,13 +557,13 @@
     });
     for (const c of docs) if (touched.has(c.id)) await db.collection(FS_COLLECTION).doc(c.id).set({ items: c.items });
     es[i] = { ...e, undone: Date.now() }; await ref.set({ entries: es });
-    toast('↩ رجع متل ما كان'); requestSiteRebuild(); renderLog();
+    toast('↩ عاد كما كان'); requestSiteRebuild(); renderLog();
   }
   async function renderLog() {
-    const el = $('view-log'); el.innerHTML = '<div class="panel">بجيب السجل…</div>';
+    const el = $('view-log'); el.innerHTML = '<div class="panel">جارٍ جلب السجل…</div>';
     let es = []; try { const d = await db.collection(FS_COLLECTION).doc(LOG_DOC).get(); es = (d.exists && d.data().entries) || []; } catch (e) {}
-    el.innerHTML = `<div class="panel"><h2>آخر التعديلات</h2>${es.length ? es.map((e, i) => `<div class="pro-log${e.undone ? ' undone' : ''}"><span class="sp">${esc(e.sum)}${e.undone ? ' — <b>انلغى</b>' : ''}</span><small>${when(new Date(e.at).toISOString())}</small>${e.before && !e.undone ? `<button class="btn btn-ghost btn-sm" data-pro="undo" data-i="${i}">تراجع</button>` : (e.big ? '<small>كبير كتير للتراجع</small>' : '')}</div>`).join('') : '<p class="pro-note">لسا ما في تعديلات مسجّلة — كل تعديل جاي على الصور والفيديوهات بيبيّن هون.</p>'}
-      <p class="pro-note">التراجع بيرجّع الصور اللي تغيّرت بهالتعديل لحالتها قبله. آخر 60 تعديل بيضلوا محفوظين.</p></div>`;
+    el.innerHTML = `<div class="panel"><h2>آخر التعديلات</h2>${es.length ? es.map((e, i) => `<div class="pro-log${e.undone ? ' undone' : ''}"><span class="sp">${esc(e.sum)}${e.undone ? ' — <b>أُلغي</b>' : ''}</span><small>${when(new Date(e.at).toISOString())}</small>${e.before && !e.undone ? `<button class="btn btn-ghost btn-sm" data-pro="undo" data-i="${i}">تراجع</button>` : (e.big ? '<small>أكبر من أن يُتراجع عنه</small>' : '')}</div>`).join('') : '<p class="pro-note">لا توجد تعديلات مسجّلة بعد — كل تعديل قادم على الصور والفيديوهات يظهر هنا.</p>'}
+      <p class="pro-note">التراجع يعيد الصور التي تغيّرت بهذا التعديل إلى حالتها السابقة. تبقى آخر 60 تعديلًا محفوظة.</p></div>`;
   }
   LOAD.log = renderLog;
 
@@ -583,10 +583,10 @@
     else if (a === 'msave') saveModel(b.dataset.id);
     else if (a === 'edit') { closeDrawer(); if (typeof openEditItem === 'function') openEditItem(b.dataset.id); }
     else if (a === 'goto') { const [v, f] = b.dataset.v.split(':'); if (f) MS.f = f; go(v); }
-    else if (a === 'undo') { b.disabled = true; undoEntry(+b.dataset.i).catch(x => { toast('ما زبط التراجع'); console.error(x); b.disabled = false; }); }
-    else if (a === 'bk-run') { b.disabled = true; const d = await api('/api/gh-run', { wf: 'backup' }).catch(() => ({})); $('bkNote').textContent = d.ok ? '⏳ النسخة عم تنعمل على GitHub — بتبيّن بالقائمة بعد الفحص الجاي.' : d.code === 'no_token' ? 'هالزر محتاج مفتاح GitHub (GH_TOKEN) بـ Cloudflare. النسخة التلقائية كل جمعة شغّالة عادي، وفيك تكبس «نزّل البيانات على جهازي».' : 'ما قدرت أبلّش النسخة هلأ.'; setTimeout(() => b.disabled = false, 60000); }
-    else if (a === 'bk-dl') { b.disabled = true; try { download({ docs: await allDocs(), exportedAt: new Date().toISOString() }, 'qaysar-alsham-data-' + ymd(new Date()) + '.json'); toast('✓ نزل الملف'); } catch (x) { toast('ما زبط'); } b.disabled = false; }
-    else if (a === 'bk-restore') { b.disabled = true; try { const j = await (await fetch(RAW + '/' + b.dataset.sha + '/data.json')).json(); restoreFlow(docsToState(j), 'نسخة ' + b.closest('.pro-log').querySelector('.sp').firstChild.textContent.trim()); } catch (x) { toast('ما قدرت أقرا النسخة'); } b.disabled = false; }
+    else if (a === 'undo') { b.disabled = true; undoEntry(+b.dataset.i).catch(x => { toast('تعذّر التراجع'); console.error(x); b.disabled = false; }); }
+    else if (a === 'bk-run') { b.disabled = true; const d = await api('/api/gh-run', { wf: 'backup' }).catch(() => ({})); $('bkNote').textContent = d.ok ? '⏳ جارٍ إنشاء النسخة على GitHub — تظهر في القائمة بعد الفحص القادم.' : d.code === 'no_token' ? 'يحتاج هذا الزر إلى مفتاح GitHub (GH_TOKEN) في Cloudflare. النسخة التلقائية كل جمعة تعمل بشكل طبيعي، ويمكنك الضغط على «نزّل البيانات إلى جهازي».' : 'تعذّر بدء النسخة الآن.'; setTimeout(() => b.disabled = false, 60000); }
+    else if (a === 'bk-dl') { b.disabled = true; try { download({ docs: await allDocs(), exportedAt: new Date().toISOString() }, 'qaysar-alsham-data-' + ymd(new Date()) + '.json'); toast('✓ نُزِّل الملف'); } catch (x) { toast('تعذّر التنفيذ'); } b.disabled = false; }
+    else if (a === 'bk-restore') { b.disabled = true; try { const j = await (await fetch(RAW + '/' + b.dataset.sha + '/data.json')).json(); restoreFlow(docsToState(j), 'نسخة ' + b.closest('.pro-log').querySelector('.sp').firstChild.textContent.trim()); } catch (x) { toast('تعذّرت قراءة النسخة'); } b.disabled = false; }
   });
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('pro-m')) { e.preventDefault(); openModel(e.target.dataset.id); } });
 
