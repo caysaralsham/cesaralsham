@@ -34,7 +34,8 @@ jobs:
       - name: قائمة الفيديوهات الكبيرة المحفوظة
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release view videos-backup -R "${{ github.repository }}" --json assets -q '.assets[].name' > "$RUNNER_TEMP/assets.txt" 2>/dev/null || : > "$RUNNER_TEMP/assets.txt"
+        run: |
+          gh release view videos-backup -R "${{ github.repository }}" --json assets -q '.assets[].name' > "$RUNNER_TEMP/assets.txt" 2>/dev/null || true > "$RUNNER_TEMP/assets.txt"
       - name: تنزيل الصور الجديدة
         env:
           BIG_DIR: ${{ runner.temp }}/big
