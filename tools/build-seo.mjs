@@ -14,7 +14,7 @@ const MOCK = process.env.SEO_MOCK;
 const PROJECTS_BASE = 700; // عدد المشاريع قبل ما يبلّش العدّ التلقائي من ميراكوس // ملف تجربة محلي بدل Firestore
 
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const wr = (f, s) => { if (typeof s === 'string') s = s.replace(/مدفأة/g, 'شمينه'); const p = path.join(ROOT, f); fs.mkdirSync(path.dirname(p), {recursive:true}); if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) { fs.writeFileSync(p, s); console.log('wrote', f); } };
+const wr = (f, s) => { if (typeof s === 'string') s = s.replace(/مدفأة/g, 'شمينه'); if (typeof s === 'string' && s.includes('class="brand"') && !s.includes('brand-lux.css') && s.includes('</head>')) s = s.replace('</head>', '<link rel="stylesheet" href="/css/brand-lux.css?v=1">\n</head>'); const p = path.join(ROOT, f); fs.mkdirSync(path.dirname(p), {recursive:true}); if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) { fs.writeFileSync(p, s); console.log('wrote', f); } };
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 // ---------- Firestore ----------
@@ -162,7 +162,7 @@ ${ALB_CSS}
 </head>
 <body>
 <header><div class="hi">
-  <a class="brand" href="/" style="display:flex;align-items:center;gap:10px"><img src="/img/site/243fa7c39e4b.jpg" alt="قيصر الشام" width="46" height="46" style="border-radius:6px"><span><b>قيصر الشام</b><span>للحجر والرخام · الجزائر</span></span></a>
+  <a class="brand" href="/" style="display:flex;align-items:center;gap:10px"><img src="/img/site/243fa7c39e4b.jpg" alt="قيصر الشام" width="46" height="46" style="border-radius:6px"><span><b>قيصر الشام</b><span>للحجر والرخام</span></span></a>
   <nav><a href="/">الرئيسية</a><a href="/works" class="on">أعمالنا</a><a href="/taghlif-wajihat-hajar">تغليف الواجهات</a><a href="/videos">معرض الفيديو</a><a href="/katalog/">الكتالوج</a><a href="/#contact">تواصل معنا</a><a href="tel:${PHONE}" dir="ltr">0541 73 78 88</a><a href="/fr/${slug}" hreflang="fr" lang="fr" class="lang" title="Version française">FR</a></nav>
 </div></header>
 <main class="wrap">
