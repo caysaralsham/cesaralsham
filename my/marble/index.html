@@ -1,0 +1,363 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>دليل الرخام</title><meta name="theme-color" content="#3B2414">
+<link rel="manifest" href="/my/manifest.webmanifest"><link rel="icon" href="/my/icon-192.png"><link rel="apple-touch-icon" href="/my/icon-180.png"><meta name="apple-mobile-web-app-title" content="دليل الرخام"><meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3B2414;--br:#9A6A3A;--deep:#6E4524;--bg:#F5ECDD;--card:#FBF6EE;--line:#E6D6BC;--gold:#D9B98C;--ok:#3E7A4A;--bad:#A6453D}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-variant-numeric:lining-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--ink);color:var(--bg);padding:10px 16px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:10px;max-width:960px;margin:0 auto}
+.top b{font-size:20px;color:var(--gold)}.top span{font-size:12px;opacity:.85;display:block}
+main{max-width:960px;margin:0 auto;padding:12px 16px 120px}
+.bar{display:flex;gap:8px}
+.search{flex:1;min-width:0;font-size:16px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.search:focus{outline:none;border-color:var(--br)}
+.pic{flex:none;display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;padding:0 14px;border:1.5px solid var(--br);border-radius:12px;background:var(--card);color:var(--deep);cursor:pointer}
+.pic svg{width:18px;height:18px}.pic:hover{background:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font-weight:700;font-size:13px;padding:6px 13px;border:1.5px solid var(--line);border-radius:20px;background:var(--card);color:var(--deep);cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--gold)}
+.chip.un{border-color:var(--br);color:var(--br)}.chip.un.on{background:var(--br);border-color:var(--br);color:#fff}
+.count{font-size:12px;color:var(--deep);margin:6px 2px 8px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+.tile{position:relative;display:block;width:100%;text-align:start;padding:0;background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:0 6px 16px rgba(59,36,20,.06)}
+.tile:hover{border-color:var(--br)}.tile:focus-visible,.pic:focus-visible,.chip:focus-visible,.fab:focus-visible,.btn:focus-visible{outline:2px solid var(--br);outline-offset:2px}
+.tile img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#E9DCC6}
+.tile .nm{padding:8px 10px 9px;min-width:0}
+.tile b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{display:block;font-size:12px;color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .fr{direction:ltr;text-align:left;font-family:Georgia,'Times New Roman',serif;font-style:italic}
+.tag{position:absolute;top:7px;inset-inline-start:7px;font-size:10.5px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(59,36,20,.72);color:#F5ECDD}
+.tag.un{background:var(--br);color:#fff}
+.none{text-align:center;color:var(--deep);font-weight:600;margin:30px 0}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:14px 22px;font-weight:800;font-size:16px;background:linear-gradient(145deg,#B9874F,#7E4F26);color:#fff;box-shadow:0 10px 24px rgba(59,36,20,.35);cursor:pointer}
+.fab svg{width:24px;height:24px}
+dialog{border:0;padding:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(560px,94vw);max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(30,18,10,.6)}
+.sh{padding:14px 16px 18px;outline:none}.sh h2{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}.sh h2 span{flex:1}
+.x{border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:var(--deep);padding:2px 8px}
+.big{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#E9DCC6;display:block}
+.fld{display:block;margin-top:10px}.fld>span{display:block;font-weight:800;font-size:12.5px;margin-bottom:3px;color:var(--deep)}
+.fld input,.fld select,.fld textarea{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:15px}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--br)}
+.fld .ltr{direction:ltr;text-align:left}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{flex:1;min-width:110px;font-weight:800;font-size:14px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--br);background:transparent;color:var(--deep);cursor:pointer;text-align:center}
+.btn.p{background:var(--br);color:#fff}.btn.d{border-color:var(--bad);color:var(--bad)}.btn.d.sure{background:var(--bad);color:#fff}
+.btn[disabled]{opacity:.55;cursor:wait}
+.note{font-size:12.5px;color:var(--deep);margin:8px 0 0}
+.res{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.res .tile .tag{inset-inline-start:auto;inset-inline-end:7px}
+.q{display:flex;gap:10px;align-items:center;background:var(--card);border:1.5px dashed var(--br);border-radius:14px;padding:8px}
+.q img{width:92px;height:70px;object-fit:cover;border-radius:10px;flex:none}.q p{margin:0;font-weight:700;font-size:13.5px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:60;max-width:90vw;display:none}
+#login{max-width:360px;margin:30px auto;padding:20px 16px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;display:none}
+#login label{display:block;font-weight:800;font-size:13px;margin:10px 0 4px}#login input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#login button{width:100%;margin-top:14px;font-weight:800;padding:11px;border:0;border-radius:12px;background:var(--br);color:#fff;cursor:pointer}
+#err{color:var(--bad);font-size:13px;min-height:1em;margin-top:8px}
+#app{display:none}
+@media (min-width:900px) and (hover:hover){html{direction:ltr}body{direction:rtl}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+</head><body>
+<header><div class="top"><div><b>دليل الرخام</b><span>ألواح الأنواع، وبحث بالصورة</span></div></div></header>
+<form id="login"><b style="font-size:17px">تسجيل الدخول</b><label for="em">البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required><label for="pw">كلمة السر</label><input id="pw" type="password" autocomplete="current-password" required><button>دخول</button><div id="err"></div></form>
+
+<div id="app"><main>
+  <div class="bar">
+    <input id="q" class="search" type="search" placeholder="ابحث باسم النوع" autocomplete="off" aria-label="ابحث باسم النوع">
+    <button class="pic" id="bPic" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>بحث بصورة</button>
+  </div>
+  <div class="chips" id="chips" role="tablist" aria-label="تصفية حسب اللون"></div>
+  <p class="count" id="cnt"></p>
+  <div class="grid" id="grid"></div>
+  <p class="none" id="none" hidden>لا توجد أنواع مطابقة. جرّب كلمة أخرى أو اضغط «صوّر عينة» لحفظها.</p>
+</main>
+<button class="fab" id="bCam" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>صوّر عينة</button>
+</div>
+
+<input id="fCam" type="file" accept="image/*" capture="environment" hidden>
+<input id="fGal" type="file" accept="image/*" hidden>
+<input id="fRep" type="file" accept="image/*" hidden>
+<input id="fRepCam" type="file" accept="image/*" capture="environment" hidden>
+
+<dialog id="dRes"><div class="sh" tabindex="-1" autofocus><h2><span id="rT">أقرب الألواح</span><button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <div class="q"><img id="rImg" alt="الصورة المرفوعة"><p id="rMsg"></p></div>
+  <div class="row" style="margin-top:10px"><button class="btn p" id="rSave" type="button">احفظها في «بلا اسم»</button><button class="btn" id="rName" type="button" hidden>سمِّها الآن</button><button class="btn" data-close type="button">إغلاق</button></div>
+  <div class="res" id="rList"></div>
+  <p class="note">الترتيب يعتمد على اللون وشكل العروق، وهو تقريبي: الإضاءة ولمعان السطح يغيّران المظهر، فالحكم النهائي لعينك.</p>
+</div></dialog>
+
+<dialog id="dEd"><div class="sh" tabindex="-1" autofocus><h2><span id="eT">نوع الرخام</span><button class="x" data-close aria-label="إغلاق">×</button></h2>
+  <img class="big" id="eImg" alt="">
+  <p class="note" id="eHint"></p>
+  <div class="row" style="margin-top:8px"><button class="btn" id="eGal" type="button">استبدال من المعرض</button><button class="btn" id="eCam" type="button">استبدال بالكاميرا</button></div>
+  <label class="fld"><span>الاسم بالعربية</span><input id="eAr" maxlength="60" autocomplete="off"></label>
+  <label class="fld"><span>الاسم بالفرنسية</span><input id="eFr" class="ltr" maxlength="60" autocomplete="off"></label>
+  <label class="fld"><span>بلد المنشأ</span><input id="eOr" maxlength="40" autocomplete="off"></label>
+  <label class="fld"><span>اللون</span><select id="eCo"></select></label>
+  <label class="fld"><span>ملاحظات</span><textarea id="eNo" rows="2" maxlength="300"></textarea></label>
+  <div class="row"><button class="btn p" id="eSave" type="button">حفظ</button><button class="btn d" id="eDel" type="button">حذف</button></div>
+</div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const COL='cesar_website', DOC='marble_guide';
+const GROUPS=[['white','أبيض'],['beige','بيج'],['brown','بني'],['black','أسود'],['other','ألوان أخرى']];
+const COLOR_OPTS=[['white','أبيض'],['beige','بيج'],['brown','بني'],['gray','رمادي'],['black','أسود'],['green','أخضر'],['red','أحمر'],['other','أخرى']];
+const grpOf=c=>['white','beige','brown','black'].includes(c)?c:'other';
+const $=s=>document.querySelector(s);
+
+/* ---------- الأنواع الأولية (صور توضيحية تُولَّد برسم لوح بلون النوع وعروقه، تُستبدل بصورة اللوح الحقيقي) ---------- */
+const SEED=[
+ {id:'s-emp-l',ar:'إمبرادور لايت',fr:'Emperador Clair',origin:'إسبانيا',color:'brown',g:{b:['#B88F6A','#9B6E49'],v:'#EADCC8',n:9,w:1.6,s:'cloud',seed:11}},
+ {id:'s-emp-d',ar:'إمبرادور داكن',fr:'Emperador Foncé',origin:'إسبانيا',color:'brown',g:{b:['#6B4429','#4A2C19'],v:'#D8C4A6',n:10,w:1.5,s:'cloud',seed:12}},
+ {id:'s-crema',ar:'كريما مارفيل',fr:'Crema Marfil',origin:'إسبانيا',color:'beige',g:{b:['#E3CFA6','#D3BC8D'],v:'#C4AA78',n:7,w:1.1,s:'fine',seed:13}},
+ {id:'s-bott',ar:'بوتيتشينو',fr:'Botticino',origin:'إيطاليا',color:'beige',g:{b:['#D9C29A','#C9AD80'],v:'#A98C5C',n:8,w:1,s:'fine',seed:14}},
+ {id:'s-perl',ar:'برلاطو عماني',fr:"Perlato d'Oman",origin:'عُمان',color:'beige',g:{b:['#D6C09C','#C3A97F'],v:'#B0955F',n:5,w:.9,s:'fine',seed:15}},
+ {id:'s-newom',ar:'نيو عماني',fr:'New Oman',origin:'عُمان',color:'beige',g:{b:['#CDB48E','#B99C70'],v:'#9A7E50',n:6,w:1,s:'fine',seed:16}},
+ {id:'s-egy',ar:'بيج مصري',fr:"Beige d'Égypte",origin:'مصر',color:'beige',g:{b:['#E1CBA0','#D0B684'],v:'#B79B66',n:5,w:1,s:'fine',seed:17}},
+ {id:'s-gal',ar:'جلالة',fr:'Galala',origin:'مصر',color:'beige',g:{b:['#E8D7B2','#DCC799'],v:'#C2A877',n:4,w:.9,s:'fine',seed:18}},
+ {id:'s-sun',ar:'صني',fr:'Sunny',origin:'مصر',color:'beige',g:{b:['#E2C686','#D2B069'],v:'#B8924A',n:5,w:1,s:'fine',seed:19}},
+ {id:'s-trav',ar:'ترافرتينو',fr:'Travertin',origin:'إيطاليا',color:'beige',g:{b:['#E4D2B0','#D5BF98'],v:'#B7A07A',n:12,w:1.3,s:'band',seed:20}},
+ {id:'s-nero',ar:'نيرو ماركينا',fr:'Nero Marquina',origin:'إسبانيا',color:'black',g:{b:['#1B1A19','#0F0E0E'],v:'#F1EEE8',n:6,w:1.4,s:'dark',seed:21}},
+ {id:'s-carr',ar:'كرارا',fr:'Carrare',origin:'إيطاليا',color:'white',g:{b:['#F1F1EF','#E3E4E4'],v:'#9A9EA3',n:14,w:1,s:'thin',seed:22}},
+ {id:'s-cala',ar:'كالاكاتا',fr:'Calacatta',origin:'إيطاليا',color:'white',g:{b:['#F6F4EF','#ECE8DF'],v:'#8D8478',n:5,w:3.4,s:'bold',seed:23}},
+ {id:'s-thas',ar:'تاسوس',fr:'Thassos',origin:'اليونان',color:'white',g:{b:['#FBFBFA','#F1F1F0'],v:'#DADADA',n:2,w:.7,s:'plain',seed:24}},
+ {id:'s-fil',ar:'فيلفلة',fr:'Filfila',origin:'الجزائر',color:'white',g:{b:['#F2F1EE','#E4E3E0'],v:'#B8B8B6',n:7,w:1,s:'thin',seed:25}},
+ {id:'s-tr',ar:'أبيض تركي',fr:'Blanc de Turquie',origin:'تركيا',color:'white',g:{b:['#F4F3F0','#E8E7E4'],v:'#B0B0AE',n:5,w:.9,s:'thin',seed:26}},
+ {id:'s-arab',ar:'أرابسكاتو',fr:'Arabescato',origin:'إيطاليا',color:'white',g:{b:['#F3F2EF','#E6E5E2'],v:'#7F8286',n:8,w:2.4,s:'bold',seed:27}}
+];
+
+/* ---------- رسم لوح توضيحي ---------- */
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function genSlab(g){
+  const W=360,H=270,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),r=rng(g.seed);
+  const gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,g.b[0]);gr.addColorStop(1,g.b[1]);x.fillStyle=gr;x.fillRect(0,0,W,H);
+  if(g.s!=='plain'){for(let i=0;i<14;i++){const cx=r()*W,cy=r()*H,rad=40+r()*90,rg=x.createRadialGradient(cx,cy,0,cx,cy,rad);const lt=r()>.5;rg.addColorStop(0,lt?'rgba(255,255,255,.12)':'rgba(0,0,0,.05)');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,W,H)}}
+  x.lineCap='round';x.lineJoin='round';x.strokeStyle=g.v;
+  if(g.s==='band'){for(let i=0;i<g.n;i++){const y=(i+.5)*H/g.n+(r()-.5)*10;x.globalAlpha=.35+r()*.3;x.lineWidth=g.w+r()*3;x.beginPath();x.moveTo(0,y);for(let k=1;k<=6;k++)x.lineTo(k*W/6,y+(r()-.5)*7);x.stroke()}}
+  else{
+    for(let i=0;i<g.n;i++){
+      let px=r()*W,py=r()*H,ang=(g.s==='cloud'?-.5:(g.s==='dark'?.9:.7))+(r()-.5)*1.1;
+      const steps=g.s==='fine'?5:9,len=g.s==='fine'?26:(g.s==='bold'?48:36);
+      x.globalAlpha=g.s==='fine'?.22+r()*.2:(g.s==='bold'?.55+r()*.35:.35+r()*.35);
+      x.lineWidth=g.w*(.5+r()*.9);x.beginPath();x.moveTo(px,py);
+      for(let k=0;k<steps;k++){ang+=(r()-.5)*.7;const nx=px+Math.cos(ang)*len,ny=py+Math.sin(ang)*len;x.quadraticCurveTo(px+(nx-px)/2+(r()-.5)*16,py+(ny-py)/2+(r()-.5)*16,nx,ny);px=nx;py=ny}
+      x.stroke();
+      if(g.s==='bold'||g.s==='thin'||g.s==='dark'){ // عروق فرعية رفيعة
+        x.globalAlpha*=.5;x.lineWidth=Math.max(.5,g.w*.35);x.beginPath();let sx=r()*W,sy=r()*H,a2=ang+1.2;x.moveTo(sx,sy);for(let k=0;k<5;k++){a2+=(r()-.5)*.8;sx+=Math.cos(a2)*22;sy+=Math.sin(a2)*22;x.lineTo(sx,sy)}x.stroke()}
+    }
+  }
+  x.globalAlpha=1;return c;
+}
+const slabURL={};
+function swatch(it){return slabURL[it.id]||(slabURL[it.id]=genSlab(it.g).toDataURL('image/jpeg',.82))}
+
+/* ---------- بصمة الصورة: ألوان + مستويات الإضاءة + كثافة العروق ---------- */
+function sigOf(src,w,h){
+  const S=28,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});
+  const cw=w*.7,ch=h*.7;x.drawImage(src,(w-cw)/2,(h-ch)/2,cw,ch,0,0,S,S);
+  const d=x.getImageData(0,0,S,S).data,lum=new Float32Array(S*S);
+  const grid=new Array(27).fill(0),cnt=new Array(9).fill(0);
+  for(let i=0;i<S*S;i++){const R=d[i*4]/255,G=d[i*4+1]/255,B=d[i*4+2]/255;lum[i]=.299*R+.587*G+.114*B;
+    const gx=Math.min(2,Math.floor((i%S)/(S/3))),gy=Math.min(2,Math.floor(Math.floor(i/S)/(S/3))),gi=gy*3+gx;grid[gi*3]+=R;grid[gi*3+1]+=G;grid[gi*3+2]+=B;cnt[gi]++}
+  for(let i=0;i<9;i++)for(let k=0;k<3;k++)grid[i*3+k]/=cnt[i];
+  const sorted=Array.from(lum).sort((p,q)=>p-q),pc=f=>sorted[Math.floor(f*(sorted.length-1))];
+  let m=0;for(const v of lum)m+=v;m/=lum.length;let sd=0;for(const v of lum)sd+=(v-m)*(v-m);sd=Math.sqrt(sd/lum.length);
+  let ed=0,n=0;for(let y=0;y<S-1;y++)for(let xx=0;xx<S-1;xx++){const i=y*S+xx;ed+=Math.abs(lum[i]-lum[i+1])+Math.abs(lum[i]-lum[i+S]);n+=2}ed/=n;
+  return [...grid,pc(.1),pc(.5),pc(.9),sd,ed].map(v=>Math.round(v*1000)/1000);
+}
+function dist(a,b){let g=0;for(let i=0;i<27;i++)g+=(a[i]-b[i])**2;g/=9;let p=0;for(let i=27;i<30;i++)p+=(a[i]-b[i])**2;
+  return Math.sqrt(g*1.5+p*.8+(a[30]-b[30])**2*3+(a[31]-b[31])**2*6)}
+const genSig={};
+function sigFor(it){if(it.sig)return it.sig;if(it.g){return genSig[it.id]||(genSig[it.id]=(()=>{const c=genSlab(it.g);return sigOf(c,c.width,c.height)})())}return null}
+
+/* ---------- أدوات ---------- */
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim()}
+function days(ts){const d=Math.floor((Date.now()-ts)/864e5);if(d<=0)return'اليوم';if(d===1)return'أمس';if(d===2)return'منذ يومين';if(d<=10)return'منذ '+d+' أيام';return'منذ '+d+' يومًا'}
+let tt;function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',ms)}
+function fileToCanvas(file,max=1600){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c)};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('تعذّر فتح الصورة'))};img.src=u})}
+const toBlob=c=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('تعذّر تجهيز الصورة')),'image/jpeg',.86));
+
+/* ---------- الحالة والحفظ ---------- */
+let A,db,st,data=null,filter='all',saveT=null,cur=null;
+const isUn=it=>!it.ar;
+const imgOf=it=>it.url||swatch(it);
+function items(){return data.items}
+async function persist(){clearTimeout(saveT);try{await db.collection(COL).doc(DOC).set({json:JSON.stringify(data),updatedAt:Date.now()});return true}catch(e){console.error(e);toast('تعذّر الحفظ. تحقّق من الاتصال ثم أعد المحاولة',4500);return false}}
+async function load(){
+  let d=null;try{const s=await db.collection(COL).doc(DOC).get();if(s.exists&&s.data().json)d=JSON.parse(s.data().json)}catch(e){console.error(e);toast('تعذّر تحميل الدليل، تُعرض الأنواع الأولية',4000)}
+  if(!d||!Array.isArray(d.items)){d={v:1,items:SEED.map(s=>({...s,created:0}))}}
+  else{ // أحضر بيانات الرسم للأنواع الأولية (لا تُخزَّن في الدليل)
+    for(const it of d.items){if(!it.url&&!it.g){const s=SEED.find(z=>z.id===it.id);if(s)it.g=s.g}}}
+  data=d;render();
+}
+
+/* ---------- العرض ---------- */
+function tile(it,extra){
+  const b=document.createElement('button');b.type='button';b.className='tile';b.dataset.id=it.id;
+  const un=isUn(it),real=!!it.url;
+  b.innerHTML=`<img alt="" loading="lazy"><div class="nm"><b></b><small class="fr"></small><small class="or"></small></div>`;
+  b.querySelector('img').src=imgOf(it);
+  b.querySelector('b').textContent=un?'بلا اسم':it.ar;
+  b.querySelector('.fr').textContent=un?'':(it.fr||'');
+  b.querySelector('.or').textContent=un?days(it.created):(it.origin||'');
+  if(un){const t=document.createElement('span');t.className='tag un';t.textContent='بلا اسم';b.appendChild(t)}
+  else if(!real){const t=document.createElement('span');t.className='tag';t.textContent='صورة توضيحية';b.appendChild(t)}
+  if(extra){const t=document.createElement('span');t.className='tag'+(un?' un':'');t.textContent=extra;b.querySelector('.tag')?.remove();b.appendChild(t)}
+  b.setAttribute('aria-label',un?'عينة بلا اسم':it.ar);
+  return b;
+}
+function render(){
+  const un=items().filter(isUn).length;
+  const ch=$('#chips');ch.innerHTML='';
+  const mk=(k,t,cls)=>{const c=document.createElement('button');c.type='button';c.className='chip'+(cls?' '+cls:'')+(filter===k?' on':'');c.textContent=t;c.onclick=()=>{filter=k;render()};ch.appendChild(c)};
+  mk('all','الكل');GROUPS.forEach(([k,t])=>mk(k,t));mk('un','بلا اسم ('+un+')','un');
+  const q=norm($('#q').value);
+  const list=items().filter(it=>{
+    if(filter==='un'&&!isUn(it))return false;
+    if(filter!=='all'&&filter!=='un'&&(isUn(it)||grpOf(it.color)!==filter))return false;
+    if(filter==='all'&&false)return false;
+    if(q){const h=norm([it.ar,it.fr,it.origin,it.note].join(' '));return q.split(' ').every(w=>h.includes(w))}
+    return true});
+  if(filter==='un')list.sort((a,b)=>a.created-b.created);
+  else if(filter==='all')list.sort((a,b)=>(isUn(b)-isUn(a))); // غير المسمّاة أولًا لتُسمّى
+  const g=$('#grid');g.innerHTML='';list.forEach(it=>g.appendChild(tile(it)));
+  $('#none').hidden=list.length>0;
+  $('#cnt').textContent=list.length+(list.length===1?' نوع':' أنواع')+(un&&filter!=='un'?' · '+un+' عينة بلا اسم':'');
+}
+$('#q').addEventListener('input',render);
+$('#grid').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)openEd(t.dataset.id)});
+
+/* ---------- بطاقة التعديل ---------- */
+let repCtx=null;
+function openEd(id,focusName){
+  const it=items().find(z=>z.id===id);if(!it)return;cur=it;
+  $('#eT').textContent=isUn(it)?'عينة بلا اسم':it.ar;
+  $('#eImg').src=imgOf(it);
+  $('#eHint').textContent=it.url?(isUn(it)?'صُوِّرت '+days(it.created)+'. اكتب اسمها حين تعرفه فتنتقل إلى الأنواع المسجّلة.':''):'هذه صورة توضيحية بلون النوع وعروقه. استبدلها بصورة لوحك لتكون المقارنة أدق.';
+  $('#eAr').value=it.ar||'';$('#eFr').value=it.fr||'';$('#eOr').value=it.origin||'';$('#eNo').value=it.note||'';
+  const s=$('#eCo');s.innerHTML=COLOR_OPTS.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');s.value=it.color||'other';
+  const dl=$('#eDel');dl.textContent='حذف';dl.classList.remove('sure');
+  $('#dEd').showModal();if(focusName||isUn(it))setTimeout(()=>$('#eAr').focus(),50);
+}
+$('#eSave').onclick=async()=>{
+  if(!cur)return;const was=isUn(cur);
+  cur.ar=$('#eAr').value.trim();cur.fr=$('#eFr').value.trim();cur.origin=$('#eOr').value.trim();cur.note=$('#eNo').value.trim();cur.color=$('#eCo').value;
+  if(!cur.ar&&!was){toast('اكتب اسم النوع بالعربية');$('#eAr').focus();return}
+  $('#eSave').disabled=true;const ok=await persist();$('#eSave').disabled=false;
+  if(ok){$('#dEd').close();render();toast(was&&cur.ar?'✓ انتقلت إلى الأنواع المسجّلة':'✓ حُفظ')}
+};
+$('#eDel').onclick=async function(){
+  if(!this.classList.contains('sure')){this.classList.add('sure');this.textContent='اضغط مرة أخرى للحذف النهائي';return}
+  data.items=data.items.filter(z=>z!==cur);if(await persist()){$('#dEd').close();render();toast('حُذف')}
+};
+$('#eGal').onclick=()=>{repCtx=cur;$('#fRep').click()};
+$('#eCam').onclick=()=>{repCtx=cur;$('#fRepCam').click()};
+async function replacePhoto(file){
+  if(!file||!repCtx)return;const it=repCtx;toast('جارٍ رفع الصورة…',60000);
+  try{const c=await fileToCanvas(file);const sig=sigOf(c,c.width,c.height);const blob=await toBlob(c);
+    const ref=st.ref(`site/marble/${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`);
+    await ref.put(blob,{contentType:'image/jpeg',cacheControl:'public,max-age=31536000'});
+    it.url=await ref.getDownloadURL();it.sig=sig;
+    if(await persist()){$('#eImg').src=it.url;$('#eHint').textContent='';render();toast('✓ استُبدلت الصورة')}
+  }catch(e){console.error(e);toast('تعذّر رفع الصورة. تحقّق من الاتصال ثم أعد المحاولة',4500)}
+}
+$('#fRep').onchange=e=>{const f=e.target.files[0];e.target.value='';replacePhoto(f)};
+$('#fRepCam').onchange=e=>{const f=e.target.files[0];e.target.value='';replacePhoto(f)};
+
+/* ---------- المقارنة والتصوير ---------- */
+let pending=null;
+async function compare(file,saveNow){
+  toast('جارٍ تحليل الصورة…',30000);
+  let c;try{c=await fileToCanvas(file)}catch(e){toast(e.message);return}
+  const sig=sigOf(c,c.width,c.height),preview=c.toDataURL('image/jpeg',.7);
+  const ranked=items().map(it=>({it,d:sigFor(it)?dist(sig,sigFor(it)):9})).filter(r=>r.d<9).sort((a,b)=>a.d-b.d).slice(0,6);
+  pending={c,sig,saved:null};
+  $('#rImg').src=preview;
+  $('#rList').innerHTML='';
+  const best=ranked[0]?ranked[0].d:9;
+  ranked.forEach((r,i)=>{const lab=r.d<.18?'قريب جدًا':r.d<.32?'قريب':'أبعد';const t=tile(r.it,lab);t.onclick=()=>{$('#dRes').close();openEd(r.it.id)};$('#rList').appendChild(t)});
+  $('#rMsg').textContent=ranked.length?(best<.32?'وجدتُ ألواحًا قريبة من هذه العينة. افتح أقربها لتتأكد بعينك.':'لا يوجد لوح قريب جدًا. قد يكون هذا النوع جديدًا عليك، فاحفظه في «بلا اسم».'):'لا توجد ألواح للمقارنة بعد.';
+  $('#rSave').hidden=false;$('#rName').hidden=true;$('#rT').textContent='أقرب الألواح';
+  $('#dRes').showModal();$('#toast').style.display='none';
+  if(saveNow)await saveUnnamed();
+}
+async function saveUnnamed(){
+  if(!pending||pending.saved)return pending&&pending.saved;
+  const b=$('#rSave');b.disabled=true;b.textContent='جارٍ الحفظ…';
+  try{const blob=await toBlob(pending.c);
+    const ref=st.ref(`site/marble/${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`);
+    await ref.put(blob,{contentType:'image/jpeg',cacheControl:'public,max-age=31536000'});
+    const it={id:'u-'+Date.now(),ar:'',fr:'',origin:'',color:'other',note:'',url:await ref.getDownloadURL(),sig:pending.sig,created:Date.now()};
+    data.items.push(it);
+    if(!(await persist())){data.items.pop();b.disabled=false;b.textContent='احفظها في «بلا اسم»';return null}
+    pending.saved=it;render();
+    b.hidden=true;b.disabled=false;b.textContent='احفظها في «بلا اسم»';
+    $('#rName').hidden=false;$('#rT').textContent='حُفظت في «بلا اسم»';toast('✓ حُفظت الصورة في «بلا اسم»');return it;
+  }catch(e){console.error(e);toast('تعذّر رفع الصورة. تحقّق من الاتصال ثم أعد المحاولة',4500);b.disabled=false;b.textContent='احفظها في «بلا اسم»';return null}
+}
+$('#rSave').onclick=()=>saveUnnamed();
+$('#rName').onclick=()=>{const it=pending&&pending.saved;$('#dRes').close();if(it)openEd(it.id,true)};
+$('#bCam').onclick=()=>$('#fCam').click();
+$('#bPic').onclick=()=>$('#fGal').click();
+$('#fCam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)compare(f,true)};
+$('#fGal').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)compare(f,false)};
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+
+/* ---------- الدخول ---------- */
+document.addEventListener('DOMContentLoaded',()=>{
+  firebase.initializeApp({apiKey:"AIzaSyDi1Pn7guMnyc0CetV8Z9IUC-k0gtav2_8",authDomain:"basel-7b29b.firebaseapp.com",projectId:"basel-7b29b",storageBucket:"basel-7b29b.firebasestorage.app",messagingSenderId:"1025769465563",appId:"1:1025769465563:web:53b5c9949dbb26364d8efe"});
+  A=firebase.auth();db=firebase.firestore();st=firebase.storage();
+  A.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+  A.onAuthStateChanged(async u=>{$('#login').style.display=u?'none':'block';$('#app').style.display=u?'block':'none';if(u&&!data){await load()}});
+  $('#login').addEventListener('submit',async e=>{e.preventDefault();$('#err').textContent='';try{await A.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value)}catch(x){$('#err').textContent='البريد الإلكتروني أو كلمة السر غير صحيحة'}});
+});
+</script>
+<script src="/js/my-back.js" defer></script>
+<script id="latin-digits">/* أرقام لاتينية دائماً (0-9): أي رقم عربي ٠-٩ أو فارسي ۰-۹ يُكتب أو يُلصق في أي خانة يتحول فوراً */
+(function(){
+  var AR=/[٠-٩۰-۹]/, AR_G=/[٠-٩۰-۹]/g;
+  function fix(s, numeric){
+    s=String(s).replace(AR_G,function(c){var k=c.charCodeAt(0);return String(k>=0x06F0?k-0x06F0:k-0x0660);});
+    return numeric ? s.replace(/٫/g,'.').replace(/٬/g,'') : s;
+  }
+  function numericField(el){ return el.type==='number' || /^(decimal|numeric|tel)$/.test(el.inputMode||'') || el.type==='tel'; }
+  function editable(el){ return el && (el.tagName==='TEXTAREA' || (el.tagName==='INPUT' && !/^(file|checkbox|radio|button|submit|color|range)$/.test(el.type))); }
+  function insert(el, text){
+    if(document.execCommand && document.execCommand('insertText', false, text)) return;
+    try{ var a=el.selectionStart,b=el.selectionEnd; el.setRangeText(text,a,b,'end'); el.dispatchEvent(new Event('input',{bubbles:true})); }catch(_){ el.value+=text; el.dispatchEvent(new Event('input',{bubbles:true})); }
+  }
+  document.addEventListener('beforeinput', function(e){
+    var el=e.target; if(!editable(el) || !e.data || !(AR.test(e.data) || (numericField(el) && /[٫٬]/.test(e.data)))) return;
+    if(e.isComposing) return;
+    e.preventDefault(); insert(el, fix(e.data, numericField(el)));
+  }, true);
+  document.addEventListener('paste', function(e){
+    var el=e.target; if(!editable(el) || !e.clipboardData) return;
+    var t=e.clipboardData.getData('text'); if(!AR.test(t)) return;
+    e.preventDefault(); insert(el, fix(t, numericField(el)));
+  }, true);
+  // احتياط (لوحات مفاتيح تكتب بطريقة التركيب): تصحيح القيمة بعد الكتابة مع الحفاظ على مكان المؤشر
+  document.addEventListener('input', function(e){
+    var el=e.target; if(!editable(el) || el.type==='number' || !AR.test(el.value)) return;
+    var a=el.selectionStart,b=el.selectionEnd; el.value=fix(el.value, numericField(el)); try{el.setSelectionRange(a,b);}catch(_){}
+  }, true);
+  window.latinDigits = fix;
+  // خانات الأرقام والتواريخ: المتصفح العربي يعرض أرقامها ٠١٢ حسب لغة الصفحة، فنعطيها لغة أرقام لاتينية
+  function latnLang(root){ (root.querySelectorAll ? root : document).querySelectorAll('input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=month]').forEach(function(el){ if(el.getAttribute('lang')!=='en') el.setAttribute('lang','en'); }); }
+  function startLatn(){ latnLang(document); new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var m=ms[i]; for(var j=0;j<m.addedNodes.length;j++){ var n=m.addedNodes[j]; if(n.nodeType!==1) continue; if(n.tagName==='INPUT'){ if(/^(number|date|time|datetime-local|month)$/.test(n.type)&&n.getAttribute('lang')!=='en') n.setAttribute('lang','en'); } else if(n.querySelector&&n.querySelector('input')) latnLang(n); } } }).observe(document.documentElement,{childList:true,subtree:true}); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', startLatn); else startLatn();
+})();
+</script>
+</body></html>
