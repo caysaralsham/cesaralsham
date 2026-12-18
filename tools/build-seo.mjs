@@ -14,7 +14,7 @@ const MOCK = process.env.SEO_MOCK;
 const PROJECTS_BASE = 700; // عدد المشاريع قبل ما يبلّش العدّ التلقائي من ميراكوس // ملف تجربة محلي بدل Firestore
 
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const wr = (f, s) => { const p = path.join(ROOT, f); fs.mkdirSync(path.dirname(p), {recursive:true}); if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) { fs.writeFileSync(p, s); console.log('wrote', f); } };
+const wr = (f, s) => { if (typeof s === 'string') s = s.replace(/مدفأة/g, 'شمينه'); const p = path.join(ROOT, f); fs.mkdirSync(path.dirname(p), {recursive:true}); if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) { fs.writeFileSync(p, s); console.log('wrote', f); } };
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 // ---------- Firestore ----------

@@ -8,7 +8,7 @@ import {REGIONS, areaServed, HOURS} from './wilayas.mjs';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SITE = 'https://cesar-alcham.com';
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const wr = (f, s) => { const p = path.join(ROOT, f); fs.mkdirSync(path.dirname(p), {recursive: true}); if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) { fs.writeFileSync(p, s); console.log('wrote', f); } };
+const wr = (f, s) => { if (typeof s === 'string') s = s.replace(/مدفأة/g, 'شمينه'); const p = path.join(ROOT, f); fs.mkdirSync(path.dirname(p), {recursive: true}); if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== s) { fs.writeFileSync(p, s); console.log('wrote', f); } };
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const WA = '213541737888';
 const wa = t => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;

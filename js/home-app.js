@@ -62,7 +62,7 @@ let chunkOf = {};
 let videos = [];
 
 const DEFAULT_ITEMS = [
-  {id:'seed1', title:'مدفأة رخام كارارا', size:'2.10 × 1.20 م', color:'أبيض', type:'رخام كارارا', price:'', img:'/img/site/77c326af3e6f.jpg'},
+  {id:'seed1', title:'شمينه رخام كارارا', size:'2.10 × 1.20 م', color:'أبيض', type:'رخام كارارا', price:'', img:'/img/site/77c326af3e6f.jpg'},
   {id:'seed2', title:'مغسلة رخام', size:'1.80 × 0.60 م', color:'رمادي مموج', type:'رخام', price:'', img:'/img/site/6020303a9a12.jpg'},
   {id:'seed3', title:'أرضية موزاييك دائري', size:'قطر 1.20 م', color:'بيج وأسود', type:'رخام مقطّع', price:'', img:'/img/site/86867476d217.jpg'},
   {id:'seed4', title:'عمود منحوت — ريشة', size:'3.00 م ارتفاع', color:'بيج', type:'حجر طبيعي', price:'', img:'/img/site/133257570835.jpg'},
