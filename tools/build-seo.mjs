@@ -625,6 +625,29 @@ const colorBody = lang => COLORS.map((c, i) => byColor[i].length >= 2 ? `<sectio
     <p class="intro">Nous travaillons trois couleurs principales. Voici des réalisations dans chaque couleur ; cliquez sur une photo pour voir toute la catégorie.</p>${colorBody('fr') || '<p>Photos bientôt disponibles.</p>'}`}));
   console.log('ألوان:', byColor.map((l, i) => COLORS[i].ar + '=' + l.length).join('، '));
 }
+// ---------- «أعمال مميزة» (/a3mal-mumayyaza): صور وفيديوهات يضيفها صاحب الموقع من لوحة التحكم (مستند featured) ----------
+const featItems = ((docs.featured && Array.isArray(docs.featured.items)) ? docs.featured.items : []).filter(x => x && (x.type === 'video' ? /^https?:\/\//.test(x.url || '') : (x.photos || []).some(p => /^https?:\/\//.test(p))));
+const featOn = featItems.length > 0;
+if (featOn) {
+  const t = 'أعمال مميزة من قيصر الشام للحجر والرخام', d = 'أفضل أعمالنا بالصور والفيديو: واجهات حجر، شمينه رخام، جرون ونوافير منفّذة في مختلف ولايات الجزائر. قيصر الشام، دالي إبراهيم.';
+  const cardOf = x => x.type === 'video'
+    ? `<figure class="card"><video controls preload="metadata" playsinline${/^https?:\/\//.test(x.poster || '') ? ` poster="${esc(x.poster)}"` : ''} src="${esc(x.url)}" style="width:100%;display:block;background:#000"></video><figcaption><b>${esc(x.title)}</b></figcaption></figure>`
+    : x.photos.filter(p => /^https?:\/\//.test(p)).map((p, i) => `<figure class="card"><a href="${esc(p)}" class="lb"><img src="${esc(p)}" loading="lazy" decoding="async" alt="${esc(x.title + (x.photos.length > 1 ? ' - صورة ' + (i + 1) : '') + ' - قيصر الشام')}"></a><figcaption><b>${esc(x.title)}</b></figcaption></figure>`).join('');
+  const vSch = featItems.filter(x => x.type === 'video' && /^https?:\/\//.test(x.poster || '')).map(x => ({'@type':'VideoObject', name:x.title, description:x.title + ' - قيصر الشام للحجر والرخام', thumbnailUrl:x.poster, contentUrl:x.url, uploadDate:new Date(x.createdAt || Date.now()).toISOString().slice(0, 10), inLanguage:'ar'}));
+  const ld = [{'@context':'https://schema.org','@type':'CollectionPage',name:t,description:d,url:SITE + '/a3mal-mumayyaza',inLanguage:'ar'}, {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['الرئيسية','/'],['أعمالنا','/works'],['أعمال مميزة','/a3mal-mumayyaza']].map(([n, u], i) => ({'@type':'ListItem',position:i + 1,name:n,item:SITE + u}))}, ...vSch];
+  let h = catPage('أعمال مميزة | Réalisations phares', 'a3mal-mumayyaza', [], cats, slugs, settings);
+  h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(t)}</title>`).replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(d)}">`)
+    .replace(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(t)}">`).replace(/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${esc(d)}">`)
+    .replace(/<link rel="alternate" hreflang="fr" href="[^"]*">/, '').replace(/<link rel="alternate" hreflang="ar" href="[^"]*">/, `<link rel="alternate" hreflang="ar" href="${SITE}/a3mal-mumayyaza">`)
+    .replace('href="/fr/a3mal-mumayyaza"', 'href="/fr/"')
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`)
+    .replace(/<div class="crumbs">[\s\S]*?<\/div>/, '<div class="crumbs"><a href="/">الرئيسية</a> › <a href="/works">أعمالنا</a> › أعمال مميزة</div>')
+    .replace(/<h1>[\s\S]*?<\/h1>/, '<h1>أعمال مميزة</h1>')
+    .replace(/<p class="intro">[\s\S]*?<\/p>/, '<p class="intro">مختارات من أفضل أعمالنا المنفّذة بالصور والفيديو. للاستفسار عن أي عمل تواصل معنا على واتساب.</p>')
+    .replace(/<section class="grid">[\s\S]*?<\/section>/, () => `<section class="grid">${featItems.map(cardOf).join('')}</section>`);
+  wr('a3mal-mumayyaza.html', h);
+  console.log('أعمال مميزة:', featItems.length);
+}
 // ---------- صفحات الظهور في غوغل (ديسمبر 2026): ورشة رخام في العاصمة، الرخام الأبيض، مشروع من فرنسا ----------
 const SEO_CSS = `<style>.sp{max-width:820px}.sp h2{font-size:21px;margin:28px 0 8px;line-height:1.45}.sp p,.sp li{line-height:1.95;font-size:16px}.sp ol,.sp ul{padding-inline-start:22px;margin:0 0 14px}.sp li{margin-bottom:6px}
 .sp .cats{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}.sp .cats li{margin:0}.sp .cats a{display:inline-block;padding:6px 14px;border:1px solid #E6D6BC;border-radius:999px;background:#fff;text-decoration:none;white-space:nowrap}
@@ -741,7 +764,7 @@ const urlE = (loc, lm, pr, imgs = []) => `  <url>\n    <loc>${loc}</loc>\n    <l
 const imgsOf = (list, c) => list.map(it => ({src: imgUrl(it), title: altOf(it, c)})).filter(x => x.src);
 const sm = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${[urlE(SITE + '/', lastOf(items), '1.0'), urlE(SITE + '/works', lastOf(items), '0.9', items.slice(0, 50).map(it => ({src: imgUrl(it), title: altOf(it, String(it.category || '').trim())})).filter(x => x.src)), urlE(SITE + '/videos', today, '0.7'), urlE(SITE + '/taghlif-wajihat-hajar', '2026-10-31', '0.9'), urlE(SITE + '/pret', '2026-11-07', '0.9', Array.from({length:10},(_, i) => ({src: `/img/ads/2026-11-pret/pret-${String(i+1).padStart(2,'0')}.jpg`, title: 'قطع رخامية جاهزة للتسليم - قيصر الشام'}))), urlE(SITE + '/fr/pret', '2026-11-07', '0.8'),
+${[urlE(SITE + '/', lastOf(items), '1.0'), urlE(SITE + '/works', lastOf(items), '0.9', items.slice(0, 50).map(it => ({src: imgUrl(it), title: altOf(it, String(it.category || '').trim())})).filter(x => x.src)), urlE(SITE + '/videos', today, '0.7'), ...(featOn ? [urlE(SITE + '/a3mal-mumayyaza', today, '0.7')] : []), urlE(SITE + '/taghlif-wajihat-hajar', '2026-10-31', '0.9'), urlE(SITE + '/pret', '2026-11-07', '0.9', Array.from({length:10},(_, i) => ({src: `/img/ads/2026-11-pret/pret-${String(i+1).padStart(2,'0')}.jpg`, title: 'قطع رخامية جاهزة للتسليم - قيصر الشام'}))), urlE(SITE + '/fr/pret', '2026-11-07', '0.8'),
   ...cats.map(c => urlE(`${SITE}/${slugs[c]}`, lastOf(byCat.get(c)), '0.8', imgsOf(byCat.get(c), c))),
   urlE(SITE + '/fr/', lastOf(items), '0.9'), urlE(SITE + '/fr/works', lastOf(items), '0.8'), urlE(SITE + '/fr/videos', today, '0.6'),
   ...cats.map(c => urlE(`${SITE}/fr/${slugs[c]}`, lastOf(byCat.get(c)), '0.7', imgsOf(byCat.get(c), c))),
