@@ -403,7 +403,7 @@ def web_page():
 .top{{position:sticky;top:0;z-index:20}}.top .lg{{width:52px;height:52px;border-radius:50%;background:#fff;padding:4px;border:1px solid var(--bronze-lt)}}
 .top .co{{display:flex;flex-direction:column;line-height:1.35;min-width:0}}.top .co b{{font-size:16px;color:var(--bronze-lt)}}.top .co span{{font-size:12px;opacity:.85}}.top .co .ph{{font-size:13px;font-weight:800;color:#fff}}
 .top .qr img{{display:block;background:#FFFDF8;padding:3px;border-radius:6px;border:1px solid var(--bronze-lt)}}
-.dl-top{{padding:8px 16px;font-size:14px;white-space:nowrap}}
+.top .dl-top{{padding:9px 18px;font-size:14px;white-space:nowrap;background:linear-gradient(180deg,#D9A867,#B8864E);color:#2E1C10!important;font-weight:800;opacity:1}}
 .dlbar{{position:sticky;bottom:0;z-index:20;text-align:center;padding:10px;background:rgba(46,28,16,.94)}}.dlbar .dl{{padding:9px 20px;font-size:15px}}
 .kg figure{{position:relative}}.qrm{{position:absolute;left:3%;bottom:3%;width:17%;min-width:44px;max-width:84px;display:flex;flex-direction:column;align-items:center;background:#FFFDF8;border:1px solid #D4AF37;border-radius:7px;padding:4px;direction:ltr}}
 .qrm img{{width:100%;height:auto;aspect-ratio:1;display:block;background:none}}.qrm b{{font:800 9px/1.2 Cairo,Tahoma,sans-serif;color:#8A5A1E;margin-top:2px}}
