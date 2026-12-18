@@ -16,7 +16,7 @@ const TODAY = '2026-11-29';
 
 // ---------- القوالب: رأس وذيل صفحة عربية وصفحة فرنسية موجودتين ----------
 const AR_SRC = rd('taghlif-wajihat-hajar.html');
-const FR_SRC = rd('fr/pret.html');
+const FR_SRC = rd('tools/fr-shell.html');
 
 const PAGE_CSS = `<style>
 .doc{max-width:780px;margin:0 auto;padding:8px 18px 40px;font-size:16.5px;line-height:2}

@@ -42,6 +42,17 @@ def load_data():
     return json.load(open(os.path.join(ROOT, 'data', 'catalog-seed.json'), encoding='utf-8'))
 
 D = load_data()
+# بيانات الشركة (بتتعدّل من أداة الكتالوج بأدواتي) وإعدادات الباركود
+CO = {'name': 'قيصر الشام للحجر والرخام', 'address': '36 الطريق الوطني، دالي ابراهيم، الجزائر العاصمة', 'phone': '0541 73 78 88'}
+CO.update({k: v for k, v in (D.get('company') or {}).items() if v})
+PHONE_RAW = re.sub(r'\D', '', CO['phone']) or '0541737888'
+QR_ON = D.get('qrOnPhotos', True) is not False
+DL_TOP = D.get('dlTop', True) is not False
+DL_BOTTOM = D.get('dlBottom', True) is not False
+QR_SVG = os.path.join(OUT, 'qr-links.svg')
+segno.make(SITE + '/links/', error='h').save(QR_SVG, scale=10, border=0, dark='#2E1C10', light=None)
+os.makedirs(os.path.join(ROOT, 'katalog'), exist_ok=True)
+import shutil; shutil.copyfile(QR_SVG, os.path.join(ROOT, 'katalog', 'qr.svg'))
 SECTIONS = [s for s in D.get('sections', []) if not s.get('hidden') and s.get('photos')]
 
 # ---------- الصور ----------
@@ -175,9 +186,15 @@ def arch_mask(w, h, bg, stroke=None):
     line = (f'<path d="M0 {h:.2f}V{r:.2f}A{r:.2f} {r:.2f} 0 0 1 {w:.2f} {r:.2f}V{h:.2f}" fill="none" stroke="{stroke}" stroke-width=".6"/>' if stroke else '')
     return f'<svg class="amask" viewBox="0 0 {w:.2f} {h:.2f}" preserveAspectRatio="none"><path d="{d}" fill="{bg}"/>{line}</svg>'
 
+def qrstamp(w, h):
+    """ختم باركود (QR + رقم الهاتف) بزاوية كل صورة، نفس شكل ختم صور الموقع"""
+    if not QR_ON: return ''
+    S = min(w, h); side = max(8.0, min(S * 0.17, 21.0)); pad = side * 0.1; fs = max(1.9, side * 0.13)
+    return f'<span class="qrm" style="--q:{side:.2f}mm;--p:{pad:.2f}mm;--f:{fs:.2f}mm"><img src="file://{QR_SVG}" alt=""><b>{PHONE_RAW}</b></span>'
+
 def box(src, x, y, w, h, cls='ph'):
     extra = arch_mask(w, h, '#2E1C10') if cls == 'arch' else ''
-    return f'<div class="{cls} abs" style="right:{x:.2f}mm;top:{y:.2f}mm;width:{w:.2f}mm;height:{h:.2f}mm"><img src="{src}" alt="">{extra}</div>'
+    return f'<div class="{cls} abs" style="right:{x:.2f}mm;top:{y:.2f}mm;width:{w:.2f}mm;height:{h:.2f}mm"><img src="{src}" alt="">{extra}{qrstamp(w, h)}</div>'
 
 def fit_file(info, folder, ar, yfocus=0.4):
     """نسخة من الصورة مقصوصة مسبقاً على نسبة الإطار (حتى ما يقصّها المتصفح)"""
@@ -318,7 +335,9 @@ def build_html(kind):
     cover_img = one(D.get('cover', {}).get('url', '/img/katalog/cover-arch.jpg'), 104 / 132, 0.18)
     year = D.get('year') or datetime.date.today().year
     cover = f'''<section class="page cover2"><svg class="marble" viewBox="0 0 210 297" preserveAspectRatio="none"><rect width="210" height="297" fill="#FBF6EE"/>{veins()}</svg>
-  <div class="rules top"></div><div class="rules bottom"></div><div class="cv2"><img class="cv2-logo" src="{logo}" alt="">
+  <div class="rules top"></div><div class="rules bottom"></div><div class="cv2"><div class="cv2-id"><img class="cv2-logo" src="{logo}" alt="">
+  <div class="cv2-info"><b>{e(CO['name'])}</b><span>{e(CO['address'])}</span><bdi dir="ltr">{e(CO['phone'])}</bdi></div>
+  <div class="cv2-qr"><img src="file://{QR_SVG}" alt=""><i>امسح الرمز</i></div></div>
   <div class="cv2-arch"><img src="{cover_img}" alt="">{arch_mask(104, 132, '#FBF6EE', '#B8864E')}</div><div class="cv2-cat">{e(D.get('title') or 'كتالوج الأعمال')}</div>
   <div class="cv2-fr">Catalogue des réalisations {year}</div><div class="cv2-list">واجهات، شمينه، نوافير وسبالات، أعمدة ودرابزين، نحت CNC</div></div>
   <div class="cv2-foot"><bdi dir="ltr">0541 73 78 88</bdi><span class="sep"></span><bdi dir="ltr">cesar-alcham.com</bdi><span class="sep"></span><span>دالي ابراهيم، الجزائر</span></div></section>'''
@@ -348,11 +367,12 @@ if not args.no_pdf:
 
 # ---------- صفحة /katalog/ على الموقع ----------
 def web_page():
+    WEB_QR = f'<span class="qrm"><img src="/katalog/qr.svg" alt="" width="64" height="64" loading="lazy"><b>{PHONE_RAW}</b></span>' if QR_ON else ''
     secs = ''
     for i, s in enumerate(SECTIONS, 1):
         ph = photos_of(s['photos'], s.get('enhance'))
         if not ph: continue
-        figs = ''.join(f'<figure><img src="/katalog/img/{p["key"]}.webp" width="{p["w"]}" height="{p["h"]}" loading="lazy" decoding="async" alt="{e(s.get("ar"))} — قيصر الشام للحجر والرخام"></figure>' for p in ph)
+        figs = ''.join(f'<figure><img src="/katalog/img/{p["key"]}.webp" width="{p["w"]}" height="{p["h"]}" loading="lazy" decoding="async" alt="{e(s.get("ar"))} — قيصر الشام للحجر والرخام">{WEB_QR}</figure>' for p in ph)
         more = f'<a class="more" href="{e(s.get("link"))}">كل صور القسم</a>' if s.get('link') else ''
         secs += f'<section class="ks" id="{e(s.get("id"))}"><header><span class="n">{i:02d}</span><h2>{e(s.get("ar"))}</h2><span class="fr" lang="fr">{e(s.get("fr"))}</span></header><p>{e(s.get("intro"))}</p><div class="kg">{figs}</div>{more}</section>'
     nav = ''.join(f'<a href="#{e(s.get("id"))}">{e(s.get("ar"))}</a>' for s in SECTIONS)
@@ -380,13 +400,21 @@ def web_page():
 .kg{{columns:3 260px;column-gap:10px}}.kg figure{{margin:0 0 10px;break-inside:avoid}}.kg img{{width:100%;height:auto;display:block;background:var(--sand)}}
 .more{{display:inline-block;margin:6px 0 10px;color:var(--bronze);font-weight:700}}
 .end{{text-align:center;padding:30px 18px 50px}}
+.top{{position:sticky;top:0;z-index:20}}.top .lg{{width:52px;height:52px;border-radius:50%;background:#fff;padding:4px;border:1px solid var(--bronze-lt)}}
+.top .co{{display:flex;flex-direction:column;line-height:1.35;min-width:0}}.top .co b{{font-size:16px;color:var(--bronze-lt)}}.top .co span{{font-size:12px;opacity:.85}}.top .co .ph{{font-size:13px;font-weight:800;color:#fff}}
+.top .qr img{{display:block;background:#FFFDF8;padding:3px;border-radius:6px;border:1px solid var(--bronze-lt)}}
+.dl-top{{padding:8px 16px;font-size:14px;white-space:nowrap}}
+.dlbar{{position:sticky;bottom:0;z-index:20;text-align:center;padding:10px;background:rgba(46,28,16,.94)}}.dlbar .dl{{padding:9px 20px;font-size:15px}}
+.kg figure{{position:relative}}.qrm{{position:absolute;left:3%;bottom:3%;width:17%;min-width:44px;max-width:84px;display:flex;flex-direction:column;align-items:center;background:#FFFDF8;border:1px solid #D4AF37;border-radius:7px;padding:4px;direction:ltr}}
+.qrm img{{width:100%;height:auto;aspect-ratio:1;display:block;background:none}}.qrm b{{font:800 9px/1.2 Cairo,Tahoma,sans-serif;color:#8A5A1E;margin-top:2px}}
+@media (max-width:640px){{.top .co span{{display:none}}.top .qr{{display:none}}.dl-top{{padding:7px 12px}}}}
 </style></head><body>
-<div class="top"><a href="/"><img src="/img/katalog/logo.jpg" alt="قيصر الشام"></a><b>قيصر الشام للحجر والرخام</b><span class="sp"></span><a href="https://wa.me/213541737888">واتساب 0541 73 78 88</a></div>
+<div class="top"><a href="/"><img class="lg" src="/img/katalog/logo.jpg" alt="قيصر الشام"></a><div class="co"><b>{e(CO['name'])}</b><span>{e(CO['address'])}</span><a class="ph" href="tel:+{PHONE_RAW.lstrip('0') and '213' + PHONE_RAW.lstrip('0')}" dir="ltr">{e(CO['phone'])}</a></div><span class="sp"></span><a class="qr" href="/links/"><img src="/katalog/qr.svg" alt="امسح الرمز" width="52" height="52"></a>{'<a class="dl dl-top" href="/catalogue.pdf" download>⬇ حمّل الكتالوج</a>' if DL_TOP else ''}</div>
 <div class="hero"><h1>كتالوج الأعمال</h1><div class="fr" lang="fr">Catalogue des réalisations</div>
 <p>مختارات من أعمالنا المنفّذة في الحجر والرخام الطبيعي، من الواجهات إلى الشمينه والنوافير والسبالات والنحت بالـ CNC. تصفّح الصور هنا أو حمّل الكتالوج كاملاً.</p>
 <a class="dl" href="/catalogue.pdf" download>⬇ حمّل الكتالوج PDF{f" <small>{size} ميغا</small>" if size else ""}</a></div>
 <nav class="toc">{nav}</nav>{secs}
-<div class="end"><a class="dl" href="/catalogue.pdf" download>⬇ حمّل الكتالوج PDF</a></div>
+{'<div class="end"><a class="dl" href="/catalogue.pdf" download>⬇ حمّل الكتالوج PDF</a></div><div class="dlbar"><a class="dl" href="/catalogue.pdf" download>⬇ حمّل الكتالوج PDF</a></div>' if DL_BOTTOM else ''}
 </body></html>'''
 
 os.makedirs(os.path.join(ROOT, 'katalog'), exist_ok=True)

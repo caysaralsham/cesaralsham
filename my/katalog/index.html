@@ -93,6 +93,13 @@ textarea{min-height:62px;resize:vertical;line-height:1.7}
       <div class="single" style="margin-bottom:10px"><img id="g-cover" alt=""><div><b>صورة الغلاف</b><div class="tools" style="margin-top:6px"><button class="btn s" data-single="cover" data-src="up">من الاستوديو</button><button class="btn l s" data-single="cover" data-src="site">من صور الموقع</button></div></div></div>
       <div class="single"><img id="g-about" alt=""><div><b>صورة صفحة «من نحن»</b><div class="tools" style="margin-top:6px"><button class="btn s" data-single="about" data-src="up">من الاستوديو</button><button class="btn l s" data-single="about" data-src="site">من صور الموقع</button></div></div></div>
       <div class="opts" style="margin-top:12px"><label><input type="checkbox" id="g-colors"> إظهار صفحة «ألوان الحجر والرخام»</label></div>
+      <div class="fields" style="margin-top:14px"><div><label>اسم الشركة (بجانب الشعار)</label><input type="text" id="c-name"></div><div><label>رقم الهاتف</label><input type="text" id="c-phone" dir="ltr" inputmode="tel"></div></div>
+      <div class="fields"><div style="grid-column:1/-1"><label>العنوان (بجانب الشعار)</label><input type="text" id="c-addr"></div></div>
+      <div class="opts" style="margin-top:8px">
+        <label><input type="checkbox" id="g-qr"> باركود (QR) على كل صورة</label>
+        <label><input type="checkbox" id="g-dltop"> زر «حمّل الكتالوج» أعلى الصفحة الأولى</label>
+        <label><input type="checkbox" id="g-dlbot"> زر «حمّل الكتالوج» أسفل الصفحة</label>
+      </div>
     </div>
   </div>
 
@@ -136,6 +143,8 @@ function imgTag(p){const src=p.thumb||p.url;return `<img src="${esc(src)}" loadi
 function render(){
   $('#g-title').value=data.title||'كتالوج الأعمال';$('#g-year').value=data.year||new Date().getFullYear();
   $('#g-colors').checked=data.showColors!==false;
+  const co=data.company||{};$('#c-name').value=co.name||'قيصر الشام للحجر والرخام';$('#c-phone').value=co.phone||'0541 73 78 88';$('#c-addr').value=co.address||'36 الطريق الوطني، دالي ابراهيم، الجزائر العاصمة';
+  $('#g-qr').checked=data.qrOnPhotos!==false;$('#g-dltop').checked=data.dlTop!==false;$('#g-dlbot').checked=data.dlBottom!==false;
   $('#g-cover').src=(data.cover&&data.cover.url)||'/img/katalog/cover-arch.jpg';
   $('#g-about').src=(data.about&&data.about.url)||'/img/katalog/showroom.jpg';
   const wrap=$('#secs');const open=new Set($$('.sec.open[data-i]').map(e=>e.dataset.key));wrap.innerHTML='';
@@ -199,6 +208,8 @@ $('#secs').addEventListener('drop',e=>{const p=e.target.closest('.ph');if(!p||!d
   const ph=listOf(dragFrom.sec).photos,to=+p.dataset.j;ph.splice(to,0,ph.splice(dragFrom.j,1)[0]);dragFrom=null;setDirty();render()});
 
 ['g-title','g-year'].forEach(id=>$('#'+id).addEventListener('input',()=>{data.title=$('#g-title').value;data.year=+fmtN($('#g-year').value)||new Date().getFullYear();setDirty()}));
+[['c-name','name'],['c-phone','phone'],['c-addr','address']].forEach(([id,k])=>$('#'+id).addEventListener('input',()=>{data.company=data.company||{};data.company[k]=$('#'+id).value;setDirty()}));
+[['g-qr','qrOnPhotos'],['g-dltop','dlTop'],['g-dlbot','dlBottom']].forEach(([id,k])=>$('#'+id).addEventListener('change',()=>{data[k]=$('#'+id).checked;setDirty()}));
 $('#g-colors').addEventListener('change',()=>{data.showColors=$('#g-colors').checked;setDirty()});
 $('#addSec').addEventListener('click',()=>{const n=prompt('اسم القسم الجديد (مثلاً: أدراج رخام)');if(!n)return;
   data.sections.push({id:'sec-'+Date.now(),ar:n.trim(),fr:'',intro:'',link:'',hidden:false,enhance:false,photos:[]});setDirty();render();

@@ -15,6 +15,6 @@
   }
   window.siteRequest=save;
   window.askPrice=function(name,link,waText){
-    window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(waText||('السلام عليكم، أريد معرفة سعر هذا العمل: '+name+(link?'\n'+link:''))),'_blank');
+    window.open('https://wa.me/'+WA+'?text='+encodeURIComponent((waText||('السلام عليكم، أريد معرفة سعر هذا العمل: '+name+(link?'\n'+link:'')))+'\n\nكتالوج أعمالنا (PDF): https://cesar-alcham.com/catalogue.pdf'),'_blank');
   };
 })();

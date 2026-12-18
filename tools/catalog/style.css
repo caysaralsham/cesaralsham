@@ -176,3 +176,19 @@ a{text-decoration:none;color:inherit}
 .pret figure .ph{height:auto;aspect-ratio:1080/1033}
 .jwrap{height:222mm;display:flex;align-items:center}
 .hero-r{outline:.3mm solid rgba(217,185,140,.6);outline-offset:1.6mm}
+
+/* ---------- باركود على كل صورة ---------- */
+.qrm{position:absolute;left:calc(var(--q)*.3);bottom:calc(var(--q)*.3);z-index:3;display:flex;flex-direction:column;align-items:center;background:#FFFDF8;border:.28mm solid #D4AF37;border-radius:calc(var(--q)*.12);padding:var(--p);direction:ltr}
+.qrm img{width:var(--q);height:var(--q);display:block}
+.qrm b{font:800 var(--f)/1.2 Cairo,Tahoma,sans-serif;color:#8A5A1E;margin-top:calc(var(--p)*.5);letter-spacing:.02em}
+/* ---------- بطاقة الشركة بجانب الشعار بالغلاف ---------- */
+.cv2-id{display:flex;align-items:center;justify-content:center;gap:5mm;width:176mm;padding:3mm 0;border-top:.3mm solid var(--bronze);border-bottom:.3mm solid var(--bronze)}
+.cv2-id .cv2-logo{width:30mm;height:30mm}
+.cv2-info{display:flex;flex-direction:column;align-items:flex-start;text-align:right;gap:1.2mm;padding-inline:5mm;border-inline:.3mm solid rgba(184,134,78,.55)}
+.cv2-info b{font-size:15pt;font-weight:800;color:var(--stone);line-height:1.2}
+.cv2-info span{font-size:8.5pt;color:#6a4e36;line-height:1.5}
+.cv2-info bdi{font-size:11pt;font-weight:800;color:var(--bronze);letter-spacing:.3pt}
+.cv2-qr{display:flex;flex-direction:column;align-items:center;gap:.8mm}
+.cv2-qr img{width:23mm;height:23mm;display:block;background:#FFFDF8;padding:1.5mm;border:.3mm solid #D4AF37;border-radius:2mm}
+.cv2-qr i{font-style:normal;font-size:6.5pt;font-weight:700;color:var(--bronze)}
+.cv2-arch{margin-top:6mm}
