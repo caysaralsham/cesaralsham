@@ -1,8 +1,13 @@
 {
- "publishedAt": "2026-12-06T11:03:25Z",
+ "publishedAt": "2026-12-18T12:25:56Z",
  "pages": 34,
- "photos": 157,
- "sizeLight": 18108077,
- "sizePrint": 43725133,
- "failed": []
+ "photos": 153,
+ "sizeLight": 18096452,
+ "sizePrint": 43192564,
+ "failed": [
+  "https://firebasestorage.googleapis.com/v0/b/basel-7b29b.firebasestorage.app/o/gallery%2Ffbmvvbu3t7yo1b.jpg?alt=media&token=2014f634-f15d-4fe5-99b0-73ef2489a509",
+  "https://firebasestorage.googleapis.com/v0/b/basel-7b29b.firebasestorage.app/o/gallery%2Ffbmx0tceq0g3fi.jpg?alt=media&token=7da6ec80-e3fb-480e-ab5d-1e0f92f10b5a",
+  "https://firebasestorage.googleapis.com/v0/b/basel-7b29b.firebasestorage.app/o/gallery%2Ffbmx0tceq0omvv.jpg?alt=media&token=2dcbf6bd-f9ff-42dd-ac28-92181d8c34df",
+  "https://firebasestorage.googleapis.com/v0/b/basel-7b29b.firebasestorage.app/o/gallery%2Ffbmx0tceq0tnlm.jpg?alt=media&token=48cbf237-3c60-4320-9938-79952532b3ab"
+ ]
 }
