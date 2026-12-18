@@ -322,6 +322,7 @@ function rvCard(name,stars,text,when,photo){
 }
 document.addEventListener('click',ev=>{const x=ev.target.closest&&ev.target.closest('.rv-card p, .rv-who b'); if(x) x.classList.toggle('open');});
 (function(){fetch('/api/google-reviews').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.ok||!d.reviews||!d.reviews.length)return;googleReviewsOn=true;
+  try{if(d.rating&&d.count){var ls=document.createElement('script');ls.type='application/ld+json';ls.textContent=JSON.stringify({'@context':'https://schema.org','@type':'HomeAndConstructionBusiness','@id':'https://cesar-alcham.com/#business',aggregateRating:{'@type':'AggregateRating',ratingValue:String(d.rating),reviewCount:String(d.count),bestRating:'5',worstRating:'1'}});document.head.appendChild(ls)}}catch(_){}
   const e=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   if(d.rating){const g=document.getElementById('gRating');if(g)g.textContent=(+d.rating).toFixed(1)}
   if(d.count){const c=document.getElementById('gCount');if(c)c.textContent=' ('+d.count+' تقييم)'}
