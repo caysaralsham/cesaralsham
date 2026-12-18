@@ -250,6 +250,7 @@ input[type="checkbox"]{accent-color:var(--gold);}
 .acard{border-radius:14px; border-color:var(--line);}
 .acard:hover{border-color:var(--bronze-lt); box-shadow:0 8px 20px rgba(59,36,20,.08);}
 .acard.picked{outline:3px solid var(--gold); outline-offset:-1px;}
+.acard.joined{outline:3px solid #3E7A4A; outline-offset:-1px; background:#EAF4EC;}
 .cover-badge{background:var(--gold); border-radius:8px;}
 .cat-row{background:var(--cream); border:1px solid var(--line); border-radius:12px; padding:10px 14px;}
 
@@ -753,12 +754,12 @@ let videoChunkOf = {};
 let fbReady = false;
 let editingItemId = null;
 
-function toast(msg){
+function toast(msg, ms){
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(()=> t.classList.remove('show'), 2600);
+  window._toastTimer = setTimeout(()=> t.classList.remove('show'), ms || 2600);
 }
 function byteLen(obj){ return JSON.stringify(obj).length; }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
@@ -1603,7 +1604,18 @@ async function joinSelected(){
   const DET=['size','color','type','price'];
   moving.forEach(x=>{ const u={...(map[x.id]||x),category:anchor.category,grp:g,gi:k++}; DET.forEach(f=>{ if(!String(u[f]||'').trim()&&String(anchor[f]||'').trim()) u[f]=anchor[f]; }); delete u.cover; map[x.id]=u; });
   selected.clear(); applyLocal(map);
-  if(await saveItemsBatch(map)) toast('✓ أصبح الموديل يضم '+picsAr(base.length+moving.length)+' — يظهر في صفحات الأقسام بالموقع خلال ربع ساعة تقريبًا 🗂');
+  if(await saveItemsBatch(map)) showJoined(g, cat, [...base,...moving].map(x=>x.id));
+}
+// بعد الضمّ: يُفتح القسم والألبوم تلقائيًا، وتُظلَّل صور الموديل الجديد بالأخضر لتراها مجتمعة، ثم رسالة واضحة
+function showJoined(g, cat, ids){
+  openCats.add('img:'+cat); openAlbs.add(g+'|'+cat); renderItemsTable();
+  setTimeout(()=>{
+    const cards=ids.map(id=>document.querySelector('#itemsTableWrap .acard[data-card="'+CSS.escape(id)+'"]')).filter(Boolean);
+    cards.forEach(c=>c.classList.add('joined'));
+    if(cards[0]) cards[0].scrollIntoView({block:'center'});
+    setTimeout(()=>cards.forEach(c=>c.classList.remove('joined')), 6000);
+  }, 80);
+  toast('✓ تم ضمّ '+picsAr(ids.length)+' في موديل واحد. تظهر في الموقع خلال 15 دقيقة تقريبًا', 7000);
 }
 // فكّ صور من عملها: بترجع كل وحدة بطاقة لحالها
 async function ungroupItems(ids){
