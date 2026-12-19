@@ -128,7 +128,11 @@ async function pubYouTube(env, b) {
   const t = await getTok(env, 'youtube');
   const v = (b.items || []).find(x => x.type === 'video'); if (!v) throw new Error('يوتيوب يقبل الفيديو فقط');
   const src = await source(v.url);
-  const meta = { snippet: { title: String(b.title || 'قيصر الشام للحجر والرخام').slice(0, 100), description: String(b.text || '').slice(0, 5000), categoryId: '26', defaultLanguage: 'ar' }, status: { privacyStatus: b.draft ? 'private' : 'public', selfDeclaredMadeForKids: false } };
+  // نشر مجدول: يُرفع خاصاً مع publishAt فينشره يوتيوب وحده في الموعد (يجب أن يكون بعد 10 دقائق على الأقل)
+  const pa = b.publishAt ? new Date(b.publishAt) : null, sched = !!(pa && !isNaN(pa) && pa.getTime() > Date.now() + 600e3);
+  if (b.publishAt && !sched) throw new Error('موعد النشر المجدول غير صالح أو قد مضى');
+  let tags = []; if (Array.isArray(b.tags)) { let n = 0; for (const t of b.tags) { const x = String(t || '').replace(/[<>,]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40); if (!x || n + x.length + 1 > 450) continue; tags.push(x); n += x.length + 1; } }
+  const meta = { snippet: { title: String(b.title || 'قيصر الشام للحجر والرخام').slice(0, 100), description: String(b.text || '').slice(0, 5000), categoryId: '26', defaultLanguage: 'ar', ...(tags.length ? { tags } : {}) }, status: { privacyStatus: (b.draft || sched) ? 'private' : 'public', ...(sched ? { publishAt: pa.toISOString() } : {}), selfDeclaredMadeForKids: false } };
   const init = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method: 'POST', headers: { authorization: 'Bearer ' + t.access, 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': src.type.startsWith('video/') ? src.type : 'video/mp4', 'x-upload-content-length': String(src.len) }, body: JSON.stringify(meta) });
   if (!init.ok) throw new Error('YouTube: ' + clean((await init.text()).slice(0, 300)));
   const loc = init.headers.get('location');
@@ -136,11 +140,12 @@ async function pubYouTube(env, b) {
   const d = await up.json().catch(() => ({})); if (!up.ok || !d.id) throw new Error('YouTube: ' + clean(JSON.stringify(d.error || d).slice(0, 300)));
   let note = '';
   if (b.draft) note = 'مسودة خاصة — أضف الأغنية من YouTube Studio ← المحرر ← الصوت، ثم اجعله عاماً';
+  else if (sched) note = 'مجدول للنشر تلقائياً';
   else if (d.status && d.status.privacyStatus !== 'public') note = 'يوتيوب رفعه «' + d.status.privacyStatus + '» (خاص) لأن المشروع لم يُراجَع بعد من Google';
   if (b.cover && ALLOW.test(b.cover)) { try { const c = await source(b.cover); const tr = await fetch('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=' + d.id, { method: 'POST', headers: { authorization: 'Bearer ' + t.access, 'content-type': 'image/jpeg', 'content-length': String(c.len) }, body: fixed(c.r, c.len) }); if (!tr.ok) note += (note ? ' — ' : '') + 'لم تُقبل صورة الغلاف (يوتيوب يشترط توثيق القناة للأغلفة المخصصة)'; } catch (e) {} }
   let playlist = '';
   if (b.playlist) { try { const pl = await ytPlaylist(env, t, b.playlist); await ytApi(t, 'playlistItems?part=snippet', { snippet: { playlistId: pl.id, resourceId: { kind: 'youtube#video', videoId: d.id } } }); playlist = pl.title; note += (note ? ' — ' : '') + 'أُضيف إلى قائمة التشغيل «' + pl.title.split('|')[0].trim() + '»'; } catch (e) { note += (note ? ' — ' : '') + ytPlErr(e); } }
-  return { id: d.id, link: b.draft ? 'https://studio.youtube.com/video/' + d.id + '/editor' : 'https://youtu.be/' + d.id, privacy: d.status && d.status.privacyStatus, note, draft: !!b.draft, playlist };
+  return { id: d.id, link: (b.draft || sched) ? 'https://studio.youtube.com/video/' + d.id + '/editor' : 'https://youtu.be/' + d.id, privacy: d.status && d.status.privacyStatus, note, draft: !!b.draft, scheduled: sched ? pa.toISOString() : '', playlist };
 }
 // ---------- قوائم تشغيل يوتيوب حسب القسم (النوع) ----------
 async function ytApi(t, path, body) {
