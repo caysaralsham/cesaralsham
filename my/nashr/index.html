@@ -765,6 +765,14 @@ const QB_PHONE='0541737888',QB_SITE='https://cesar-alcham.com',QB_DONE='nashr_qb
 const qbKey=f=>f.name+'|'+f.size+'|'+f.lastModified;
 function qbDoneMap(){try{const o=JSON.parse(localStorage.getItem(QB_DONE)||'{}');if(Array.isArray(o)){const m={};o.forEach(k=>m[k]='');return m}return o||{}}catch(e){return{}}}
 function qbDoneAdd(k,when){try{const m=qbDoneMap();m[k]=when||'';const ks=Object.keys(m);ks.slice(0,Math.max(0,ks.length-500)).forEach(x=>delete m[x]);localStorage.setItem(QB_DONE,JSON.stringify(m))}catch(e){}}
+// منع انطفاء الشاشة أثناء المعالجة: Wake Lock، وإن لم يتوفر فمقطع صامت صغير يعمل بالتكرار (حيلة NoSleep)
+let qbWL=null,qbNS=null,qbAwake='';const QB_NOSLEEP='data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAM2bW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAmB0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAACAAAAAgAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAAAAABAAAAAAHYbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAKABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABg21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAUNzdGJsAAAAt3N0c2QAAAAAAAAAAQAAAKdhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAACAAIABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALWF2Y0MBQsAK/+EAFmdCwAraJbARAAADAAEAAAMACg8SJqABAARozjyAAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAAFdAAABXQAAAAGHN0dHMAAAAAAAAAAQAAAAUAAAgAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAUAAAABAAAAKHN0c3oAAAAAAAAAAAAAAAUAAAKSAAAACgAAAAoAAAAKAAAACgAAABRzdGNvAAAAAAAAAAEAAANmAAAAYnVkdGEAAABabWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2MC4xNi4xMDAAAAAIZnJlZQAAAsJtZGF0AAACegYF//923EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE2NCByMzEwOCAzMWUxOWY5IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyMyAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTAgcmVmPTEgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MToweDEgbWU9aGV4IHN1Ym1lPTIgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MCBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTAgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9MCB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIHN0aXRjaGFibGU9MSBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTUgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAQZYiEBT///w9FAAEqvyddeAAAAAZBmiAU8sAAAAAGQZpAFPLAAAAABkGaYBPywAAAAAZBmoAS8sA=';
+async function qbKeepAwake(){
+  try{if(navigator.wakeLock){qbWL=await navigator.wakeLock.request('screen');qbWL.addEventListener('release',()=>{qbWL=null;if(qbAwake==='wl')qbAwake=''});qbAwake='wl';return}}catch(e){}
+  try{if(!qbNS){qbNS=document.createElement('video');qbNS.setAttribute('playsinline','');qbNS.muted=true;qbNS.loop=true;qbNS.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none';qbNS.src=QB_NOSLEEP;document.body.appendChild(qbNS)}
+    await qbNS.play();qbAwake='video'}catch(e){qbAwake=''}}
+function qbRelease(){try{if(qbWL)qbWL.release()}catch(e){}qbWL=null;try{if(qbNS)qbNS.pause()}catch(e){}qbAwake=''}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&qbBusy){qbKeepAwake().then(()=>qbRender())}});
 const QB_PEND='nashr_qb_pending',QB_ACTIVE=['wait','run','up','bad','ready'];let qbRunT0=0,qbRunDone=0;
 // عنوان + وصف + وسوم: من تحليل اللقطة، وإن تعذّر فنص عام
 async function qbMeta(frame,n){let o=null;
@@ -785,7 +793,7 @@ function qbRender(){
   {const tot=QB.filter(x=>x.st!=='done').length,dn=QB.filter(x=>x.st==='sched'||x.st==='saved').length,left=QB.filter(x=>QB_ACTIVE.includes(x.st)).length,todo=QB.filter(x=>x.st==='wait'||x.st==='run'||x.st==='up').length,pre=QB.filter(x=>x.st==='done').length;
    $('qbCnt').hidden=!QB.length;
    if(QB.length){let eta='';if(qbBusy&&qbRunDone>0&&todo){eta=' — الباقي نحو '+Math.max(1,Math.ceil((Date.now()-qbRunT0)/qbRunDone*todo/60000))+' دقيقة'}
-    $('qbCntT').textContent='تمّ '+dn+' من '+tot+' — بقي '+left+eta+(pre?' — '+pre+' سبقت جدولتها':'');$('qbCntB').style.width=(tot?Math.round(100*dn/tot):0)+'%'}
+    $('qbCntT').textContent='تمّ '+dn+' من '+tot+' — بقي '+left+eta+(pre?' — '+pre+' سبقت جدولتها':'')+(qbBusy?(qbAwake?' — الشاشة لن تنطفئ ✓':' — ⚠ تعذّر منع انطفاء الشاشة: اجعل القفل التلقائي «أبداً» من الإعدادات'):'');$('qbCntB').style.width=(tot?Math.round(100*dn/tot):0)+'%'}
    if(QB.length){try{localStorage.setItem(QB_PEND,String(left))}catch(e){}}}
   const yt=$('qbYt').checked;$('qbYtOpt').style.display=yt?'':'none';$('qbStart').disabled=qbBusy||!(w||(yt&&QB.some(x=>x.st==='bad')))||rd>0;$('qbStart').textContent=yt?(sv||rd||QB.some(x=>x.st==='sched')?'تابع الرفع والجدولة':'ابدأ الرفع والجدولة'):(sv||rd?'تابع المعالجة':'ابدأ المعالجة');
   $('qbStop').hidden=!qbBusy;$('qbClear').disabled=qbBusy;$('qbDrop').style.pointerEvents=qbBusy?'none':'';
@@ -803,7 +811,7 @@ async function qbRun(){
   if(qbBusy)return;const YT=$('qbYt').checked;if(YT&&!$('qbDate').value){toast('اختر أول يوم للنشر');return}
   if(YT)QB.forEach(x=>{if(x.st==='bad'){x.st='wait';x.msg=''}});
   const QQ=YT&&$('qbQ').checked;qbBusy=true;qbStop=false;CANCEL=false;$('qbStop').disabled=false;qbRunT0=Date.now();qbRunDone=0;qbRender();let quota=false,upP=null;
-  let wl=null;try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
+  await qbKeepAwake();
   const total=QB.length,slp=ms=>new Promise(r=>setTimeout(r,ms));let since=0,bytes=qbReady().reduce((a,x)=>a+x.out.size,0);
   try{
     for(let i=0;i<QB.length;i++){const x=QB[i];if(x.st!=='wait')continue;
@@ -849,7 +857,7 @@ async function qbRun(){
       if(!YT&&x.st==='ready')qbRunDone++;
       qbRender()}
     if(upP)await upP;
-  }finally{try{if(wl)wl.release()}catch(e){}qbBusy=false;
+  }finally{qbRelease();qbBusy=false;
     const rd=qbReady().length,w=QB.filter(x=>x.st==='wait').length,bad=QB.filter(x=>x.st==='bad'||x.st==='skip').length;
     const sc=QB.filter(x=>x.st==='sched').length;
     if(quota){$('qbProg').hidden=false;$('qbProg').textContent='توقفت: انتهت حصة يوتيوب اليومية بعد جدولة '+sc+' فيديو. اضغط «تابع» غداً وسيُكمل الباقي من حيث وقف.'}
