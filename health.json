@@ -1,13 +1,13 @@
 {
- "at": "2026-12-18T19:53:23.408Z",
+ "at": "2026-12-19T00:44:36.398Z",
  "level": "ok",
  "problems": [],
  "stats": {
-  "images": 903,
+  "images": 891,
   "videos": 74,
-  "files": 1049,
-  "filesOk": 1049,
-  "imgBytes": 258389369,
+  "files": 1037,
+  "filesOk": 1037,
+  "imgBytes": 255449572,
   "vidBytes": 2324089917,
   "pages": 56,
   "pagesBad": 0,
@@ -16,6 +16,14 @@
  "broken": [],
  "pagesBad": [],
  "history": [
+  {
+   "at": "2026-12-19T00:44:36.398Z",
+   "level": "ok",
+   "n": 0,
+   "files": 1037,
+   "broken": 0,
+   "bytes": 2579539489
+  },
   {
    "at": "2026-12-18T19:53:23.408Z",
    "level": "ok",
