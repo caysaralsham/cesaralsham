@@ -159,7 +159,7 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
 <header><b>المنشورات</b><span>ارفع صورة أو فيديو، اكتب المنشور، اختر المنصات، ثم انشر وتابع النتيجة</span></header>
 <form id="login"><b style="font-size:17px">تسجيل الدخول</b><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required><label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password" required><button>دخول</button><div id="lerr"></div></form>
 <div id="app">
-<div class="tabs" id="tabs"><button data-t="image" class="on">🖼️ منشور صور</button><button data-t="video">🎬 منشور فيديو</button><button data-t="log">🕓 سجل النشر</button></div>
+<div class="tabs" id="tabs"><button data-t="image" class="on">🖼️ منشور صور</button><button data-t="video">🎬 منشور فيديو</button><button data-t="qrb">🔲 باركود دفعة</button><button data-t="log">🕓 سجل النشر</button></div>
 <div class="wrap" id="compose">
   <div>
     <div class="card"><h3><span class="n">1</span><span id="mTitle">الصور</span></h3>
@@ -269,6 +269,16 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
   </div>
 </div>
 <div id="siyPop" hidden style="position:fixed;inset:0;z-index:200;background:rgba(30,18,10,.6);padding:12px;display:flex;align-items:center;justify-content:center"><div style="background:var(--card,#FFFDF8);border-radius:16px;width:min(980px,100%);height:min(92vh,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)"><div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)"><b>✍️ صياغة نص المنشور</b><span style="display:flex;gap:6px"><button type="button" id="siyAi" class="btn ai" style="padding:6px 12px;white-space:nowrap">✨ بالذكاء الاصطناعي</button><button type="button" id="siyClose" class="btn ghost" style="padding:6px 12px">✕ إغلاق</button></span></div><iframe id="siyPopF" title="صياغة نص المنشور" style="flex:1;width:100%;border:0;background:#fff"></iframe></div></div>
+<div class="wrap" id="qrbView" hidden style="grid-template-columns:minmax(0,1fr)"><div class="card"><h3>باركود دفعة على الفيديوهات</h3>
+  <p class="note" style="margin:0 0 10px">اختر عدة فيديوهات من المعرض. يوضع على كل واحد باركود الشركة (يسار تحت) بنفس مقاسه الأصلي وبجودة عالية، ثم تحفظها في الصور وترفعها دفعة واحدة إلى يوتيوب أو غيره. يُعالج كل فيديو على حدة، وتُحفظ النتائج على مجموعات حتى لا تمتلئ ذاكرة الهاتف.</p>
+  <div class="drop" id="qbDrop"><b>اضغط لاختيار الفيديوهات</b><small>عدة فيديوهات معاً — MP4 أو MOV</small></div>
+  <input type="file" id="qbFile" accept="video/*" multiple hidden>
+  <div class="warn" style="margin-top:10px">أبقِ هذه الصفحة مفتوحة وشاشة الهاتف تعمل حتى تنتهي المعالجة. الفيديو الذي يزيد حجمه على 350 ميغا يُتخطّى.</div>
+  <div class="acts" style="margin-top:10px"><button type="button" class="btn big" id="qbStart" disabled>ابدأ المعالجة</button><button type="button" class="btn ghost" id="qbStop" hidden>إيقاف بعد الفيديو الحالي</button><button type="button" class="btn ghost" id="qbClear">مسح القائمة</button></div>
+  <div class="upp" id="qbProg" hidden></div>
+  <div class="tkafter" id="qbSaveBox" hidden><b id="qbSaveT"></b><p id="qbSaveP"></p><div class="acts"><button type="button" class="btn" id="qbSave">حفظ في الصور</button></div></div>
+  <div class="st" id="qbList" style="margin-top:12px"></div>
+</div></div>
 <div class="wrap" id="logView" hidden style="grid-template-columns:minmax(0,1fr)"><div class="card"><h3>سجل النشر</h3><div class="log" id="log"><div class="empty">جارٍ التحميل…</div></div></div></div>
 <a class="back" href="/my/">← رجوع إلى أدواتي</a>
 </div>
@@ -331,9 +341,9 @@ function setKind(k){kind=k;files.forEach(x=>URL.revokeObjectURL(x.url));files=[]
   $('file').accept=k==='image'?'image/jpeg,image/png,image/webp':'video/*';$('file').multiple=k==='image';
   $('vidBox').hidden=k!=='video';$('wmRow').hidden=k!=='image';
   for(const p of [...sel])if(!P[p].kinds.includes(k))sel.delete(p);render()}
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));
-  const t=b.dataset.t;$('compose').hidden=t==='log';$('logView').hidden=t!=='log';
-  if(t==='log')loadLog().then(renderLog);else if(t!==kind)setKind(t)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b||busy||qbBusy)return;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));
+  const t=b.dataset.t;$('compose').hidden=t==='log'||t==='qrb';$('logView').hidden=t!=='log';$('qrbView').hidden=t!=='qrb';
+  if(t==='log')loadLog().then(renderLog);else if(t==='qrb')qbRender();else if(t!==kind)setKind(t)};
 // «صياغة المنشورات» (داخل المنشورات): زر «استخدم في النشر» بيعبّي النصوص هون وبيرجع لتبويب النشر
 // زر «صياغة النص تلقائياً» جوّا منشور الصور/الفيديو: بيفتح الصياغة بنافذة، وبعد «استخدم» بيعبّي النص وبيسكّرها
 const siyPop=$('siyPop');siyPop.style.display='none';
@@ -631,12 +641,12 @@ $('mus').addEventListener('click',e=>{const pl=e.target.closest('.pl');const mu=
 $('musNone').onchange=()=>{music='';stopMus();renderMus()};
 ['vMus','vOrig'].forEach(id=>$(id).oninput=()=>{$(id==='vMus'?'oMus':'oOrig').textContent=$(id).value+'%';if(id==='vMus')musAudio.volume=Number($('vMus').value)/100});
 renderMus();
-let FF=null;
+let FF=null,FFU=null;
 async function blobURL(url,type,onP){const r=await fetch(url);if(!r.ok)throw new Error('تعذر تحميل محرك الدمج ('+r.status+')');const tot=Number(r.headers.get('content-length')||0);const rd=r.body.getReader();const parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(onP&&tot)onP(Math.round(got/tot*100))}return URL.createObjectURL(new Blob(parts,{type}))}
 async function getFF(need){if(FF)return FF;const {FFmpeg}=await import('/js/ffmpeg/index.js');const ff=new FFmpeg();const B='https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm/';
-  need('تحميل محرك الفيديو (مرة واحدة)…');const coreURL=await blobURL(B+'ffmpeg-core.js','text/javascript');const wasmURL=await blobURL(B+'ffmpeg-core.wasm','application/wasm',p=>need('تحميل محرك الفيديو (مرة واحدة)… '+p+'%'));
-  await ff.load({coreURL,wasmURL});FF=ff;return ff}
+  if(!FFU){need('تحميل محرك الفيديو (مرة واحدة)…');const coreURL=await blobURL(B+'ffmpeg-core.js','text/javascript');const wasmURL=await blobURL(B+'ffmpeg-core.wasm','application/wasm',p=>need('تحميل محرك الفيديو (مرة واحدة)… '+p+'%'));FFU={coreURL,wasmURL}}
+  await ff.load(FFU);FF=ff;return ff}
 async function mixMusic(file,key,need){const ff=await getFF(need);need('دمج الموسيقى مع الفيديو…');
   const ext=((file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,''))||'mp4',inp='in.'+ext;
   let log='';const onLog=({message})=>{log+=message+'\n'};ff.on('log',onLog);
@@ -711,6 +721,70 @@ async function prepare(id,need,run){const out={media:[],cover:''};NEED=need;
     out.qr=q;
     if(cover){const ck='cv|'+h+'|'+(cover.auto?'a':(cover.blob.size||0));need('رفع صورة الغلاف…');try{out.cover=await upload(`gallery/posters/${id}.jpg`,cover.blob,'image/jpeg',null,ck)}catch(e){console.warn('cover',e);out.cover=''}}}
   need('تم الرفع ✓ — جارٍ النشر…');return out}
+// ---------- باركود دفعة: عدة فيديوهات من المعرض، واحد بعد الآخر، وتُحفظ على مجموعات ----------
+let QB=[],qbBusy=false,qbStop=false;const QB_GROUP=10,QB_BYTES=400e6;
+const qbMb=n=>Math.round(n/1e6)+' ميغا',qbReady=()=>QB.filter(x=>x.st==='ready');
+function resetFF(){try{if(FF)FF.terminate()}catch(e){}FF=null}
+function qbProbe(f){return new Promise(r=>{const u=URL.createObjectURL(f),v=document.createElement('video');v.preload='metadata';v.muted=true;const done=o=>{URL.revokeObjectURL(u);r(o)};v.onloadedmetadata=()=>done({w:v.videoWidth,h:v.videoHeight});v.onerror=()=>done({w:0,h:0});v.src=u})}
+async function qbOne(file,W,H,need){W=Math.max(2,Math.round(W/2)*2);H=Math.max(2,Math.round(H/2)*2); // نفس مقاس الفيديو الأصلي
+  const c=document.createElement('canvas');c.width=W;c.height=H;await drawQrMark(c.getContext('2d'),W,H);
+  const png=await new Promise(r=>c.toBlob(r,'image/png'));if(!png)throw new Error('تعذر تجهيز صورة الباركود');
+  const ff=await getFF(need);need('إضافة الباركود…');
+  const ext=((file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,''))||'mp4',inp='q.'+ext;
+  const onProg=({progress})=>{if(progress>0&&progress<=1)need('إضافة الباركود… '+Math.round(progress*100)+'%')};ff.on('progress',onProg);
+  try{await ff.writeFile(inp,new Uint8Array(await file.arrayBuffer()));await ff.writeFile('qr.png',new Uint8Array(await png.arrayBuffer()));
+    const rc=await ff.exec(['-i',inp,'-i','qr.png','-filter_complex',`[0:v]scale=${W}:${H},setsar=1[b];[b][1:v]overlay=0:0,format=yuv420p[v]`,'-map','[v]','-map','0:a?','-c:v','libx264','-preset','veryfast','-crf','17','-c:a','aac','-b:a','160k','-movflags','+faststart','qout.mp4']);
+    if(rc!==0)throw new Error('فشل إضافة الباركود');
+    const data=await ff.readFile('qout.mp4');if(!data||!data.length)throw new Error('فشل إضافة الباركود');
+    return new File([data],file.name.replace(/\.[^.]+$/,'')+'-qr.mp4',{type:'video/mp4'})}
+  finally{ff.off('progress',onProg);for(const f of [inp,'qr.png','qout.mp4']){try{await ff.deleteFile(f)}catch(e){}}}}
+function qbRender(){
+  const T={wait:['p-wait','بالانتظار'],run:['p-run','جارٍ'],ready:['p-ok','جاهز للحفظ'],saved:['p-ok','سُلّم للحفظ ✓'],bad:['p-bad','تعذّر'],skip:['p-skip','تُخطّي']};
+  $('qbList').innerHTML=QB.map((x,i)=>{const t=T[x.st];return '<div class="sr"><b>'+(i+1)+'</b><span class="m" title="'+esc(x.f.name)+'"><bdi>'+esc(x.f.name)+'</bdi> — '+qbMb(x.f.size)+(x.msg?' — '+esc(x.msg):'')+'</span><span class="pill '+t[0]+'">'+t[1]+'</span></div>'}).join('')||'<div class="empty">لم تُختر فيديوهات بعد</div>';
+  const w=QB.filter(x=>x.st==='wait').length,rd=qbReady().length,sv=QB.filter(x=>x.st==='saved').length;
+  $('qbStart').disabled=qbBusy||!w||rd>0;$('qbStart').textContent=sv||rd?'تابع المعالجة':'ابدأ المعالجة';
+  $('qbStop').hidden=!qbBusy;$('qbClear').disabled=qbBusy;$('qbDrop').style.pointerEvents=qbBusy?'none':'';
+  $('qbSaveBox').hidden=qbBusy||!rd;
+  if(rd){$('qbSaveT').textContent='جاهز للحفظ: '+rd+' فيديو';$('qbSaveP').textContent='اضغط «حفظ في الصور» ثم اختر «حفظ الفيديوهات» من القائمة التي تظهر. بعد ذلك تتابع المعالجة تلقائياً.'}}
+function qbAdd(list){const have=new Set(QB.map(x=>x.f.name+'|'+x.f.size+'|'+x.f.lastModified));let n=0;
+  for(const f of [...list]){if(!(/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm)$/i.test(f.name)))continue;const k=f.name+'|'+f.size+'|'+f.lastModified;if(have.has(k))continue;have.add(k);QB.push({f,st:'wait',msg:'',out:null});n++}
+  if(!n&&list.length)toast('لم تُضف فيديوهات جديدة');qbRender()}
+async function qbRun(){
+  if(qbBusy)return;qbBusy=true;qbStop=false;$('qbStop').disabled=false;qbRender();
+  let wl=null;try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
+  const total=QB.length;let since=0,bytes=qbReady().reduce((a,x)=>a+x.out.size,0);
+  try{
+    for(let i=0;i<QB.length;i++){const x=QB[i];if(x.st!=='wait')continue;
+      if(qbStop)break;
+      if(qbReady().length>=QB_GROUP||bytes>=QB_BYTES){$('qbProg').hidden=false;$('qbProg').textContent='اكتملت مجموعة — احفظها أولاً';break}
+      x.st='run';x.msg='';qbRender();const lbl='فيديو '+(i+1)+' من '+total+': ';
+      const need=m=>{$('qbProg').hidden=false;$('qbProg').textContent=lbl+m};
+      try{
+        if(x.f.size>350e6){x.st='skip';x.msg='أكبر من 350 ميغا';qbRender();continue}
+        need('قراءة المقاس…');const d=await qbProbe(x.f);if(!d.w||!d.h)throw new Error('تعذر قراءة مقاس الفيديو');
+        x.out=await qbOne(x.f,d.w,d.h,need);x.st='ready';bytes+=x.out.size
+      }catch(e){x.st='bad';x.msg=(e&&e.message)||'فشل';resetFF()}
+      since++;if(since%5===0)resetFF(); // يفرّغ ذاكرة المحرك
+      qbRender()}
+  }finally{try{if(wl)wl.release()}catch(e){}qbBusy=false;
+    const rd=qbReady().length,w=QB.filter(x=>x.st==='wait').length,bad=QB.filter(x=>x.st==='bad'||x.st==='skip').length;
+    if(!rd&&!w){$('qbProg').hidden=false;$('qbProg').textContent='انتهت المعالجة'+(bad?' — '+bad+' لم تنجح، وأسبابها في القائمة':' ✓')}
+    else if(rd)$('qbProg').textContent=qbStop?'توقفت — احفظ ما جُهّز':(w?'اكتملت مجموعة — احفظها لتتابع المعالجة':'اكتملت المعالجة — احفظ الفيديوهات الأخيرة');else if(qbStop)$('qbProg').textContent='توقفت — اضغط «تابع المعالجة» عندما تريد';
+    qbRender()}}
+function qbDownload(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+$('qbDrop').onclick=()=>$('qbFile').click();
+$('qbFile').onchange=e=>{qbAdd(e.target.files);e.target.value=''};
+$('qbStart').onclick=()=>qbRun();
+$('qbStop').onclick=()=>{qbStop=true;$('qbStop').disabled=true;toast('سيتوقف بعد الفيديو الحالي')};
+$('qbClear').onclick=()=>{if(qbBusy)return;if(qbReady().length&&!confirm('هناك فيديوهات جاهزة لم تُحفظ بعد. هل تريد مسح القائمة؟'))return;QB=[];$('qbProg').hidden=true;qbRender()};
+$('qbList').onclick=e=>{const m=e.target.closest('.m');if(m)m.classList.toggle('open')};
+$('qbSave').onclick=async()=>{const rd=qbReady();if(!rd.length)return;const fl=rd.map(x=>x.out);
+  try{if(navigator.canShare&&navigator.canShare({files:fl}))await navigator.share({files:fl});else{fl.forEach(qbDownload);toast('نُزّلت الملفات — ابحث عنها في التنزيلات',6000)}}
+  catch(e){if(e&&e.name==='AbortError'){toast('لم يُحفظ شيء — اضغط «حفظ في الصور» مرة ثانية');return}fl.forEach(qbDownload);toast('تعذرت المشاركة، نُزّلت الملفات بدلاً منها',6000)}
+  rd.forEach(x=>{x.st='saved';x.out=null});qbRender();
+  if(QB.some(x=>x.st==='wait')&&!qbStop)qbRun();else{const bad=QB.filter(x=>x.st==='bad'||x.st==='skip').length;$('qbProg').hidden=false;$('qbProg').textContent=QB.some(x=>x.st==='wait')?'توقفت — اضغط «تابع المعالجة» عندما تريد':'انتهت المعالجة'+(bad?' — '+bad+' لم تنجح، وأسبابها في القائمة':' ✓ كل الفيديوهات سُلّمت للحفظ')}};
+window.addEventListener('beforeunload',e=>{if(qbBusy||qbReady().length){e.preventDefault();e.returnValue=''}});
+qbRender();
 // ---------- الموقع الرسمي (نفس طريقة «لوحة الموقع»: إضافة فقط، بدون تعديل أو حذف) ----------
 const FS='cesar_website',CHUNK_MAX=850000;
 async function siteAdd(prefix,objs){const snap=await db.collection(FS).get();let maxI=-1,size=0;
