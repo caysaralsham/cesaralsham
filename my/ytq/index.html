@@ -1142,7 +1142,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 const stFmt=t=>{const d=new Date(t);return isNaN(d)?'':new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Algiers',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)};
 const stKey=u=>{u=String(u||'');const m=/\/(?:ytq-out|yv)\/([^/?#]+\.mp4)/.exec(u);if(m)return m[1];const f=/\/o\/([^?]+)/.exec(u);return f?decodeURIComponent(f[1]):u};
 function stGuessCat(title){const t=String(title||'').split('|')[0].trim();for(const c of (CATS||[])){if(c==='__new__')continue;const n=c.split('|')[0].trim();if(n.length>=3&&(t.includes(n)||n.includes(t.split(' ')[0])&&t.split(' ')[0].length>=3))return c}return ''}
-let ST_MISSING=[],ST_F='all',ST_ROWS=[],ST_SUM='';
+let ST_MISSING=[],ST_F='all',ST_ROWS=[],ST_SUM='',STT=new Map(),ST_DIFF=[];
 const stN=v=>Number(v).toLocaleString('en');
 function stRender(){const P=$('stPanel');
   const flt={all:()=>true,pub:r=>r.yt==='ok',wait:r=>r.yt==='wait'&&r.pr!=='bad',bad:r=>r.yt==='bad'||r.pr==='bad'};
@@ -1151,28 +1151,37 @@ function stRender(){const P=$('stPanel');
   const tb=[['all','الكل'],['pub','المنشور'],['wait','ينتظر'],['bad','مشكلة']].map(([k,t])=>'<button type="button" class="btn ghost" data-stf="'+k+'" style="padding:6px 12px;font-size:13px;'+(ST_F===k?'background:#5E3A1E;color:#fff':'')+'">'+t+'</button>').join(' ');
   P.innerHTML='<div class="tkafter" style="display:block"><b>'+ST_SUM+'</b></div>'
    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">'+tb+'<button type="button" class="btn ghost" id="stRef" style="padding:6px 12px;font-size:13px">تحديث</button></div>'
+   +(ST_DIFF.length?'<div class="acts" style="margin-bottom:8px"><button type="button" class="btn" id="stSync">حدّث عناوين '+stN(ST_DIFF.length)+' فيديو في الموقع</button></div>':'')
    +(ST_MISSING.length?'<div class="acts" style="margin-bottom:8px"><button type="button" class="btn" id="stAdd">أضِف '+stN(ST_MISSING.length)+' فيديو إلى الموقع</button></div>':'')
    +'<div style="display:grid;grid-template-columns:28px 1fr 70px 30px 30px 30px;gap:6px;font-size:12px;font-weight:800;color:#7a6a58;padding:0 4px"><span>#</span><span>العنوان</span><span>الموعد</span><span title="المعالجة">معا</span><span title="يوتيوب">يوت</span><span title="الموقع">موقع</span></div>'
    +'<div class="st">'+(rows.slice(0,400).map((r,i)=>'<div data-st="'+i+'" style="display:grid;grid-template-columns:28px 1fr 70px 30px 30px 30px;gap:6px;align-items:center;padding:7px 4px;border-bottom:1px solid #eee;cursor:pointer;font-size:13px"><b>'+r.n+'</b><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><bdi>'+esc(r.t||'')+'</bdi></span><span style="white-space:nowrap">'+esc(stFmt(r.at))+'</span><span>'+ic(r.pr)+'</span><span>'+ic(r.yt)+'</span><span>'+ic(r.site)+'</span></div><div class="note" hidden style="margin:0 0 6px;white-space:normal;word-break:break-all">'+esc(r.t||'')+(r.link?'<br><a href="'+esc(r.link)+'" target="_blank" rel="noopener">فتح على يوتيوب</a>':'')+(r.err?'<br>'+esc(r.err):'')+'</div>').join('')||'<div class="empty">لا توجد فيديوهات بهذا الفلتر</div>')+'</div>';
   P.querySelectorAll('[data-st]').forEach(e=>e.onclick=()=>{const nx=e.nextElementSibling;nx.hidden=!nx.hidden});
   P.querySelectorAll('[data-stf]').forEach(e=>e.onclick=()=>{ST_F=e.dataset.stf;stRender()});
-  const rf=$('stRef');if(rf)rf.onclick=stLoad;const ab=$('stAdd');if(ab)ab.onclick=stAddSite}
+  const rf=$('stRef');if(rf)rf.onclick=stLoad;const ab=$('stAdd');if(ab)ab.onclick=stAddSite;const sy=$('stSync');if(sy)sy.onclick=stSyncTitles}
 async function stLoad(){
   try{
     const h={authorization:'Bearer '+await idTok()};
     const [a,b]=await Promise.all([fetch('/api/oauth/ytq-list',{headers:h}).then(r=>r.json()),fetch('/api/oauth/enc-list',{headers:h}).then(r=>r.json())]);
     if(!a.ok||!b.ok)throw new Error('تعذر قراءة القائمة');
-    const snap=await db.collection(FS).get();const site=new Map();
-    snap.docs.forEach(d=>{if(!d.id.startsWith('videos_'))return;(d.data().items||[]).forEach(v=>{site.set(stKey(v.url),v.pubAt&&v.pubAt>Date.now()?'wait':'ok')})});
+    const snap=await db.collection(FS).get();const site=new Map();STT=new Map();
+    snap.docs.forEach(d=>{if(!d.id.startsWith('videos_'))return;(d.data().items||[]).forEach(v=>{site.set(stKey(v.url),v.pubAt&&v.pubAt>Date.now()?'wait':'ok');STT.set(stKey(v.url),v.title||'')})});
     const enc=b.items||[],yq=a.items||[],M=new Map();
     yq.forEach(x=>{M.set(stKey(x.url),{t:x.title,at:x.at,pr:'ok',yt:x.s==='d'?'ok':x.s==='e'?'bad':'wait',link:x.id?'https://youtu.be/'+x.id:'',err:x.err||'',key:stKey(x.url)})});
     enc.forEach(x=>{const k=x.id+'-'+x.name+'.mp4',o=M.get(k);if(o){o.pr=x.s==='e'?'bad':'ok';return}M.set(k,{t:x.title||x.name,at:x.at,pr:x.s==='e'?'bad':'wait',yt:x.s==='e'?'bad':'wait',link:'',err:x.err||'',key:k})});
     ST_ROWS=[...M.values()].map(r=>({...r,site:site.has(r.key)?site.get(r.key):'none'})).sort((x,y)=>Date.parse(x.at)-Date.parse(y.at)).map((r,i)=>({...r,n:i+1}));
     ST_MISSING=yq.filter(x=>!site.has(stKey(x.url)));
+    ST_DIFF=yq.filter(x=>x.s!=='d'&&site.has(stKey(x.url))&&String(STT.get(stKey(x.url))||'')!==String(x.title||'')).map(x=>({k:stKey(x.url),t:x.title}));
     const pub=ST_ROWS.filter(r=>r.yt==='ok').length,nx=ST_ROWS.filter(r=>r.yt==='wait'&&r.pr!=='bad').map(r=>Date.parse(r.at)).filter(t=>t>0).sort((x,y)=>x-y)[0],bad=ST_ROWS.filter(r=>r.yt==='bad'||r.pr==='bad').length;
     ST_SUM='نُشر '+stN(pub)+' من '+stN(ST_ROWS.length)+(nx?' — القادم: '+stFmt(nx):'')+(bad?' — فيها مشكلة: '+stN(bad):'');
     stRender();
   }catch(e){$('stPanel').textContent='تعذّر التحميل: '+((e&&e.message)||'')}}
+async function stSyncTitles(){const b=$('stSync');b.disabled=true;const mp=new Map(ST_DIFF.map(x=>[x.k,x.t]));let n=0;
+  try{const snap=await db.collection(FS).get();
+    for(const d of snap.docs){if(!d.id.startsWith('videos_'))continue;const items=d.data().items||[];let ch=false;
+      const out=items.map(v=>{const k=stKey(v.url);if(mp.has(k)&&v.title!==mp.get(k)){ch=true;n++;return{...v,title:mp.get(k)}}return v});
+      if(ch)await db.collection(FS).doc(d.id).update({items:out})}
+    toast('حُدّث '+n+' عنواناً في الموقع')}catch(e){toast('تعذّر التحديث: '+((e&&e.message)||''))}
+  stLoad()}
 async function stAddSite(){const b=$('stAdd');b.disabled=true;const L=ST_MISSING.slice();let ok=0,k=0;
   try{const objs=L.map(x=>{k++;const pa=Date.parse(x.at)||Date.now(),key=stKey(x.url),isGh=/\/ytq-out\//.test(x.url);
       return{poster:'',id:'yt-'+key.replace(/[^A-Za-z0-9-]/g,'').slice(0,60)+'-'+k,createdAt:pa,pubAt:pa,title:String(x.title||'').slice(0,100),category:stGuessCat(x.title),ext:'mp4',url:isGh?'https://cesar-alcham.com/yv/'+key:x.url,src:'ytq'}});
