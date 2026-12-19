@@ -281,8 +281,8 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
       <label style="display:grid;gap:4px"><small>الساعة (توقيت الجزائر)</small><input type="time" id="qbTime" value="20:00" style="padding:8px;border:1px solid #cfc7b8;border-radius:8px;font:inherit"></label>
       
     </div></div>
-  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">إعدادات متقدمة</summary><div style="display:grid;gap:8px;margin-top:8px"><label class="drm" style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><input type="checkbox" id="qbQ" checked><span>قائمة الخادم: يُرفع كل شيء اليوم، وينشره الخادم فيديو واحداً كل يوم تلقائياً (بلا حدّ لعدد الرفع اليومي)</span></label><label style="display:grid;gap:4px"><small>الموسيقى</small><select id="qbMus" style="padding:8px;border:1px solid #cfc7b8;border-radius:8px;font:inherit"><option value="auto">تنويع تلقائي</option><option value="calme">هادئ</option><option value="luxe">فاخر</option><option value="energique">حماسي</option><option value="oriental">شرقي</option><option value="">بدون موسيقى</option></select></label></div></details>
-  <div class="warn" style="margin-top:10px">أبقِ هذه الصفحة مفتوحة وشاشة الهاتف تعمل حتى تنتهي المعالجة. الفيديو الذي يزيد حجمه على 350 ميغا يُتخطّى.</div>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">إعدادات متقدمة</summary><div style="display:grid;gap:8px;margin-top:8px"><label class="drm" style="display:none"><input type="checkbox" id="qbQ" checked><span>قائمة الخادم: يُرفع كل شيء اليوم، وينشره الخادم فيديو واحداً كل يوم تلقائياً (بلا حدّ لعدد الرفع اليومي)</span></label><label style="display:grid;gap:4px"><small>الموسيقى</small><select id="qbMus" style="padding:8px;border:1px solid #cfc7b8;border-radius:8px;font:inherit"><option value="auto">تنويع تلقائي</option><option value="calme">هادئ</option><option value="luxe">فاخر</option><option value="energique">حماسي</option><option value="oriental">شرقي</option><option value="">بدون موسيقى</option></select></label></div></details>
+  <div class="warn" style="margin-top:10px">أبقِ هذه الصفحة مفتوحة وشاشة الهاتف تعمل أثناء الرفع فقط. بعد أن تظهر كل الفيديوهات «مجدول ✓» تقدر تغلق الصفحة: الباركود والموسيقى والنشر اليومي يتولاها الخادم. الفيديو الذي يزيد حجمه على 190 ميغا يُتخطّى.</div>
   <div class="acts" style="margin-top:10px"><button type="button" class="btn big" id="qbStart" disabled>ابدأ المعالجة</button><button type="button" class="btn ghost" id="qbStop" hidden>إيقاف بعد الفيديو الحالي</button><button type="button" class="btn ghost" id="qbClear">مسح القائمة</button></div>
   <div id="qbCnt" hidden style="margin-top:10px"><b id="qbCntT"></b><div style="height:8px;background:#e6d6bc;border-radius:6px;overflow:hidden;margin-top:6px"><div id="qbCntB" style="height:100%;width:0;background:#6E4524;transition:width .3s"></div></div></div>
   <div class="upp" id="qbProg" hidden></div>
@@ -811,7 +811,7 @@ function qbAdd(list){const have=new Set(QB.map(x=>qbKey(x.f))),dm=qbDoneMap();le
 async function qbRun(){
   if(qbBusy)return;const YT=$('qbYt').checked;if(YT&&!$('qbDate').value){toast('اختر أول يوم للنشر');return}
   if(YT)QB.forEach(x=>{if(x.st==='bad'){x.st='wait';x.msg=''}});
-  const QQ=YT&&$('qbQ').checked;qbBusy=true;qbStop=false;CANCEL=false;$('qbStop').disabled=false;qbRunT0=Date.now();qbRunDone=0;qbRender();let quota=false,upP=null;
+  const SRV=YT,QQ=YT&&$('qbQ').checked;qbBusy=true;qbStop=false;CANCEL=false;$('qbStop').disabled=false;qbRunT0=Date.now();qbRunDone=0;qbRender();let quota=false,upP=null;
   await qbKeepAwake();
   const total=QB.length,slp=ms=>new Promise(r=>setTimeout(r,ms));let since=0,bytes=qbReady().reduce((a,x)=>a+x.out.size,0);
   try{
@@ -820,12 +820,28 @@ async function qbRun(){
       if(!YT&&(qbReady().length>=QB_GROUP||bytes>=QB_BYTES)){$('qbProg').hidden=false;$('qbProg').textContent='اكتملت مجموعة — احفظها أولاً';break}
       x.st='run';x.msg='';qbRender();const lbl='فيديو '+(i+1)+' من '+total+': ';
       const need=m=>{$('qbProg').hidden=false;$('qbProg').textContent=lbl+m};
-      if(x.f.size>350e6){x.st='skip';x.msg='أكبر من 350 ميغا';qbRender();continue}
+      const LIM=YT?190e6:350e6;if(x.f.size>LIM){x.st='skip';x.msg='أكبر من '+Math.round(LIM/1e6)+' ميغا';qbRender();continue}
       let stopLoop=false;
       for(let at=1;at<=3;at++){
         try{
           need('قراءة المقاس…');const d=await qbProbe(x.f);if(!d.w||!d.h)throw new Error('تعذر قراءة مقاس الفيديو');
           if(!YT){x.out=await qbOne(x.f,d.w,d.h,need);x.st='ready';bytes+=x.out.size}
+          else if(SRV){
+            const k=QB.filter(y=>y.st==='sched'||y.st==='up').length,when=qbSlot(k);
+            if(when.getTime()<Date.now()+15*60e3){at=3;throw new Error('موعد النشر قريب أو قد مضى — غيّر أول يوم')}
+            need('تحليل الفيديو وكتابة العنوان والوصف…');const meta=await qbFrame(x.f).then(fr=>qbMeta(fr,i+1));chk();
+            const sel=$('qbMus').value,key=sel==='auto'?['calme','luxe','energique','oriental'][k%4]:sel;
+            const Wv=Math.max(2,Math.round(d.w/2)*2),Hv=Math.max(2,Math.round(d.h/2)*2),cv=document.createElement('canvas');cv.width=Wv;cv.height=Hv;await drawQrMark(cv.getContext('2d'),Wv,Hv);
+            const ovb=await new Promise(r=>cv.toBlob(r,'image/png'));if(!ovb)throw new Error('تعذر تجهيز صورة الباركود');
+            const ext=((x.f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,''))||'mp4',stamp=Date.now()+'-'+(i+1);
+            const ovU=await upload('gallery/nashr/ov-'+stamp+'.png',ovb,'image/png');chk();
+            const srcU=await upload('gallery/nashr/src-'+stamp+'.'+ext,x.f,x.f.type||'video/mp4',p=>{if(p%10===0&&p!==x.pg){x.pg=p;x.msg='رفع '+p+'%';need('رفع الفيديو '+p+'%')}});
+            x.msg='';let dd={},er='';
+            for(let t2=1;t2<=3;t2++){try{const r=await fetch('/api/oauth/enc-add',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:[{src:srcU,ov:ovU,name:x.f.name.replace(/\.[^.]+$/,''),mus:key,title:meta.title,text:meta.text,tags:meta.tags,at:when.toISOString()}]})});
+              dd=await r.json().catch(()=>({}));er=dd.ok?'':String(dd.error||('HTTP '+r.status))}catch(e3){er='انقطع الاتصال'}
+              if(!er)break;if(t2<3)await slp(t2*5000)}
+            if(er)throw new Error(er.slice(0,200));
+            x.st='sched';qbRunDone++;x.msg=(meta.ai?'':'بعنوان عام — ')+'عند الخادم للمعالجة — ينشر '+qbFmt(when)+' '+$('qbTime').value;qbDoneAdd(qbKey(x.f),qbFmt(when)+' '+$('qbTime').value)}
           else{
             const k=QB.filter(y=>y.st==='sched'||y.st==='up').length,when=qbSlot(k);
             if(when.getTime()<Date.now()+15*60e3){at=3;throw new Error('موعد النشر قريب أو قد مضى — غيّر أول يوم')}

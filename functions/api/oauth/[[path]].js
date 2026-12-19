@@ -115,8 +115,9 @@ async function getTok(env, pf) {
 }
 
 // ---------- ملف المصدر ----------
+const GHOUT = /^https:\/\/github\.com\/caysaralsham\/cesaralsham\/releases\/download\/ytq-out\/[A-Za-z0-9._-]+$/;
 async function source(url) {
-  if (!ALLOW.test(String(url))) throw new Error('رابط ملف غير مسموح');
+  if (!ALLOW.test(String(url)) && !GHOUT.test(String(url))) throw new Error('رابط ملف غير مسموح');
   const r = await fetch(url); if (!r.ok) throw new Error('تعذر قراءة الملف (' + r.status + ')');
   const len = Number(r.headers.get('content-length') || 0); if (!len) throw new Error('حجم الملف غير معروف');
   return { r, len, type: r.headers.get('content-type') || 'application/octet-stream' };
@@ -324,6 +325,11 @@ async function ytqRun(env) {
   return { ok: true, ran: 1, id: due.id || '', err: due.err || '', left: left() };
 }
 
+// ---------- قائمة المعالجة على الخادم (GitHub Actions يضيف الباركود والموسيقى) ----------
+const encLoad = async env => JSON.parse(await env.SOCIAL_KV.get('encq') || '[]');
+const encSave = (env, q) => env.SOCIAL_KV.put('encq', JSON.stringify(q));
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(16).padStart(2, '0')).join('');
+
 export async function onRequest({ request, env, params }) {
   const parts = [].concat(params.path || []); const [a, b] = parts; const url = new URL(request.url);
   // رجوع المنصة بعد الموافقة
@@ -344,8 +350,39 @@ export async function onRequest({ request, env, params }) {
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     try { return json(await ytqRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
   }
+  if (a === 'enc-next' && request.method === 'POST') { // يستدعيه GitHub Actions: يعطي أقدم فيديو ينتظر المعالجة
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const q = await encLoad(env), now = Date.now();
+    const it = q.find(x => x.s === 'q' || (x.s === 'r' && x.t < now - 45 * 60e3));
+    if (!it) return json({ ok: true, item: null, left: 0 });
+    it.s = 'r'; it.t = now; await encSave(env, q);
+    return json({ ok: true, item: { id: it.id, src: it.src, ov: it.ov, name: it.name, mus: it.mus }, left: q.filter(x => x.s === 'q' || x.s === 'r').length });
+  }
+  if (a === 'enc-done' && request.method === 'POST') { // يستدعيه GitHub Actions بعد المعالجة؛ لا يقبل إلا رابط ملف من إصدار ytq-out في هذا المستودع
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const bd = await request.json().catch(() => ({})), q = await encLoad(env), it = q.find(x => x.id === bd.id && x.s === 'r');
+    if (!it) return json({ ok: false, error: 'not-found' }, 404);
+    if (bd.ok && GHOUT.test(String(bd.url))) {
+      const yq = await ytqLoad(env);
+      if (!yq.some(x => x.url === bd.url)) { yq.push({ url: bd.url, title: it.title, text: it.text, tags: it.tags, at: it.at, s: 'q' }); if (yq.length > 400) yq.splice(0, yq.length - 400); await ytqSave(env, yq); }
+      it.s = 'd'; delete it.err;
+    } else { it.n = (it.n || 0) + 1; it.err = clean(String(bd.err || 'فشل')).slice(0, 200); it.s = it.n < 3 ? 'q' : 'e'; }
+    await encSave(env, q); return json({ ok: true, s: it.s });
+  }
   if (!(await verifyUser(request, env))) return json({ ok: false, error: 'login' }, 401);
   try {
+    if (a === 'enc-add' && request.method === 'POST') {
+      const bd = await request.json(), q = await encLoad(env), have = new Set(q.map(x => x.src)); let n = 0;
+      for (const it of (bd.items || []).slice(0, 60)) {
+        const at = new Date(it.at); if (!ALLOW.test(String(it.src)) || !ALLOW.test(String(it.ov)) || isNaN(at) || have.has(it.src)) continue;
+        let tags = []; if (Array.isArray(it.tags)) tags = it.tags.map(t => String(t || '').slice(0, 40)).slice(0, 20);
+        const mus = ['calme', 'luxe', 'energique', 'oriental'].includes(it.mus) ? it.mus : 'none';
+        q.push({ id: rid(), src: it.src, ov: it.ov, name: String(it.name || 'video').replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 60), mus, title: String(it.title || '').slice(0, 100), text: String(it.text || '').slice(0, 5000), tags, at: at.toISOString(), s: 'q' }); have.add(it.src); n++;
+      }
+      if (q.length > 200) q.splice(0, q.length - 200);
+      await encSave(env, q); return json({ ok: true, added: n, left: q.filter(x => x.s === 'q' || x.s === 'r').length });
+    }
+    if (a === 'enc-list') { const q = await encLoad(env); return json({ ok: true, items: q.map(x => ({ id: x.id, name: x.name, at: x.at, s: x.s, err: x.err || '' })) }); }
     if (a === 'ytq-add' && request.method === 'POST') {
       const bd = await request.json(), q = await ytqLoad(env), have = new Set(q.map(x => x.url)); let n = 0;
       for (const it of (bd.items || []).slice(0, 60)) {
