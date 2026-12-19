@@ -777,14 +777,14 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const QB_PEND='nashr_qb_pending',QB_ACTIVE=['wait','run','up','bad','ready'];let qbRunT0=0,qbRunDone=0;
 // عنوان + وصف + وسوم: من تحليل اللقطة، وإن تعذّر فنص عام
 async function qbMeta(frame,n){let o=null;
-  if(frame){try{const r=await fetch('/api/ai-vtitle',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({img:frame})});const d=await r.json().catch(()=>({}));if(d.ok&&d.titleAr)o=d}catch(e){}}
+  if(frame){try{const r=await fetch('/api/ai-vtitle',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({img:frame,cats:(typeof CATS!=='undefined'?CATS:[]).filter(c=>c&&c!=='__new__')})});const d=await r.json().catch(()=>({}));if(d.ok&&d.titleAr)o=d}catch(e){}}
   const fixedTags=['رخام الجزائر','حجر طبيعي','قيصر الشام','marbre algérie','pierre naturelle','دالي ابراهيم'];
   const title=(o?(o.titleAr+(o.titleFr?' | '+o.titleFr:'')+' – الجزائر'):'رخام وحجر طبيعي | Marbre et pierre naturelle – الجزائر '+n).slice(0,100);
   const kindTag=o&&o.kind?'#'+o.kind.replace(/[\s#]+/g,'_'):'';
   const lines=[o?o.descAr:'أعمال رخام وحجر طبيعي بتنفيذ احترافي.'];if(o&&o.descFr)lines.push(o.descFr);
   lines.push('','📍 الجزائر – دالي ابراهيم','🌐 '+QB_SITE,'📞 '+QB_PHONE,'',['#الجزائر','#رخام','#حجر_طبيعي','#marbre_algerie','#Shorts',kindTag].filter(Boolean).join(' '));
   const text=lines.join('\n');
-  return{title,text,tags:[...(o?o.tags:[]),...fixedTags],ai:!!o}}
+  return{title,text,tags:[...(o?o.tags:[]),...fixedTags],ai:!!o,cat:o&&o.cat?o.cat:''}}
 function qbSlot(k){const d=($('qbDate').value||''),t=($('qbTime').value||'20:00');return new Date(new Date(d+'T'+t+':00+01:00').getTime()+k*864e5)}
 const qbFmt=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Algiers',day:'numeric',month:'numeric'}).format(d);
 function qbRender(){
@@ -829,19 +829,24 @@ async function qbRun(){
           else if(SRV){
             const k=QB.filter(y=>y.st==='sched'||y.st==='up').length,when=qbSlot(k);
             if(when.getTime()<Date.now()+15*60e3){at=3;throw new Error('موعد النشر قريب أو قد مضى — غيّر أول يوم')}
-            need('تحليل الفيديو وكتابة العنوان والوصف…');const meta=await qbFrame(x.f).then(fr=>qbMeta(fr,i+1));chk();
+            need('تحليل الفيديو وكتابة العنوان والوصف…');const fr=await qbFrame(x.f);const meta=await qbMeta(fr,i+1);chk();
             const sel=$('qbMus').value,key=sel==='auto'?['calme','luxe','energique','oriental'][k%4]:sel;
             const Wv=Math.max(2,Math.round(d.w/2)*2),Hv=Math.max(2,Math.round(d.h/2)*2),cv=document.createElement('canvas');cv.width=Wv;cv.height=Hv;await drawQrMark(cv.getContext('2d'),Wv,Hv);
             const ovb=await new Promise(r=>cv.toBlob(r,'image/png'));if(!ovb)throw new Error('تعذر تجهيز صورة الباركود');
             const ext=((x.f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,''))||'mp4',stamp=Date.now()+'-'+(i+1);
             const ovU=await upload('gallery/nashr/ov-'+stamp+'.png',ovb,'image/png');chk();
             const srcU=await upload('gallery/nashr/src-'+stamp+'.'+ext,x.f,x.f.type||'video/mp4',p=>{if(p%10===0&&p!==x.pg){x.pg=p;x.msg='رفع '+p+'%';need('رفع الفيديو '+p+'%')}});
+            let posterU='';if(fr){try{const pb=await (await fetch(fr)).blob();posterU=await upload('gallery/nashr/poster-'+stamp+'.jpg',pb,'image/jpeg')}catch(e){}}
             x.msg='';let dd={},er='';
             for(let t2=1;t2<=3;t2++){try{const r=await fetch('/api/oauth/enc-add',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:[{src:srcU,ov:ovU,name:x.f.name.replace(/\.[^.]+$/,''),mus:key,title:meta.title,text:meta.text,tags:meta.tags,at:when.toISOString()}]})});
               dd=await r.json().catch(()=>({}));er=dd.ok?'':String(dd.error||('HTTP '+r.status))}catch(e3){er='انقطع الاتصال'}
               if(!er)break;if(t2<3)await slp(t2*5000)}
             if(er)throw new Error(er.slice(0,200));
-            x.st='sched';qbRunDone++;x.msg=(meta.ai?'':'بعنوان عام — ')+'عند الخادم للمعالجة — ينشر '+qbFmt(when)+' '+$('qbTime').value;qbDoneAdd(qbKey(x.f),qbFmt(when)+' '+$('qbTime').value)}
+            let siteNote='';
+            try{const fo=(dd.files||[]).find(z=>z.src===srcU);if(!fo)throw new Error('no-file');
+              const pa=when.getTime();await siteAdd('videos_',[{poster:posterU,id:'yt-'+fo.out.replace(/\.mp4$/,''),createdAt:pa,pubAt:pa,title:meta.title,category:meta.cat||'',ext:'mp4',url:'https://cesar-alcham.com/yv/'+fo.out,src:'ytq',fp:qbKey(x.f)}]);
+              siteNote=' — الموقع'+(meta.cat?' ('+meta.cat.split('|')[0].trim()+')':' (بلا قسم)')}catch(e4){siteNote=' — ⚠ لم يُضَف للموقع'}
+            x.st='sched';qbRunDone++;x.msg=(meta.ai?'':'بعنوان عام — ')+'عند الخادم للمعالجة — ينشر '+qbFmt(when)+' '+$('qbTime').value+siteNote;qbDoneAdd(qbKey(x.f),qbFmt(when)+' '+$('qbTime').value)}
           else{
             const k=QB.filter(y=>y.st==='sched'||y.st==='up').length,when=qbSlot(k);
             if(when.getTime()<Date.now()+15*60e3){at=3;throw new Error('موعد النشر قريب أو قد مضى — غيّر أول يوم')}

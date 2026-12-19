@@ -299,6 +299,7 @@ db.collection(FS_COLLECTION).onSnapshot((snap)=>{
   snap.forEach(doc=>{
     if(doc.id.startsWith(VCHUNK_PREFIX)) combined = combined.concat(doc.data().items || []);
   });
+  combined = combined.filter(v=>!v.pubAt||v.pubAt<=Date.now());
   combined.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
   videos = combined;
   renderFilters();

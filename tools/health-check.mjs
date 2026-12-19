@@ -51,7 +51,7 @@ try {
 const items = [], videos = [];
 for (const [id, d] of Object.entries(docs)) {
   if (id.startsWith('items_')) (d.items || []).forEach(x => x && x.id && items.push(x));
-  else if (id.startsWith('videos_')) (d.items || []).forEach(x => x && x.id && videos.push(x));
+  else if (id.startsWith('videos_')) (d.items || []).forEach(x => x && x.id && (!x.pubAt || x.pubAt <= Date.now()) && videos.push(x));
 }
 const uniq = (arr) => { const s = new Set(); return arr.filter(x => !s.has(x.id) && s.add(x.id)); };
 const I = uniq(items), V = uniq(videos);

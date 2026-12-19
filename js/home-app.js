@@ -290,6 +290,7 @@ async function handleSnap(snap){
     Object.keys(videoChunks).forEach(cid=>{
       videoChunks[cid].forEach(v=> combinedVideos.push(v));
     });
+    combinedVideos = combinedVideos.filter(v=>!v.pubAt||v.pubAt<=Date.now());
     combinedVideos.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
     videos = combinedVideos;
 

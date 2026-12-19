@@ -372,15 +372,16 @@ export async function onRequest({ request, env, params }) {
   if (!(await verifyUser(request, env))) return json({ ok: false, error: 'login' }, 401);
   try {
     if (a === 'enc-add' && request.method === 'POST') {
-      const bd = await request.json(), q = await encLoad(env), have = new Set(q.map(x => x.src)); let n = 0;
+      const bd = await request.json(), q = await encLoad(env), have = new Set(q.map(x => x.src)); let n = 0; const files = [];
       for (const it of (bd.items || []).slice(0, 60)) {
-        const at = new Date(it.at); if (!ALLOW.test(String(it.src)) || !ALLOW.test(String(it.ov)) || isNaN(at) || have.has(it.src)) continue;
+        const ex = q.find(x => x.src === it.src); if (ex) { files.push({ src: it.src, out: ex.id + '-' + ex.name + '.mp4' }); continue; }
+        const at = new Date(it.at); if (!ALLOW.test(String(it.src)) || !ALLOW.test(String(it.ov)) || isNaN(at)) continue;
         let tags = []; if (Array.isArray(it.tags)) tags = it.tags.map(t => String(t || '').slice(0, 40)).slice(0, 20);
         const mus = ['calme', 'luxe', 'energique', 'oriental'].includes(it.mus) ? it.mus : 'none';
-        q.push({ id: rid(), src: it.src, ov: it.ov, name: String(it.name || 'video').replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 60), mus, title: String(it.title || '').slice(0, 100), text: String(it.text || '').slice(0, 5000), tags, at: at.toISOString(), s: 'q' }); have.add(it.src); n++;
+        const ni = { id: rid(), src: it.src, ov: it.ov, name: String(it.name || 'video').replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 60), mus, title: String(it.title || '').slice(0, 100), text: String(it.text || '').slice(0, 5000), tags, at: at.toISOString(), s: 'q' }; q.push(ni); files.push({ src: it.src, out: ni.id + '-' + ni.name + '.mp4' }); have.add(it.src); n++;
       }
       if (q.length > 200) q.splice(0, q.length - 200);
-      await encSave(env, q); return json({ ok: true, added: n, left: q.filter(x => x.s === 'q' || x.s === 'r').length });
+      await encSave(env, q); return json({ ok: true, added: n, files, left: q.filter(x => x.s === 'q' || x.s === 'r').length });
     }
     if (a === 'enc-list') { const q = await encLoad(env); return json({ ok: true, items: q.map(x => ({ id: x.id, name: x.name, at: x.at, s: x.s, err: x.err || '' })) }); }
     if (a === 'ytq-add' && request.method === 'POST') {

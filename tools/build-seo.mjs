@@ -288,7 +288,7 @@ wr('works.html', w);
 
 // videos.html: الفيديوهات ثابتة بالصفحة
 let videos = [];
-for (const [id, d] of Object.entries(docs)) if (id.startsWith('videos_')) videos = videos.concat(d.items || []);
+for (const [id, d] of Object.entries(docs)) if (id.startsWith('videos_')) videos = videos.concat((d.items || []).filter(x => !x.pubAt || x.pubAt <= Date.now()));
 videos.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 let v = rd('videos.html');
 // بطاقة فيديو: صورة مصغّرة + زر مشاهدة (الفيديو بيفتح بنافذة: js/vplayer.js) — نفس vCard بـ videos.html

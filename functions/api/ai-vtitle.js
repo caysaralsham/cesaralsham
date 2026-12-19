@@ -44,6 +44,7 @@ const SCHEMA = {
     kind: { type: 'STRING' }, titleAr: { type: 'STRING' }, titleFr: { type: 'STRING' },
     descAr: { type: 'STRING' }, descFr: { type: 'STRING' },
     tags: { type: 'ARRAY', items: { type: 'STRING' } },
+    cat: { type: 'STRING' },
   },
   required: ['kind', 'titleAr', 'titleFr', 'descAr', 'descFr', 'tags'],
 };
@@ -64,7 +65,9 @@ export async function onRequest({ request, env }) {
   let body; try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad-json' }, 400); }
   const img = String(body.img || '').replace(/^data:image\/jpeg;base64,/, '');
   if (!/^[A-Za-z0-9+/=]+$/.test(img) || img.length < 500 || img.length > 2.5e6) return json({ ok: false, error: 'bad-image' }, 400);
-  const req = { contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: img } }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.5 } };
+  const cats = (Array.isArray(body.cats) ? body.cats : []).map(c => String(c || '').slice(0, 120)).filter(Boolean).slice(0, 40);
+  const catHint = cats.length ? '\n- cat: اختر قسم الموقع الأنسب لهذه القطعة، وانسخه حرفياً من هذه القائمة فقط، وإن لم يناسب أي قسم فاتركه فارغاً:\n' + cats.map(c => '  * ' + c).join('\n') : '';
+  const req = { contents: [{ parts: [{ text: PROMPT + catHint }, { inline_data: { mime_type: 'image/jpeg', data: img } }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.5 } };
   let last = '';
   for (const m of (env.GEMINI_MODEL ? [env.GEMINI_MODEL] : MODELS)) {
     const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(req) });
@@ -76,7 +79,7 @@ export async function onRequest({ request, env }) {
       const o = JSON.parse(d.candidates[0].content.parts.map(p => p.text || '').join(''));
       const cl = (s, n) => String(s || '').replace(/[|«»"<>#]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
       const tags = (Array.isArray(o.tags) ? o.tags : []).map(t => cl(t, 40)).filter(Boolean).slice(0, 14);
-      return json({ ok: true, model: m, kind: cl(o.kind, 40), titleAr: cl(o.titleAr, 70), titleFr: cl(o.titleFr, 70), descAr: cl(o.descAr, 400), descFr: cl(o.descFr, 400), tags });
+      return json({ ok: true, model: m, kind: cl(o.kind, 40), titleAr: cl(o.titleAr, 70), titleFr: cl(o.titleFr, 70), descAr: cl(o.descAr, 400), descFr: cl(o.descFr, 400), tags, cat: cats.includes(String(o.cat || '').trim()) ? String(o.cat).trim() : '' });
     } catch (e) { return json({ ok: false, error: 'parse' }, 502); }
   }
   return json({ ok: false, error: 'no-model', detail: last }, 502);
