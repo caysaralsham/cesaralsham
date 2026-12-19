@@ -1,5 +1,5 @@
 <!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>جدولة يوتيوب</title><meta name="theme-color" content="#3B2414">
+<meta name="robots" content="noindex,nofollow"><title>جدولة يوتيوب والموقع</title><meta name="theme-color" content="#3B2414">
 <link rel="icon" href="/my/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -156,7 +156,7 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
 .tkafter b{display:block;font-size:15px;margin-bottom:4px}.tkafter p{margin:0 0 8px;font-size:13px;line-height:1.8}
 .tkafter textarea{min-height:150px;background:#fff}.tkafter .acts{margin-top:8px}.tkafter .acts .btn{text-decoration:none}
 </style></head><body>
-<header><b>جدولة يوتيوب</b><span>اختر الفيديوهات مرة واحدة، فيُنشر كل يوم فيديو في الموعد الذي تحدده</span></header>
+<header><b>جدولة يوتيوب والموقع</b><span>اختر الفيديوهات مرة واحدة، فيُنشر كل يوم فيديو على يوتيوب وفي الموقع</span></header>
 <form id="login"><b style="font-size:17px">تسجيل الدخول</b><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required><label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password" required><button>دخول</button><div id="lerr"></div></form>
 <div id="app">
 <div class="tabs" id="tabs" hidden><button data-t="image" class="on">🖼️ منشور صور</button><button data-t="video">🎬 منشور فيديو</button><button data-t="qrb">🔲 باركود دفعة</button><button data-t="log">🕓 سجل النشر</button></div>
@@ -269,6 +269,7 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
   </div>
 </div>
 <div id="siyPop" hidden style="position:fixed;inset:0;z-index:200;background:rgba(30,18,10,.6);padding:12px;display:flex;align-items:center;justify-content:center"><div style="background:var(--card,#FFFDF8);border-radius:16px;width:min(980px,100%);height:min(92vh,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)"><div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)"><b>✍️ صياغة نص المنشور</b><span style="display:flex;gap:6px"><button type="button" id="siyAi" class="btn ai" style="padding:6px 12px;white-space:nowrap">✨ بالذكاء الاصطناعي</button><button type="button" id="siyClose" class="btn ghost" style="padding:6px 12px">✕ إغلاق</button></span></div><iframe id="siyPopF" title="صياغة نص المنشور" style="flex:1;width:100%;border:0;background:#fff"></iframe></div></div>
+<div class="wrap" id="stWrap" style="grid-template-columns:minmax(0,1fr);margin-bottom:0"><div class="card" id="stCard"><h3>جدول الفيديوهات</h3><div id="stPanel">جارٍ التحميل…</div></div></div>
 <div class="wrap" id="qrbView" style="grid-template-columns:minmax(0,1fr)"><div class="card"><h3>الفيديوهات</h3>
   <p class="note" style="margin:0 0 10px">اختر عدة فيديوهات من المعرض. يوضع على كل واحد باركود الشركة (يسار تحت) بنفس مقاسه الأصلي وبجودة عالية، ثم تحفظها في الصور وترفعها دفعة واحدة إلى يوتيوب أو غيره. يُعالج كل فيديو على حدة، وتُحفظ النتائج على مجموعات حتى لا تمتلئ ذاكرة الهاتف.</p>
   <div class="drop" id="qbDrop"><b>اضغط لاختيار الفيديوهات</b><small>عدة فيديوهات معاً — MP4 أو MOV</small></div>
@@ -288,7 +289,6 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
   <div class="upp" id="qbProg" hidden></div>
   <div class="tkafter" id="qbSaveBox" hidden><b id="qbSaveT"></b><p id="qbSaveP"></p><div class="acts"><button type="button" class="btn" id="qbSave">حفظ في الصور</button></div></div>
   <div class="st" id="qbList" style="margin-top:12px"></div>
-  <div style="margin-top:16px"><button type="button" class="btn ghost" id="stBtn">حالة الجدولة والموقع</button><div id="stPanel" style="margin-top:10px"></div></div>
 </div></div>
 <div class="wrap" id="logView" hidden style="grid-template-columns:minmax(0,1fr)"><div class="card"><h3>سجل النشر</h3><div class="log" id="log"><div class="empty">جارٍ التحميل…</div></div></div></div>
 <a class="back" href="/my/">← رجوع إلى أدواتي</a>
@@ -779,13 +779,13 @@ const QB_PEND='nashr_qb_pending',QB_ACTIVE=['wait','run','up','bad','ready'];let
 // عنوان + وصف + وسوم: من تحليل اللقطة، وإن تعذّر فنص عام
 async function qbMeta(frame,n){let o=null;
   if(frame){try{const r=await fetch('/api/ai-vtitle',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({img:frame,cats:(typeof CATS!=='undefined'?CATS:[]).filter(c=>c&&c!=='__new__')})});const d=await r.json().catch(()=>({}));if(d.ok&&d.titleAr)o=d}catch(e){}}
-  const fixedTags=['رخام الجزائر','حجر طبيعي','قيصر الشام','marbre algérie','pierre naturelle','دالي ابراهيم'];
+  const fixedTags=['رخام الجزائر','حجر طبيعي','قيصر الشام','marbre algérie','pierre naturelle','دالي ابراهيم','رخام كل ولايات الجزائر','marbre sur mesure algérie'];
   const title=(o?(o.titleAr+(o.titleFr?' | '+o.titleFr:'')+' – الجزائر'):'رخام وحجر طبيعي | Marbre et pierre naturelle – الجزائر '+n).slice(0,100);
   const kindTag=o&&o.kind?'#'+o.kind.replace(/[\s#]+/g,'_'):'';
-  const lines=[o?o.descAr:'أعمال رخام وحجر طبيعي بتنفيذ احترافي.'];if(o&&o.descFr)lines.push(o.descFr);
-  lines.push('','📍 الجزائر – دالي ابراهيم','🌐 '+QB_SITE,'📞 '+QB_PHONE,'',['#الجزائر','#رخام','#حجر_طبيعي','#marbre_algerie','#Shorts',kindTag].filter(Boolean).join(' '));
+  const lines=[o?o.descAr:'أعمال رخام وحجر طبيعي بتنفيذ احترافي من أعمالنا في الجزائر.'];if(o&&o.descFr)lines.push(o.descFr);
+  lines.push('','🇩🇿 نخدم كل ولايات الجزائر.','💬 للحصول على سعر راسلنا على واتساب: https://wa.me/213541737888','📍 الجزائر – دالي ابراهيم','🌐 '+QB_SITE,'📞 '+QB_PHONE,'',['#الجزائر','#رخام','#حجر_طبيعي','#marbre_algerie','#Shorts',kindTag].filter(Boolean).join(' '));
   const text=lines.join('\n');
-  return{title,text,tags:[...(o?o.tags:[]),...fixedTags],ai:!!o,cat:o&&o.cat?o.cat:''}}
+  return{title,text,tags:[...fixedTags,...(o?o.tags:[])],ai:!!o,cat:o&&o.cat?o.cat:''}}
 function qbSlot(k){const d=($('qbDate').value||''),t=($('qbTime').value||'20:00');return new Date(new Date(d+'T'+t+':00+01:00').getTime()+k*864e5)}
 const qbFmt=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Algiers',day:'numeric',month:'numeric'}).format(d);
 function qbRender(){
@@ -1135,9 +1135,52 @@ window.addEventListener('DOMContentLoaded',()=>{
   firebase.initializeApp({apiKey:"AIzaSyDi1Pn7guMnyc0CetV8Z9IUC-k0gtav2_8",authDomain:"basel-7b29b.firebaseapp.com",projectId:"basel-7b29b",storageBucket:"basel-7b29b.firebasestorage.app",messagingSenderId:"1025769465563",appId:"1:1025769465563:web:53b5c9949dbb26364d8efe"});
   A=firebase.auth();db=firebase.firestore();st=firebase.storage();A.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
   let started=false;
-  A.onAuthStateChanged(u=>{$('login').style.display=u?'none':'block';$('app').style.display=u?'block':'none';if(u&&!started){started=true;setKind('image');checkConn();loadLog()}});
+  A.onAuthStateChanged(u=>{$('login').style.display=u?'none':'block';$('app').style.display=u?'block':'none';if(u&&!started){started=true;setKind('image');checkConn();loadLog();stLoad()}});
   $('login').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';try{await A.signInWithEmailAndPassword($('em').value.trim(),$('pw').value)}catch(x){$('lerr').textContent='البريد الإلكتروني أو كلمة السر غير صحيحة'}});
 });
+// ---------- حالة الجدولة والجرد ----------
+const stFmt=t=>{const d=new Date(t);return isNaN(d)?'':new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Algiers',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)};
+const stKey=u=>{u=String(u||'');const m=/\/(?:ytq-out|yv)\/([^/?#]+\.mp4)/.exec(u);if(m)return m[1];const f=/\/o\/([^?]+)/.exec(u);return f?decodeURIComponent(f[1]):u};
+function stGuessCat(title){const t=String(title||'').split('|')[0].trim();for(const c of (CATS||[])){if(c==='__new__')continue;const n=c.split('|')[0].trim();if(n.length>=3&&(t.includes(n)||n.includes(t.split(' ')[0])&&t.split(' ')[0].length>=3))return c}return ''}
+let ST_MISSING=[],ST_F='all',ST_ROWS=[],ST_SUM='';
+const stN=v=>Number(v).toLocaleString('en');
+function stRender(){const P=$('stPanel');
+  const flt={all:()=>true,pub:r=>r.yt==='ok',wait:r=>r.yt==='wait'&&r.pr!=='bad',bad:r=>r.yt==='bad'||r.pr==='bad'};
+  const rows=ST_ROWS.filter(flt[ST_F]);
+  const ic=(v,w)=>v==='ok'?'✅':v==='bad'?'❌':v==='none'?'—':'⏳';
+  const tb=[['all','الكل'],['pub','المنشور'],['wait','ينتظر'],['bad','مشكلة']].map(([k,t])=>'<button type="button" class="btn ghost" data-stf="'+k+'" style="padding:6px 12px;font-size:13px;'+(ST_F===k?'background:#5E3A1E;color:#fff':'')+'">'+t+'</button>').join(' ');
+  P.innerHTML='<div class="tkafter" style="display:block"><b>'+ST_SUM+'</b></div>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">'+tb+'<button type="button" class="btn ghost" id="stRef" style="padding:6px 12px;font-size:13px">تحديث</button></div>'
+   +(ST_MISSING.length?'<div class="acts" style="margin-bottom:8px"><button type="button" class="btn" id="stAdd">أضِف '+stN(ST_MISSING.length)+' فيديو إلى الموقع</button></div>':'')
+   +'<div style="display:grid;grid-template-columns:28px 1fr 70px 30px 30px 30px;gap:6px;font-size:12px;font-weight:800;color:#7a6a58;padding:0 4px"><span>#</span><span>العنوان</span><span>الموعد</span><span title="المعالجة">معا</span><span title="يوتيوب">يوت</span><span title="الموقع">موقع</span></div>'
+   +'<div class="st">'+(rows.slice(0,400).map((r,i)=>'<div data-st="'+i+'" style="display:grid;grid-template-columns:28px 1fr 70px 30px 30px 30px;gap:6px;align-items:center;padding:7px 4px;border-bottom:1px solid #eee;cursor:pointer;font-size:13px"><b>'+r.n+'</b><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><bdi>'+esc(r.t||'')+'</bdi></span><span style="white-space:nowrap">'+esc(stFmt(r.at))+'</span><span>'+ic(r.pr)+'</span><span>'+ic(r.yt)+'</span><span>'+ic(r.site)+'</span></div><div class="note" hidden style="margin:0 0 6px;white-space:normal;word-break:break-all">'+esc(r.t||'')+(r.link?'<br><a href="'+esc(r.link)+'" target="_blank" rel="noopener">فتح على يوتيوب</a>':'')+(r.err?'<br>'+esc(r.err):'')+'</div>').join('')||'<div class="empty">لا توجد فيديوهات بهذا الفلتر</div>')+'</div>';
+  P.querySelectorAll('[data-st]').forEach(e=>e.onclick=()=>{const nx=e.nextElementSibling;nx.hidden=!nx.hidden});
+  P.querySelectorAll('[data-stf]').forEach(e=>e.onclick=()=>{ST_F=e.dataset.stf;stRender()});
+  const rf=$('stRef');if(rf)rf.onclick=stLoad;const ab=$('stAdd');if(ab)ab.onclick=stAddSite}
+async function stLoad(){
+  try{
+    const h={authorization:'Bearer '+await idTok()};
+    const [a,b]=await Promise.all([fetch('/api/oauth/ytq-list',{headers:h}).then(r=>r.json()),fetch('/api/oauth/enc-list',{headers:h}).then(r=>r.json())]);
+    if(!a.ok||!b.ok)throw new Error('تعذر قراءة القائمة');
+    const snap=await db.collection(FS).get();const site=new Map();
+    snap.docs.forEach(d=>{if(!d.id.startsWith('videos_'))return;(d.data().items||[]).forEach(v=>{site.set(stKey(v.url),v.pubAt&&v.pubAt>Date.now()?'wait':'ok')})});
+    const enc=b.items||[],yq=a.items||[],M=new Map();
+    yq.forEach(x=>{M.set(stKey(x.url),{t:x.title,at:x.at,pr:'ok',yt:x.s==='d'?'ok':x.s==='e'?'bad':'wait',link:x.id?'https://youtu.be/'+x.id:'',err:x.err||'',key:stKey(x.url)})});
+    enc.forEach(x=>{const k=x.id+'-'+x.name+'.mp4',o=M.get(k);if(o){o.pr=x.s==='e'?'bad':'ok';return}M.set(k,{t:x.title||x.name,at:x.at,pr:x.s==='e'?'bad':'wait',yt:x.s==='e'?'bad':'wait',link:'',err:x.err||'',key:k})});
+    ST_ROWS=[...M.values()].map(r=>({...r,site:site.has(r.key)?site.get(r.key):'none'})).sort((x,y)=>Date.parse(x.at)-Date.parse(y.at)).map((r,i)=>({...r,n:i+1}));
+    ST_MISSING=yq.filter(x=>!site.has(stKey(x.url)));
+    const pub=ST_ROWS.filter(r=>r.yt==='ok').length,nx=ST_ROWS.filter(r=>r.yt==='wait'&&r.pr!=='bad').map(r=>Date.parse(r.at)).filter(t=>t>0).sort((x,y)=>x-y)[0],bad=ST_ROWS.filter(r=>r.yt==='bad'||r.pr==='bad').length;
+    ST_SUM='نُشر '+stN(pub)+' من '+stN(ST_ROWS.length)+(nx?' — القادم: '+stFmt(nx):'')+(bad?' — فيها مشكلة: '+stN(bad):'');
+    stRender();
+  }catch(e){$('stPanel').textContent='تعذّر التحميل: '+((e&&e.message)||'')}}
+async function stAddSite(){const b=$('stAdd');b.disabled=true;const L=ST_MISSING.slice();let ok=0,k=0;
+  try{const objs=L.map(x=>{k++;const pa=Date.parse(x.at)||Date.now(),key=stKey(x.url),isGh=/\/ytq-out\//.test(x.url);
+      return{poster:'',id:'yt-'+key.replace(/[^A-Za-z0-9-]/g,'').slice(0,60)+'-'+k,createdAt:pa,pubAt:pa,title:String(x.title||'').slice(0,100),category:stGuessCat(x.title),ext:'mp4',url:isGh?'https://cesar-alcham.com/yv/'+key:x.url,src:'ytq'}});
+    await siteAdd('videos_',objs);ok=objs.length;toast('أُضيف '+ok+' فيديو إلى الموقع')}catch(e){toast('تعذّرت الإضافة: '+((e&&e.message)||''))}
+  stLoad()}
+setInterval(()=>{if(document.visibilityState==='visible'&&!qbBusy&&A.currentUser)stLoad()},60000);
+
+try{qbRender()}catch(e){}
 </script><script id="latin-digits">/* أرقام لاتينية دائماً (0-9): أي رقم عربي ٠-٩ أو فارسي ۰-۹ يُكتب أو يُلصق في أي خانة يتحول فوراً */
 (function(){
   var AR=/[٠-٩۰-۹]/, AR_G=/[٠-٩۰-۹]/g;
@@ -1173,41 +1216,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', startLatn); else startLatn();
 })();
 </script><script src="/js/my-back.js" defer>
-// ---------- حالة الجدولة والجرد ----------
-const stFmt=t=>{const d=new Date(t);return isNaN(d)?'':new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Algiers',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)};
-const stKey=u=>{u=String(u||'');const m=/\/(?:ytq-out|yv)\/([^/?#]+\.mp4)/.exec(u);if(m)return m[1];const f=/\/o\/([^?]+)/.exec(u);return f?decodeURIComponent(f[1]):u};
-function stGuessCat(title){const t=String(title||'').split('|')[0].trim();for(const c of (CATS||[])){if(c==='__new__')continue;const n=c.split('|')[0].trim();if(n.length>=3&&(t.includes(n)||n.includes(t.split(' ')[0])&&t.split(' ')[0].length>=3))return c}return ''}
-let ST_MISSING=[];
-async function stLoad(){const P=$('stPanel');P.textContent='جارٍ الفحص…';
-  try{
-    const h={authorization:'Bearer '+await idTok()};
-    const [a,b]=await Promise.all([fetch('/api/oauth/ytq-list',{headers:h}).then(r=>r.json()),fetch('/api/oauth/enc-list',{headers:h}).then(r=>r.json())]);
-    if(!a.ok||!b.ok)throw new Error('تعذر قراءة القائمة');
-    const snap=await db.collection(FS).get();const site=new Set(),siteFuture=new Set();
-    snap.docs.forEach(d=>{if(!d.id.startsWith('videos_'))return;(d.data().items||[]).forEach(v=>{const k=stKey(v.url);site.add(k);if(v.pubAt&&v.pubAt>Date.now())siteFuture.add(k)})});
-    const enc=b.items||[],yq=a.items||[],now=Date.now();
-    const encLeft=enc.filter(x=>x.s==='q'||x.s==='r'),encBad=enc.filter(x=>x.s==='e');
-    const pub=yq.filter(x=>x.s==='d'),wait=yq.filter(x=>x.s==='q'||x.s==='r'),bad=yq.filter(x=>x.s==='e');
-    const nxt=wait.map(x=>Date.parse(x.at)).filter(t=>t>0).sort((x,y)=>x-y)[0];
-    ST_MISSING=yq.filter(x=>!site.has(stKey(x.url)));
-    const n=v=>Number(v).toLocaleString('en');
-    let h2='<div class="tkafter" style="display:block"><b>الجرد</b><div style="margin-top:6px;line-height:1.9">'
-     +'منشور على يوتيوب: <b>'+n(pub.length)+'</b><br>ينتظر النشر اليومي: <b>'+n(wait.length)+'</b>'+(nxt?' — القادم: '+stFmt(nxt):'')+'<br>ينتظر معالجة الباركود والموسيقى: <b>'+n(encLeft.length)+'</b><br>فشل نهائياً: <b>'+n(bad.length+encBad.length)+'</b><br>'
-     +'ظاهر الآن في الموقع: <b>'+n(site.size-siteFuture.size)+'</b> — مؤجل في الموقع: <b>'+n(siteFuture.size)+'</b><br>مجدول على يوتيوب وليس في الموقع: <b>'+n(ST_MISSING.length)+'</b></div>'
-     +(ST_MISSING.length?'<div class="acts" style="margin-top:8px"><button type="button" class="btn" id="stAdd">أضِف '+n(ST_MISSING.length)+' فيديو إلى الموقع</button></div>':'')+'</div>';
-    const rows=[...yq.map(x=>({t:x.title,at:x.at,s:x.s==='d'?'نُشر ✓':x.s==='e'?'فشل':'ينتظر',d:(x.id?'https://youtu.be/'+x.id:'')+(x.err?' — '+x.err:'')})),...encLeft.map(x=>({t:x.name,at:x.at,s:'يُعالَج',d:''})),...encBad.map(x=>({t:x.name,at:x.at,s:'فشل المعالجة',d:x.err||''}))].sort((x,y)=>Date.parse(x.at)-Date.parse(y.at));
-    h2+='<div class="st" style="margin-top:10px">'+rows.slice(0,300).map((r,i)=>'<div class="sr" data-st="'+i+'" style="cursor:pointer"><b>'+(i+1)+'</b><span class="m"><bdi>'+esc(r.t||'')+'</bdi></span><span class="pill '+(r.s==='نُشر ✓'?'p-ok':/فشل/.test(r.s)?'p-bad':'p-wait')+'">'+r.s+'</span></div><div class="note" hidden style="margin:0 0 6px;white-space:normal;word-break:break-all">موعد النشر: '+esc(stFmt(r.at))+(r.d?'<br>'+esc(r.d):'')+'</div>').join('')+'</div>';
-    P.innerHTML=h2;
-    P.querySelectorAll('[data-st]').forEach(e=>e.onclick=()=>{const nx=e.nextElementSibling;nx.hidden=!nx.hidden});
-    const ab=$('stAdd');if(ab)ab.onclick=stAddSite;
-  }catch(e){P.textContent='تعذّر الفحص: '+((e&&e.message)||'')}}
-async function stAddSite(){const b=$('stAdd');b.disabled=true;const L=ST_MISSING.slice();let ok=0,k=0;
-  try{const objs=L.map(x=>{k++;const pa=Date.parse(x.at)||Date.now(),key=stKey(x.url),isGh=/\/ytq-out\//.test(x.url);
-      return{poster:'',id:'yt-'+key.replace(/[^A-Za-z0-9-]/g,'').slice(0,60)+'-'+k,createdAt:pa,pubAt:pa,title:String(x.title||'').slice(0,100),category:stGuessCat(x.title),ext:'mp4',url:isGh?'https://cesar-alcham.com/yv/'+key:x.url,src:'ytq'}});
-    await siteAdd('videos_',objs);ok=objs.length;toast('أُضيف '+ok+' فيديو إلى الموقع')}catch(e){toast('تعذّرت الإضافة: '+((e&&e.message)||''))}
-  stLoad()}
-$('stBtn').onclick=stLoad;
 
-try{qbRender()}catch(e){}
 </script>
 </body></html>
