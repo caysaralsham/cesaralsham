@@ -735,7 +735,7 @@ let QB=[],qbBusy=false,qbStop=false;const QB_GROUP=10,QB_BYTES=400e6;
 const qbMb=n=>Math.round(n/1e6)+' ميغا',qbReady=()=>QB.filter(x=>x.st==='ready');
 function resetFF(){try{if(FF)FF.terminate()}catch(e){}FF=null}
 function qbProbe(f){return new Promise(r=>{const u=URL.createObjectURL(f),v=document.createElement('video');v.preload='metadata';v.muted=true;const done=o=>{URL.revokeObjectURL(u);r(o)};v.onloadedmetadata=()=>done({w:v.videoWidth,h:v.videoHeight});v.onerror=()=>done({w:0,h:0});v.src=u})}
-const QB_MUS={};async function qbMusic(k){if(!QB_MUS[k]){const r=await fetch('/img/music/'+k+'.mp3');if(!r.ok)throw new Error('تعذر تحميل الموسيقى');QB_MUS[k]=new Uint8Array(await r.arrayBuffer())}return QB_MUS[k]}
+const QB_MUS={};async function qbMusic(k){if(!QB_MUS[k]){const r=await fetch('/img/music/'+k+'.mp3');if(!r.ok)throw new Error('تعذر تحميل الموسيقى');QB_MUS[k]=new Uint8Array(await r.arrayBuffer())}return QB_MUS[k].slice()}
 async function qbOne(file,W,H,need,mus,fast){W=Math.max(2,Math.round(W/2)*2);H=Math.max(2,Math.round(H/2)*2); // نفس مقاس الفيديو الأصلي
   const c=document.createElement('canvas');c.width=W;c.height=H;await drawQrMark(c.getContext('2d'),W,H);
   const png=await new Promise(r=>c.toBlob(r,'image/png'));if(!png)throw new Error('تعذر تجهيز صورة الباركود');
