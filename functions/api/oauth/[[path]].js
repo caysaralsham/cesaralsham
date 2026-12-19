@@ -313,14 +313,18 @@ const page = (msg, ok) => new Response(`<!doctype html><meta charset="utf-8"><me
 // s: q = بالانتظار، r = قيد النشر، d = تم، e = فشل نهائي
 const ytqLoad = async env => JSON.parse(await env.SOCIAL_KV.get('ytq') || '[]');
 const ytqSave = (env, q) => env.SOCIAL_KV.put('ytq', JSON.stringify(q));
+// سجل أحداث النشر (للتنبيهات في «أدواتي»): آخر 60 حدثاً
+async function evAdd(env, type, title, msg) {
+  try { const l = JSON.parse(await env.SOCIAL_KV.get('ytev') || '[]'); l.push({ t: Date.now(), type, title: String(title || '').slice(0, 100), msg: String(msg || '').slice(0, 200) }); if (l.length > 60) l.splice(0, l.length - 60); await env.SOCIAL_KV.put('ytev', JSON.stringify(l)); } catch (e) {}
+}
 async function ytqRun(env) {
   const q = await ytqLoad(env), now = Date.now();
   const left = () => q.filter(x => x.s === 'q' || x.s === 'r').length;
   const due = q.filter(x => (x.s === 'q' || (x.s === 'r' && x.t < now - 30 * 60e3)) && Date.parse(x.at) <= now + 20 * 60e3).sort((x, y) => Date.parse(x.at) - Date.parse(y.at))[0];
   if (!due) return { ok: true, ran: 0, left: left() };
   due.s = 'r'; due.t = now; await ytqSave(env, q);
-  try { const r = await pubYouTube(env, { items: [{ type: 'video', url: due.url }], title: due.title, text: due.text, tags: due.tags }); due.s = 'd'; due.id = r.id; due.note = r.note || ''; delete due.err; }
-  catch (e) { const m = clean(e.message || e).slice(0, 200); const qt = /quota/i.test(m); due.err = m; due.n = (due.n || 0) + (qt ? 0 : 1); due.s = (qt || due.n < 3) ? 'q' : 'e'; }
+  try { const r = await pubYouTube(env, { items: [{ type: 'video', url: due.url }], title: due.title, text: due.text, tags: due.tags }); due.s = 'd'; due.id = r.id; due.note = r.note || ''; delete due.err; await evAdd(env, 'pub', due.title, r.id ? 'https://youtu.be/' + r.id : ''); }
+  catch (e) { const m = clean(e.message || e).slice(0, 200); const qt = /quota/i.test(m); due.err = m; due.n = (due.n || 0) + (qt ? 0 : 1); due.s = (qt || due.n < 3) ? 'q' : 'e'; if (qt) await evAdd(env, 'warn', due.title, 'انتهت حصة يوتيوب اليومية، سيُعاد النشر لاحقاً'); else if (due.s === 'e') await evAdd(env, 'err', due.title, 'فشل النشر بعد 3 محاولات: ' + m); }
   await ytqSave(env, q);
   return { ok: true, ran: 1, id: due.id || '', err: due.err || '', left: left() };
 }
@@ -366,7 +370,7 @@ export async function onRequest({ request, env, params }) {
       const yq = await ytqLoad(env);
       if (!yq.some(x => x.url === bd.url)) { yq.push({ url: bd.url, title: it.title, text: it.text, tags: it.tags, at: it.at, s: 'q' }); if (yq.length > 400) yq.splice(0, yq.length - 400); await ytqSave(env, yq); }
       it.s = 'd'; delete it.err;
-    } else { it.n = (it.n || 0) + 1; it.err = clean(String(bd.err || 'فشل')).slice(0, 200); it.s = it.n < 3 ? 'q' : 'e'; }
+    } else { it.n = (it.n || 0) + 1; it.err = clean(String(bd.err || 'فشل')).slice(0, 200); it.s = it.n < 3 ? 'q' : 'e'; if (it.s === 'e') await evAdd(env, 'err', it.name, 'فشلت معالجة الفيديو بعد 3 محاولات: ' + it.err); }
     await encSave(env, q); return json({ ok: true, s: it.s });
   }
   if (!(await verifyUser(request, env))) return json({ ok: false, error: 'login' }, 401);
@@ -383,6 +387,7 @@ export async function onRequest({ request, env, params }) {
       if (q.length > 200) q.splice(0, q.length - 200);
       await encSave(env, q); return json({ ok: true, added: n, files, left: q.filter(x => x.s === 'q' || x.s === 'r').length });
     }
+    if (a === 'ytq-events') { const l = JSON.parse(await env.SOCIAL_KV.get('ytev') || '[]'); return json({ ok: true, items: l.slice().reverse() }); }
     if (a === 'enc-list') { const q = await encLoad(env); return json({ ok: true, items: q.map(x => ({ id: x.id, name: x.name, at: x.at, s: x.s, err: x.err || '' })) }); }
     if (a === 'ytq-add' && request.method === 'POST') {
       const bd = await request.json(), q = await ytqLoad(env), have = new Set(q.map(x => x.url)); let n = 0;

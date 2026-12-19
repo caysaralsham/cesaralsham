@@ -29,6 +29,8 @@ main{max-width:960px;margin:0 auto;padding:6px 16px 14px}.grp{margin-top:14px}.g
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><style id="sb-right">/* شريط التمرير على اليمين (كمبيوتر بس — عالجوال بيمنع التحريك يمين/يسار) */@media (min-width:900px) and (hover:hover){html{direction:ltr}body{direction:rtl}}</style>
 </head><body>
 <header><b>قيصر الشام</b><span>أدواتي — كل البرامج بمكان واحد</span></header>
+<button type="button" id="bell" hidden aria-label="التنبيهات" style="position:fixed;top:10px;left:10px;z-index:60;border:0;border-radius:999px;background:#fff;color:#3B2414;font:700 15px Cairo,system-ui;padding:8px 14px;box-shadow:0 2px 8px #0003;cursor:pointer">🔔 <span id="bellN">0</span></button>
+<div id="bellP" hidden style="position:fixed;top:54px;left:10px;right:10px;max-width:460px;max-height:70vh;overflow:auto;z-index:60;background:#fff;color:#2b1a0e;border-radius:14px;box-shadow:0 8px 30px #0005;padding:10px;font:600 14px/1.6 Cairo,system-ui"></div>
 <form id="login"><b style="font-size:17px">تسجيل الدخول</b><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required><label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password" required><button>دخول</button><div id="err"></div></form>
 <main>
 <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="ابحث عن أداة…" autocomplete="off" aria-label="ابحث عن أداة"></label>
@@ -75,6 +77,26 @@ A.onAuthStateChanged(async u=>{const el=document.getElementById('aiUse');if(!u){
     el.textContent='الذكاء الاصطناعي هذا الشهر: '+d.n+' اقتراح، الكلفة '+e+' €';el.hidden=false}catch(x){}});
 });
 </script><script src="/js/my-back.js" defer></script>
+<script id="hub-alerts">
+// تنبيهات النشر: ما نُشر على يوتيوب وأي مشكلة. الجديد منها يظهر كرقم على الجرس
+(function(){
+  function go(){var A=firebase.auth();A.onAuthStateChanged(async function(u){if(!u)return;
+    var b=document.getElementById('bell'),n=document.getElementById('bellN'),p=document.getElementById('bellP'),items=[];
+    function fmt(t){return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Algiers',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t))}
+    function seen(){try{return +localStorage.getItem('my_ev_seen')||0}catch(e){return 0}}
+    function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+    try{var r=await fetch('/api/oauth/ytq-events',{headers:{authorization:'Bearer '+await u.getIdToken()}});var d=await r.json();if(!d.ok)return;items=d.items||[]}catch(e){return}
+    var s=seen(),fresh=items.filter(function(x){return x.t>s}),bad=fresh.filter(function(x){return x.type!=='pub'}).length;
+    b.hidden=false;n.textContent=fresh.length;if(bad)b.style.background='#fde2e0';
+    b.onclick=function(){
+      if(!p.hidden){p.hidden=true;return}
+      p.innerHTML=items.length?items.map(function(x){var ic=x.type==='pub'?'✅':x.type==='warn'?'⚠️':'❌',tx=x.type==='pub'?'نُشر على يوتيوب':x.type==='warn'?'تنبيه':'مشكلة';
+        return '<div style="padding:6px 4px;border-bottom:1px solid #eee"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+ic+' <b>'+tx+'</b> — '+esc(x.title)+'</div><small style="color:#7a6a58">'+fmt(x.t)+(x.msg?' — '+(/^https:/.test(x.msg)?'<a href="'+esc(x.msg)+'" target="_blank" rel="noopener">فتح على يوتيوب</a>':esc(x.msg)):'')+'</small></div>'}).join(''):'<div style="padding:10px">لا توجد تنبيهات بعد. تظهر هنا كل مرة يُنشر فيها فيديو أو تحدث مشكلة.</div>';
+      p.hidden=false;try{localStorage.setItem('my_ev_seen',String(Date.now()))}catch(e){}n.textContent='0';b.style.background='#fff'}}
+  )}
+  window.addEventListener('DOMContentLoaded',function(){var t=setInterval(function(){if(window.firebase&&firebase.apps&&firebase.apps.length){clearInterval(t);go()}},300);setTimeout(function(){clearInterval(t)},15000)})
+})();
+</script>
 <script id="hub-extra">
 // علامة «جديد» بتختفي لحالها بعد تاريخها (data-until)
 (function(){var t=new Date().toISOString().slice(0,10);document.querySelectorAll('.card em[data-until]').forEach(function(e){if(t>e.dataset.until)e.remove()})})();
