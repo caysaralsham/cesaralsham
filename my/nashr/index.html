@@ -277,7 +277,7 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
     <p class="note" style="margin:6px 0 8px">لكل فيديو: باركود + موسيقى أصلية + عنوان ووصف ووسوم تُكتب تلقائياً (الجزائر ـ دالي ابراهيم، الموقع، الهاتف)، ثم يُرفع خاصاً بموعد نشر. فيديو واحد يومياً. لا حاجة للحفظ في الصور.</p>
     <div id="qbYtOpt" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
       <label style="display:grid;gap:4px"><small>أول يوم نشر</small><input type="date" id="qbDate" style="padding:8px;border:1px solid #cfc7b8;border-radius:8px;font:inherit"></label>
-      <label style="display:grid;gap:4px"><small>الساعة (توقيت الجزائر)</small><input type="time" id="qbTime" value="15:00" style="padding:8px;border:1px solid #cfc7b8;border-radius:8px;font:inherit"></label>
+      <label style="display:grid;gap:4px"><small>الساعة (توقيت الجزائر)</small><input type="time" id="qbTime" value="20:00" style="padding:8px;border:1px solid #cfc7b8;border-radius:8px;font:inherit"></label>
       <label style="display:grid;gap:4px"><small>الموسيقى</small><select id="qbMus" style="padding:8px;border:1px solid #cfc7b8;border-radius:8px;font:inherit"><option value="auto">تنويع تلقائي</option><option value="calme">هادئ</option><option value="luxe">فاخر</option><option value="energique">حماسي</option><option value="oriental">شرقي</option><option value="">بدون موسيقى</option></select></label>
     </div></div>
   <div class="warn" style="margin-top:10px">أبقِ هذه الصفحة مفتوحة وشاشة الهاتف تعمل حتى تنتهي المعالجة. الفيديو الذي يزيد حجمه على 350 ميغا يُتخطّى.</div>
@@ -773,7 +773,7 @@ async function qbMeta(frame,n){let o=null;
   lines.push('','📍 الجزائر – دالي ابراهيم','🌐 '+QB_SITE,'📞 '+QB_PHONE,'',['#الجزائر','#رخام','#حجر_طبيعي','#marbre_algerie','#Shorts',kindTag].filter(Boolean).join(' '));
   const text=lines.join('\n');
   return{title,text,tags:[...(o?o.tags:[]),...fixedTags],ai:!!o}}
-function qbSlot(k){const d=($('qbDate').value||''),t=($('qbTime').value||'15:00');return new Date(new Date(d+'T'+t+':00+01:00').getTime()+k*864e5)}
+function qbSlot(k){const d=($('qbDate').value||''),t=($('qbTime').value||'20:00');return new Date(new Date(d+'T'+t+':00+01:00').getTime()+k*864e5)}
 const qbFmt=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Algiers',day:'numeric',month:'numeric'}).format(d);
 function qbRender(){
   const T={wait:['p-wait','بالانتظار'],run:['p-run','جارٍ'],ready:['p-ok','جاهز للحفظ'],saved:['p-ok','سُلّم للحفظ ✓'],sched:['p-ok','مجدول ✓'],bad:['p-bad','تعذّر'],skip:['p-skip','تُخطّي']};
