@@ -283,6 +283,7 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
     </div></div>
   <div class="warn" style="margin-top:10px">أبقِ هذه الصفحة مفتوحة وشاشة الهاتف تعمل حتى تنتهي المعالجة. الفيديو الذي يزيد حجمه على 350 ميغا يُتخطّى.</div>
   <div class="acts" style="margin-top:10px"><button type="button" class="btn big" id="qbStart" disabled>ابدأ المعالجة</button><button type="button" class="btn ghost" id="qbStop" hidden>إيقاف بعد الفيديو الحالي</button><button type="button" class="btn ghost" id="qbClear">مسح القائمة</button></div>
+  <div id="qbCnt" hidden style="margin-top:10px"><b id="qbCntT"></b><div style="height:8px;background:#e6d6bc;border-radius:6px;overflow:hidden;margin-top:6px"><div id="qbCntB" style="height:100%;width:0;background:#6E4524;transition:width .3s"></div></div></div>
   <div class="upp" id="qbProg" hidden></div>
   <div class="tkafter" id="qbSaveBox" hidden><b id="qbSaveT"></b><p id="qbSaveP"></p><div class="acts"><button type="button" class="btn" id="qbSave">حفظ في الصور</button></div></div>
   <div class="st" id="qbList" style="margin-top:12px"></div>
@@ -762,8 +763,9 @@ function qbFrame(f){return new Promise(r=>{const u=URL.createObjectURL(f),v=docu
   v.onseeked=()=>{try{const w=Math.min(640,v.videoWidth||640),h=Math.round(w*(v.videoHeight||w)/(v.videoWidth||w));const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);done(c.toDataURL('image/jpeg',0.8))}catch(e){done(null)}};v.src=u})}
 const QB_PHONE='0541737888',QB_SITE='https://cesar-alcham.com',QB_DONE='nashr_qb_done';
 const qbKey=f=>f.name+'|'+f.size+'|'+f.lastModified;
-function qbDoneGet(){try{return new Set(JSON.parse(localStorage.getItem(QB_DONE)||'[]'))}catch(e){return new Set()}}
-function qbDoneAdd(k){try{const a=[...qbDoneGet(),k];localStorage.setItem(QB_DONE,JSON.stringify(a.slice(-500)))}catch(e){}}
+function qbDoneMap(){try{const o=JSON.parse(localStorage.getItem(QB_DONE)||'{}');if(Array.isArray(o)){const m={};o.forEach(k=>m[k]='');return m}return o||{}}catch(e){return{}}}
+function qbDoneAdd(k,when){try{const m=qbDoneMap();m[k]=when||'';const ks=Object.keys(m);ks.slice(0,Math.max(0,ks.length-500)).forEach(x=>delete m[x]);localStorage.setItem(QB_DONE,JSON.stringify(m))}catch(e){}}
+const QB_PEND='nashr_qb_pending',QB_ACTIVE=['wait','run','up','bad','ready'];let qbRunT0=0,qbRunDone=0;
 // عنوان + وصف + وسوم: من تحليل اللقطة، وإن تعذّر فنص عام
 async function qbMeta(frame,n){let o=null;
   if(frame){try{const r=await fetch('/api/ai-vtitle',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({img:frame})});const d=await r.json().catch(()=>({}));if(d.ok&&d.titleAr)o=d}catch(e){}}
@@ -777,59 +779,81 @@ async function qbMeta(frame,n){let o=null;
 function qbSlot(k){const d=($('qbDate').value||''),t=($('qbTime').value||'20:00');return new Date(new Date(d+'T'+t+':00+01:00').getTime()+k*864e5)}
 const qbFmt=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Algiers',day:'numeric',month:'numeric'}).format(d);
 function qbRender(){
-  const T={wait:['p-wait','بالانتظار'],run:['p-run','جارٍ'],ready:['p-ok','جاهز للحفظ'],saved:['p-ok','سُلّم للحفظ ✓'],sched:['p-ok','مجدول ✓'],up:['p-run','يرفع'],bad:['p-bad','تعذّر'],skip:['p-skip','تُخطّي']};
+  const T={wait:['p-wait','بالانتظار'],run:['p-run','جارٍ'],ready:['p-ok','جاهز للحفظ'],saved:['p-ok','سُلّم للحفظ ✓'],sched:['p-ok','مجدول ✓'],up:['p-run','يرفع'],done:['p-skip','سبق جدولته ✓'],bad:['p-bad','تعذّر'],skip:['p-skip','تُخطّي']};
   $('qbList').innerHTML=QB.map((x,i)=>{const t=T[x.st];return '<div class="sr"><b>'+(i+1)+'</b><span class="m" title="'+esc(x.f.name)+'"><bdi>'+esc(x.f.name)+'</bdi> — '+qbMb(x.f.size)+(x.msg?' — '+esc(x.msg):'')+'</span><span class="pill '+t[0]+'">'+t[1]+'</span></div>'}).join('')||'<div class="empty">لم تُختر فيديوهات بعد</div>';
   const w=QB.filter(x=>x.st==='wait').length,rd=qbReady().length,sv=QB.filter(x=>x.st==='saved').length;
+  {const tot=QB.filter(x=>x.st!=='done').length,dn=QB.filter(x=>x.st==='sched'||x.st==='saved').length,left=QB.filter(x=>QB_ACTIVE.includes(x.st)).length,todo=QB.filter(x=>x.st==='wait'||x.st==='run'||x.st==='up').length,pre=QB.filter(x=>x.st==='done').length;
+   $('qbCnt').hidden=!QB.length;
+   if(QB.length){let eta='';if(qbBusy&&qbRunDone>0&&todo){eta=' — الباقي نحو '+Math.max(1,Math.ceil((Date.now()-qbRunT0)/qbRunDone*todo/60000))+' دقيقة'}
+    $('qbCntT').textContent='تمّ '+dn+' من '+tot+' — بقي '+left+eta+(pre?' — '+pre+' سبقت جدولتها':'');$('qbCntB').style.width=(tot?Math.round(100*dn/tot):0)+'%'}
+   if(QB.length){try{localStorage.setItem(QB_PEND,String(left))}catch(e){}}}
   const yt=$('qbYt').checked;$('qbYtOpt').style.display=yt?'':'none';$('qbStart').disabled=qbBusy||!(w||(yt&&QB.some(x=>x.st==='bad')))||rd>0;$('qbStart').textContent=yt?(sv||rd||QB.some(x=>x.st==='sched')?'تابع الرفع والجدولة':'ابدأ الرفع والجدولة'):(sv||rd?'تابع المعالجة':'ابدأ المعالجة');
   $('qbStop').hidden=!qbBusy;$('qbClear').disabled=qbBusy;$('qbDrop').style.pointerEvents=qbBusy?'none':'';
   $('qbSaveBox').hidden=qbBusy||!rd;
   if(rd){$('qbSaveT').textContent='جاهز للحفظ: '+rd+' فيديو';$('qbSaveP').textContent='اضغط «حفظ في الصور» ثم اختر «حفظ الفيديوهات» من القائمة التي تظهر. بعد ذلك تتابع المعالجة تلقائياً.'}}
-function qbAdd(list){let sk=0;const have=new Set(QB.map(x=>x.f.name+'|'+x.f.size+'|'+x.f.lastModified));let n=0;
-  for(const f of [...list]){if(!(/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm)$/i.test(f.name)))continue;const k=f.name+'|'+f.size+'|'+f.lastModified;if(have.has(k))continue;have.add(k);if(qbDoneGet().has(k)){sk++;continue}QB.push({f,st:'wait',msg:'',out:null});n++}
-  if(sk)toast('تخطّيت '+sk+' فيديو سبقت جدولته');else if(!n&&list.length)toast('لم تُضف فيديوهات جديدة');qbRender()}
+function qbAdd(list){const have=new Set(QB.map(x=>qbKey(x.f))),dm=qbDoneMap();let n=0,dup=0,dn=0;
+  for(const f of [...list]){if(!(/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm)$/i.test(f.name)))continue;const k=qbKey(f);
+    if(have.has(k)){dup++;continue}have.add(k);
+    if(k in dm){QB.push({f,st:'done',msg:dm[k]?'ينشر '+dm[k]:'',out:null});dn++;continue}
+    QB.push({f,st:'wait',msg:'',out:null});n++}
+  const bits=[];if(dup)bits.push('هذا الفيديو موجود في القائمة ('+dup+')');if(dn)bits.push(dn+' سبقت جدولتها وستُتخطّى');
+  if(bits.length)toast(bits.join(' — '),6000);else if(!n&&list.length)toast('لم تُضف فيديوهات جديدة');
+  qbRender()}
 async function qbRun(){
-  if(qbBusy)return;const YT=$('qbYt').checked;if(YT&&!$('qbDate').value){toast('اختر أول يوم للنشر');return}if(YT)QB.forEach(x=>{if(x.st==='bad'){x.st='wait';x.msg=''}});const QQ=YT&&$('qbQ').checked;qbBusy=true;qbStop=false;CANCEL=false;$('qbStop').disabled=false;qbRender();let quota=false,upP=null;
+  if(qbBusy)return;const YT=$('qbYt').checked;if(YT&&!$('qbDate').value){toast('اختر أول يوم للنشر');return}
+  if(YT)QB.forEach(x=>{if(x.st==='bad'){x.st='wait';x.msg=''}});
+  const QQ=YT&&$('qbQ').checked;qbBusy=true;qbStop=false;CANCEL=false;$('qbStop').disabled=false;qbRunT0=Date.now();qbRunDone=0;qbRender();let quota=false,upP=null;
   let wl=null;try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
-  const total=QB.length;let since=0,bytes=qbReady().reduce((a,x)=>a+x.out.size,0);
+  const total=QB.length,slp=ms=>new Promise(r=>setTimeout(r,ms));let since=0,bytes=qbReady().reduce((a,x)=>a+x.out.size,0);
   try{
     for(let i=0;i<QB.length;i++){const x=QB[i];if(x.st!=='wait')continue;
       if(qbStop)break;
       if(!YT&&(qbReady().length>=QB_GROUP||bytes>=QB_BYTES)){$('qbProg').hidden=false;$('qbProg').textContent='اكتملت مجموعة — احفظها أولاً';break}
       x.st='run';x.msg='';qbRender();const lbl='فيديو '+(i+1)+' من '+total+': ';
       const need=m=>{$('qbProg').hidden=false;$('qbProg').textContent=lbl+m};
-      try{
-        if(x.f.size>350e6){x.st='skip';x.msg='أكبر من 350 ميغا';qbRender();continue}
-        need('قراءة المقاس…');const d=await qbProbe(x.f);if(!d.w||!d.h)throw new Error('تعذر قراءة مقاس الفيديو');
-        if(!YT){x.out=await qbOne(x.f,d.w,d.h,need);x.st='ready';bytes+=x.out.size}
-        else{
-          const k=QB.filter(y=>y.st==='sched'||y.st==='up').length,when=qbSlot(k);
-          if(when.getTime()<Date.now()+15*60e3)throw new Error('موعد النشر قريب أو قد مضى — غيّر أول يوم');
-          need('تحليل الفيديو وكتابة العنوان والوصف…');const metaP=qbFrame(x.f).then(fr=>qbMeta(fr,i+1));metaP.catch(()=>{});
-          const sel=$('qbMus').value,key=sel==='auto'?['calme','luxe','energique','oriental'][k%4]:sel;
-          x.out=await qbOne(x.f,d.w,d.h,need,key,true);chk();
-          const meta=await metaP;
-          if(upP)await upP; // رفع الفيديو السابق يجري أثناء معالجة هذا؛ ننتظر انتهاءه قبل بدء رفع هذا
-          if(quota){x.out=null;x.st='wait';x.msg='';break}
-          x.st='up';x.msg='';qbRender();
-          upP=(async()=>{try{
-            const url=await upload('gallery/nashr/yt-'+Date.now()+'-'+(i+1)+'.mp4',x.out,'video/mp4',p=>{if(p%10===0&&p!==x.pg){x.pg=p;x.msg='رفع '+p+'%';qbRender()}});
-            x.msg='';
-            const r=QQ?await fetch('/api/oauth/ytq-add',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:[{url,title:meta.title,text:meta.text,tags:meta.tags,at:when.toISOString()}]})})
-              :await fetch('/api/oauth/publish/youtube',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:[{url,type:'video'}],title:meta.title,text:meta.text,tags:meta.tags,publishAt:when.toISOString(),link:QB_SITE})});
-            const dd=await r.json().catch(()=>({}));
-            if(!(dd.ok&&(QQ?dd.added:dd.id))){const er=String(dd.error||('HTTP '+r.status));if(/quota/i.test(er)){const e=new Error('انتهت حصة يوتيوب اليومية');e.quota=true;throw e}throw new Error(er.slice(0,200))}
-            x.out=null;x.st='sched';x.msg=(meta.ai?'':'بعنوان عام — ')+(QQ?'في قائمة الخادم — ':'')+'ينشر '+qbFmt(when)+' '+$('qbTime').value+(dd.note&&!/مجدول/.test(dd.note)?' — '+dd.note:'');x.yid=dd.id;qbDoneAdd(qbKey(x.f))
-          }catch(e2){x.out=null;if(e2&&e2.quota){x.st='wait';x.msg='';quota=true;qbStop=true}else{x.st='bad';x.msg=(e2&&e2.message)||'فشل'}}
-          qbRender()})()}
-      }catch(e){if(e&&e.quota){x.st='wait';x.msg='';quota=true;qbStop=true;resetFF();break}x.st='bad';x.msg=(e&&e.message)||'فشل';x.out=null;resetFF()}
+      if(x.f.size>350e6){x.st='skip';x.msg='أكبر من 350 ميغا';qbRender();continue}
+      let stopLoop=false;
+      for(let at=1;at<=3;at++){
+        try{
+          need('قراءة المقاس…');const d=await qbProbe(x.f);if(!d.w||!d.h)throw new Error('تعذر قراءة مقاس الفيديو');
+          if(!YT){x.out=await qbOne(x.f,d.w,d.h,need);x.st='ready';bytes+=x.out.size}
+          else{
+            const k=QB.filter(y=>y.st==='sched'||y.st==='up').length,when=qbSlot(k);
+            if(when.getTime()<Date.now()+15*60e3){at=3;throw new Error('موعد النشر قريب أو قد مضى — غيّر أول يوم')}
+            need('تحليل الفيديو وكتابة العنوان والوصف…');const metaP=qbFrame(x.f).then(fr=>qbMeta(fr,i+1));metaP.catch(()=>{});
+            const sel=$('qbMus').value,key=sel==='auto'?['calme','luxe','energique','oriental'][k%4]:sel;
+            x.out=await qbOne(x.f,d.w,d.h,need,key,true);chk();
+            const meta=await metaP;
+            if(upP)await upP; // رفع الفيديو السابق يجري أثناء معالجة هذا؛ ننتظر انتهاءه قبل بدء رفع هذا
+            if(quota){x.out=null;x.st='wait';x.msg='';stopLoop=true;break}
+            x.st='up';x.msg='';qbRender();
+            upP=(async()=>{try{
+              const url=await upload('gallery/nashr/yt-'+Date.now()+'-'+(i+1)+'.mp4',x.out,'video/mp4',p=>{if(p%10===0&&p!==x.pg){x.pg=p;x.msg='رفع '+p+'%';qbRender()}});
+              x.msg='';let dd={},er='';
+              for(let t2=1;t2<=(QQ?3:1);t2++){ // القائمة تتجاهل التكرار فإعادة الإرسال آمنة؛ النشر المباشر لا يُعاد كي لا يتكرر الفيديو
+                try{const r=QQ?await fetch('/api/oauth/ytq-add',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:[{url,title:meta.title,text:meta.text,tags:meta.tags,at:when.toISOString()}]})})
+                  :await fetch('/api/oauth/publish/youtube',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:[{url,type:'video'}],title:meta.title,text:meta.text,tags:meta.tags,publishAt:when.toISOString(),link:QB_SITE})});
+                  dd=await r.json().catch(()=>({}));er=(dd.ok&&(QQ||dd.id))?'':String(dd.error||('HTTP '+r.status))}catch(e3){er='انقطع الاتصال'}
+                if(!er||/quota/i.test(er))break;
+                if(t2<3&&QQ){x.msg='إعادة الإرسال…';qbRender();await slp(t2*5000)}}
+              if(er){if(/quota/i.test(er)){const e=new Error('انتهت حصة يوتيوب اليومية');e.quota=true;throw e}throw new Error(er.slice(0,200))}
+              x.out=null;x.st='sched';qbRunDone++;x.msg=(meta.ai?'':'بعنوان عام — ')+(QQ?'في قائمة الخادم — ':'')+'ينشر '+qbFmt(when)+' '+$('qbTime').value+(dd.note&&!/مجدول/.test(dd.note)?' — '+dd.note:'');x.yid=dd.id;qbDoneAdd(qbKey(x.f),qbFmt(when)+' '+$('qbTime').value)
+            }catch(e2){x.out=null;if(e2&&e2.quota){x.st='wait';x.msg='';quota=true;qbStop=true}else{x.st='bad';x.msg=(e2&&e2.message)||'فشل'}}
+            qbRender()})()}
+          break
+        }catch(e){x.out=null;resetFF();
+          if(at<3&&!qbStop){x.msg='فشلت المحاولة '+at+' من 3 — إعادة بعد قليل…';qbRender();await slp(at===1?5000:15000);x.st='run';x.msg='';continue}
+          x.st='bad';x.msg=(e&&e.message)||'فشل';break}}
+      if(stopLoop)break;
       since++;if(since%5===0)resetFF(); // يفرّغ ذاكرة المحرك
+      if(!YT&&x.st==='ready')qbRunDone++;
       qbRender()}
     if(upP)await upP;
   }finally{try{if(wl)wl.release()}catch(e){}qbBusy=false;
     const rd=qbReady().length,w=QB.filter(x=>x.st==='wait').length,bad=QB.filter(x=>x.st==='bad'||x.st==='skip').length;
     const sc=QB.filter(x=>x.st==='sched').length;
     if(quota){$('qbProg').hidden=false;$('qbProg').textContent='توقفت: انتهت حصة يوتيوب اليومية بعد جدولة '+sc+' فيديو. اضغط «تابع» غداً وسيُكمل الباقي من حيث وقف.'}
-    else if(!rd&&!w){$('qbProg').hidden=false;$('qbProg').textContent=(sc?'انتهى: '+sc+' فيديو مجدول'+(QQ?' — ينشرها الخادم واحداً كل يوم، لا تحتاج شيئاً':''):'انتهت المعالجة')+(bad?' — '+bad+' لم تنجح، وأسبابها في القائمة':' ✓')}
+    else if(!rd&&!w){$('qbProg').hidden=false;$('qbProg').textContent=(sc?'انتهى: '+sc+' فيديو مجدول'+(QQ?' — ينشرها الخادم واحداً كل يوم، لا تحتاج شيئاً':''):'انتهت المعالجة')+(bad?' — '+bad+' لم تنجح، وأسبابها في القائمة (اضغط «تابع» لإعادة المحاولة)':' ✓')}
     else if(rd)$('qbProg').textContent=qbStop?'توقفت — احفظ ما جُهّز':(w?'اكتملت مجموعة — احفظها لتتابع المعالجة':'اكتملت المعالجة — احفظ الفيديوهات الأخيرة');else if(qbStop)$('qbProg').textContent='توقفت — اضغط «تابع المعالجة» عندما تريد';
     qbRender()}}
 function qbDownload(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
@@ -838,7 +862,7 @@ $('qbFile').onchange=e=>{qbAdd(e.target.files);e.target.value=''};
 $('qbStart').onclick=()=>qbRun();
 $('qbStop').onclick=()=>{qbStop=true;$('qbStop').disabled=true;toast('سيتوقف بعد الفيديو الحالي')};
 $('qbYt').onchange=()=>qbRender();
-$('qbClear').onclick=()=>{if(qbBusy)return;if(qbReady().length&&!confirm('هناك فيديوهات جاهزة لم تُحفظ بعد. هل تريد مسح القائمة؟'))return;QB=[];$('qbProg').hidden=true;qbRender()};
+$('qbClear').onclick=()=>{if(qbBusy)return;if(qbReady().length&&!confirm('هناك فيديوهات جاهزة لم تُحفظ بعد. هل تريد مسح القائمة؟'))return;QB=[];try{localStorage.setItem(QB_PEND,'0')}catch(e){}$('qbProg').hidden=true;qbRender()};
 $('qbList').onclick=e=>{const m=e.target.closest('.m');if(m)m.classList.toggle('open')};
 $('qbSave').onclick=async()=>{const rd=qbReady();if(!rd.length)return;const fl=rd.map(x=>x.out);
   try{if(navigator.canShare&&navigator.canShare({files:fl}))await navigator.share({files:fl});else{fl.forEach(qbDownload);toast('نُزّلت الملفات — ابحث عنها في التنزيلات',6000)}}
@@ -847,6 +871,7 @@ $('qbSave').onclick=async()=>{const rd=qbReady();if(!rd.length)return;const fl=r
   if(QB.some(x=>x.st==='wait')&&!qbStop)qbRun();else{const bad=QB.filter(x=>x.st==='bad'||x.st==='skip').length;$('qbProg').hidden=false;$('qbProg').textContent=QB.some(x=>x.st==='wait')?'توقفت — اضغط «تابع المعالجة» عندما تريد':'انتهت المعالجة'+(bad?' — '+bad+' لم تنجح، وأسبابها في القائمة':' ✓ كل الفيديوهات سُلّمت للحفظ')}};
 window.addEventListener('beforeunload',e=>{if(qbBusy||qbReady().length){e.preventDefault();e.returnValue=''}});
 (()=>{const d=new Date(Date.now()+864e5),z=n=>String(n).padStart(2,'0');$('qbDate').value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())})();
+(()=>{let n=0;try{n=+localStorage.getItem(QB_PEND)||0}catch(e){}if(n>0){$('qbProg').hidden=false;$('qbProg').textContent='بقي '+n+' فيديو من الدفعة السابقة لم يكتمل — اخترها من جديد، وما جُدول منها يُتخطّى تلقائياً'}})();
 qbRender();
 // ---------- الموقع الرسمي (نفس طريقة «لوحة الموقع»: إضافة فقط، بدون تعديل أو حذف) ----------
 const FS='cesar_website',CHUNK_MAX=850000;
