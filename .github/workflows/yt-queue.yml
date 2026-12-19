@@ -1,0 +1,20 @@
+name: نشر فيديو يوتيوب اليومي من القائمة
+
+# يستدعي الخادم كل يوم ٢٠:٠٠ بتوقيت الجزائر (١٩:٠٠ UTC)؛ الخادم ينشر فيديو واحداً فقط إن حان موعده
+on:
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: تشغيل القائمة
+        run: |
+          for i in 1 2 3; do
+            out=$(curl -sS --max-time 240 -X POST https://cesar-alcham.com/api/oauth/ytq-run) && echo "$out" && echo "$out" | grep -q '"ok":true' && exit 0
+            sleep 20
+          done
+          exit 1

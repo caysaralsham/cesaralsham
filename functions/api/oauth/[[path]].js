@@ -308,6 +308,22 @@ async function pubTikTok(env, b) {
 // ---------- الموجّه ----------
 const page = (msg, ok) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:Tahoma,sans-serif;background:#F5ECDD;color:#3B2414;text-align:center;padding:40px 16px" dir="rtl"><h2>${ok ? '✓' : '⚠️'} ${msg}</h2><p><a href="/my/nashr/" style="color:#9A6A3A;font-weight:700">الرجوع إلى المنشورات</a></p><script>setTimeout(()=>location.href='/my/nashr/?connected=1',${ok ? 1500 : 60000})</script>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 
+// ---------- قائمة نشر يوتيوب اليومية: تُملأ من أداة النشر، ويشغّلها GitHub Actions كل يوم فينشر فيديو واحداً مستحقاً ----------
+// s: q = بالانتظار، r = قيد النشر، d = تم، e = فشل نهائي
+const ytqLoad = async env => JSON.parse(await env.SOCIAL_KV.get('ytq') || '[]');
+const ytqSave = (env, q) => env.SOCIAL_KV.put('ytq', JSON.stringify(q));
+async function ytqRun(env) {
+  const q = await ytqLoad(env), now = Date.now();
+  const left = () => q.filter(x => x.s === 'q' || x.s === 'r').length;
+  const due = q.filter(x => (x.s === 'q' || (x.s === 'r' && x.t < now - 30 * 60e3)) && Date.parse(x.at) <= now + 20 * 60e3).sort((x, y) => Date.parse(x.at) - Date.parse(y.at))[0];
+  if (!due) return { ok: true, ran: 0, left: left() };
+  due.s = 'r'; due.t = now; await ytqSave(env, q);
+  try { const r = await pubYouTube(env, { items: [{ type: 'video', url: due.url }], title: due.title, text: due.text, tags: due.tags }); due.s = 'd'; due.id = r.id; due.note = r.note || ''; delete due.err; }
+  catch (e) { const m = clean(e.message || e).slice(0, 200); const qt = /quota/i.test(m); due.err = m; due.n = (due.n || 0) + (qt ? 0 : 1); due.s = (qt || due.n < 3) ? 'q' : 'e'; }
+  await ytqSave(env, q);
+  return { ok: true, ran: 1, id: due.id || '', err: due.err || '', left: left() };
+}
+
 export async function onRequest({ request, env, params }) {
   const parts = [].concat(params.path || []); const [a, b] = parts; const url = new URL(request.url);
   // رجوع المنصة بعد الموافقة
@@ -324,8 +340,23 @@ export async function onRequest({ request, env, params }) {
       return page('تم ربط ' + PF[a].name + (who.name ? ' — ' + who.name : ''), true);
     } catch (e) { return page(clean(e.message), false); }
   }
+  if (a === 'ytq-run' && request.method === 'POST') { // يستدعيه GitHub Actions؛ لا ينشر إلا ما حان موعده
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    try { return json(await ytqRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
+  }
   if (!(await verifyUser(request, env))) return json({ ok: false, error: 'login' }, 401);
   try {
+    if (a === 'ytq-add' && request.method === 'POST') {
+      const bd = await request.json(), q = await ytqLoad(env), have = new Set(q.map(x => x.url)); let n = 0;
+      for (const it of (bd.items || []).slice(0, 60)) {
+        const at = new Date(it.at); if (!ALLOW.test(String(it.url)) || isNaN(at) || have.has(it.url)) continue;
+        let tags = []; if (Array.isArray(it.tags)) tags = it.tags.map(t => String(t || '').slice(0, 40)).slice(0, 20);
+        q.push({ url: it.url, title: String(it.title || '').slice(0, 100), text: String(it.text || '').slice(0, 5000), tags, at: at.toISOString(), s: 'q' }); have.add(it.url); n++;
+      }
+      if (q.length > 400) q.splice(0, q.length - 400);
+      await ytqSave(env, q); return json({ ok: true, added: n, left: q.filter(x => x.s === 'q').length });
+    }
+    if (a === 'ytq-list') { const q = await ytqLoad(env); return json({ ok: true, items: q.map(x => ({ title: x.title, at: x.at, s: x.s, id: x.id || '', err: x.err || '' })) }); }
     if (a === 'status') {
       const out = {}; for (const k of Object.keys(PF)) { const c = configured(env, k); let t = null; if (c) t = JSON.parse(await env.SOCIAL_KV.get('tok:' + k) || 'null'); out[k] = { configured: c, connected: !!(t && (t.refresh || t.exp > Date.now())), name: t ? t.name || '' : '', board: t ? t.board || '' : '', missing: c ? [] : [!env.SOCIAL_KV && 'SOCIAL_KV', !PF[k].id(env) && 'ID', !PF[k].secret(env) && 'SECRET'].filter(Boolean) }; }
       return json({ ok: true, ...out });
