@@ -10,6 +10,7 @@
 // ما في أي حذف أو تعديل لمنشورات قديمة.
 
 // ---- التحقق أن الطلب من حسابك (نفس طريقة ai-title.js) ----
+import { geminiMeta } from '../vt-lib.js';
 const FB_PROJECT = 'basel-7b29b';
 let _jwks = null, _jwksAt = 0;
 const _b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -313,6 +314,15 @@ const page = (msg, ok) => new Response(`<!doctype html><meta charset="utf-8"><me
 // s: q = بالانتظار، r = قيد النشر، d = تم، e = فشل نهائي
 const ytqLoad = async env => JSON.parse(await env.SOCIAL_KV.get('ytq') || '[]');
 const ytqSave = (env, q) => env.SOCIAL_KV.put('ytq', JSON.stringify(q));
+// عنوان ووصف ووسوم يوتيوب من نتيجة Gemini (نفس صيغة صفحة «جدولة يوتيوب والموقع»)
+function buildMeta(o) {
+  const fixedTags = ['رخام الجزائر', 'حجر طبيعي', 'قيصر الشام', 'marbre algérie', 'pierre naturelle', 'دالي ابراهيم', 'رخام كل ولايات الجزائر', 'marbre sur mesure algérie'];
+  const title = (o.titleAr + (o.titleFr ? ' | ' + o.titleFr : '') + ' – الجزائر').slice(0, 100);
+  const kindTag = o.kind ? '#' + o.kind.replace(/[\s#]+/g, '_') : '';
+  const lines = [o.descAr]; if (o.descFr) lines.push(o.descFr);
+  lines.push('', '🇩🇿 نخدم كل ولايات الجزائر.', '💬 للحصول على سعر راسلنا على واتساب: https://wa.me/213541737888', '📍 الجزائر – دالي ابراهيم', '🌐 https://cesar-alcham.com', '📞 0541737888', '', ['#الجزائر', '#رخام', '#حجر_طبيعي', '#marbre_algerie', '#Shorts', kindTag].filter(Boolean).join(' '));
+  return { title, text: lines.join('\n').slice(0, 5000), tags: [...fixedTags, ...o.tags].slice(0, 30) };
+}
 // سجل أحداث النشر (للتنبيهات في «أدواتي»): آخر 60 حدثاً
 async function evAdd(env, type, title, msg) {
   try { const l = JSON.parse(await env.SOCIAL_KV.get('ytev') || '[]'); l.push({ t: Date.now(), type, title: String(title || '').slice(0, 100), msg: String(msg || '').slice(0, 200) }); if (l.length > 60) l.splice(0, l.length - 60); await env.SOCIAL_KV.put('ytev', JSON.stringify(l)); } catch (e) {}
@@ -353,6 +363,22 @@ export async function onRequest({ request, env, params }) {
   if (a === 'ytq-run' && request.method === 'POST') { // يستدعيه GitHub Actions؛ لا ينشر إلا ما حان موعده
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     try { return json(await ytqRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
+  }
+  if (a === 'ytq-retitle-next' && request.method === 'POST') { // GitHub Actions: أول فيديو مجدول ينتظر تحسين عنوانه (لم يحن موعده)
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const q = await ytqLoad(env), it = q.find(x => x.s === 'q' && !x.rt && Date.parse(x.at) > Date.now() + 30 * 60e3);
+    return json({ ok: true, url: it ? it.url : null });
+  }
+  if (a === 'ytq-retitle' && request.method === 'POST') { // GitHub Actions: لقطة من الفيديو → عنوان ووصف ووسوم جديدة (مرة واحدة لكل فيديو لم ينشر بعد)
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const bd = await request.json().catch(() => ({})), img = String(bd.img || '').replace(/^data:image\/jpeg;base64,/, '');
+    if (!/^[A-Za-z0-9+/=]+$/.test(img) || img.length < 500 || img.length > 1.5e6) return json({ ok: false, error: 'bad-image' }, 400);
+    const q = await ytqLoad(env), it = q.find(x => x.url === bd.url && x.s === 'q' && !x.rt && Date.parse(x.at) > Date.now() + 30 * 60e3);
+    if (!it) return json({ ok: false, error: 'not-found' }, 404);
+    const r = await geminiMeta(env, img, []);
+    if (!r.ok) { if (r.error === 'rate') return json({ ok: false, error: 'rate' }, 429); it.rn = (it.rn || 0) + 1; if (it.rn >= 3) it.rt = 2; await ytqSave(env, q); return json({ ok: false, error: r.error }, 502); }
+    const m = buildMeta(r); it.title = m.title; it.text = m.text; it.tags = m.tags; it.rt = 1; await ytqSave(env, q);
+    return json({ ok: true, title: m.title });
   }
   if (a === 'enc-next' && request.method === 'POST') { // يستدعيه GitHub Actions: يعطي أقدم فيديو ينتظر المعالجة
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);

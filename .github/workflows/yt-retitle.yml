@@ -1,0 +1,29 @@
+name: تحسين عناوين فيديوهات الجدولة
+
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yt-retitle
+  cancel-in-progress: false
+
+jobs:
+  retitle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: تحسين العناوين
+        run: |
+          # يتأكد أولاً أن هناك ما ينتظر قبل تثبيت أي شيء
+          N=$(curl -sS -m 60 -X POST https://cesar-alcham.com/api/oauth/ytq-retitle-next | jq -r '.url // empty')
+          [ -z "$N" ] && { echo "لا يوجد ما ينتظر"; exit 0; }
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          bash scripts/yt-retitle.sh
