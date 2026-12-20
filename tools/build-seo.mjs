@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {areaServed, HOURS} from './wilayas.mjs';
+import {buildModels} from './build-models.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SITE = 'https://cesar-alcham.com';
@@ -762,11 +763,13 @@ const day = t => t ? new Date(t).toISOString().slice(0, 10) : today;
 const lastOf = list => day(Math.max(0, ...list.map(it => it.createdAt || 0)) || 0);
 const urlE = (loc, lm, pr, imgs = []) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lm}</lastmod>\n    <priority>${pr}</priority>\n${imgs.slice(0, 50).map(x => `    <image:image><image:loc>${esc(abs(x.src))}</image:loc><image:title>${esc(x.title)}</image:title></image:image>\n`).join('')}  </url>`;
 const imgsOf = (list, c) => list.map(it => ({src: imgUrl(it), title: altOf(it, c)})).filter(x => x.src);
+const modelPages = buildModels({ROOT, SITE, WA, PHONE, esc, abs, th, imgUrl, albums, byCat, cats, slugs, splitName, altOf, wr, live});
 const sm = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${[urlE(SITE + '/', lastOf(items), '1.0'), urlE(SITE + '/works', lastOf(items), '0.9', items.slice(0, 50).map(it => ({src: imgUrl(it), title: altOf(it, String(it.category || '').trim())})).filter(x => x.src)), urlE(SITE + '/videos', today, '0.7'), ...(featOn ? [urlE(SITE + '/a3mal-mumayyaza', today, '0.7')] : []), urlE(SITE + '/taghlif-wajihat-hajar', '2026-10-31', '0.9'), ...cats.map(c => urlE(`${SITE}/${slugs[c]}`, lastOf(byCat.get(c)), '0.8', imgsOf(byCat.get(c), c))),
   urlE(SITE + '/fr/', lastOf(items), '0.9'), urlE(SITE + '/fr/works', lastOf(items), '0.8'), urlE(SITE + '/fr/videos', today, '0.6'),
   ...cats.map(c => urlE(`${SITE}/fr/${slugs[c]}`, lastOf(byCat.get(c)), '0.7', imgsOf(byCat.get(c), c))),
+  ...modelPages.map(m => urlE(m.url, day(m.last), '0.6', m.imgs)),
   ...SEO_PAGES.map(u => urlE(SITE + u, lastOf(items), '0.8')),
   ...staticPages.map(u => urlE(SITE + u, '2026-11-29', u.includes('/maqalat/') || u.includes('/articles/') ? '0.6' : '0.7'))].join('\n')}
 </urlset>
