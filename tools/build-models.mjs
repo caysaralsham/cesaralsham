@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {arHeader, HEADER_ASSETS, HEADER_JS} from './site-header.mjs';
 
 const PILOT_MAX = 30;      // سقف التجربة
 const MIN_PICS = 3;        // أقل عدد صور للموديل
@@ -71,8 +72,6 @@ export function buildModels(c) {
 :root{--cream:#FBF6EE;--ink:#3B2414;--gold:#9A6A3A;--gold-deep:#6E4524;--line:#E6D6BC;--dim:#5b4636}
 *{box-sizing:border-box}body{margin:0;font-family:'Cairo',Tahoma,sans-serif;color:var(--ink);background:var(--cream);line-height:1.8}
 a{color:var(--gold-deep);text-decoration:none}img{max-width:100%;display:block}
-header{background:var(--ink)}.hi{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.hi a{color:#fff;font-weight:700;font-size:14px}.hi .b{font-weight:900;font-size:20px;color:#D9B98C}.hi nav{display:flex;gap:18px;flex-wrap:wrap}
 .wrap{max-width:1200px;margin:0 auto;padding:0 20px}.crumbs{font-size:14px;color:var(--dim);padding:18px 0 0}
 .main{display:flex;flex-wrap:wrap;gap:44px;padding:22px 0 48px;align-items:flex-start}
 .gal{flex:1 1 560px;min-width:0}.big{background:#EFE3CF;border:1px solid var(--line);aspect-ratio:4/3;overflow:hidden}.big img{width:100%;height:100%;object-fit:cover}
@@ -86,9 +85,10 @@ dl{margin:0 0 22px;border-top:2px solid var(--ink)}dl div{display:flex;justify-c
 footer{background:var(--ink);color:#C9B08F;text-align:center;padding:22px;font-size:14px}
 a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
+${HEADER_ASSETS}
 </head>
 <body>
-<header><div class="hi"><a class="b" href="/">قيصر الشام للحجر والرخام</a><nav><a href="/">الرئيسية</a><a href="/works">أعمالنا</a><a href="/taghlif-wajihat-hajar">تغليف الواجهات</a><a href="/katalog/">الكتالوج</a><a href="/#contact">تواصل معنا</a></nav></div></header>
+${arHeader(ROOT, {active: 'works'})}
 <main class="wrap">
 <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/works">أعمالنا</a> › <a href="/${slugs[m.cat]}">${esc(ar)}</a> › <span>${esc(name)}</span></div>
 <div class="main">
@@ -108,6 +108,7 @@ ${rel4.length ? `<section class="rel"><h2>موديلات أخرى من ${esc(ar)
 </main>
 <footer>قيصر الشام للحجر والرخام — دالي إبراهيم، الجزائر العاصمة</footer>
 <script>(function(){var P=${JSON.stringify(pics.map(p => [p.src, altOf(p.it, m.cat)]))},b=document.getElementById('big'),bs=document.querySelectorAll('.th button');bs.forEach(function(x){x.addEventListener('click',function(){var i=+x.dataset.i;b.src=P[i][0];b.alt=P[i][1];bs.forEach(function(y){y.removeAttribute('aria-current')});x.setAttribute('aria-current','true')})})})();</script>
+${HEADER_JS}
 </body>
 </html>
 `;

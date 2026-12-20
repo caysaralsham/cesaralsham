@@ -5,6 +5,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {areaServed, HOURS} from './wilayas.mjs';
 import {buildModels} from './build-models.mjs';
+import {arHeader, HEADER_ASSETS, HEADER_JS} from './site-header.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SITE = 'https://cesar-alcham.com';
@@ -140,10 +141,6 @@ function catPage(cat, slug, list, cats, slugs, settings){
 :root{--ink:#3B2414;--gold:#9A6A3A;--gold-deep:#6E4524;--line:#E6D6BC;--dim:#666;--bg2:#F5ECDD}
 *{box-sizing:border-box}body{margin:0;font-family:'Cairo',Tahoma,sans-serif;color:#2E1C10;background:#fff;line-height:1.7}
 a{color:inherit;text-decoration:none}img{max-width:100%;display:block}
-header{background:#3B2414;position:sticky;top:0;z-index:50}
-.hi{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.brand b{color:var(--gold);font-size:21px;font-weight:900;display:block;line-height:1.2}.brand span{color:#ddd;font-size:12px}
-nav{display:flex;gap:18px;flex-wrap:wrap;align-items:center}nav a{color:#fff;font-weight:700;font-size:14px}nav a:hover,nav a.on{color:#D9B98C}nav .lang{border:1.5px solid #D9B98C;border-radius:9px;padding:1px 12px;color:#D9B98C}
 .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
 .crumbs{font-size:12.5px;color:var(--dim);padding:18px 0 0}.crumbs a{color:var(--gold-deep)}
 h1{font-size:clamp(24px,4vw,36px);font-weight:900;margin:8px 0 6px}h1 small{display:block;font-size:.5em;color:var(--gold-deep);font-weight:700}
@@ -160,12 +157,10 @@ ${ALB_CSS}
 .pb{display:inline-flex;margin-top:8px;background:#16774A;color:#fff;font-weight:800;font-size:13px;padding:7px 14px;border-radius:10px}.pb:hover{background:#18744A}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
+${HEADER_ASSETS}
 </head>
 <body>
-<header><div class="hi">
-  <a class="brand" href="/" style="display:flex;align-items:center;gap:10px"><img src="/img/site/243fa7c39e4b.jpg" alt="قيصر الشام" width="46" height="46" style="border-radius:6px"><span><b>قيصر الشام</b><span>للحجر والرخام</span></span></a>
-  <nav><a href="/">الرئيسية</a><a href="/works" class="on">أعمالنا</a><a href="/taghlif-wajihat-hajar">تغليف الواجهات</a><a href="/videos">معرض الفيديو</a><a href="/katalog/">الكتالوج</a><a href="/#contact">تواصل معنا</a><a href="tel:${PHONE}" dir="ltr">0541 73 78 88</a><a href="/fr/${slug}" hreflang="fr" lang="fr" class="lang" title="Version française">FR</a></nav>
-</div></header>
+${arHeader(ROOT, {active: 'works', frHref: `/fr/${slug}`})}
 <main class="wrap">
   <div class="crumbs"><a href="/">الرئيسية</a> › <a href="/works">أعمالنا</a> › ${esc(ar)}</div>
   <h1>${esc(ar)} في الجزائر</h1>
@@ -177,7 +172,7 @@ ${ALB_CSS}
 </main>
 <footer><style>.gr-box{max-width:620px;margin:0 auto 16px;text-align:center}.gr-msg{margin:0 0 12px;font-size:13.5px;line-height:1.85;opacity:.92}.gr-btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#8A5A30,#5E3A1E);color:#fff!important;border:1px solid #C9A06A;padding:6px 8px;padding-inline-end:18px;border-radius:999px;font-weight:800;font-size:14.5px;line-height:1.2;text-decoration:none!important;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .2s,box-shadow .2s,border-color .2s}.gr-btn:hover,.gr-btn:focus-visible{transform:translateY(-1px);border-color:#E6C48F;box-shadow:0 8px 20px rgba(0,0,0,.3)}.gr-btn:focus-visible{outline:2px solid #E6C48F;outline-offset:3px}.gr-g{width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}.gr-g svg{display:block}.gr-star{color:#F4C152;font-size:16px;line-height:1}@media(max-width:380px){.gr-btn{font-size:13.5px;white-space:normal}}</style><div class="gr-box" data-gr lang="ar" dir="rtl"><p class="gr-msg" data-gr-msg>يسعدنا معرفة رأيكم في تجربتكم مع قيصر الشام للحجر والرخام. تقييمكم يساعدنا على تطوير خدماتنا. شكراً لثقتكم بنا.</p><a class="gr-btn" href="https://g.page/r/CfglXtcD3yGBEBM/review" target="_blank" rel="noopener" data-gr-btn lang="ar" dir="rtl" aria-label="قيّم تجربتك معنا على Google — يفتح في نافذة جديدة"><span class="gr-g"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span class="gr-t">قيّم تجربتك معنا على Google</span><span class="gr-star" aria-hidden="true">★</span></a></div><p class="flinks" style="margin:0 0 12px;line-height:2.2"><a href="/kayfa-nahsib-assir" style="color:#D9B98C">كيف نحسب السعر</a> · <a href="/alwan" style="color:#D9B98C">ألوان الرخام</a> · <a href="/manatiq-amalina" style="color:#D9B98C">مناطق عملنا</a> · <a href="/rukham-aljazair-alasima" style="color:#D9B98C">الرخام في الجزائر العاصمة</a> · <a href="/maqalat/" style="color:#D9B98C">مقالات</a> · <a href="/catalogue.pdf" style="color:#D9B98C">تحميل الكتالوج PDF</a></p><b>قيصر الشام للحجر والرخام</b> — دالي إبراهيم، الجزائر — <bdi dir="ltr">0541 73 78 88</bdi></footer>
 ${lbScript('💬 اطلب السعر على واتساب', 'السلام عليكم، أريد معرفة سعر هذا العمل: ')}
-<script src="/js/album.js" defer></script><script src="/js/my-back.js" defer></script><script src="/js/wa-count.js" defer></script><script src="/js/gads.js" defer></script><script src="/js/review-cta.js" defer></script>
+<script src="/js/album.js" defer></script>${HEADER_JS}<script src="/js/my-back.js" defer></script><script src="/js/wa-count.js" defer></script><script src="/js/gads.js" defer></script><script src="/js/review-cta.js" defer></script>
 </body>
 </html>
 `;
@@ -763,6 +758,7 @@ const day = t => t ? new Date(t).toISOString().slice(0, 10) : today;
 const lastOf = list => day(Math.max(0, ...list.map(it => it.createdAt || 0)) || 0);
 const urlE = (loc, lm, pr, imgs = []) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lm}</lastmod>\n    <priority>${pr}</priority>\n${imgs.slice(0, 50).map(x => `    <image:image><image:loc>${esc(abs(x.src))}</image:loc><image:title>${esc(x.title)}</image:title></image:image>\n`).join('')}  </url>`;
 const imgsOf = (list, c) => list.map(it => ({src: imgUrl(it), title: altOf(it, c)})).filter(x => x.src);
+wr('katalog/index.html', inject(rd('katalog/index.html'), 'HEADER', arHeader(ROOT, {active: 'katalog'})));
 const modelPages = buildModels({ROOT, SITE, WA, PHONE, esc, abs, th, imgUrl, albums, byCat, cats, slugs, splitName, altOf, wr, live});
 const sm = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
