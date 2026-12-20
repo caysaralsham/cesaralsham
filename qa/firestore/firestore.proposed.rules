@@ -7,6 +7,11 @@ service cloud.firestore {
         && request.auth.uid in ["dzrssSkOkqSFAcLpO1JkUROQU0D2", "b9mGtbtfmqRWtW3WDcqL7iBKrig1"];
     }
 
+    // المنشرة (تطبيق الهاتف): حساب المنشرة المخصص + المالك فقط، ولا يصل لأي مجموعة أخرى
+    match /miracos_sawmill/{docId} {
+      allow read, write: if request.auth != null && (request.auth.uid == "DLvE4jIJcQTcaWup1yvStiZYyqm1" || isOwner());
+    }
+
     match /cesar_website/{docId} {
       allow read: if true;
       allow write: if isOwner();
