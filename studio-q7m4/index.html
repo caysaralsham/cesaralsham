@@ -3893,7 +3893,7 @@ async function makePNG(opt={}){
   // drawing
   const clone=svg.cloneNode(true);await tbEmbedFonts(clone);clone.setAttribute('width',Math.round(lay.dW*SC*1.6));clone.setAttribute('height',Math.round(lay.dH*SC*1.6));
   if(mode==='clean')clone.querySelectorAll('.dim').forEach(n=>n.remove());
-  const img=(window.view3dActive&&v3&&await (await v3).snapshot(lay.dW*SC*1.6,lay.dH*SC*1.6))||await toImg(clone);
+  const img=(window.f3dActive&&window.f3dSnap&&await window.f3dSnap(lay.dW*SC*1.6,lay.dH*SC*1.6))||(window.view3dActive&&v3&&await (await v3).snapshot(lay.dW*SC*1.6,lay.dH*SC*1.6))||await toImg(clone);
   let dx,dy=top;
   if(lay.kind==='side'){dx=PW-MG-lay.dW;dy=top+(availH-lay.dH)/2;x.drawImage(img,dx,dy,lay.dW,lay.dH);x.drawImage(det.c,0,0,lay.detW*SC,det.h*SC,MG,top,lay.detW,det.h)}
   else{dx=(PW-lay.dW)/2;x.drawImage(img,dx,dy,lay.dW,lay.dH);if(det)x.drawImage(det.c,0,0,lay.detW*SC,det.h*SC,MG,top+lay.dH+20,lay.detW,det.h)}
@@ -3948,7 +3948,7 @@ $('meshBtn').onclick=async()=>{
   catch(e){console.error(e);toast('تعذّر تجهيز المجسّم')}};
 $('f3Btn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('العرض الدقيق متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./fountain3d.js?v=2'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};m.openFountain3D(lastR.model,mats)}
+  try{const m=await import('./fountain3d.js?v=3'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};m.openFountain3D(lastR.model,mats)}
   catch(e){console.error(e);toast('تعذّر فتح العرض الثلاثي على هذا الجهاز')}};
 $('blenderBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير إلى Blender متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}

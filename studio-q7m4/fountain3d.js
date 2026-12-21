@@ -13,7 +13,7 @@ function css() {
   const s = document.createElement('style');
   s.id = 'f3d-css';
   s.textContent = `
-  #f3d{position:fixed;inset:0;z-index:40;background:linear-gradient(#F7F1E6,#E8DCC6);display:none;flex-direction:column;direction:rtl;font-family:Cairo,Tahoma,sans-serif}
+  #f3d{position:fixed;inset:0;z-index:25;background:linear-gradient(#F7F1E6,#E8DCC6);display:none;flex-direction:column;direction:rtl;font-family:Cairo,Tahoma,sans-serif}
   #f3d.on{display:flex}
   #f3d .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#3B2414;color:#F5ECDD;flex-wrap:wrap}
   #f3d .bar b{font-size:16px}
@@ -42,7 +42,7 @@ function buildUI() {
   w.innerHTML = `<div class="bar"><b>عرض ثلاثي الأبعاد دقيق (سم)</b><div class="g">
       <button type="button" data-v="front">أمام</button><button type="button" data-v="side">جانب</button>
       <button type="button" data-v="top">أعلى</button><button type="button" data-v="iso">منظور</button>
-      <button type="button" id="f3m">📏 قياس</button><button type="button" id="f3x">✕ رجوع</button></div></div>
+      <button type="button" id="f3m">📏 قياس</button><button type="button" class="on" id="f3s">إرسال للزبون</button><button type="button" id="f3x">✕ رجوع</button></div></div>
     <div class="main"><canvas id="f3c"></canvas><div class="read" id="f3r"></div>
     <div class="side"><div><div class="dim" id="f3d_dim"></div><div id="f3parts"></div></div></div>
     <div class="tip" id="f3t">حرّك للدوران، كبّر بإصبعين أو بعجلة الماوس</div></div>`;
@@ -52,6 +52,8 @@ function buildUI() {
   ui.read = w.querySelector('#f3r');
   ui.tip = w.querySelector('#f3t');
   w.querySelector('#f3x').onclick = close;
+  // الإرسال يمر من نافذة اسم الزبون ورقمه، ثم مشاركة واتساب على جهازك؛ الصورة تطلع من المجسّم بالزاوية الحالية
+  w.querySelector('#f3s').onclick = () => document.getElementById('shareBtn').click();
   w.querySelectorAll('[data-v]').forEach(b => b.onclick = () => view(b.dataset.v));
   w.querySelector('#f3m').onclick = e => {
     measure.on = !measure.on;
@@ -189,11 +191,29 @@ export function openFountain3D(model, mats) {
     list.appendChild(l);
   }
   view('iso');
+  window.f3dActive = true;
+  window.f3dSnap = snapshot;
   if (!raf) loop();
   return { parts: parts.length, size: [sz.x, sz.z, sz.y] };
 }
 
+export function snapshot(w, h) {
+  if (!renderer || !window.f3dActive) return null;
+  const k = Math.min(1, 2400 / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k);
+  const old = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), asp = camera.aspect;
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+  const keep = ui.read.style.display; 
+  renderer.render(scene, camera);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.fillStyle = '#F2E9D8'; x.fillRect(0, 0, W, H); x.drawImage(renderer.domElement, 0, 0);
+  renderer.setPixelRatio(pr); renderer.setSize(old.x, old.y, false);
+  camera.aspect = asp; camera.updateProjectionMatrix(); needs = true; ui.read.style.display = keep;
+  return c;
+}
+
 export function close() {
+  window.f3dActive = false;
   if (ui.wrap) ui.wrap.classList.remove('on');
   if (raf) { cancelAnimationFrame(raf); raf = 0; }
 }
