@@ -22,7 +22,8 @@ jobs:
           sparse-checkout: scripts
       - name: تحسين العناوين
         run: |
-          # يتأكد أولاً أن هناك ما ينتظر قبل تثبيت أي شيء
+          # يعيد أي فيديو جاهز سقط من القائمة، ثم يتأكد أن هناك ما ينتظر قبل تثبيت أي شيء
+          curl -sS -m 60 -X POST https://cesar-alcham.com/api/oauth/ytq-heal; echo
           N=$(curl -sS -m 60 -X POST https://cesar-alcham.com/api/oauth/ytq-retitle-next | jq -r '.url // empty')
           [ -z "$N" ] && { echo "لا يوجد ما ينتظر"; exit 0; }
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }

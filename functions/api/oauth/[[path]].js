@@ -351,12 +351,12 @@ const svCat = t => { const n = svNorm(t); for (const [re, c] of SV_RULES) if (re
 async function siteVideos(env) {
   const q = await ytqLoad(env), now = Date.now(), out = [];
   for (const x of q) {
-    if (!GHOUT.test(String(x.url || ''))) continue;
+    const gh = GHOUT.test(String(x.url || '')); if (!gh && !/^https:\/\/firebasestorage\.googleapis\.com\//.test(String(x.url || ''))) continue;
     const pa = Date.parse(x.at); if (!pa || pa > now) continue;
     const parts = String(x.title || '').split('|'), ar = parts[0].trim();
     if (!ar || /^رخام وحجر طبيعي\s*$/.test(ar)) continue;
-    const key = x.url.split('/').pop();
-    out.push({ id: 'ytq-' + key.replace(/[^A-Za-z0-9-]/g, '').slice(0, 60), title: ar.slice(0, 100), titleFr: (parts[1] || '').replace(/[–-]\s*الجزائر\s*$/, '').trim(), category: svCat(ar), ext: 'mp4', url: 'https://cesar-alcham.com/yv/' + key, poster: '', createdAt: pa, pubAt: pa, src: 'ytq' });
+    const key = gh ? x.url.split('/').pop() : x.url.split('?')[0].split('/').pop();
+    out.push({ id: 'ytq-' + key.replace(/[^A-Za-z0-9-]/g, '').slice(0, 60), title: ar.slice(0, 100), titleFr: (parts[1] || '').replace(/[–-]\s*الجزائر\s*$/, '').trim(), category: svCat(ar), ext: 'mp4', url: gh ? 'https://cesar-alcham.com/yv/' + key : x.url, poster: '', createdAt: pa, pubAt: pa, src: 'ytq' });
   }
   return out;
 }
@@ -385,6 +385,18 @@ export async function onRequest({ request, env, params }) {
   if (a === 'ytq-run' && request.method === 'POST') { // يستدعيه GitHub Actions؛ لا ينشر إلا ما حان موعده
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     try { return json(await ytqRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
+  }
+  if (a === 'ytq-heal' && request.method === 'POST') { // يعيد إلى قائمة النشر فيديوهات انتهت معالجتها لكن سقط سجلّها (تعارض كتابة): الملف موجود في ytq-out
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const eq = await encLoad(env), yq = await ytqLoad(env), have = new Set(yq.map(x => String(x.url).split('/').pop())); let n = 0;
+    for (const e of eq) {
+      if (e.s !== 'd') continue;
+      const file = (e.id + '-' + e.name + '.mp4').replace(/[^A-Za-z0-9._-]/g, '_');
+      if (have.has(file)) continue;
+      yq.push({ url: 'https://github.com/caysaralsham/cesaralsham/releases/download/ytq-out/' + file, title: e.title, text: e.text, tags: e.tags, at: e.at, s: 'q' }); n++;
+    }
+    if (n) { yq.sort((x, y) => Date.parse(x.at) - Date.parse(y.at)); await ytqSave(env, yq); }
+    return json({ ok: true, healed: n, total: yq.length });
   }
   if (a === 'ytq-retitle-next' && request.method === 'POST') { // GitHub Actions: أول فيديو مجدول ينتظر تحسين عنوانه (لم يحن موعده)
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
