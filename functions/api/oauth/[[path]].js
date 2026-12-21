@@ -249,7 +249,7 @@ async function gbpPhotoPost(t, loc, url, text) {
 }
 async function gbpVideo(t, loc, url, maps) { // Google لا يقبل الفيديو برابط (sourceUrl ← invalid argument): نرفع الملف نفسه ثم نسجّله
   const ref = await gapi(t.access, `https://mybusiness.googleapis.com/v4/${loc}/media:startUpload`, { method: 'POST', body: '{}' });
-  const src = await source(url);
+  const src = await source(url); if (src.len > 75e6) throw new Error('BIG: حجم الفيديو أكبر من 75 ميغا (حد Google)');
   const up = await fetch(`https://mybusiness.googleapis.com/upload/v1/media/${ref.resourceName}?upload_type=media`, { method: 'POST', headers: { authorization: 'Bearer ' + t.access, 'content-type': src.type.startsWith('video/') ? src.type : 'video/mp4', 'content-length': String(src.len) }, body: fixed(src.r, src.len) });
   if (!up.ok) throw new Error('Google Maps: تعذر رفع الفيديو (' + up.status + ')');
   const d = await gapi(t.access, `https://mybusiness.googleapis.com/v4/${loc}/media`, { method: 'POST', body: JSON.stringify({ mediaFormat: 'VIDEO', locationAssociation: { category: 'ADDITIONAL' }, dataRef: { resourceName: ref.resourceName } }) });
@@ -344,6 +344,23 @@ async function ytqRun(env) {
   return { ok: true, ran: 1, id: due.id || '', err: due.err || '', left: left() };
 }
 
+// ---------- Google Maps: فيديو واحد يومياً من قائمة النشر (بلا تكرار، يتخطى الكبير والعام العنوان) ----------
+async function gbpRun(env) {
+  const st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"done":[],"skip":[]}'), q = await ytqLoad(env), now = Date.now();
+  const key = x => String(x.url).split('/').pop();
+  const todo = q.filter(x => GHOUT.test(String(x.url || '')) && Date.parse(x.at) <= now && !st.done.includes(key(x)) && !st.skip.includes(key(x)) && !/^\s*رخام وحجر طبيعي\s*$/.test(String(x.title || '').split('|')[0])).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  if (!todo.length) return { ok: true, ran: 0, left: 0 };
+  const t = await getTok(env, 'gbp');
+  let loc = t.loc; if (!loc || t.maps === undefined) { const l = await gbpLoc(t.access); loc = l.name; t.loc = loc; t.name = l.title; t.maps = l.maps || ''; await env.SOCIAL_KV.put('tok:gbp', JSON.stringify(t)); }
+  let err = '';
+  for (const x of todo.slice(0, 3)) {
+    try { const r = await gbpVideo(t, loc, x.url, t.maps); st.done.push(key(x)); st.last = { title: String(x.title).split('|')[0].trim(), at: new Date().toISOString(), id: r.id }; await env.SOCIAL_KV.put('gbpst', JSON.stringify(st)); return { ok: true, ran: 1, title: st.last.title, left: todo.length - 1, err: '' }; }
+    catch (e) { const m = clean(e.message || e).slice(0, 200); err = m; if (/^BIG/.test(m)) { st.skip.push(key(x)); continue; } break; }
+  }
+  await env.SOCIAL_KV.put('gbpst', JSON.stringify(st));
+  return { ok: true, ran: 0, left: todo.length, err };
+}
+
 // ---------- فيديوهات الموقع تلقائياً من قائمة النشر (بلا حاجة لدخول المالك) ----------
 const SV_RULES = [[/جرن|جرون|اجران/, 'جرون حمامات رخام'], [/مغسل|مغاسل/, 'مغاسل من الرخام الطبيعي'], [/نافور|نوافير|فسقي/, 'نوافير رخام'], [/شلال/, 'شلالات مياه'], [/شمين|مدفا/, 'شمينه رخام'], [/سبيل|سبال/, 'سبالات مياه رخام'], [/عمود|اعمد|درابزين|تاج عمود|قاعدة عمود/, 'أعمدة ودرابزينات رخام'], [/طاول/, 'طاولات رخام'], [/تابلو|ارضي|ميدالي|سجاد|روزا|روزيت/, 'تابلوهات أرضية رخام'], [/واجه|تغليف/, 'واجهات منازل حجر'], [/محراب|مسجد/, 'ديكورات مساجد'], [/حائط|حوائط|جدار|منحوت|لوح|كسوه|تلبيس/, 'حوائط رخام منحوتة'], [/حمام/, 'حمامات رخام']];
 const svNorm = x => String(x || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
@@ -386,6 +403,11 @@ export async function onRequest({ request, env, params }) {
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     try { return json(await ytqRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
   }
+  if (a === 'gbp-run' && request.method === 'POST') { // يستدعيه GitHub Actions: فيديو واحد إلى Google Maps
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    try { return json(await gbpRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
+  }
+  if (a === 'gbp-status' && request.method === 'GET') { const st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"done":[],"skip":[]}'); return json({ ok: true, done: st.done.length, skip: st.skip.length, last: st.last || null }); }
   if (a === 'ytq-heal' && request.method === 'POST') { // يعيد إلى قائمة النشر فيديوهات انتهت معالجتها لكن سقط سجلّها (تعارض كتابة): الملف موجود في ytq-out
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     const eq = await encLoad(env), yq = await ytqLoad(env), have = new Set(yq.map(x => String(x.url).split('/').pop())); let n = 0;
