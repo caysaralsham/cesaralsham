@@ -292,6 +292,7 @@ input[type=range]{height:16px}
     <button class="btn sm" id="blenderBtn">تصدير إلى Blender</button>
     <button class="btn sm" id="meshBtn">تصدير مجسّم (Blender / SketchUp)</button>
     <button class="btn sm" id="dxfBtn">تصدير DXF (AutoCAD)</button>
+    <button class="btn sm gold" id="f3Btn">عرض ثلاثي الأبعاد دقيق</button>
   </div>
 </div><p class="aiout" id="aiOut" role="status"></p></header>
 <div class="tabbar"><nav class="tabs" role="tablist" id="tabs"></nav><div class="cstrip" id="calcStrip" hidden></div></div>
@@ -3944,6 +3945,10 @@ $('meshBtn').onclick=async()=>{
     be.downloadScript(m.toOBJ(o),'fountain-'+d+'.obj');setTimeout(()=>be.downloadScript(m.toSTL(o),'fountain-'+d+'.stl'),700);
     toast('تم تنزيل ملفين: OBJ لـ Blender وSTL لـ SketchUp، والوحدة سنتيمتر')}
   catch(e){console.error(e);toast('تعذّر تجهيز المجسّم')}};
+$('f3Btn').onclick=async()=>{
+  if(!lastR||!lastR.model){toast('العرض الدقيق متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
+  try{const m=await import('./fountain3d.js?v=1'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};m.openFountain3D(lastR.model,mats)}
+  catch(e){console.error(e);toast('تعذّر فتح العرض الثلاثي على هذا الجهاز')}};
 $('blenderBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير إلى Blender متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
   try{const m=await import('./blender-export.js?v=1'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};
