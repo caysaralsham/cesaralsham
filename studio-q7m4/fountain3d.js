@@ -44,7 +44,7 @@ function buildUI() {
   w.innerHTML = `<div class="bar"><b>عرض ثلاثي الأبعاد دقيق (سم)</b><div class="g">
       <button type="button" data-v="front">أمام</button><button type="button" data-v="side">جانب</button>
       <button type="button" data-v="top">أعلى</button><button type="button" data-v="iso">منظور</button>
-      <button type="button" id="f3m">📏 قياس</button><button type="button" class="on" id="f3s">إرسال للزبون</button><button type="button" id="f3i">ملف آيفون</button><button type="button" id="f3a">ملف أندرويد</button><button type="button" class="on" id="f3h">ملف للزبون (HTML)</button><button type="button" id="f3x">✕ رجوع</button></div></div>
+      <button type="button" id="f3m">📏 قياس</button><button type="button" class="on" id="f3s">إرسال للزبون</button><button type="button" id="f3i">ملف آيفون</button><button type="button" id="f3a">ملف أندرويد</button><button type="button" class="on" id="f3h">ملف للزبون (HTML)</button><button type="button" class="on" id="f3l">رابط للزبون</button><button type="button" id="f3x">✕ رجوع</button></div></div>
     <div class="main"><canvas id="f3c"></canvas><div class="read" id="f3r"></div>
     <div class="side"><div><div class="dim" id="f3d_dim"></div><div id="f3parts"></div></div></div>
     <div class="tip" id="f3t">حرّك للدوران، كبّر بإصبعين أو بعجلة الماوس</div></div>`;
@@ -57,6 +57,7 @@ function buildUI() {
   w.querySelector('#f3i').onclick = () => giveFile('usdz');
   w.querySelector('#f3a').onclick = () => giveFile('glb');
   w.querySelector('#f3h').onclick = () => giveFile('html');
+  w.querySelector('#f3l').onclick = () => giveLink();
   // الإرسال يمر من نافذة اسم الزبون ورقمه، ثم مشاركة واتساب على جهازك؛ الصورة تطلع من المجسّم بالزاوية الحالية
   w.querySelector('#f3s').onclick = () => document.getElementById('shareBtn').click();
   w.querySelectorAll('[data-v]').forEach(b => b.onclick = () => view(b.dataset.v));
@@ -159,7 +160,7 @@ async function giveFile(kind) {
   const col = n => (/^(Pool|Base)/.test(n) ? cur.model.mat : cur.model.mat2 || cur.model.mat), pick = k => (cur.mats[k] || cur.mats.beigeL || { c: '#E9DCC1' }).c;
   const objs = buildMesh(cur.model), color = n => pick(col(n));
   let bytes;
-  if (kind === 'html') { try { const sc = snapshot(900, 900); bytes = await buildCustomerHTML(cur.model, cur.mats, cur.co, sc ? sc.toDataURL('image/jpeg', 0.82) : ''); } catch (e) { console.error(e); ui.tip.textContent = 'تعذّر تجهيز ملف HTML'; return; } }
+  if (kind === 'html') { try { const sc = snapshot(900, 900, 1.5); bytes = await buildCustomerHTML(cur.model, cur.mats, cur.co, sc ? sc.toDataURL('image/jpeg', 0.82) : ''); } catch (e) { console.error(e); ui.tip.textContent = 'تعذّر تجهيز ملف HTML'; return; } }
   else bytes = kind === 'usdz' ? toUSDZ(objs, color) : toGLB(objs, color);
   const name = 'fountain-3d-' + new Date().toISOString().slice(0, 10) + (kind === 'usdz' ? '.usdz' : kind === 'glb' ? '.glb' : '.html');
   const type = kind === 'usdz' ? 'model/vnd.usdz+zip' : kind === 'glb' ? 'model/gltf-binary' : 'text/html';
@@ -167,6 +168,21 @@ async function giveFile(kind) {
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   ui.tip.textContent = 'نزل الملف ' + name + ' — أرسله للزبون من واتساب كمستند';
+}
+
+// رابط يفتح في متصفح الزبون: البيانات في الجزء بعد # فلا تصل لأي خادم
+async function giveLink() {
+  if (!cur) return;
+  const mats = {};
+  for (const k of [cur.model.mat, cur.model.mat2]) if (k && cur.mats[k]) mats[k] = { c: cur.mats[k].c };
+  const json = JSON.stringify({ model: cur.model, mats, co: cur.co }), enc = new TextEncoder().encode(json);
+  const b64u = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  let tag = 'p.', bytes = enc;
+  try { if (window.CompressionStream) { bytes = new Uint8Array(await new Response(new Blob([enc]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); tag = 'z.'; } } catch (e) { bytes = enc; tag = 'p.'; }
+  const url = new URL('./view.html', import.meta.url).href.split('?')[0] + '#' + tag + b64u(bytes);
+  const text = 'مجسّم ثلاثي الأبعاد من ' + (cur.co.name || '') + '، اضغط الرابط ثم حرّك المجسّم بإصبعك:\n' + url;
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); ui.tip.textContent = 'نُسخ الرابط، الصقه في واتساب'; } catch (e) { prompt('انسخ الرابط', url); }
 }
 
 export function openFountain3D(model, mats, co) {
@@ -220,12 +236,12 @@ export function openFountain3D(model, mats, co) {
   return { parts: parts.length, size: [sz.x, sz.z, sz.y] };
 }
 
-export function snapshot(w, h) {
+export function snapshot(w, h, zm) {
   if (!renderer || !window.f3dActive) return null;
   const k = Math.min(1, 2400 / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k);
   const old = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), asp = camera.aspect;
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-  camera.aspect = W / H; const oz = camera.zoom; camera.zoom = 1.1; camera.updateProjectionMatrix();
+  camera.aspect = W / H; const oz = camera.zoom; camera.zoom = zm || 1.1; camera.updateProjectionMatrix();
   const keep = ui.read.style.display; 
   renderer.render(scene, camera);
   const c = document.createElement('canvas'); c.width = W; c.height = H;
