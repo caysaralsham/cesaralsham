@@ -20,15 +20,23 @@ function page(co) {
 const t = (x, s, px, py, size, col, al, wt) => { x.direction = 'rtl'; x.fillStyle = col || DARK; x.font = (wt || 800) + ' ' + size + 'px Cairo,Tahoma,Arial,sans-serif'; x.textAlign = al || 'center'; x.fillText(s, px, py); };
 const n = v => (+v).toFixed(0);
 function wrap(x, s, mw) { const out = []; let line = ''; for (const w of String(s).split(' ')) { const t2 = line ? line + ' ' + w : w; if (line && x.measureText(t2).width > mw) { out.push(line); line = w; } else line = t2; } if (line) out.push(line); return out; }
-export function buildPages(shots, sz, co, stats) {
-  const [p1, x1] = page(co), d1 = v => (+v).toFixed(1);
-  t(x1, 'مجسّم ثلاثي الأبعاد', W / 2, 212, 56);
-  x1.fillStyle = '#F2E9D8'; x1.fillRect(60, 255, W - 120, 640);
-  fit(x1, crop(shots.iso), 90, 275, W - 180, 600);
-  t(x1, 'الأبعاد الكلية (سم):  العرض ' + d1(sz.x) + '  ×  الطول ' + d1(sz.z) + '  ×  الارتفاع ' + d1(sz.y), W / 2, 950, 36);
+const loadImg = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
+export async function buildPages(shots, sz, co, stats) {
+  const [logo, qr] = await Promise.all([loadImg(new URL('../img/katalog/logo-cream.jpg', import.meta.url).href), loadImg(new URL('../katalog/qr.svg', import.meta.url).href)]);
+  const d1 = v => (+v).toFixed(1), p1 = document.createElement('canvas'); p1.width = W; p1.height = H; const x1 = p1.getContext('2d');
+  x1.fillStyle = BG; x1.fillRect(0, 0, W, H);
+  // الترويسة: الشعار يميناً، الاسم والعنوان والهاتف في الوسط، والباركود يساراً
+  x1.fillStyle = '#8A5A1E'; x1.fillRect(0, 0, W, 10); x1.fillRect(60, 322, W - 120, 3);
+  if (logo) x1.drawImage(logo, W - 60 - 250, 40, 250, 250);
+  if (qr) { x1.fillStyle = '#FFFDF8'; x1.fillRect(60, 40, 230, 230); x1.drawImage(qr, 70, 50, 210, 210); t(x1, 'امسح الرمز', 175, 296, 26, '#8A5A1E'); }
+  t(x1, co.name || '', 610, 100, 50); t(x1, '36 الطريق الوطني، دالي إبراهيم', 610, 170, 30, '#6B5A44', 'center', 600); t(x1, 'الجزائر العاصمة', 610, 212, 30, '#6B5A44', 'center', 600); t(x1, '\u202D0541 73 78 88\u202C', 610, 262, 46, '#8A5A1E');
+  t(x1, 'مجسّم ثلاثي الأبعاد', W / 2, 375, 52);
+  x1.fillStyle = '#F2E9D8'; x1.fillRect(60, 415, W - 120, 470);
+  fit(x1, crop(shots.iso), 90, 430, W - 180, 440);
+  t(x1, 'الأبعاد الكلية (سم):  العرض ' + d1(sz.x) + '  ×  الطول ' + d1(sz.z) + '  ×  الارتفاع ' + d1(sz.y), W / 2, 945, 36);
   const rows = (stats || []).filter(r => r && r[1] && r[0] !== 'الارتفاع الكلي');
   rows.push(['المساقط', 'أمام: العرض ' + n(sz.x) + ' × الارتفاع ' + n(sz.y) + '، جانب: الطول ' + n(sz.z) + ' × الارتفاع ' + n(sz.y) + '، أعلى: العرض ' + n(sz.x) + ' × الطول ' + n(sz.z) + ' سم']);
-  const top = 1010, bot = H - 110; let fs = 36, lines;
+  const top = 1000, bot = H - 60; let fs = 36, lines;
   const mk = f2 => { x1.direction = 'rtl'; x1.font = '600 ' + f2 + 'px Cairo,Tahoma,Arial,sans-serif'; return rows.map(r => wrap(x1, r[1], W - 180)); };
   for (; fs >= 22; fs -= 2) { lines = mk(fs); const h = lines.reduce((a, l) => a + (fs * 1.35) + l.length * fs * 1.4 + 14, 0); if (top + h <= bot) break; }
   let y = top + fs; lines = mk(fs);
