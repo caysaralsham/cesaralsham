@@ -1644,7 +1644,9 @@ function drawJurnCornerSlab(s){
   const lines=[{desc:'باسان زاوية بلوح، اللوح '+Ls+' سم، قطر الباسان '+Db+' سم، ارتفاع '+H+' سم'+(DN[dec]||'')+'، لون '+mN(s.mat),qty:1,unit:'قطعة'}];
   if(seatOn)lines.push({desc:'كرسي '+sp.txt+' سم، لون '+mN(s.smat),qty:1,unit:'قطعة'});
   const insets=[{svg:q,box:[-10,front+fs*2.4,-H-fs*1.4,8],label:'مقطع من النص'}];if(seatOn)insets.push(seatInset(sp,M(s.smat)));
-  return{svg:o,insets,stats,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس','العدد'],rows}],box:[-xR-S*.12,xR+S*.2,pc-FS*2.5,S*.15],note:''};
+  const ears=[[[0,0],P1,P2,[n1[0]*lw,n1[1]*lw]],[[0,0],Q1,Q2,[n2[0]*lw,n2[1]*lw]].reverse()];
+  const cm={kind:'cslab',ears,Rb,Bc,Db,rimO,ts,H,D,front,seat:seatOn,sp,sX,mat:s.mat,mat2:s.smat};
+  return{svg:o,model:cm,insets,stats,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس','العدد'],rows}],box:[-xR-S*.12,xR+S*.2,pc-FS*2.5,S*.15],note:''};
 }
 /* ---------- باسان زاوية (ربع دائرة): ضلعين على الحائط وقدّام مدوّر، حافة عريضة مسطحة وبطن نازل لتحت ---------- */
 // الحفر من داخل: الجدار مايل لجوّا (أضيق من تحت بـ tp) والأرضية ملفوفة مدوّرة
@@ -1698,7 +1700,8 @@ function drawJurnCorner(s){
   const lines=[{desc:'باسان زاوية (ربع دائرة)، ضلع '+Rr+' سم، ارتفاع '+H+' سم، لون '+mN(s.mat),qty:1,unit:'قطعة'}];
   if(seatOn)lines.push({desc:'كرسي '+sp.txt+' سم، لون '+mN(s.smat),qty:1,unit:'قطعة'});
   const insets=[{svg:q,box:[-10,Rr+fs*2.4,-H-fs*1.4,8],label:'مقطع من النص'}];if(seatOn)insets.push(seatInset(sp,M(s.smat)));
-  return{svg:o,insets,stats,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس','العدد'],rows}],box:[-Wf/2-S*.14,xR+S*(seatOn?.25:.2),pc-FS*2.5,S*.15],note:''};
+  const cm={kind:'corner',Rr,H,rim,dep:D,seat:seatOn,sp,sX,mat:s.mat,mat2:s.smat};
+  return{svg:o,model:cm,insets,stats,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس','العدد'],rows}],box:[-Wf/2-S*.14,xR+S*(seatOn?.25:.2),pc-FS*2.5,S*.15],note:''};
 }
 /* عدد الباسانات: الرسمة لباسان واحد، والعدد بينضرب بقائمة القطع وبعرض السعر. السعة (كمية الماء) بتبقى للباسان الواحد */
 function drawJurnQty(s){
@@ -3949,12 +3952,12 @@ $('shareBtn').onclick=()=>askCustomer('share');
 $('saveProjBtn').onclick=()=>askCustomer('proj');
 $('dxfBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=8'),be=await import('./blender-export.js?v=2');
+  try{const m=await import('./mesh-export.js?v=10'),be=await import('./blender-export.js?v=2');
     be.downloadScript(m.toDXF(m.buildMesh(lastR.model)),'fountain-'+today('-')+'.dxf');toast('تم تنزيل ملف DXF، افتحه في AutoCAD ثم احفظه باسم DWG')}
   catch(e){console.error(e);toast('تعذّر تجهيز ملف DXF')}};
 $('meshBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=8'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
+  try{const m=await import('./mesh-export.js?v=10'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
     be.downloadScript(m.toOBJ(o),'fountain-'+d+'.obj');setTimeout(()=>be.downloadScript(m.toSTL(o),'fountain-'+d+'.stl'),700);
     toast('تم تنزيل ملفين: OBJ لـ Blender وSTL لـ SketchUp، والوحدة سنتيمتر')}
   catch(e){console.error(e);toast('تعذّر تجهيز المجسّم')}};

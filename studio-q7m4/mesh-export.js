@@ -111,6 +111,36 @@ function bathMesh(M){
       const sj=jurnMesh({kind:'jurn',H:1,bH:0,half:false,syO:1,syI:1,cy:0,base:null,outer:[[.1,0],[.2,.1]],inner:[[.1,.1]],seat:{sh:sp.sh,w:sp.w,d:sp.d,h:sp.h,bw:sp.bw,x:0,y:sy2}}).filter(m=>m.name==='Seat');
       for(const m of sj){m.name='Bx_seat'+(k+1);tf(m,j.i,j.c,0);o.push(m)}}});
   return o}
+/* ---- باسان زاوية (ربع دائرة) وباسان زاوية بلوح ---- */
+const seatPart=(sp,x,y)=>jurnMesh({kind:'jurn',H:1,bH:0,half:false,syO:1,syI:1,cy:0,base:null,outer:[[.1,0],[.2,.1]],inner:[[.1,.1]],seat:{sh:sp.sh,w:sp.w,d:sp.d,h:sp.h,bw:sp.bw,x,y}}).filter(m=>m.name==='Seat');
+const wedge=(cx,cy,r,N=40)=>{const p=[[cx,cy]];for(let i=0;i<=N;i++){const a=Math.PI*(1.25+.5*i/N);p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return p};
+function cornerMesh(M){
+  const{Rr,H,rim,dep,seat,sp,sX}=M,r2=Math.SQRT2,o=[],K=12,bt=H-dep;
+  const kk=z=>{const u=z/H,v=Math.min(1,u/.58);return .4+.6*Math.sin(v*Math.PI/2)};
+  const lv=[{loop:wedge(0,0,Rr*.02),z:0}];
+  for(let j=0;j<=K;j++){const z=H*j/K;lv.push({loop:wedge(0,0,Rr*kk(z)),z})}
+  const ri=Rr-rim;
+  for(let j=K;j>=0;j--){const u=j/K,z=bt+(H-bt)*u,k=(.45+.55*Math.sin(u*Math.PI/2));lv.push({loop:wedge(0,-rim*r2,ri*k),z})}
+  lv.push({loop:wedge(0,-rim*r2,ri*.02),z:bt});
+  o.push(chain('PoolBody',lv,false,false));
+  if(seat&&sp)for(const m of seatPart(sp,sX,-Rr*.6)){m.name='Seat';o.push(m)}
+  return o}
+function cslabMesh(M){
+  const{ears,Bc,Db,Rb,rimO,ts,H,D,seat,sp,sX,front}=M,N=72,o=[],cx=Bc[0],cy=-Bc[1],z0=H-ts,z1=H;
+  ears.forEach((e,k)=>o.push(chain('Pool_Ear'+k,[{loop:e.map(([x,y])=>[x,-y]),z:z0},{loop:e.map(([x,y])=>[x,-y]),z:z1}],true,true)));
+  const A=spN(cx,cy,Db/2,Db/2,2,N),B=spN(cx,cy,Rb,Rb,2,N),v=[],f=[];
+  for(const[x,y]of A)v.push([x,y,z1]);for(const[x,y]of B)v.push([x,y,z1]);for(const[x,y]of B)v.push([x,y,z0]);for(const[x,y]of A)v.push([x,y,z0]);
+  for(let i=0;i<N;i++){const j=(i+1)%N;f.push([i,j,N+j,N+i]);f.push([3*N+i,3*N+j,2*N+j,2*N+i]);f.push([N+i,N+j,2*N+j,2*N+i])}
+  o.push({name:'Pool_Slab',v,f});
+  const bw=Db+rimO*1.2,foot=bw*.35,top=H-ts,lv=[];
+  lv.push({loop:spN(cx,cy,foot/2*.05,foot/2*.05,2,N),z:0});
+  for(let j=0;j<=10;j++){const u=j/10,r=foot/2+(bw/2-foot/2)*Math.sin(u*Math.PI/2);lv.push({loop:spN(cx,cy,r,r,2,N),z:top*u})}
+  lv.push({loop:spN(cx,cy,bw/2,bw/2,2,N),z:z0});
+  o.push(chain('Pool_Bowl',lv,false,false));
+  const cl=[],bt=H-D;for(let j=10;j>=0;j--){const u=j/10,r=Db/2*(.35+.65*Math.sin(u*Math.PI/2));cl.push({loop:spN(cx,cy,r,r,2,N),z:bt+(H-bt)*u})}
+  cl.push({loop:spN(cx,cy,Db/2*.03,Db/2*.03,2,N),z:bt});o.push(chain('Pool_Cavity',cl,false,false));
+  if(seat&&sp)for(const m of seatPart(sp,sX,-front*.6)){m.name='Seat';o.push(m)}
+  return o}
 function tableMesh(M){
   const o=[],{shape:sh,L,W,H,t,base,bw,nc,inset}=M,hl=L/2,hw=W/2,h=H-t,z0=H-t,N=96;
   const sph=(nm,cx,cy,zc,r)=>{const pr=[];for(let a=0;a<=24;a++)pr.push([r*Math.sin(a*Math.PI/24),-r*Math.cos(a*Math.PI/24)]);const m=lathe(nm,pr,32);m.v=m.v.map(([x,y,z])=>[x+cx,y+cy,z+zc]);return m};
@@ -131,6 +161,8 @@ export function buildMesh(M){
   if(M.kind==='jurn')return jurnMesh(M);
   if(M.kind==='table')return tableMesh(M);
   if(M.kind==='lav')return lavMesh(M);
+  if(M.kind==='corner')return cornerMesh(M);
+  if(M.kind==='cslab')return cslabMesh(M);
   if(M.kind==='bath')return bathMesh(M);
   const o=[],P=M.pool;
   if(P){const{W,L,H,T,lipB,lipT,bro}=P,FT=P.FT||2,ro=W/2-bro,ri=ro-T;
