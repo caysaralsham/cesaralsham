@@ -1152,12 +1152,13 @@ function stRender(){const P=$('stPanel');
   P.innerHTML='<div class="tkafter" style="display:block"><b>'+ST_SUM+'</b></div>'
    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">'+tb+'<button type="button" class="btn ghost" id="stRef" style="padding:6px 12px;font-size:13px">تحديث</button></div>'
    +(ST_DIFF.length?'<div class="acts" style="margin-bottom:8px"><button type="button" class="btn" id="stSync">حدّث عناوين '+stN(ST_DIFF.length)+' فيديو في الموقع</button></div>':'')
+   +(ST_ROWS.some(r=>r.yt==='bad')?'<div class="acts" style="margin-bottom:8px"><button type="button" class="btn" id="stRetry">أعد محاولة '+stN(ST_ROWS.filter(r=>r.yt==='bad').length)+' فيديو فاشل</button></div>':'')
    +(ST_MISSING.length?'<div class="acts" style="margin-bottom:8px"><button type="button" class="btn" id="stAdd">أضِف '+stN(ST_MISSING.length)+' فيديو إلى الموقع</button></div>':'')
    +'<div style="display:grid;grid-template-columns:28px 1fr 70px 30px 30px 30px;gap:6px;font-size:12px;font-weight:800;color:#7a6a58;padding:0 4px"><span>#</span><span>العنوان</span><span>الموعد</span><span title="المعالجة">معا</span><span title="يوتيوب">يوت</span><span title="الموقع">موقع</span></div>'
    +'<div class="st">'+(rows.slice(0,400).map((r,i)=>'<div data-st="'+i+'" style="display:grid;grid-template-columns:28px 1fr 70px 30px 30px 30px;gap:6px;align-items:center;padding:7px 4px;border-bottom:1px solid #eee;cursor:pointer;font-size:13px"><b>'+r.n+'</b><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><bdi>'+esc(r.t||'')+'</bdi></span><span style="white-space:nowrap">'+esc(stFmt(r.at))+'</span><span>'+ic(r.pr)+'</span><span>'+ic(r.yt)+'</span><span>'+ic(r.site)+'</span></div><div class="note" hidden style="margin:0 0 6px;white-space:normal;word-break:break-all">'+esc(r.t||'')+(r.link?'<br><a href="'+esc(r.link)+'" target="_blank" rel="noopener">فتح على يوتيوب</a>':'')+(r.err?'<br>'+esc(r.err):'')+'</div>').join('')||'<div class="empty">لا توجد فيديوهات بهذا الفلتر</div>')+'</div>';
   P.querySelectorAll('[data-st]').forEach(e=>e.onclick=()=>{const nx=e.nextElementSibling;nx.hidden=!nx.hidden});
   P.querySelectorAll('[data-stf]').forEach(e=>e.onclick=()=>{ST_F=e.dataset.stf;stRender()});
-  const rf=$('stRef');if(rf)rf.onclick=stLoad;const ab=$('stAdd');if(ab)ab.onclick=stAddSite;const sy=$('stSync');if(sy)sy.onclick=stSyncTitles}
+  const rf=$('stRef');if(rf)rf.onclick=stLoad;const ab=$('stAdd');if(ab)ab.onclick=stAddSite;const sy=$('stSync');if(sy)sy.onclick=stSyncTitles;const rt=$('stRetry');if(rt)rt.onclick=stRetry}
 async function stLoad(){
   try{
     const h={authorization:'Bearer '+await idTok()};
@@ -1175,6 +1176,10 @@ async function stLoad(){
     ST_SUM='نُشر '+stN(pub)+' من '+stN(ST_ROWS.length)+(nx?' — القادم: '+stFmt(nx):'')+(bad?' — فيها مشكلة: '+stN(bad):'');
     stRender();
   }catch(e){$('stPanel').textContent='تعذّر التحميل: '+((e&&e.message)||'')}}
+async function stRetry(){const b=$('stRetry');b.disabled=true;
+  try{const r=await fetch('/api/oauth/ytq-retry',{method:'POST',headers:{authorization:'Bearer '+await idTok()}}).then(r=>r.json());if(!r.ok)throw new Error('رفض الخادم');toast('أُعيد '+r.n+' فيديو إلى القائمة، وسيُنشر في موعده')}
+  catch(e){toast('تعذّرت الإعادة: '+((e&&e.message)||''))}
+  stLoad()}
 async function stSyncTitles(){const b=$('stSync');b.disabled=true;const mp=new Map(ST_DIFF.map(x=>[x.k,x.t]));let n=0;
   try{const snap=await db.collection(FS).get();
     for(const d of snap.docs){if(!d.id.startsWith('videos_'))continue;const items=d.data().items||[];let ch=false;

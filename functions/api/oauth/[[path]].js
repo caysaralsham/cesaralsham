@@ -430,6 +430,9 @@ export async function onRequest({ request, env, params }) {
       if (q.length > 400) q.splice(0, q.length - 400);
       await ytqSave(env, q); return json({ ok: true, added: n, left: q.filter(x => x.s === 'q').length });
     }
+    if (a === 'ytq-retry' && request.method === 'POST') { // إعادة محاولة كل ما فشل نشره (يعود للقائمة بحسب موعده)
+      const q = await ytqLoad(env); let n = 0; for (const x of q) if (x.s === 'e') { x.s = 'q'; x.n = 0; delete x.err; n++; } if (n) await ytqSave(env, q); return json({ ok: true, n });
+    }
     if (a === 'ytq-list') { const q = await ytqLoad(env); return json({ ok: true, items: q.map(x => ({ title: x.title, at: x.at, s: x.s, id: x.id || '', err: x.err || '', url: x.url })) }); }
     if (a === 'status') {
       const out = {}; for (const k of Object.keys(PF)) { const c = configured(env, k); let t = null; if (c) t = JSON.parse(await env.SOCIAL_KV.get('tok:' + k) || 'null'); out[k] = { configured: c, connected: !!(t && (t.refresh || t.exp > Date.now())), name: t ? t.name || '' : '', board: t ? t.board || '' : '', missing: c ? [] : [!env.SOCIAL_KV && 'SOCIAL_KV', !PF[k].id(env) && 'ID', !PF[k].secret(env) && 'SECRET'].filter(Boolean) }; }
