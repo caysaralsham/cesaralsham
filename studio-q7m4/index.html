@@ -508,15 +508,15 @@ function drawFountain(s){
   const hasBase=!pool&&s.fbase!=='0'&&s.fbase!==0,baseH=hasBase?15:0,B=[];let y=-baseH,fixed=false;
   for(let i=0;i<n;i++){
     const k=i+1,prev=B[i-1],t=Math.max(8,+s['t'+k]);
-    const b={k,d:+s['d'+k],t,sl:Math.max(0,Math.min(+s['b'+k],t-3)),h:+s['h'+k],cw:+s['c'+k]||Math.max(8,+s['d'+k]*.2),cs:s['cs'+k]||'vase',bs:s['bs'+k]||'cup'};
+    const b={k,d:+s['d'+k],t,sl:Math.max(0,Math.min(+s['b'+k],t-3)),rawSl:+s['b'+k],h:+s['h'+k],cw:+s['c'+k]||Math.max(8,+s['d'+k]*.2),cs:s['cs'+k]||'vase',bs:s['bs'+k]||'cup'};
     b.none=b.cs==='none';if(b.none)b.h=0;
     b.base=prev?prev.rimTop:y;
     b.colBot=prev?prev.rimTop+Math.min(prev.t*.6,prev.t-2):y;
     b.colTop=b.base-b.h;b.bottom=b.colTop;b.rimTop=b.colTop-b.t;
     B.push(b);
   }
-  const last=B[n-1],fr=Math.max(5,Math.min(18,last.d*.1)),finBot=last.rimTop;
-  const fk=finKey(s.finial),finH=fk==='none'?0:fr*FIN_DEFS[fk].h,finTop=finBot-finH,H=-finTop;
+  const last=B[n-1],fr=Math.max(5,Math.min(18,last.d*.1))*Math.max(.5,Math.min(3,(+s.finS||100)/100)),finDrop=Math.max(0,Math.min(60,+s.finD||0)),finBot=last.rimTop+finDrop;
+  const fk=finKey(s.finial),finH=fk==='none'?0:fr*FIN_DEFS[fk].h,finTop=finBot-finH,H=-Math.min(finTop,last.rimTop);
   const baseW=Math.max(B[0].cw*2.6,40),Wmax=Math.max(pool?PW:(hasBase?baseW:0),...B.map(b=>b.d));
   const S=Math.max(Wmax,H);setScale(S);
   const finial=()=>fk==='none'?'':`<defs>${FIN_SH}</defs>`+FIN_DEFS[fk].draw(fr,finBot+Math.min(2,last.t*.15),m);
@@ -568,7 +568,7 @@ function drawFountain(s){
       }
     }
     const jh=Math.min(40,S*.08);
-    for(const sd of[-1,1])o+=`<path d="M0 ${f(finTop)}Q${f(sd*jh*.5)} ${f(finTop-jh)} ${f(sd*last.d*.33)} ${f(last.rimTop)}" fill="none" stroke="${WATER}" stroke-width="${f(LW*1.8)}" opacity=".7" stroke-linecap="round"/>`;
+    for(const sd of[-1,1])o+=`<path d="M0 ${f(Math.min(finTop,last.rimTop-4))}Q${f(sd*jh*.5)} ${f(Math.min(finTop,last.rimTop-4)-jh)} ${f(sd*last.d*.33)} ${f(last.rimTop)}" fill="none" stroke="${WATER}" stroke-width="${f(LW*1.8)}" opacity=".7" stroke-linecap="round"/>`;
   }
   if(pool&&(s.poolShape==='oct'||s.poolStyle==='inlay')){
     const oct=s.poolShape==='oct',cw=oct?PW*.4142:PW-16,sw2=(PW-cw)/2,m3=M(s.mat3||'red'),m4=M(s.mat4||'green');
@@ -634,7 +634,7 @@ function drawFountain(s){
   else stats.push(['بدون حوض',hasBase?'قاعدة تحت النافورة عرض '+Math.round(baseW)+'، ارتفاع '+baseH+' سم':'بدون قاعدة']);
   stats.push(['الصحون',B.map(b=>'الصحن '+ORD[b.k-1]+': قطر '+b.d+'، سماكة '+b.t).join(' | ')+' سم']);
   if(B.some(b=>!b.none))stats.push(['الأعمدة',B.filter(b=>!b.none).map(b=>'العمود '+ORD[b.k-1]+': عرض '+b.cw+'، ارتفاع '+b.h+(b.k===1?(pool?' (من أرض الحوض، '+(b.h>=PH?'أعلى من الجدار بـ '+(b.h-PH):'أدنى من حافة الجدار بـ '+(PH-b.h))+')':hasBase?' (فوق القاعدة)':' (من الأرض)'):'')).join(' | ')+' سم']);
-  if(finH)stats.push(['التاج',FIN_DEFS[fk].n+'، عرض '+Math.round(fr*2)+'، ارتفاع '+Math.round(finH)+' سم']);
+  if(finH)stats.push(['التاج',FIN_DEFS[fk].n+'، عرض '+Math.round(fr*2)+'، ارتفاع '+Math.round(finH)+(finDrop?'، منزّل داخل الصحن '+finDrop:'')+' سم']);
   const cut=[];
   if(pool&&shp==='oct')cut.push({cells:['ضلع الحوض (مثمن)','طول '+Math.round(PW*.4142),'ارتفاع '+PH,'سماكة '+PT,'8']});
   if(pool&&shp!=='oct'){if(shp==='round')cut.push({cells:['جدار الحوض (مدور)','محيط '+Math.round(Math.PI*(PW-PT))+' سم','ارتفاع '+PH,'سماكة '+PT,'1']});else{cut.push({cells:['جدار الحوض (واجهة)','طول '+PW,'ارتفاع '+PH,'سماكة '+PT,'2']});cut.push({cells:['جدار الحوض (جنب)','طول '+(PL-2*PT),'ارتفاع '+PH,'سماكة '+PT,'2']})}}
@@ -642,7 +642,7 @@ function drawFountain(s){
   if(finH)cut.push({cells:['التاج','عرض '+Math.round(fr*2),'ارتفاع '+Math.round(finH),'-','1']});
   const tables=[{title:'قائمة القطع للمعمل',head:['القطعة','القياس 1','القياس 2','القياس 3','العدد'],rows:cut}];
   return{svg:o,insets:[inset,plan],tables,box:[-Wmax/2-S*.12,Wmax/2+S*.24,finTop-(+s.water?S*.1:0)-S*.05,S*.2],stats,
-    note:(pool&&B[0].d>PW-16?'الصحن الأول أعرض من الحوض. ':'')+(fixed?'يجب أن يخرج العمود الأول من الحوض، لذا أطلتُه. ':'')+(pool&&B[0].none?'الصحن الأول بدون عامود قاعد على أرض الحوض. ':'')+'الأرقام على اليمين: ارتفاع كل عمود وكل صحن بالسنتيمتر.'};
+    note:(pool&&B[0].d>PW-16?'الصحن الأول أعرض من الحوض. ':'')+(fixed?'يجب أن يخرج العمود الأول من الحوض، لذا أطلتُه. ':'')+B.map(b=>+b.rawSl>b.sl?'الصحن '+b.k+': الميلان قُصّ إلى '+b.sl+' لأن السماكة '+b.t+'. ':'').join('')+(pool&&B[0].none?'الصحن الأول بدون عامود قاعد على أرض الحوض. ':'')+'الأرقام على اليمين: ارتفاع كل عمود وكل صحن بالسنتيمتر.'};
 }
 
 /* ---------- facade ---------- */
@@ -2263,6 +2263,8 @@ const fountainCtrls=[
   {id:'auto',label:'ارتفاع الأعمدة',type:'seg',options:[[1,'تلقائي حسب الارتفاع الكلي'],[0,'يدوي']],val:1,show:s=>+s.tiers>=2},
   {id:'Htot',label:'الارتفاع الكلي',type:'range',min:40,max:800,step:1,val:200,show:s=>+s.auto&&+s.tiers>=2},
   {id:'finial',label:'التاج',type:'seg',options:[['sphere','كرة كبيرة دوّارة'],['pom','رمّانة'],['lotus','برعم لوتس'],['bell','جرس ماء'],['urn','جرّة صغيرة'],['tulip','زهرة مفتوحة'],['smallball','كرة صغيرة'],['none','بدون']],val:'sphere'},
+  {id:'finS',label:'حجم التاج',type:'range',min:50,max:300,step:5,val:100,unit:'%',show:s=>s.finial!=='none'},
+  {id:'finD',label:'إنزال التاج داخل الصحن',type:'range',min:0,max:60,step:1,val:0,show:s=>s.finial!=='none'},
   {id:'water',label:'الماء',type:'seg',options:YN,val:1},
   {id:'mat',label:'رخام النافورة',type:'mat',val:'italian'}];
 fountainCtrls.push({type:'sub',label:'الأعمدة'});
