@@ -506,8 +506,7 @@ const FIN_DEFS={
 const finKey=v=>v==='none'?'none':v==='ball'?'smallball':v==='pine'?'sphere':(FIN_DEFS[v]?v:'sphere');
 function drawFountain(s){
   const n=Math.max(1,Math.min(6,+s.tiers)),pool=+s.pool,PW=+s.poolW,PH=+s.poolH,m=M(s.mat),m2=M(s.mat2);
-  const dish=!!pool&&s.poolStyle==='dish'&&s.poolShape!=='oct',dishW=PW*Math.max(.2,Math.min(.9,(+s.poolB||50)/100));
-  const dishD=(w1,w2,yt,yb)=>`M${f(-w1/2)} ${f(yt)}L${f(w1/2)} ${f(yt)}C${f(w1/2)} ${f(yt+(yb-yt)*.55)} ${f(w2/2+w1*.07)} ${f(yb)} ${f(w2/2)} ${f(yb)}L${f(-w2/2)} ${f(yb)}C${f(-w2/2-w1*.07)} ${f(yb)} ${f(-w1/2)} ${f(yt+(yb-yt)*.55)} ${f(-w1/2)} ${f(yt)}Z`;
+  const plainP=!!pool&&s.poolStyle==='plain'&&s.poolShape!=='oct',lipB=plainP?Math.max(0,+s.poolLB||0):0,lipT=plainP?Math.max(0,+s.poolLT||0):0,bro=plainP?Math.max(0,+s.poolBro||0):0,WH=PH-lipT-lipB,WW=PW-2*bro;
   const hasBase=!pool&&s.fbase!=='0'&&s.fbase!==0,baseH=hasBase?15:0,B=[];let y=-baseH,fixed=false;
   for(let i=0;i<n;i++){
     const k=i+1,prev=B[i-1],t=Math.max(8,+s['t'+k]);
@@ -528,6 +527,10 @@ function drawFountain(s){
     if(st==='drum'){o+=R(-d2,top,b.d,b.t,m)+L(-d2,top+Math.min(6,b.t*.3),d2,top+Math.min(6,b.t*.3),INK,LW*.5);
       if(!section)for(const t of[-.6,-.25,.25,.6])o+=L(d2*t,top+Math.min(6,b.t*.3),d2*t,bot,'rgba(30,25,20,.35)',LW*.5);
       if(section)o+=R(-d2+6,top,b.d-12,b.t*.55,'rgba(80,150,200,.35)',LW*.4);
+      return o}
+    if(st==='conic'){const lip=Math.max(2,rimH),bw=Math.max(8,b.cw),my=top+lip+(bot-top-lip)*.55,dd=b.d*.07;
+      o+=P(`M${f(-d2)} ${f(top)}L${f(d2)} ${f(top)}L${f(d2)} ${f(top+lip)}C${f(d2)} ${f(my)} ${f(bw/2+dd)} ${f(bot)} ${f(bw/2)} ${f(bot)}L${f(-bw/2)} ${f(bot)}C${f(-bw/2-dd)} ${f(bot)} ${f(-d2)} ${f(my)} ${f(-d2)} ${f(top+lip)}Z`,m)+(section?'':L(-d2,top+lip,d2,top+lip,INK,LW*.5));
+      if(section){const wall=Math.max(3,Math.min(b.d*.06,10)),dep=Math.max(2,b.t*.6);o+=P(`M${f(-d2+wall)} ${f(top)}Q${f(-d2+wall)} ${f(top+dep)} 0 ${f(top+dep)}Q${f(d2-wall)} ${f(top+dep)} ${f(d2-wall)} ${f(top)}Z`,'rgba(80,150,200,.4)',LW*.5)}
       return o}
     if(b.sl>0){
       if(st==='flat')o+=P(`M${f(-d2)} ${f(rb)}L${f(-fw-(d2-fw)*.25)} ${f(bot)}L${f(fw+(d2-fw)*.25)} ${f(bot)}L${f(d2)} ${f(rb)}Z`,m);
@@ -583,8 +586,7 @@ function drawFountain(s){
         o+=R(xa,-PH,xb-xa,6,m2)}}}
     o+=R(-PW/2,-PH,PW,6,m2);if(oct)o+=L(-cw/2,-PH,-cw/2,0,INK,LW*.7)+L(cw/2,-PH,cw/2,0,INK,LW*.7);
   }
-  if(dish)o+=P(dishD(PW,dishW,-PH,0),m2)+R(-PW/2,-PH,PW,6,m2);
-  else if(pool&&s.poolStyle==='plain'&&!(s.poolShape==='oct'))o+=R(-PW/2,-PH,PW,PH,m2);
+  if(plainP)o+=R(-WW/2,-PH+lipT,WW,WH,m2)+(lipT?R(-PW/2,-PH,PW,lipT,m2):'')+(lipB?R(-PW/2,-lipB,PW,lipB,m2):'');
   else if(pool&&!(s.poolShape==='oct'||s.poolStyle==='inlay')){
     if(s.poolStyle==='mold')o+=R(-PW/2+6,-10,PW-12,10,m2)+R(-PW/2+12,-PH+12,PW-24,PH-22,m2)+R(-PW/2+5,-PH+6,PW-10,6,m2)+R(-PW/2,-PH,PW,6,m2);
     else o+=R(-PW/2+4,-8,PW-8,8,m2)+R(-PW/2+8,-PH+10,PW-16,PH-18,m2)+R(-PW/2,-PH,PW,10,m2);
@@ -607,15 +609,15 @@ function drawFountain(s){
   for(const b of B){if(!b.none)o+=seg(b.base,b.colTop,b.h+'');o+=seg(b.colTop,b.rimTop,b.t+'')}
   if(finH)o+=seg(finBot,finTop,Math.round(finH)+'');
   o+=dimV(0,-H,Wmax/2+S*.2,fmt(H));
-  const PT=+s.poolT||10;
-  if(pool)o+=(dish||s.poolStyle==='plain'&&s.poolShape!=='oct'?'':L(-PW/2+PT,-PH+10,-PW/2+PT,-8,INK,LW*.6,'stroke-dasharray="4 3"')+L(PW/2-PT,-PH+10,PW/2-PT,-8,INK,LW*.6,'stroke-dasharray="4 3"'))+dimH(-PW/2,PW/2,S*.08,'من الخارج '+fmt(PW))+dimH(-PW/2+PT,PW/2-PT,S*.08+FS*2.2,'من داخل '+fmt(PW-2*PT),C_TAB)+dimV(0,-PH,-Wmax/2-S*.05,fmt(PH));
+  const PT=+s.poolT||10,PTe=PT+bro;
+  if(pool)o+=(plainP?'':L(-PW/2+PT,-PH+10,-PW/2+PT,-8,INK,LW*.6,'stroke-dasharray="4 3"')+L(PW/2-PT,-PH+10,PW/2-PT,-8,INK,LW*.6,'stroke-dasharray="4 3"'))+dimH(-PW/2,PW/2,S*.08,'من الخارج '+fmt(PW))+dimH(-PW/2+PTe,PW/2-PTe,S*.08+FS*2.2,'من داخل '+fmt(PW-2*PTe),C_TAB)+dimV(0,-PH,-Wmax/2-S*.05,fmt(PH));
   // ----- section inset -----
-  let q='';const wallT=+s.poolT||10;
+  let q='';const wallT=(+s.poolT||10)+bro;
   if(pool){
     const hid=nid('hz');
     q+=`<pattern id="${hid}" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)"><rect width="8" height="8" fill="#D9D2C3"/><line x1="0" y1="0" x2="0" y2="8" stroke="#8A8275" stroke-width="1.6"/></pattern>`;
-    if(dish){const cid=nid('dc'),inD=dishD(PW-2*wallT,Math.max(10,dishW-2*wallT),-PH,0);
-      q+=`<path d="${dishD(PW,dishW,-PH,12)} ${inD}" fill="url(#${hid})" fill-rule="evenodd" stroke="${INK}" stroke-width="${f(LW*.8)}"/><clipPath id="${cid}"><path d="${inD}"/></clipPath><g clip-path="url(#${cid})"><rect x="${f(-PW/2)}" y="${f(-PH+8)}" width="${f(PW)}" height="${f(PH)}" fill="rgba(80,150,200,.3)"/></g>`+L(-(PW/2-wallT),-PH+8,PW/2-wallT,-PH+8,WATER,LW*1.2)}
+    if(plainP&&(lipT||lipB||bro)){const W2=WW/2,hp=(sd)=>`M${f(sd*PW/2)} ${f(-PH)}L${f(sd*(PW/2-wallT))} ${f(-PH)}L${f(sd*(PW/2-wallT))} 0L${f(sd*PW/2)} 0L${f(sd*PW/2)} ${f(-lipB)}L${f(sd*W2)} ${f(-lipB)}L${f(sd*W2)} ${f(-PH+lipT)}L${f(sd*PW/2)} ${f(-PH+lipT)}Z`;
+      q+=R(-PW/2,0,PW,12,`url(#${hid})`)+P(hp(-1),`url(#${hid})`)+P(hp(1),`url(#${hid})`)+`<rect x="${f(-PW/2+wallT)}" y="${f(-PH+8)}" width="${f(PW-2*wallT)}" height="${f(PH-8)}" fill="rgba(80,150,200,.3)"/>`+L(-PW/2+wallT,-PH+8,PW/2-wallT,-PH+8,WATER,LW*1.2)}
     else{q+=R(-PW/2,0,PW,12,`url(#${hid})`)+R(-PW/2,-PH,wallT,PH,`url(#${hid})`)+R(PW/2-wallT,-PH,wallT,PH,`url(#${hid})`);
     q+=`<rect x="${f(-PW/2+wallT)}" y="${f(-PH+8)}" width="${f(PW-2*wallT)}" height="${f(PH-8)}" fill="rgba(80,150,200,.3)"/>`+L(-PW/2+wallT,-PH+8,PW/2-wallT,-PH+8,WATER,LW*1.2)}
   }else if(hasBase)q+=R(-baseW/2,-8,baseW,8,m)+R(-baseW*.4,-baseH,baseW*.8,7,m);
@@ -628,7 +630,7 @@ function drawFountain(s){
   // plan (top view)
   const shp=s.poolShape||'round',PL=shp==='rect'?+s.poolL:PW;let pv='';
   const pshape=(w,h,fill,sw=LW)=>shp==='oct'?P(starPolyD(0,0,w/2/Math.cos(Math.PI/8),w/2/Math.cos(Math.PI/8),4).replace(/^/,''),fill,sw,`transform="rotate(22.5)"`):shp==='round'?`<ellipse cx="0" cy="0" rx="${f(w/2)}" ry="${f(h/2)}" fill="${fill}" stroke="${INK}" stroke-width="${f(sw)}"/>`:R(-w/2,-h/2,w,h,fill,sw);
-  if(pool){pv+=pshape(PW,PL,m2)+pshape(PW-2*PT,PL-2*PT,'rgba(80,150,200,.35)',LW*.7)}else if(hasBase)pv+=C(0,0,baseW/2,m);
+  if(pool){pv+=pshape(PW,PL,m2)+pshape(PW-2*PTe,PL-2*PTe,'rgba(80,150,200,.35)',LW*.7)}else if(hasBase)pv+=C(0,0,baseW/2,m);
   for(const b of [...B].sort((a,c)=>c.d-a.d)){pv+=C(0,0,b.d/2,m)+C(0,0,Math.max(1,b.d/2-Math.max(3,Math.min(b.d*.06,10))),'rgba(80,150,200,.4)',LW*.5)}
   pv+=C(0,0,Math.max(2,last.cw*.35),m);
   const pw0=pool?PW:Math.max(hasBase?baseW:0,...B.map(b=>b.d)),pl0=pool?PL:pw0;
@@ -637,14 +639,15 @@ function drawFountain(s){
   const stats=[['الارتفاع الكلي',fmt(H)]];
   const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس'];
   const shpN={round:'مدور',oct:'مثمن',square:'مربع',rect:'مستطيل'}[s.poolShape||'round']+(s.poolStyle==='inlay'?'، جدار مطعّم هندسي ملون':'');
-  if(pool)stats.push(['الحوض',shpN+'، '+(s.poolShape==='rect'?PW+' × '+PL:PW)+' من الخارج، '+(PW-2*PT)+(s.poolShape==='rect'?' × '+(PL-2*PT):'')+' من جوّا، ارتفاع '+PH+'، سماكة الجدار '+PT+' سم']);
+  if(pool)stats.push(['الحوض',shpN+'، '+(s.poolShape==='rect'?PW+' × '+PL:PW)+' من الخارج، '+(PW-2*PTe)+(s.poolShape==='rect'?' × '+(PL-2*PTe):'')+' من جوّا، ارتفاع '+PH+'، سماكة الجدار '+PT+' سم']);
   else stats.push(['بدون حوض',hasBase?'قاعدة تحت النافورة عرض '+Math.round(baseW)+'، ارتفاع '+baseH+' سم':'بدون قاعدة']);
   stats.push(['الصحون',B.map(b=>'الصحن '+ORD[b.k-1]+': قطر '+b.d+'، سماكة '+b.t).join(' | ')+' سم']);
   if(B.some(b=>!b.none))stats.push(['الأعمدة',B.filter(b=>!b.none).map(b=>'العمود '+ORD[b.k-1]+': عرض '+b.cw+'، ارتفاع '+b.h+(b.k===1?(pool?' (من أرض الحوض، '+(b.h>=PH?'أعلى من الجدار بـ '+(b.h-PH):'أدنى من حافة الجدار بـ '+(PH-b.h))+')':hasBase?' (فوق القاعدة)':' (من الأرض)'):'')).join(' | ')+' سم']);
   if(finH)stats.push(['التاج',FIN_DEFS[fk].n+'، عرض '+Math.round(fr*2)+'، ارتفاع '+Math.round(finH)+(finDrop?'، منزّل داخل الصحن '+finDrop:'')+' سم']);
   const cut=[];
   if(pool&&shp==='oct')cut.push({cells:['ضلع الحوض (مثمن)','طول '+Math.round(PW*.4142),'ارتفاع '+PH,'سماكة '+PT,'8']});
-  if(pool&&shp!=='oct'){if(shp==='round')cut.push({cells:['جدار الحوض (مدور)','محيط '+Math.round(Math.PI*(PW-PT))+' سم','ارتفاع '+PH,'سماكة '+PT,'1']});else{cut.push({cells:['جدار الحوض (واجهة)','طول '+PW,'ارتفاع '+PH,'سماكة '+PT,'2']});cut.push({cells:['جدار الحوض (جنب)','طول '+(PL-2*PT),'ارتفاع '+PH,'سماكة '+PT,'2']})}}
+  if(pool&&shp!=='oct'){if(shp==='round')cut.push({cells:['جدار الحوض (مدور)','محيط '+Math.round(Math.PI*(WW-PT))+' سم','ارتفاع '+WH,'سماكة '+PT,'1']});else{cut.push({cells:['جدار الحوض (واجهة)','طول '+WW,'ارتفاع '+WH,'سماكة '+PT,'2']});cut.push({cells:['جدار الحوض (جنب)','طول '+(PL-2*bro-2*PT),'ارتفاع '+WH,'سماكة '+PT,'2']})}
+    if(lipT)cut.push({cells:['حافة علوية نافرة','عرض '+PW,'ارتفاع '+lipT,'بروز '+bro,'1']});if(lipB)cut.push({cells:['حافة سفلية نافرة','عرض '+PW,'ارتفاع '+lipB,'بروز '+bro,'1']})}
   for(const b of B){if(!b.none)cut.push({cells:['العمود '+b.k,'عرض '+b.cw,'ارتفاع '+b.h,'-','1']});cut.push({cells:['الصحن '+b.k,'قطر '+b.d,'سماكة '+b.t,'ميلان '+b.sl,'1']})}
   if(finH)cut.push({cells:['التاج','عرض '+Math.round(fr*2),'ارتفاع '+Math.round(finH),'-','1']});
   const tables=[{title:'قائمة القطع للمعمل',head:['القطعة','القياس 1','القياس 2','القياس 3','العدد'],rows:cut}];
@@ -2251,7 +2254,7 @@ const YN=[[1,'نعم'],[0,'لا']];
 const head=(label,collapsed)=>({type:'head',label,collapsed});
 const BD={d:[90,60,40,30,24,20],t:[22,16,12,10,9,8],b:[12,9,7,6,5,4],h:[55,40,35,30,25,20],c:[25,13,10,8,7,6]};
 const COLS=[['vase','بلستر'],['twist','ملفوف'],['classic','كلاسيك'],['straight','مخدد'],['leaf','أوراق منحوتة']];
-const BOWLS=[['cup','كاس'],['flat','مسطح'],['leaves','أوراق كبيرة'],['lobed','حافة مزخرفة'],['petal','بتلات'],['carved','حزام منحوت'],['drum','أسطوانة']];
+const BOWLS=[['cup','كاس'],['conic','كونيك'],['flat','مسطح'],['leaves','أوراق كبيرة'],['lobed','حافة مزخرفة'],['petal','بتلات'],['carved','حزام منحوت'],['drum','أسطوانة']];
 const fountainCtrls=[
   head('الحوض'),
   {id:'pool',label:'الحوض الخارجي',type:'seg',options:[[1,'مع حوض'],[0,'بدون حوض']],val:1},
@@ -2260,8 +2263,10 @@ const fountainCtrls=[
   {id:'poolL',label:'طول الحوض من الخارج',type:'range',min:60,max:1500,step:1,val:250,show:s=>+s.pool&&s.poolShape==='rect'},
   {id:'poolT',label:'سماكة الجدار',type:'range',min:3,max:40,step:1,val:10,show:s=>+s.pool},
   {id:'poolH',label:'ارتفاع الجدار',type:'range',min:20,max:100,step:1,val:40,show:s=>+s.pool},
-  {id:'poolStyle',label:'شكل الجدار',type:'seg',options:[['plain','سادة'],['mold','بكورنيش'],['panels','بحشوات'],['scallop','حزام محفور'],['inlay','تطعيم هندسي ملون (شامي)'],['dish','طبق مدوّر (كالصورة)']],val:'mold',show:s=>+s.pool},
-  {id:'poolB',label:'عرض القاعدة السفلية للحوض',type:'range',min:20,max:90,step:5,val:50,unit:'%',show:s=>+s.pool&&s.poolStyle==='dish'},
+  {id:'poolStyle',label:'شكل الجدار',type:'seg',options:[['plain','سادة'],['mold','بكورنيش'],['panels','بحشوات'],['scallop','حزام محفور'],['inlay','تطعيم هندسي ملون (شامي)']],val:'mold',show:s=>+s.pool},
+  {id:'poolLB',label:'ارتفاع الحافة السفلية النافرة',type:'range',min:0,max:10,step:.5,val:3,show:s=>+s.pool&&s.poolStyle==='plain'&&s.poolShape!=='oct'},
+  {id:'poolLT',label:'ارتفاع الحافة العلوية النافرة',type:'range',min:0,max:10,step:.5,val:3,show:s=>+s.pool&&s.poolStyle==='plain'&&s.poolShape!=='oct'},
+  {id:'poolBro',label:'بروز الحافتين',type:'range',min:0,max:10,step:.5,val:3,show:s=>+s.pool&&s.poolStyle==='plain'&&s.poolShape!=='oct'},
   {id:'mat3',label:'لون التطعيم 1',type:'mat',val:'black',show:s=>+s.pool&&s.poolStyle==='inlay'},
   {id:'mat4',label:'لون التطعيم 2',type:'mat',val:'black',show:s=>+s.pool&&s.poolStyle==='inlay'},
   {id:'mat2',label:'رخام الحوض',type:'mat',val:'beigeL',show:s=>+s.pool},
