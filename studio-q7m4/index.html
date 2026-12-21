@@ -518,7 +518,7 @@ function drawFountain(s){
     b.colTop=b.base-b.h;b.bottom=b.colTop;b.rimTop=b.colTop-b.t;
     B.push(b);
   }
-  const last=B[n-1],fr=Math.max(5,Math.min(18,last.d*.1))*Math.max(.5,Math.min(3,(+s.finS||100)/100)),finDrop=Math.max(0,Math.min(60,+s.finD||0)),finBot=last.rimTop+finDrop;
+  const last=B[n-1],frA=Math.max(5,Math.min(18,last.d*.1)),fr=(+s.finS>0)?Math.max(1,+s.finS)/(FIN_W[finKey(s.finial)]||2):frA,finDrop=Math.max(0,Math.min(60,+s.finD||0)),finBot=last.rimTop+finDrop;
   const fk=finKey(s.finial),finH=fk==='none'?0:fr*FIN_DEFS[fk].h,finTop=finBot-finH,H=-Math.min(finTop,last.rimTop);
   const baseW=Math.max(B[0].cw*2.6,40),Wmax=Math.max(pool?PW:(hasBase?baseW:0),...B.map(b=>b.d));
   const S=Math.max(Wmax,H);setScale(S);
@@ -644,7 +644,7 @@ function drawFountain(s){
   else stats.push(['بدون حوض',hasBase?'قاعدة تحت النافورة عرض '+Math.round(baseW)+'، ارتفاع '+baseH+' سم':'بدون قاعدة']);
   stats.push(['الصحون',B.map(b=>'الصحن '+ORD[b.k-1]+': قطر '+b.d+'، سماكة '+b.t).join(' | ')+' سم']);
   if(B.some(b=>!b.none))stats.push(['الأعمدة',B.filter(b=>!b.none).map(b=>'العمود '+ORD[b.k-1]+': عرض '+b.cw+'، ارتفاع '+b.h+(b.k===1?(pool?' (من أرض الحوض، '+(b.h>=PH?'أعلى من الجدار بـ '+(b.h-PH):'أدنى من حافة الجدار بـ '+(PH-b.h))+')':hasBase?' (فوق القاعدة)':' (من الأرض)'):'')).join(' | ')+' سم']);
-  if(finH)stats.push(['التاج',FIN_DEFS[fk].n+'، حجم '+Math.round(+s.finS||100)+'%، عرض '+Math.round(fr*(FIN_W[fk]||2))+'، ارتفاع '+Math.round(finH)+(finDrop?'، الظاهر فوق الصحن '+Math.max(0,Math.round(finH-finDrop))+'، منزّل داخل الصحن '+finDrop:'')+' سم']);
+  if(finH)stats.push(['التاج',FIN_DEFS[fk].n+'، '+(fk==='sphere'?'قطر ':'عرض ')+Math.round(fr*(FIN_W[fk]||2))+'، ارتفاع '+Math.round(finH)+(finDrop?'، الظاهر فوق الصحن '+Math.max(0,Math.round(finH-finDrop))+'، منزّل داخل الصحن '+finDrop:'')+' سم']);
   const cut=[];
   if(pool&&shp==='oct')cut.push({cells:['ضلع الحوض (مثمن)','طول '+Math.round(PW*.4142),'ارتفاع '+PH,'سماكة '+PT,'8']});
   if(pool&&shp!=='oct'){if(shp==='round')cut.push({cells:['جدار الحوض (مدور)','محيط '+Math.round(Math.PI*(WW-PT))+' سم','ارتفاع '+WH,'سماكة '+PT,'1']});else{cut.push({cells:['جدار الحوض (واجهة)','طول '+WW,'ارتفاع '+WH,'سماكة '+PT,'2']});cut.push({cells:['جدار الحوض (جنب)','طول '+(PL-2*bro-2*PT),'ارتفاع '+WH,'سماكة '+PT,'2']})}
@@ -2277,7 +2277,7 @@ const fountainCtrls=[
   {id:'auto',label:'ارتفاع الأعمدة',type:'seg',options:[[1,'تلقائي حسب الارتفاع الكلي'],[0,'يدوي']],val:1,show:s=>+s.tiers>=2},
   {id:'Htot',label:'الارتفاع الكلي',type:'range',min:40,max:800,step:1,val:200,show:s=>+s.auto&&+s.tiers>=2},
   {id:'finial',label:'التاج',type:'seg',options:[['sphere','كرة كبيرة دوّارة'],['pom','رمّانة'],['lotus','برعم لوتس'],['bell','جرس ماء'],['urn','جرّة صغيرة'],['tulip','زهرة مفتوحة'],['smallball','كرة صغيرة'],['none','بدون']],val:'sphere'},
-  {id:'finS',label:'حجم التاج',type:'range',min:50,max:300,step:5,val:100,unit:'%',show:s=>s.finial!=='none'},
+  {id:'finS',label:'قطر التاج (0 = تلقائي)',type:'range',min:0,max:150,step:1,val:0,show:s=>s.finial!=='none'},
   {id:'finD',label:'إنزال التاج داخل الصحن',type:'range',min:0,max:60,step:1,val:0,show:s=>s.finial!=='none'},
   {id:'water',label:'الماء',type:'seg',options:YN,val:1},
   {id:'mat',label:'رخام النافورة',type:'mat',val:'italian'}];
