@@ -2,7 +2,7 @@
 import * as THREE from './vendor/three-bundle.min.js?v=186';
 import { buildMesh } from './mesh-export.js?v=3';
 import { toGLB, toUSDZ } from './solid-export.js?v=1';
-import { buildCustomerHTML } from './customer-html.js?v=2';
+import { buildCustomerHTML } from './customer-html.js?v=4';
 
 const ui = {};
 let renderer, scene, camera, controls, raf = 0, needs = true, group, parts = [], measure = null, fit = null;
@@ -159,9 +159,9 @@ async function giveFile(kind) {
   const col = n => (/^(Pool|Base)/.test(n) ? cur.model.mat : cur.model.mat2 || cur.model.mat), pick = k => (cur.mats[k] || cur.mats.beigeL || { c: '#E9DCC1' }).c;
   const objs = buildMesh(cur.model), color = n => pick(col(n));
   let bytes;
-  if (kind === 'html') { try { bytes = await buildCustomerHTML(cur.model, cur.mats, cur.co); } catch (e) { console.error(e); ui.tip.textContent = 'تعذّر تجهيز ملف HTML'; return; } }
+  if (kind === 'html') { try { const sc = snapshot(900, 900); bytes = await buildCustomerHTML(cur.model, cur.mats, cur.co, sc ? sc.toDataURL('image/jpeg', 0.82) : ''); } catch (e) { console.error(e); ui.tip.textContent = 'تعذّر تجهيز ملف HTML'; return; } }
   else bytes = kind === 'usdz' ? toUSDZ(objs, color) : toGLB(objs, color);
-  const name = 'نافورة-' + new Date().toISOString().slice(0, 10) + (kind === 'usdz' ? '.usdz' : kind === 'glb' ? '.glb' : '.html');
+  const name = 'fountain-3d-' + new Date().toISOString().slice(0, 10) + (kind === 'usdz' ? '.usdz' : kind === 'glb' ? '.glb' : '.html');
   const type = kind === 'usdz' ? 'model/vnd.usdz+zip' : kind === 'glb' ? 'model/gltf-binary' : 'text/html';
   const file = new File([bytes], name, { type });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
