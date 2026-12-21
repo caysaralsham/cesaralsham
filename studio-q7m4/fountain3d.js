@@ -1,6 +1,7 @@
 // عرض ثلاثي الأبعاد دقيق للنافورة — نفس مجسّم التصدير (OBJ/STL/DXF) بالسنتيمتر وبدون أي تقريب إضافي
 import * as THREE from './vendor/three-bundle.min.js?v=186';
 import { buildMesh } from './mesh-export.js?v=3';
+import { toGLB, toUSDZ } from './solid-export.js?v=1';
 
 const ui = {};
 let renderer, scene, camera, controls, raf = 0, needs = true, group, parts = [], measure = null, fit = null;
@@ -42,7 +43,7 @@ function buildUI() {
   w.innerHTML = `<div class="bar"><b>عرض ثلاثي الأبعاد دقيق (سم)</b><div class="g">
       <button type="button" data-v="front">أمام</button><button type="button" data-v="side">جانب</button>
       <button type="button" data-v="top">أعلى</button><button type="button" data-v="iso">منظور</button>
-      <button type="button" id="f3m">📏 قياس</button><button type="button" class="on" id="f3s">إرسال للزبون</button><button type="button" id="f3x">✕ رجوع</button></div></div>
+      <button type="button" id="f3m">📏 قياس</button><button type="button" class="on" id="f3s">إرسال للزبون</button><button type="button" id="f3i">ملف آيفون</button><button type="button" id="f3a">ملف أندرويد</button><button type="button" id="f3x">✕ رجوع</button></div></div>
     <div class="main"><canvas id="f3c"></canvas><div class="read" id="f3r"></div>
     <div class="side"><div><div class="dim" id="f3d_dim"></div><div id="f3parts"></div></div></div>
     <div class="tip" id="f3t">حرّك للدوران، كبّر بإصبعين أو بعجلة الماوس</div></div>`;
@@ -52,6 +53,8 @@ function buildUI() {
   ui.read = w.querySelector('#f3r');
   ui.tip = w.querySelector('#f3t');
   w.querySelector('#f3x').onclick = close;
+  w.querySelector('#f3i').onclick = () => giveFile('usdz');
+  w.querySelector('#f3a').onclick = () => giveFile('glb');
   // الإرسال يمر من نافذة اسم الزبون ورقمه، ثم مشاركة واتساب على جهازك؛ الصورة تطلع من المجسّم بالزاوية الحالية
   w.querySelector('#f3s').onclick = () => document.getElementById('shareBtn').click();
   w.querySelectorAll('[data-v]').forEach(b => b.onclick = () => view(b.dataset.v));
@@ -147,7 +150,23 @@ function view(k) {
 
 function loop() { raf = requestAnimationFrame(loop); controls.update(); if (needs) { renderer.render(scene, camera); needs = false; } }
 
+let cur = null;
+// ملف مجسّم يفتحه هاتف الزبون: USDZ للآيفون وGLB للأندرويد. المشاركة تفتح قائمة الهاتف (واتساب)، وإلا ينزل الملف
+async function giveFile(kind) {
+  if (!cur) return;
+  const col = n => (/^(Pool|Base)/.test(n) ? cur.model.mat : cur.model.mat2 || cur.model.mat), pick = k => (cur.mats[k] || cur.mats.beigeL || { c: '#E9DCC1' }).c;
+  const objs = buildMesh(cur.model), color = n => pick(col(n));
+  const bytes = kind === 'usdz' ? toUSDZ(objs, color) : toGLB(objs, color);
+  const name = 'نافورة-' + new Date().toISOString().slice(0, 10) + (kind === 'usdz' ? '.usdz' : '.glb');
+  const type = kind === 'usdz' ? 'model/vnd.usdz+zip' : 'model/gltf-binary';
+  const file = new File([bytes], name, { type });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  ui.tip.textContent = 'نزل الملف ' + name + ' — أرسله للزبون من واتساب كمستند';
+}
+
 export function openFountain3D(model, mats) {
+  cur = { model, mats };
   buildUI();
   ui.wrap.classList.add('on');
   initThree();
@@ -202,13 +221,13 @@ export function snapshot(w, h) {
   const k = Math.min(1, 2400 / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k);
   const old = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), asp = camera.aspect;
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-  camera.aspect = W / H; camera.updateProjectionMatrix();
+  camera.aspect = W / H; const oz = camera.zoom; camera.zoom = 1.1; camera.updateProjectionMatrix();
   const keep = ui.read.style.display; 
   renderer.render(scene, camera);
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.fillStyle = '#F2E9D8'; x.fillRect(0, 0, W, H); x.drawImage(renderer.domElement, 0, 0);
   renderer.setPixelRatio(pr); renderer.setSize(old.x, old.y, false);
-  camera.aspect = asp; camera.updateProjectionMatrix(); needs = true; ui.read.style.display = keep;
+  camera.aspect = asp; camera.zoom = oz; camera.updateProjectionMatrix(); needs = true; ui.read.style.display = keep;
   return c;
 }
 
