@@ -1823,7 +1823,7 @@ function drawJurn(s){
      return Math.max(0,Math.min(w,lim))};
    const kB=sh==='oval'?(Wp/2-rim)/A:sh==='half'?(Wp-2*rim)/A:globe?Wp/Ln:1,area=w=>sh==='half'?Math.PI*w*w*kB/2:Math.PI*w*w*kB;
    let vFull=0,vEff=0,maxIn=0;const N=300;for(let k=0;k<N;k++){const u=(k+.5)*D/N,w=hwIn(u),a=area(w)*D/N;vFull+=a;if(u>=wm)vEff+=a;maxIn=Math.max(maxIn,w)}
-   const pts=[];for(let k=0;k<=80;k++){const u=k*D/80;pts.push([hwIn(u),yT+u])}
+   const pts=[];for(let k=0;k<=200;k++){const u=D*Math.sin(k/200*Math.PI/2);pts.push([hwIn(u),yT+u])}
    const cavD='M'+pts.map(([x,y])=>f(-x)+' '+f(y)).join('L')+'L'+pts.slice().reverse().map(([x,y])=>f(x)+' '+f(y)).join('L')+'Z';
    const wp=pts.filter(([x,y])=>y>=yT+wm);const watD=wp.length>1?'M'+wp.map(([x,y])=>f(-x)+' '+f(y)).join('L')+'L'+wp.slice().reverse().map(([x,y])=>f(x)+' '+f(y)).join('L')+'Z':'';
    let q=hd+P(body,hu,LW*.8)+(lipH?R(-(globe?topW:Ln)/2,-H,globe?topW:Ln,lipH,hu,LW*.8):'');if(hasBase)q+=R(-bW/2,-bH,bW,bH,hu,LW*.8);
