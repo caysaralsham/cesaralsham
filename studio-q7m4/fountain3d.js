@@ -1,6 +1,6 @@
 // عرض ثلاثي الأبعاد دقيق للنافورة — نفس مجسّم التصدير (OBJ/STL/DXF) بالسنتيمتر وبدون أي تقريب إضافي
 import * as THREE from './vendor/three-bundle.min.js?v=186';
-import { buildMesh } from './mesh-export.js?v=6';
+import { buildMesh } from './mesh-export.js?v=7';
 import { toGLB, toUSDZ } from './solid-export.js?v=1';
 import { buildPages, toPDF } from './customer-pdf.js?v=9';
 
@@ -44,7 +44,7 @@ function buildUI() {
   w.innerHTML = `<div class="bar"><b>عرض ثلاثي الأبعاد دقيق (سم)</b><div class="g">
       <button type="button" data-v="front">أمام</button><button type="button" data-v="side">جانب</button>
       <button type="button" data-v="top">أعلى</button><button type="button" data-v="iso">منظور</button>
-      <button type="button" id="f3m">📏 قياس</button><button type="button" class="on" id="f3s">إرسال للزبون</button><button type="button" id="f3i">ملف آيفون</button><button type="button" id="f3a">ملف أندرويد</button><button type="button" class="on" id="f3p">PDF للزبون</button><button type="button" id="f3x">✕ رجوع</button></div></div>
+      <button type="button" id="f3m">📏 قياس</button><button type="button" class="on" id="f3s">إرسال للزبون</button><button type="button" class="on" id="f3p">PDF للزبون</button><button type="button" id="f3x">✕ رجوع</button></div></div>
     <div class="main"><canvas id="f3c"></canvas><div class="read" id="f3r"></div>
     <div class="side"><div><div class="dim" id="f3d_dim"></div><div id="f3parts"></div></div></div>
     <div class="tip" id="f3t">حرّك للدوران، كبّر بإصبعين أو بعجلة الماوس</div></div>`;
@@ -54,8 +54,6 @@ function buildUI() {
   ui.read = w.querySelector('#f3r');
   ui.tip = w.querySelector('#f3t');
   w.querySelector('#f3x').onclick = close;
-  w.querySelector('#f3i').onclick = () => giveFile('usdz');
-  w.querySelector('#f3a').onclick = () => giveFile('glb');
   w.querySelector('#f3p').onclick = () => makePDF();
   // الإرسال يمر من نافذة اسم الزبون ورقمه، ثم مشاركة واتساب على جهازك؛ الصورة تطلع من المجسّم بالزاوية الحالية
   w.querySelector('#f3s').onclick = () => document.getElementById('shareBtn').click();
@@ -156,7 +154,7 @@ let cur = null;
 // ملف مجسّم يفتحه هاتف الزبون: USDZ للآيفون وGLB للأندرويد. المشاركة تفتح قائمة الهاتف (واتساب)، وإلا ينزل الملف
 async function giveFile(kind) {
   if (!cur) return;
-  const col = n => (/^(Pool|Base)/.test(n) ? cur.model.mat : cur.model.mat2 || cur.model.mat), pick = k => (cur.mats[k] || cur.mats.beigeL || { c: '#E9DCC1' }).c;
+  const col = n => (/^Bx/.test(n) ? cur.model.mat3 || cur.model.mat : /^(Pool|Base)/.test(n) ? cur.model.mat : cur.model.mat2 || cur.model.mat), pick = k => (cur.mats[k] || cur.mats.beigeL || { c: '#E9DCC1' }).c;
   const objs = buildMesh(cur.model), color = n => pick(col(n));
   const bytes = kind === 'usdz' ? toUSDZ(objs, color) : toGLB(objs, color);
   const name = 'fountain-3d-' + new Date().toISOString().slice(0, 10) + (kind === 'usdz' ? '.usdz' : '.glb');
@@ -205,7 +203,7 @@ export function openFountain3D(model, mats, co) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.computeVertexNormals();
     const isPool = /^(Pool|Base)/.test(m.name);
-    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col(isPool ? model.mat : model.mat2 || model.mat), roughness: 0.42, metalness: 0.02, side: THREE.DoubleSide, flatShading: true }));
+    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col(/^Bx/.test(m.name) ? model.mat3 || model.mat : isPool ? model.mat : model.mat2 || model.mat), roughness: 0.42, metalness: 0.02, side: THREE.DoubleSide, flatShading: true }));
     mesh.name = m.name;
     group.add(mesh);
     parts.push({ name: m.name, mesh });

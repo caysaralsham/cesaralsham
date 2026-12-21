@@ -43,6 +43,45 @@ function jurnMesh(M){
     else if(S.sh==='cone'){a=pl(S.bw/2);b=pl(S.w/2)}else a=b=pl(S.w/2);
     o.push(chain('Seat',[{loop:a,z:z0},{loop:b,z:z1}],true,true))}
   return o}
+/* ---- مغسلة: رجل أو رخامة مع باسانات (دائري/بيضوي/مستطيل بحواف مدورة) ---- */
+const spN=(cx,cy,rx,ry,n,N=64)=>{const p=[];for(let i=0;i<N;i++){const a=2*Math.PI*i/N,c=Math.cos(a),s=Math.sin(a);p.push([cx+rx*Math.sign(c)*Math.abs(c)**(2/n),cy+ry*Math.sign(s)*Math.abs(s)**(2/n)])}return p};
+const rectAt=(x0,x1,y0,y1,cx,cy,N=64)=>{const p=[];for(let i=0;i<N;i++){const a=2*Math.PI*i/N,dx=Math.cos(a),dy=Math.sin(a),tx=Math.abs(dx)<1e-9?1e9:(dx>0?(x1-cx)/dx:(x0-cx)/dx),ty=Math.abs(dy)<1e-9?1e9:(dy>0?(y1-cy)/dy:(y0-cy)/dy),k=Math.min(tx,ty);p.push([cx+dx*k,cy+dy*k])}return p};
+function bowlSolid(name,cx,cy,rx,ry,n,zb,zt,wall){
+  const lv=[{loop:spN(cx,cy,rx*.05,ry*.05,n),z:zb}],K=10;
+  for(let j=0;j<=K;j++){const u=j/K,k=.35+.65*Math.sin(u*Math.PI/2);lv.push({loop:spN(cx,cy,rx*k,ry*k,n),z:zb+(zt-zb)*u})}
+  const ki=Math.max(.3,1-wall/rx);
+  for(let j=K;j>=0;j--){const u=j/K,k=ki*(.3+.7*Math.sin(u*Math.PI/2));lv.push({loop:spN(cx,cy,rx*k,ry*k,n),z:zb+(zt-zb)*(.06+.94*u)})}
+  lv.push({loop:spN(cx,cy,rx*.05,ry*.05,n),z:zb+(zt-zb)*.06});
+  return chain(name,lv,false,false)}
+function bowlSunk(name,cx,cy,rx,ry,n,z1,dep){
+  const lv=[],K=10;for(let j=K;j>=0;j--){const u=j/K,k=.3+.7*Math.sin(u*Math.PI/2);lv.push({loop:spN(cx,cy,rx*k,ry*k,n),z:z1-dep*(1-u)})}
+  lv.push({loop:spN(cx,cy,rx*.05,ry*.05,n),z:z1-dep});return chain(name,lv,false,false)}
+function slabHole(name,x0,x1,y0,y1,z0,z1,cx,cy,rx,ry,n){
+  const N=64,A=spN(cx,cy,rx,ry,n,N),B=rectAt(x0,x1,y0,y1,cx,cy,N),v=[],f=[];
+  for(const[x,y]of A)v.push([x,y,z1]);for(const[x,y]of B)v.push([x,y,z1]);for(const[x,y]of B)v.push([x,y,z0]);for(const[x,y]of A)v.push([x,y,z0]);
+  for(let i=0;i<N;i++){const j=(i+1)%N;f.push([i,j,N+j,N+i]);f.push([3*N+i,3*N+j,2*N+j,2*N+i]);f.push([N+i,N+j,2*N+j,2*N+i]);f.push([i,j,3*N+j,3*N+i])}
+  return{name,v,f}}
+function lavMesh(M){
+  const o=[],{H,mode}=M,cyl=(nm,prof,seg)=>lathe(nm,prof,seg);
+  if(mode==='ped'){const{bd,bh,pw,pst,zT}=M;
+    if(pst==='flute')o.push(cyl('Leg_flute',[[0,0],[pw*.525,0],[pw*.275,zT*.42],[pw*.625,zT],[0,zT]],48));
+    else if(pst==='block')o.push(box('Leg_block',-Math.max(pw,bd+10)/2,-Math.max(pw,bd+10)/2*.8,0,Math.max(pw,bd+10)/2,Math.max(pw,bd+10)/2*.8,H-bh*.1));
+    else if(pst==='column'||pst==='carved'){const pr=colProf('vase',pw);o.push(cyl('Leg_col',[[0,0],...pr.map(([tt,r])=>[r,tt*zT]),[0,zT]],48))}
+    else o.push(box('Leg_plain',-pw/2,-pw/2,0,pw/2,pw/2,zT));
+    if(pst!=='block'){if(M.tray){const tw=Math.max(bd+10,pw*1.6)/2;o.push(box('Leg_tray',-tw,-tw*.7,zT,tw,tw*.7,zT+4))}
+      o.push(bowlSolid('Pool_Bowl',0,0,bd/2,bd/2*(M.oval?.72:1),2,H-bh,H,2.5))}
+    else o.push(bowlSolid('Pool_Bowl',0,0,bd/2,bd/2*(M.oval?.72:1),2,H-bh*.9,H+1,2.5));
+    return o}
+  const{W,D,apr,th,xs,cy,bLen,bWid,n,sink,nb,bDep}=M,vOn=sink==='vessel'||sink==='vchisel',hl=W/2,hd=D/2;
+  if(M.mount==='cab'){const ch=Math.min(55,H-th-15);o.push(box('Bx_cab',-hl+3,-hd+2,H-th-ch,hl-3,hd-2,H-th))}
+  else if(M.mount==='legs'){const lw=Math.max(10,W*.1);for(const sd of[-1,1]){const x=sd*(hl-lw/2-4);o.push(box('Bx_leg'+(sd<0?'L':'R'),x-lw/2,-hd+2,0,x+lw/2,hd-2,H-th))}}
+  else if(M.mount==='ped'){const pw=Math.max(16,W*.18);o.push(box('Bx_ped',-pw/2,-hd*.6,0,pw/2,hd*.6,H-th))}
+  if(M.shOn)o.push(box('Pool_shelf',-hl,-hd,M.shH,hl,hd,M.shH+M.shT));
+  if(M.bs>0)o.push(box('Pool_back',-hl,-hd-2,H,hl,-hd,H+M.bs));
+  const z0=H-apr;
+  if(vOn){o.push(box('Pool_Slab',-hl,-hd,z0,hl,hd,H));xs.forEach((x,i)=>o.push(bowlSolid('Bx_bowl'+i,x,cy,bLen/2,bWid/2,n,H,H+bDep,2.2)))}
+  else{const secs=Math.max(1,nb);for(let i=0;i<secs;i++){const a=-hl+W*i/secs,b=-hl+W*(i+1)/secs;o.push(slabHole('Pool_Slab'+i,a,b,-hd,hd,z0,H,xs[i],cy,bLen/2,bWid/2,n));o.push(bowlSunk('Bx_bowl'+i,xs[i],cy,bLen/2,bWid/2,n,H,bDep))}}
+  return o}
 function tableMesh(M){
   const o=[],{shape:sh,L,W,H,t,base,bw,nc,inset}=M,hl=L/2,hw=W/2,h=H-t,z0=H-t,N=96;
   const sph=(nm,cx,cy,zc,r)=>{const pr=[];for(let a=0;a<=24;a++)pr.push([r*Math.sin(a*Math.PI/24),-r*Math.cos(a*Math.PI/24)]);const m=lathe(nm,pr,32);m.v=m.v.map(([x,y,z])=>[x+cx,y+cy,z+zc]);return m};
@@ -62,6 +101,7 @@ function tableMesh(M){
 export function buildMesh(M){
   if(M.kind==='jurn')return jurnMesh(M);
   if(M.kind==='table')return tableMesh(M);
+  if(M.kind==='lav')return lavMesh(M);
   const o=[],P=M.pool;
   if(P){const{W,L,H,T,lipB,lipT,bro}=P,FT=P.FT||2,ro=W/2-bro,ri=ro-T;
     if(P.shape==='round'||P.shape==='oct'){const oc=P.shape==='oct';o.push(lathe('Pool',[[0,0],[W/2,0],[W/2,lipB],[ro,lipB],[ro,H-lipT],[W/2,H-lipT],[W/2,H],[ri,H],[ri,FT],[0,FT]],oc?8:96,oc?1/Math.cos(Math.PI/8):1,oc?Math.PI/8:0))}
