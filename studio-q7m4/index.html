@@ -2473,7 +2473,7 @@ const SCHEMAS={
     {id:'topw',label:'الحافة من فوق',type:'seg',options:[[0,'عادية'],[1,'مموّجة']],val:0,show:s=>!String(s.shape).startsWith('corner')&&s.shape!=='cone'},
     {id:'rimStyle',label:'الحافة من أمام',type:'seg',options:[['flat','بدون'],['round','مدورة سميكة'],['wavy','مموّجة']],val:'flat',show:s=>!(s.shape==='round'&&+s.sph>0)&&!String(s.shape).startsWith('corner')},
     {id:'rim',label:'سماكة الحافة',type:'range',min:3,max:10,step:.5,val:5},
-    {id:'cav',label:'شكل الحفر من داخل',type:'seg',options:[['rounded','قعر مسطح بزوايا مدورة'],['straight','مستقيم'],['bowl','مقعّر']],val:'rounded',show:s=>!String(s.shape).startsWith('corner')&&s.shape!=='cone'&&!(s.shape==='round'&&+s.sph>0)&&!String(s.shape).startsWith('corner')},
+    {id:'cav',label:'شكل الحفر من داخل',type:'seg',options:[['rounded','قعر مسطح بزوايا مدورة'],['straight','مستقيم'],['bowl','مقعّر']],val:'bowl',show:s=>!String(s.shape).startsWith('corner')&&s.shape!=='cone'&&!(s.shape==='round'&&+s.sph>0)&&!String(s.shape).startsWith('corner')},
     {id:'deco',label:'الزخرفة',type:'seg',options:[['none','بدون'],['petals','أوراق كبيرة'],['flute','تضليع'],['band','حزام محفور'],['tiles','شريط زليج ملون']],val:'none'},
     {id:'ears',label:'أذنين (مقابض) عالجنب',type:'seg',options:YN,val:0,show:s=>!String(s.shape).startsWith('corner')&&s.shape!=='cone'},
     {id:'base',label:'القاعدة',type:'seg',options:[['none','بدون'],['plinth','مع قاعدة']],val:'none',show:s=>!String(s.shape).startsWith('corner')&&s.shape!=='cone'},
