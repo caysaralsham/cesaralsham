@@ -1562,6 +1562,8 @@ function seatInset(sp,m){const fw=sp.fw,sH=sp.h,sD=sp.sh==='square'?sp.d:sp.sh==
   q+=T(0,-sH-fs*.6,'واجهة',fs*.75,'middle','#5D656B')+T(gx,ty-sD/2-fs*.6,'من فوق',fs*.75,'middle','#5D656B');
   return{svg:q,box:[-fw/2-fs*1.8,gx+Math.max(sp.w,fw)/2+fs*1.6,Math.min(-sH,ty-sD/2)-fs*(sp.sh==='cone'?2.6:1.5),fs*1.8],label:'الكرسي ('+sp.name+')'}}
 // زخرفة أوراق كبيرة / شريط زليج على جسم باسان (للأشكال الجديدة)
+const JDECO_MAP={Bx_ink:'dInk',Bx_tilebase:'dCream',Bx_tile0:'dBlue',Bx_tile1:'dGold',Bx_tile2:'dGreen',Bx_tile3:'dRed'};
+const DECO_MATS={dInk:{c:'#2A241F',v:'#2A241F'},dCream:{c:'#F3EEE4',v:'#F3EEE4'},dBlue:{c:'#2F6FA8',v:'#2F6FA8'},dGold:{c:'#D69B2E',v:'#D69B2E'},dGreen:{c:'#3E8A57',v:'#3E8A57'},dRed:{c:'#B5452F',v:'#B5452F'}};
 function jurnDeco(deco,Wt,foot,yT,yB,H){let o='';const h=yB-yT;
   if(deco==='petals'){const n=7,pt=yT+h*.22;for(let i=0;i<n;i++){const th=(-75+150*i/(n-1))*Math.PI/180,x=Wt/2*.98*Math.sin(th),pw=Wt/n*1.25*Math.cos(th)+Wt*.03;
     o+=P(`M${f(x-pw/2)} ${f(yB+2)}L${f(x-pw/2)} ${f(pt+pw/2)}A${f(pw/2)} ${f(pw/2)} 0 0 1 ${f(x+pw/2)} ${f(pt+pw/2)}L${f(x+pw/2)} ${f(yB+2)}Z`,RELIEF,LW*.6)+carve(`M${f(x-pw*.32)} ${f(yB)}L${f(x-pw*.32)} ${f(pt+pw*.5)}A${f(pw*.32)} ${f(pw*.32)} 0 0 1 ${f(x+pw*.32)} ${f(pt+pw*.5)}L${f(x+pw*.32)} ${f(yB)}`,LW*.4,.5)}}
@@ -1603,7 +1605,7 @@ function drawJurnCone(s0){
   const lines=[{desc:'باسان مدور كونيك، من فوق '+Dt+' سم ومن تحت '+Db+' سم، ارتفاع '+H+' سم'+(DN[s.deco]||'')+'، لون '+mN(s.mat),qty:1,unit:'قطعة'}];
   if(seatOn)lines.push({desc:'كرسي '+sp.txt+' سم، لون '+mN(s.smat),qty:1,unit:'قطعة'});
   const insets=[{svg:q,box:[-Dt/2-8,Dt/2+fs*2.2,-H-fs*1.4,6],label:'مقطع من النص'}];if(seatOn)insets.push(seatInset(sp,M(s.smat)));
-  const jm={kind:'jurn',H,bH:0,half:false,syO:1,syI:1,cy:0,mat:s.mat,mat2:s.mat,base:null,outer:[[Db/2,0],[Dt/2,H]],inner:[]};
+  const jm={kind:'jurn',deco:s.deco,matMap:JDECO_MAP,H,bH:0,half:false,syO:1,syI:1,cy:0,mat:s.mat,mat2:s.mat,base:null,outer:[[Db/2,0],[Dt/2,H]],inner:[]};
   for(let k=0;k<=24;k++){const z=H-(H-bt)*k/24;jm.inner.push([xi(-z),z])}
   if(seatOn){jm.mat2=s.smat;jm.seat={sh:sp.sh,w:sp.w,d:sp.d,h:sp.h,bw:sp.bw,x:sX,y:0}}
   return{svg:o,model:jm,insets,stats,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس','العدد'],rows}],box:[-Dt/2-S*.14,xR+S*(seatOn?.25:.2),pTop-S*.13,S*.15],note:Db>=Dt?'يجب أن يكون العرض من الأسفل أصغر منه في الأعلى.':''};
@@ -1827,7 +1829,7 @@ function drawJurn(s){
    q+=P(cavD,'#FFFFFF',LW*.8)+(watD?P(watD,'rgba(80,150,200,.45)',LW*.4):'')+(wm>0?L(-hwIn(wm),yT+wm,hwIn(wm),yT+wm,WATER,LW*1.2):'');
    q+=L(-Ln/2-6,0,Ln/2+6,0,INK,LW*1.4)+sdimV(yCB,yT,maxIn+fs*.8,'عمق '+Math.round(D),fs);
    var insetsJ=[{svg:q,box:[-Ln/2-8,Ln/2+fs*2.2,-H-fs*1.4,6],label:'مقطع من النص'}];
-   var jm={kind:'jurn',H,bH,half:sh==='half',syO:sh==='half'?Wp/(Ln/2):Wp/Ln,syI:kB,cy:sh==='half'?-rim:0,mat:s.mat,mat2:s.mat,base:hasBase?{w:bW,h:bH}:null,outer:[],inner:pts.map(([x,y])=>[x,-y])};
+   var jm={kind:'jurn',deco:s.deco,matMap:JDECO_MAP,H,bH,half:sh==='half',syO:sh==='half'?Wp/(Ln/2):Wp/Ln,syI:kB,cy:sh==='half'?-rim:0,mat:s.mat,mat2:s.mat,base:hasBase?{w:bW,h:bH}:null,outer:[],inner:pts.map(([x,y])=>[x,-y])};
    for(let k=0;k<=60;k++){const y=-H+(H-bH)*k/60;jm.outer.push([hwOut(y),-y])}
    if(seatOn){jm.mat2=s.smat;jm.seat={sh:sp.sh,w:sp.w,d:sp.d,h:sp.h,bw:sp.bw,x:sX,y:sh==='half'?-Wp/2:0}}
    const inDims=(sh==='round'||(globe&&Wp===Ln))?'قطر '+Math.round(2*A):Math.round(2*A)+' × '+Math.round(A*kB*(sh==='half'?1:2));
@@ -3989,12 +3991,12 @@ $('shareBtn').onclick=()=>askCustomer('share');
 $('saveProjBtn').onclick=()=>askCustomer('proj');
 $('dxfBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=14'),be=await import('./blender-export.js?v=2');
+  try{const m=await import('./mesh-export.js?v=18'),be=await import('./blender-export.js?v=2');
     be.downloadScript(m.toDXF(m.buildMesh(lastR.model)),'fountain-'+today('-')+'.dxf');toast('تم تنزيل ملف DXF، افتحه في AutoCAD ثم احفظه باسم DWG')}
   catch(e){console.error(e);toast('تعذّر تجهيز ملف DXF')}};
 $('meshBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=14'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
+  try{const m=await import('./mesh-export.js?v=18'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
     be.downloadScript(m.toOBJ(o),'fountain-'+d+'.obj');setTimeout(()=>be.downloadScript(m.toSTL(o),'fountain-'+d+'.stl'),700);
     toast('تم تنزيل ملفين: OBJ لـ Blender وSTL لـ SketchUp، والوحدة سنتيمتر')}
   catch(e){console.error(e);toast('تعذّر تجهيز المجسّم')}};
@@ -4002,7 +4004,7 @@ $('pdfBtn').onclick=async()=>{
   if(!lastR){toast('ارسم أولاً ثم اطلب الملف');return}
   const CO2={name:CO.name,phone:CO.phone,addr:CO.addr};
   try{
-    if(lastR.model){const mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};const m=await import('./fountain3d.js?v=28');m.openFountain3D(lastR.model,mats,{...CO2,stats:lastR.stats});await new Promise(r=>setTimeout(r,600));await m.makePDF();return}
+    if(lastR.model){const mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};Object.assign(mats,DECO_MATS);const m=await import('./fountain3d.js?v=28');m.openFountain3D(lastR.model,mats,{...CO2,stats:lastR.stats});await new Promise(r=>setTimeout(r,600));await m.makePDF();return}
     toast('جارٍ تجهيز الملف…');await document.fonts.ready;
     const toC=async(el,w)=>{const cl=el.cloneNode(true),b=el.viewBox.baseVal,h=Math.round(w*b.height/b.width);cl.setAttribute('width',w);cl.setAttribute('height',h);
       const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(cl))});
@@ -4016,11 +4018,11 @@ $('pdfBtn').onclick=async()=>{
   }catch(e){console.error(e);toast('تعذّر تجهيز ملف PDF')}};
 $('f3Btn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('العرض الدقيق متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./fountain3d.js?v=28'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};m.openFountain3D(lastR.model,mats,{name:CO.name,phone:CO.phone,addr:CO.addr,stats:lastR.stats})}
+  try{const m=await import('./fountain3d.js?v=28'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};Object.assign(mats,DECO_MATS);m.openFountain3D(lastR.model,mats,{name:CO.name,phone:CO.phone,addr:CO.addr,stats:lastR.stats})}
   catch(e){console.error(e);toast('تعذّر فتح العرض الثلاثي على هذا الجهاز')}};
 $('blenderBtn').onclick=async()=>{
   if(!lastR||!lastR.model||lastR.model.kind!=='fountain'&&lastR.model.kind){toast('التصدير إلى Blender متاح الآن للنافورة فقط، أما OBJ وSTL وDXF فمتاحة للباسان');return}
-  try{const m=await import('./blender-export.js?v=2'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};
+  try{const m=await import('./blender-export.js?v=2'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};Object.assign(mats,DECO_MATS);
     m.downloadScript(m.buildBlenderScript(lastR.model,mats),'fountain-'+today('-')+'.py');toast('تم تنزيل ملف Blender، افتحه من تبويب Scripting')}
   catch(e){toast('تعذّر تجهيز ملف Blender')}};
 $('cCancel').onclick=()=>$('cliModal').classList.remove('on');

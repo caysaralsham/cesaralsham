@@ -29,6 +29,30 @@ function chain(name,levels,capFirst,capLast){
   const cap=(l)=>{const base=l*n;for(let k=1;k+1<n;k++)f.push([base,base+k,base+k+1,base+k+1])};
   if(capFirst)cap(0);if(capLast)cap(levels.length-1);
   return{name,v,f}}
+
+/* ---- زخرفة الباسان: تضليع / حزام / زليج / أوراق ---- */
+function jurnDecoMesh(M,mk){
+  const o=[],dc=M.deco;if(!dc||dc==='none'||!M.outer||M.outer.length<2)return o;
+  const P=M.outer.slice().sort((a,b)=>a[1]-b[1]),H=M.H,zb=M.bH||0,sy=M.syO||1;
+  const rO=z=>{if(z<=P[0][1])return P[0][0];for(let i=0;i+1<P.length;i++){if(z<=P[i+1][1]){const u=(z-P[i][1])/((P[i+1][1]-P[i][1])||1);return P[i][0]+(P[i+1][0]-P[i][0])*u}}return P[P.length-1][0]};
+  const pt=(r,a)=>[r*Math.cos(a),r*sy*Math.sin(a)];
+  const dense=L=>{const r=[];for(let i=0;i+1<L.length;i++){const n=Math.max(1,Math.ceil((L[i+1][0]-L[i][0])/1.5));for(let k=0;k<n;k++){const u=k/n;r.push([L[i][0]+(L[i+1][0]-L[i][0])*u,L[i][1]+(L[i+1][1]-L[i][1])*u])}}r.push(L[L.length-1]);return r};
+  const patch=(name,a0,a1,levels,e)=>{const lv=dense(levels).map(([z,hwF])=>{const r=rO(z),c=(a0+a1)/2,hw=(a1-a0)/2*hwF,K=4,out=[],inn=[];
+    for(let k=0;k<=K;k++){const a=c-hw+2*hw*k/K;out.push(pt(r+e,a));inn.push(pt(Math.max(.1,r-1.5),a))}
+    return{loop:out.concat(inn.reverse()),z}});return chain(name,lv,true,true)};
+  const front=-Math.PI/2,Hh=H-zb;
+  if(dc==='flute'){const Rm=rO(H*.5);for(let k=1;k<12;k++){const t=k/12,c=Math.acos(Math.max(-1,Math.min(1,2*t-1))),dw=1.6/Rm;
+      for(const sg of(M.half?[-1]:[-1,1])){const a=sg*c;o.push(patch('Flute'+k+(sg>0?'b':'f'),a-dw,a+dw,[[zb+1,1],[H-2,1]],1.0))}}}
+  if(dc==='band'){const z=H-Math.min(10,H*.25);for(let i=0;i<2;i++)o.push(chain('Bx_inkband'+i,[0,1,2,3,4].map(()=>0).map((_,j)=>{const zz=z-i*2-.6+j*.3;return{loop:mk(rO(zz)+1.2,sy,0),z:zz}}),true,true))}
+  if(dc==='tiles'){const zt=H-Hh*.12,bh=Math.min(Hh*.32,2*rO(H*.5)*.14),zl=zt-bh,Rm=rO(zt);
+    o.push(chain('Bx_tilebase',[zl,zt].map(zz=>({loop:mk(rO(zz)+.5,sy,0),z:zz})),true,true));
+    const n=Math.max(6,Math.round(2*Math.PI*Rm/bh)),da=2*Math.PI/n;
+    for(let i=0;i<n;i++){const a=i*da,c=a+da/2;o.push(patch('Bx_tile'+(i%4)+'_'+i,c-da*.34,c+da*.34,[[zl+bh*.12,1],[zt-bh*.12,1]],1.1))}}
+  if(dc==='petals'){const n=7,Wt=2*rO(H*.5),ztop=H-Hh*.22;
+    for(let i=0;i<n;i++){const th=(-75+150*i/(n-1))*Math.PI/180,pw=Wt/n*1.25*Math.cos(th)+Wt*.03,hw=pw/Wt,a=front+th,zr=zb+.5,lv=[];
+      const zc=ztop-pw/2;lv.push([zr,1]);lv.push([(zr+zc)/2,1]);lv.push([zc,1]);for(let k=1;k<=5;k++){const u=k/5;lv.push([zc+pw/2*Math.sin(u*Math.PI/2),Math.cos(u*Math.PI/2)||.08])}
+      o.push(patch('Petal'+i,a-hw,a+hw,lv.map(([z,w])=>[z,Math.max(.08,w)]),1.2))}}
+  return o}
 function jurnMesh(M){
   const o=[],half=M.half,mk=(r,sy,cy)=>half?loopHalf(r,sy,cy):loopFull(r,sy,cy);
   const lv=[{loop:mk(0,M.syO,0),z:M.bH}];
@@ -36,6 +60,7 @@ function jurnMesh(M){
   for(const[r,z]of M.inner)lv.push({loop:mk(r,M.syI,M.cy),z});
   const last=M.inner[M.inner.length-1];lv.push({loop:mk(0,M.syI,M.cy),z:last[1]});
   o.push(chain('PoolBody',lv,false,false));
+  o.push(...jurnDecoMesh(M,mk));
   if(M.base)o.push(chain('BaseBlock',[{loop:mk(M.base.w/2,M.syO,0),z:0},{loop:mk(M.base.w/2,M.syO,0),z:M.base.h}],true,true));
   if(M.seat){const S=M.seat,z0=0,z1=S.h,cx=S.x,cy=S.y,pl=(r)=>loopFull(r,1,0,S.sh==='hex'?6:S.sh==='square'?4:64).map(([x,y])=>[x+cx,y+cy]);
     let a,b;if(S.sh==='square'){const w=S.w/2,d=S.d/2;a=b=[[-w,-d],[w,-d],[w,d],[-w,d]].map(([x,y])=>[x+cx,y+cy])}
