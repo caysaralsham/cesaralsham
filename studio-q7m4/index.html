@@ -284,7 +284,8 @@ input[type=range]{height:16px}
     </div>
     <button class="btn sm primary" id="mirBtn">↗ تحويل للمعرض أو المعمل</button>
     <button class="btn sm" id="v3dBtn" title="عرض ثلاثي الأبعاد" hidden>🧊 ثلاثي الأبعاد</button><button class="btn sm gold" id="saveBtn">حفظ صورة</button>
-    <button class="btn sm wa" id="shareBtn" style="display:none">واتساب</button>
+    <button class="btn sm wa" id="shareBtn">إرسال واتساب</button>
+    <button class="btn sm" id="saveProjBtn">حفظ المشروع</button>
     <button class="btn sm" id="tplBtn">📚 تصاميمي</button>
     <button class="btn sm" id="projBtn">مشاريعي</button>
     <button class="btn sm" id="fileBtn">حفظ ملف مشروع</button>
@@ -3887,7 +3888,7 @@ async function saveBlob(blob){
 async function busy(btn,fn){btn.disabled=true;try{await fn()}catch(e){toast('تعذّر تجهيز الصورة، حاول مرة ثانية')}btn.disabled=false}
 let pending='save';
 function askCustomer(kind){
-  pending=kind;$('cGo').textContent=kind==='share'?'إرسال واتساب':kind==='file'?'حفظ ملف المشروع':kind==='miracos'?'متابعة ←':'حفظ صورة';$('cProjW').hidden=kind!=='file';$('cFmtW').hidden=kind==='file'||kind==='miracos';$('cModeW').hidden=kind==='file'||kind==='miracos';
+  pending=kind;$('cGo').textContent=kind==='share'?'إرسال واتساب':kind==='proj'?'حفظ المشروع':kind==='file'?'حفظ ملف المشروع':kind==='miracos'?'متابعة ←':'حفظ صورة';$('cProjW').hidden=kind!=='file';$('cFmtW').hidden=kind==='file'||kind==='miracos'||kind==='proj';$('cModeW').hidden=kind==='file'||kind==='miracos'||kind==='proj';
   qRender();$('qBox').open=qGet().rows.length>0;
   $('cName').value='';$('cPhone').value='';$('cAddr').value='';$('cErr').textContent='';
   $('cliModal').classList.add('on');setTimeout(()=>$('cName').focus(),50);
@@ -3897,9 +3898,19 @@ $('saveBtn').onclick=()=>askCustomer('save');
 let v3=null;const v3load=()=>v3||(v3=import('./view3d.js?v=2'));
 $('v3dBtn').onclick=()=>busy($('v3dBtn'),async()=>{const m=await v3load();await m.open3D()});
 $('shareBtn').onclick=()=>askCustomer('share');
+$('saveProjBtn').onclick=()=>askCustomer('proj');
 $('cCancel').onclick=()=>$('cliModal').classList.remove('on');
 let pngMode='full';$('cMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;pngMode=b.dataset.m;$('cMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 ['cName','cPhone','cAddr'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cGo').click()}}));
+async function doShare(){
+    const blob=await makePNG(),file=new File([blob],fileName(),{type:'image/png'});
+    const text=CO.name+'\n'+SCHEMAS[tab].title+' - '+cust.name+'\n'+CO.phone;
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],text});return}catch(e){if(e.name==='AbortError')return}
+    }
+    const ok=await saveBlob(blob);
+    if(ok&&!$('modal').classList.contains('on'))toast('اختر واتساب من قائمة المشاركة، أو أرسل الصورة من المعرض');
+}
 $('cGo').onclick=()=>{
   const n=$('cName').value.trim();
   if(!n){$('cErr').textContent='اكتب اسم الزبون أولًا، فهذا الحقل إجباري.';$('cName').focus();return}
@@ -3908,17 +3919,10 @@ $('cGo').onclick=()=>{
   if(pending==='file'){const pn=$('cProj').value.trim();if(!pn){$('cErr').textContent='اكتب اسم للمشروع.';$('cProj').focus();return}
     cust={name:n,phone:$('cPhone').value.trim(),addr:$('cAddr').value.trim()};$('cliModal').classList.remove('on');saveProject();
     busy($('fileBtn'),async()=>{await saveProjectFile(pn)});return}
+  if(pending==='proj'){$('cliModal').classList.remove('on');saveProject();toast('تم حفظ المشروع في «مشاريعي»');return}
   $('cliModal').classList.remove('on');saveProject();
   if(pending==='save')busy($('saveBtn'),async()=>{await saveAny(await makePNG())});
-  else busy($('shareBtn'),async()=>{
-    const blob=await makePNG(),file=new File([blob],fileName(),{type:'image/png'});
-    const text=CO.name+'\n'+SCHEMAS[tab].title+' - '+cust.name+'\n'+CO.phone;
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],text});return}catch(e){if(e.name==='AbortError')return}
-    }
-    const ok=await saveBlob(blob);
-    if(ok&&!$('modal').classList.contains('on'))toast('اختر واتساب من قائمة المشاركة، أو أرسل الصورة من المعرض');
-  });
+  else busy($('shareBtn'),doShare);
 };
 
 
@@ -3949,10 +3953,11 @@ const PKEY='mirsam-projects';
 const pLoad=()=>{try{return JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){return[]}};
 const pSave=a=>{try{localStorage.setItem(PKEY,JSON.stringify(a.slice(0,80)))}catch(e){}};
 function saveProject(){const a=pLoad();a.unshift({id:Date.now(),tab,title:SCHEMAS[tab].title,date:today(),cust:{...cust},st:{...state[tab]},quote:JSON.parse(JSON.stringify(qGet()))});pSave(a)}
-function projRender(){const a=pLoad();$('projList').innerHTML=a.length?a.map(p=>`<div class="proj"><span><b>${p.cust.name||'-'}</b>، ${p.title}، ${p.date}</span><div><button class="btn sm primary" data-open="${p.id}">فتح</button><button class="btn sm" data-pdel="${p.id}">حذف</button></div></div>`).join(''):'<p style="font-size:.85rem">لا توجد مشاريع محفوظة حتى الآن.</p>'}
+function projRender(){const a=pLoad();$('projList').innerHTML=a.length?a.map(p=>`<div class="proj"><span><b>${p.cust.name||'-'}</b>، ${p.title}، ${p.date}</span><div><button class="btn sm primary" data-open="${p.id}">فتح</button><button class="btn sm wa" data-psend="${p.id}">إرسال</button><button class="btn sm" data-pdel="${p.id}">حذف</button></div></div>`).join(''):'<p style="font-size:.85rem">لا توجد مشاريع محفوظة حتى الآن.</p>'}
 $('projBtn').onclick=()=>{projRender();$('projModal').classList.add('on')};
 $('projClose').onclick=()=>$('projModal').classList.remove('on');
-$('projList').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-pdel]');
+$('projList').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-pdel]'),sd=e.target.closest('[data-psend]');
+  if(sd){const p=pLoad().find(p=>p.id===+sd.dataset.psend);if(!p)return;tab=p.tab;state[tab]={...defaults(tab),...p.st};cust={...p.cust};quotes[tab]=p.quote||{rows:[],note:''};$('projModal').classList.remove('on');buildPanel();render();updTitle();setTimeout(()=>busy($('shareBtn'),doShare),400);return}
   if(d){pSave(pLoad().filter(p=>p.id!==+d.dataset.pdel));projRender();return}
   if(o){const p=pLoad().find(p=>p.id===+o.dataset.open);if(!p)return;tab=p.tab;state[tab]={...defaults(tab),...p.st};cust={...p.cust};quotes[tab]=p.quote||{rows:[],note:''};$('projModal').classList.remove('on');buildPanel();render();updTitle();toast('فُتح مشروع '+(p.cust.name||''))}});
 
