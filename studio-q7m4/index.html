@@ -510,7 +510,6 @@ function drawFountain(s){
     const k=i+1,prev=B[i-1],t=Math.max(8,+s['t'+k]);
     const b={k,d:+s['d'+k],t,sl:Math.max(0,Math.min(+s['b'+k],t-3)),h:+s['h'+k],cw:+s['c'+k]||Math.max(8,+s['d'+k]*.2),cs:s['cs'+k]||'vase',bs:s['bs'+k]||'cup'};
     b.none=b.cs==='none';if(b.none)b.h=0;
-    if(!prev&&pool&&!b.none&&b.h<PH+10){b.h=PH+10;fixed=true}
     b.base=prev?prev.rimTop:y;
     b.colBot=prev?prev.rimTop+Math.min(prev.t*.6,prev.t-2):y;
     b.colTop=b.base-b.h;b.bottom=b.colTop;b.rimTop=b.colTop-b.t;
@@ -561,6 +560,7 @@ function drawFountain(s){
     for(let i=n-1;i>=0;i--){
       const b=B[i],lo=B[i-1],target=lo?lo.rimTop+lo.t*.25:(pool?-PH+4:null);
       if(target===null)continue;
+      if(!lo&&pool&&b.rimTop>target)continue; // الصحن مغمور تحت مستوى الماء
       const y0=b.rimTop+b.t*.3,drop=target-y0,d2=b.d/2,lim=lo?Math.max(d2+3,lo.d/2*.9):Math.max(d2+3,PW/2-14);
       for(const sd of[-1,1])for(const j of[0,1]){
         const x1=sd*Math.min(d2+6+drop*.22+j*4,lim);
@@ -633,7 +633,7 @@ function drawFountain(s){
   if(pool)stats.push(['الحوض',shpN+'، '+(s.poolShape==='rect'?PW+' × '+PL:PW)+' من الخارج، '+(PW-2*PT)+(s.poolShape==='rect'?' × '+(PL-2*PT):'')+' من جوّا، ارتفاع '+PH+'، سماكة الجدار '+PT+' سم']);
   else stats.push(['بدون حوض',hasBase?'قاعدة تحت النافورة عرض '+Math.round(baseW)+'، ارتفاع '+baseH+' سم':'بدون قاعدة']);
   stats.push(['الصحون',B.map(b=>'الصحن '+ORD[b.k-1]+': قطر '+b.d+'، سماكة '+b.t).join(' | ')+' سم']);
-  if(B.some(b=>!b.none))stats.push(['الأعمدة',B.filter(b=>!b.none).map(b=>'العمود '+ORD[b.k-1]+': عرض '+b.cw+'، ارتفاع '+b.h+(b.k===1?(pool?' (من أرض الحوض، أعلى من الحوض بـ '+(b.h-PH)+')':hasBase?' (فوق القاعدة)':' (من الأرض)'):'')).join(' | ')+' سم']);
+  if(B.some(b=>!b.none))stats.push(['الأعمدة',B.filter(b=>!b.none).map(b=>'العمود '+ORD[b.k-1]+': عرض '+b.cw+'، ارتفاع '+b.h+(b.k===1?(pool?' (من أرض الحوض، '+(b.h>=PH?'أعلى من الجدار بـ '+(b.h-PH):'أدنى من حافة الجدار بـ '+(PH-b.h))+')':hasBase?' (فوق القاعدة)':' (من الأرض)'):'')).join(' | ')+' سم']);
   if(finH)stats.push(['التاج',FIN_DEFS[fk].n+'، عرض '+Math.round(fr*2)+'، ارتفاع '+Math.round(finH)+' سم']);
   const cut=[];
   if(pool&&shp==='oct')cut.push({cells:['ضلع الحوض (مثمن)','طول '+Math.round(PW*.4142),'ارتفاع '+PH,'سماكة '+PT,'8']});
@@ -2269,7 +2269,7 @@ fountainCtrls.push({type:'sub',label:'الأعمدة'});
 for(let k=1;k<=6;k++){
   fountainCtrls.push({type:'group',gid:'col'+k,show:s=>+s.tiers>=k,title:s=>s['cs'+k]==='none'?'العمود '+k+': بدون عامود':'العمود '+k+': ارتفاع '+s['h'+k]+'، عرض '+s['c'+k],items:[
     {id:'cs'+k,label:'شكل العمود',type:'seg',options:[...COLS,['none','بدون عامود']],val:'vase'},
-    {id:'h'+k,label:k===1?'الارتفاع (من أرض الحوض)':'الارتفاع',type:'range',min:10,max:300,step:1,val:BD.h[k-1],show:s=>s['cs'+k]!=='none'},
+    {id:'h'+k,label:k===1?'الارتفاع (من أرض الحوض)':'الارتفاع',type:'range',min:k===1?1:10,max:300,step:1,val:BD.h[k-1],show:s=>s['cs'+k]!=='none'},
     {id:'c'+k,label:'العرض',type:'range',min:6,max:100,step:1,val:BD.c[k-1],show:s=>s['cs'+k]!=='none'}]});
 }
 fountainCtrls.push({type:'sub',label:'الصحون'});
