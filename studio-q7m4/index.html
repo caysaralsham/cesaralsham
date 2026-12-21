@@ -289,6 +289,7 @@ input[type=range]{height:16px}
     <button class="btn sm" id="tplBtn">📚 تصاميمي</button>
     <button class="btn sm" id="projBtn">مشاريعي</button>
     <button class="btn sm" id="fileBtn">حفظ ملف مشروع</button>
+    <button class="btn sm" id="blenderBtn">تصدير إلى Blender</button>
   </div>
 </div><p class="aiout" id="aiOut" role="status"></p></header>
 <div class="tabbar"><nav class="tabs" role="tablist" id="tabs"></nav><div class="cstrip" id="calcStrip" hidden></div></div>
@@ -518,7 +519,7 @@ function drawFountain(s){
     b.colTop=b.base-b.h;b.bottom=b.colTop;b.rimTop=b.colTop-b.t;
     B.push(b);
   }
-  const last=B[n-1],frA=Math.max(5,Math.min(18,last.d*.1)),fr=(+s.finS>0)?Math.max(1,+s.finS)/(FIN_W[finKey(s.finial)]||2):frA,finDrop=Math.max(0,Math.min(60,+s.finD||0)),finBot=last.rimTop+finDrop;
+  const last=B[n-1],Jh=Math.min(80,Math.max(25,B[n-1].d*.5)),frA=Math.max(5,Math.min(18,last.d*.1)),fr=(+s.finS>0)?Math.max(1,+s.finS)/(FIN_W[finKey(s.finial)]||2):frA,finDrop=Math.max(0,Math.min(60,+s.finD||0)),finBot=last.rimTop+finDrop;
   const fk=finKey(s.finial),finH=fk==='none'?0:fr*FIN_DEFS[fk].h,finTop=finBot-finH,H=-Math.min(finTop,last.rimTop);
   const baseW=Math.max(B[0].cw*2.6,40),Wmax=Math.max(pool?PW:(hasBase?baseW:0),...B.map(b=>b.d));
   const S=Math.max(Wmax,H);setScale(S);
@@ -566,16 +567,18 @@ function drawFountain(s){
   if(+s.water){
     for(let i=n-1;i>=0;i--){
       const b=B[i],lo=B[i-1],target=lo?lo.rimTop+lo.t*.25:(pool?-PH+4:null);
-      if(target===null)continue;
-      if(!lo&&pool&&b.rimTop>target)continue; // الصحن مغمور تحت مستوى الماء
+      if(target===null||!lo)continue; // لا شلالات من الصحن الأول إلى الحوض: الماء من الكرة فقط
       const y0=b.rimTop+b.t*.3,drop=target-y0,d2=b.d/2,lim=lo?Math.max(d2+3,lo.d/2*.9):Math.max(d2+3,PW/2-14);
       for(const sd of[-1,1])for(const j of[0,1]){
         const x1=sd*Math.min(d2+6+drop*.22+j*4,lim);
         o+=`<path d="M${f(sd*(d2-j*3))} ${f(y0)}Q${f(sd*(d2+drop*.16))} ${f(y0+drop*.1)} ${f(x1)} ${f(target)}" fill="none" stroke="${WATER}" stroke-width="${f(LW*2)}" opacity="${j?.45:.75}" stroke-linecap="round"/>`;
       }
     }
-    const jh=Math.min(40,S*.08);
-    for(const sd of[-1,1])o+=`<path d="M0 ${f(Math.min(finTop,last.rimTop-4))}Q${f(sd*jh*.5)} ${f(Math.min(finTop,last.rimTop-4)-jh)} ${f(sd*last.d*.33)} ${f(last.rimTop)}" fill="none" stroke="${WATER}" stroke-width="${f(LW*1.8)}" opacity=".7" stroke-linecap="round"/>`;
+    // ماء قوي من ثقب واحد في أعلى الكرة: عمود صاعد ثم يهبط من الجانبين داخل الصحن الأخير
+    const y0=Math.min(finTop,last.rimTop-4),y1=y0-Jh,yl=last.rimTop+last.t*.3,dx=last.d*.42;
+    o+=`<path d="M0 ${f(y0)}L0 ${f(y1)}" fill="none" stroke="${WATER}" stroke-width="${f(LW*3)}" opacity=".85" stroke-linecap="round"/>`;
+    for(const sd of[-1,1])for(const j of[0,1,2]){const xe=sd*dx*(.45+.28*j),cx=sd*dx*(.22+.2*j);
+      o+=`<path d="M${f(sd*LW*j*.6)} ${f(y1)}Q${f(cx)} ${f(y1-Jh*.08)} ${f(xe)} ${f(yl)}" fill="none" stroke="${WATER}" stroke-width="${f(LW*(2.2-j*.5))}" opacity="${.8-j*.2}" stroke-linecap="round"/>`}
   }
   if(pool&&(s.poolShape==='oct'||s.poolStyle==='inlay')){
     const oct=s.poolShape==='oct',cw=oct?PW*.4142:PW-16,sw2=(PW-cw)/2,m3=M(s.mat3||'red'),m4=M(s.mat4||'green');
@@ -652,7 +655,12 @@ function drawFountain(s){
   for(const b of B){if(!b.none)cut.push({cells:['العمود '+b.k,'عرض '+b.cw,'ارتفاع '+b.h,'-','1']});cut.push({cells:['الصحن '+b.k,'قطر '+b.d,'سماكة '+b.t,'ميلان '+b.sl,'1']})}
   if(finH)cut.push({cells:['التاج','عرض '+Math.round(fr*2),'ارتفاع '+Math.round(finH),'-','1']});
   const tables=[{title:'قائمة القطع للمعمل',head:['القطعة','القياس 1','القياس 2','القياس 3','العدد'],rows:cut}];
-  return{svg:o,insets:[inset,plan],tables,box:[-Wmax/2-S*.12,Wmax/2+S*.24,finTop-(+s.water?S*.1:0)-S*.05,S*.2],stats,
+  const model={kind:'fountain',H,Wmax,water:!!+s.water,mat:s.mat,mat2:s.mat2,
+    pool:pool?{shape:shp,W:PW,L:PL,H:PH,T:PT,lipB,lipT,bro}:null,base:hasBase?{w:baseW,h:baseH}:null,
+    bowls:B.map(b=>({k:b.k,d:b.d,t:b.t,sl:b.sl,cw:b.cw,cs:b.cs,bs:b.bs,none:!!b.none,colBot:-b.colBot,colTop:-b.colTop,top:-b.rimTop,bot:-b.bottom})),
+    fin:finH?{key:fk,fr,w:fr*(FIN_W[fk]||2),h:finH,yb:-(finBot+Math.min(2,last.t*.15))}:null,
+    jetZ0:-Math.min(finTop,last.rimTop-4),jetH:Jh,jetDx:last.d*.42,jetZl:-(last.rimTop+last.t*.3)};
+  return{svg:o,model,insets:[inset,plan],tables,box:[-Wmax/2-S*.12,Wmax/2+S*.24,finTop-(+s.water?Jh+6:0)-S*.05,S*.2],stats,
     note:(pool&&B[0].d>PW-16?'الصحن الأول أعرض من الحوض. ':'')+(fixed?'يجب أن يخرج العمود الأول من الحوض، لذا أطلتُه. ':'')+B.map(b=>+b.rawSl>b.sl?'الصحن '+b.k+': الميلان قُصّ إلى '+b.sl+' لأن السماكة '+b.t+'. ':'').join('')+(pool&&B[0].none?'الصحن الأول بدون عامود قاعد على أرض الحوض. ':'')+'الأرقام على اليمين: ارتفاع كل عمود وكل صحن بالسنتيمتر.'};
 }
 
@@ -3905,6 +3913,11 @@ let v3=null;const v3load=()=>v3||(v3=import('./view3d.js?v=2'));
 $('v3dBtn').onclick=()=>busy($('v3dBtn'),async()=>{const m=await v3load();await m.open3D()});
 $('shareBtn').onclick=()=>askCustomer('share');
 $('saveProjBtn').onclick=()=>askCustomer('proj');
+$('blenderBtn').onclick=async()=>{
+  if(!lastR||!lastR.model){toast('التصدير إلى Blender متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
+  try{const m=await import('./blender-export.js?v=1'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};
+    m.downloadScript(m.buildBlenderScript(lastR.model,mats),'fountain-'+today('-')+'.py');toast('تم تنزيل ملف Blender، افتحه من تبويب Scripting')}
+  catch(e){toast('تعذّر تجهيز ملف Blender')}};
 $('cCancel').onclick=()=>$('cliModal').classList.remove('on');
 let pngMode='full';$('cMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;pngMode=b.dataset.m;$('cMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 ['cName','cPhone','cAddr'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cGo').click()}}));
