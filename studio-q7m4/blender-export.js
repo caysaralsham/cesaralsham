@@ -36,14 +36,14 @@ def marble_mat(key):
     wave = nt.nodes.new('ShaderNodeTexWave')
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     wave.wave_type = 'BANDS'
-    wave.inputs['Scale'].default_value = 1.3
+    wave.inputs['Scale'].default_value = 2.5
     wave.inputs['Distortion'].default_value = 14.0
     wave.inputs['Detail'].default_value = 3.0
     el = ramp.color_ramp.elements
-    el[0].position = 0.80
+    el[0].position = 0.86
     el[0].color = hexcol(pal['c'])
-    el[1].position = 0.90
-    el[1].color = hexcol(pal['v'], 0.85)
+    el[1].position = 0.93
+    el[1].color = hexcol(pal['c'], 0.80)
     nt.links.new(coord.outputs['Object'], wave.inputs['Vector'])
     nt.links.new(wave.outputs['Fac'], ramp.inputs['Fac'])
     nt.links.new(ramp.outputs['Color'], bsdf.inputs['Base Color'])
@@ -346,6 +346,12 @@ tc2.track_axis = 'TRACK_NEGATIVE_Z'
 tc2.up_axis = 'UP_Y'
 scn.camera = co
 
+try:
+    scn.view_settings.view_transform = 'Standard'
+except Exception:
+    pass
+sun.color = (1.0, 0.93, 0.82)
+bg.inputs['Strength'].default_value = 0.6
 scn.render.engine = 'CYCLES'
 scn.cycles.samples = 128
 try:
