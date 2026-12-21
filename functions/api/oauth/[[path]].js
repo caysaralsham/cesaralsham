@@ -139,7 +139,8 @@ async function pubYouTube(env, b) {
   if (!init.ok) throw new Error('YouTube: ' + clean((await init.text()).slice(0, 300)));
   const loc = init.headers.get('location');
   const up = await fetch(loc, { method: 'PUT', headers: { 'content-length': String(src.len), 'content-type': src.type.startsWith('video/') ? src.type : 'video/mp4' }, body: fixed(src.r, src.len) });
-  const d = await up.json().catch(() => ({})); if (!up.ok || !d.id) throw new Error('YouTube: ' + clean(JSON.stringify(d.error || d).slice(0, 300)));
+  const upT = await up.text(); let d = {}; try { d = JSON.parse(upT); } catch (e) {}
+  if (!up.ok || !d.id) throw new Error('YouTube: [' + up.status + ' | ' + src.len + ' | ' + src.type + '] ' + clean((d.error ? JSON.stringify(d.error) : upT).slice(0, 250)));
   let note = '';
   if (b.draft) note = 'مسودة خاصة — أضف الأغنية من YouTube Studio ← المحرر ← الصوت، ثم اجعله عاماً';
   else if (sched) note = 'مجدول للنشر تلقائياً';
