@@ -2,7 +2,7 @@
 import * as THREE from './vendor/three-bundle.min.js?v=186';
 import { buildMesh } from './mesh-export.js?v=3';
 import { toGLB, toUSDZ } from './solid-export.js?v=1';
-import { buildPages, toPDF } from './customer-pdf.js?v=4';
+import { buildPages, toPDF } from './customer-pdf.js?v=6';
 
 const ui = {};
 let renderer, scene, camera, controls, raf = 0, needs = true, group, parts = [], measure = null, fit = null;
@@ -176,10 +176,7 @@ async function givePDF() {
     for (const k of ['iso', 'front', 'side', 'top']) { view(k); shots[k] = snapshot(1100, 1000, 1); }
   } finally { camera.position.copy(keepP); controls.target.copy(keepT); controls.update(); needs = true; }
   const sz = new THREE.Box3().setFromObject(group).getSize(new THREE.Vector3());
-  const P = cur.model.pool; let inner = '';
-  if (P) { const ro = P.W / 2 - P.bro, ri = ro - P.T, d = n => (+n).toFixed(1).replace(/\.0$/, '');
-    inner = (P.shape === 'rect' ? 'العرض ' + d(2 * ri) + '  ×  الطول ' + d(P.L - 2 * P.bro - 2 * P.T) : 'القطر ' + d(2 * ri)) + '  ×  العمق ' + d(P.H - (P.FT || 2)) + ' سم'; }
-  const bytes = toPDF(buildPages(shots, sz, cur.co, inner));
+    const bytes = toPDF(buildPages(shots, sz, cur.co, cur.co.stats));
   const name = 'fountain-3d-' + new Date().toISOString().slice(0, 10) + '.pdf', file = new File([bytes], name, { type: 'application/pdf' });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); ui.tip.textContent = ''; return; } } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();

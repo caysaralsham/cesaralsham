@@ -17,16 +17,20 @@ function page(co) {
   x.direction = 'rtl'; x.fillStyle = '#6B5A44'; x.font = '600 32px Cairo,Tahoma,Arial,sans-serif'; x.textAlign = 'center'; x.fillText(co.addr || '', W / 2, H - 50);
   return [c, x];
 }
-const t = (x, s, px, py, size, col, al) => { x.direction = 'rtl'; x.fillStyle = col || DARK; x.font = '800 ' + size + 'px Cairo,Tahoma,Arial,sans-serif'; x.textAlign = al || 'center'; x.fillText(s, px, py); };
+const t = (x, s, px, py, size, col, al, wt) => { x.direction = 'rtl'; x.fillStyle = col || DARK; x.font = (wt || 800) + ' ' + size + 'px Cairo,Tahoma,Arial,sans-serif'; x.textAlign = al || 'center'; x.fillText(s, px, py); };
 const n = v => (+v).toFixed(0);
-export function buildPages(shots, sz, co, inner) {
-  const [p1, x1] = page(co);
-  t(x1, 'مجسّم ثلاثي الأبعاد', W / 2, 230, 64);
-  const fr = document.createElement('canvas'); fr.width = W - 120; fr.height = 1000; const fx = fr.getContext('2d'); fx.fillStyle = '#F2E9D8'; fx.fillRect(0, 0, fr.width, fr.height); x1.drawImage(fr, 60, 290);
-  fit(x1, crop(shots.iso), 90, 320, W - 180, 940);
-  t(x1, 'الأبعاد الكلية بالسنتيمتر', W / 2, 1360, 40, '#6B5A44');
-  t(x1, 'العرض ' + n(sz.x) + '  ×  الطول ' + n(sz.z) + '  ×  الارتفاع ' + n(sz.y), W / 2, 1430, 56);
-  if (inner) { t(x1, 'القياس الداخلي للحوض', W / 2, 1535, 40, '#6B5A44'); t(x1, inner, W / 2, 1605, 56); }
+function wrap(x, s, mw) { const out = []; let line = ''; for (const w of String(s).split(' ')) { const t2 = line ? line + ' ' + w : w; if (line && x.measureText(t2).width > mw) { out.push(line); line = w; } else line = t2; } if (line) out.push(line); return out; }
+export function buildPages(shots, sz, co, stats) {
+  const [p1, x1] = page(co), d1 = v => (+v).toFixed(1);
+  t(x1, 'مجسّم ثلاثي الأبعاد', W / 2, 212, 56);
+  x1.fillStyle = '#F2E9D8'; x1.fillRect(60, 255, W - 120, 640);
+  fit(x1, crop(shots.iso), 90, 275, W - 180, 600);
+  t(x1, 'الأبعاد الكلية (سم):  العرض ' + d1(sz.x) + '  ×  الطول ' + d1(sz.z) + '  ×  الارتفاع ' + d1(sz.y), W / 2, 950, 36);
+  const rows = (stats || []).filter(r => r && r[1] && r[0] !== 'الارتفاع الكلي'), top = 1010, bot = H - 110; let fs = 36, lines;
+  const mk = f2 => { x1.direction = 'rtl'; x1.font = '600 ' + f2 + 'px Cairo,Tahoma,Arial,sans-serif'; return rows.map(r => wrap(x1, r[1], W - 180)); };
+  for (; fs >= 22; fs -= 2) { lines = mk(fs); const h = lines.reduce((a, l) => a + (fs * 1.35) + l.length * fs * 1.4 + 14, 0); if (top + h <= bot) break; }
+  let y = top + fs; lines = mk(fs);
+  rows.forEach((r, i) => { t(x1, r[0], W - 70, y, fs + 2, '#8A5A1E', 'right'); y += fs * 1.35; x1.font = '600 ' + fs + 'px Cairo,Tahoma,Arial,sans-serif'; lines[i].forEach(l => { t(x1, l, W - 90, y, fs, DARK, 'right', 600); y += fs * 1.4; }); y += 14; });
   const [p2, x2] = page(co);
   t(x2, 'المساقط', W / 2, 230, 64);
   const slots = [['أمام', shots.front, 'العرض ' + n(sz.x) + ' × الارتفاع ' + n(sz.y)], ['جانب', shots.side, 'الطول ' + n(sz.z) + ' × الارتفاع ' + n(sz.y)], ['أعلى', shots.top, 'العرض ' + n(sz.x) + ' × الطول ' + n(sz.z)]];
