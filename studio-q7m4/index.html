@@ -3131,7 +3131,8 @@ function drawBalus(s){
   if(geo)rows.push({cells:['حشوة مفرّغة',nSeg+' قطعة','طول '+Math.round(segL-pw)+' × ارتفاع '+Math.round(Hh-hrH-brH)]});else rows.push({cells:['بلستر '+BN[type],balCount+' قطعة','ارتفاع '+Math.round(Hh-hrH-brH)+'، عرض '+bw]});
   const lines=[{desc:(stair?'درابزين درج':'درابزين')+' — '+(geo?'حشوة مفرّغة هندسي':BN[type])+'، ارتفاع '+Hh+' سم',qty:+(rl).toFixed(2),unit:'م.ط'}];
   const top=Math.min(yAt(L0),0)-postH-capH-pw;
-  return{svg:o,noGround:!stair?false:true,lines,stats,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','الكمية','القياس'],rows}],box:[-pw-S*.06,xr+S*.19,top-S*.06,(stair?rise*1.2:0)+S*.1],note:''};
+  const balM={kind:'balus',L:L0,Hh,rise,go,pw,hrH,brH,type,geo,sp,bw,pe:postEvery,cap,stair,ph:+s.ph||0,mat:s.mat,mat2:s.mat2};
+  return{svg:o,model:balM,noGround:!stair?false:true,lines,stats,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','الكمية','القياس'],rows}],box:[-pw-S*.06,xr+S*.19,top-S*.06,(stair?rise*1.2:0)+S*.1],note:''};
 }
 
 /* ---------- سبيل / شلال حائط ---------- */
@@ -3217,7 +3218,11 @@ function drawSabil(s){
     ['الباسان',BN[basin]+'، عرض '+BW+'، ارتفاع '+BH+(ped?'، على رجل '+ped:'')+' سم'+(bdec!=='none'?'، '+{petals:'تضليع',leaves:'أوراق منحوتة',inlay:'تطعيم هندسي'}[bdec]:'')]];
   const rows=[{cells:['لوح الظهر',TN[top]+(mount==='behind'?' (وراء الباسان للأرض)':' (فوق الباسان)'),PW+' × '+panH]},{cells:['الباسان',BN[basin],BW+' × '+BH]}];if(frame!=='none')rows.push({cells:['الكادر',FN[frame],'عرض '+fw]});if(ped)rows.push({cells:['رجل الباسان','-','ارتفاع '+ped]});
   const lines=[{desc:(s.kind==='cascade'?'شلال حائط':'سبالة')+' — لوح '+TN[top]+' '+PW+'×'+PH+' سم، '+DN[dec]+'، باسان '+BN[basin]+' '+BW+' سم',qty:1,unit:'قطعة'}];
-  return{svg:o,stats,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','النوع','القياس (سم)'],rows}],box:[-Math.max(hw,bw)-S*.14,xr+S*.18,yT-S*.1,S*.1],note:''};
+  let sbM=null;try{const pe=document.createElementNS('http://www.w3.org/2000/svg','path');pe.setAttribute('d',outer);const tl=pe.getTotalLength(),pts=[];const NS=180;
+    for(let k=0;k<NS;k++){const q=pe.getPointAtLength(tl*k/NS);pts.push([q.x,-q.y])}
+    const dd=[];for(const q of pts){const l=dd[dd.length-1];if(!l||Math.hypot(q[0]-l[0],q[1]-l[1])>.05)dd.push(q)}
+    sbM={kind:'sabil',outline:dd,PW,BW,BH,ped,basin:(basin==='half'||basin==='petal')?basin:basin==='pool'?'pool':'trough',depth:Math.max(22,Math.min(BW*.5,BH*1.2+10)),mat:s.mat,mat2:s.mat2}}catch(e){sbM=null}
+  return{svg:o,model:sbM,stats,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','النوع','القياس (سم)'],rows}],box:[-Math.max(hw,bw)-S*.14,xr+S*.18,yT-S*.1,S*.1],note:''};
 }
 
 /* ---------- مغسلة ---------- */
@@ -3479,7 +3484,8 @@ function drawColumn(s){
   const lines=[{desc:`${HN}عامود ${nm} — ${kn} — ${shape==='round'?'قطر':'عرض'} ${outer} سم، ارتفاع ${H} سم${kind!=='block'?'، سماكة '+th:''} — ${cnt} ${cnt>1?'عواميد':'عامود'}${qty?'، العامود الواحد '+qty+' '+unit:''}`,qty:qty?+(qty*cnt).toFixed(3):cnt,unit:qty?unit:'عامود'}];
   if(bH)lines.push({desc:`${HN}قاعدة عامود ${BT[bT]} — ${bW}×${bH} سم`,qty:cnt,unit:'قاعدة'});
   if(cH)lines.push({desc:`${HN}تاج عامود ${CTp[cT]} — ${cW}×${cH} سم`,qty:cnt,unit:'تاج'});
-  return{svg:o,insets:[inset],box:[-Math.max(bW,cW)/2-S*.1,xr+S*.2,-tot-S*.08,S*.08],stats,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس (سم)','العدد'],rows:cut}],lines,note:''};
+  const colM={kind:'column',shape,outer,H,bT,bH,bW,cT,cH,cW,mat:s.mat};
+  return{svg:o,model:colM,insets:[inset],box:[-Math.max(bW,cW)/2-S*.1,xr+S*.2,-tot-S*.08,S*.08],stats,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس (سم)','العدد'],rows:cut}],lines,note:''};
 }
 SCHEMAS.balus={title:'درابزين',draw:drawBalus,controls:[
   head('الدرابزين'),
@@ -3952,12 +3958,12 @@ $('shareBtn').onclick=()=>askCustomer('share');
 $('saveProjBtn').onclick=()=>askCustomer('proj');
 $('dxfBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=10'),be=await import('./blender-export.js?v=2');
+  try{const m=await import('./mesh-export.js?v=11'),be=await import('./blender-export.js?v=2');
     be.downloadScript(m.toDXF(m.buildMesh(lastR.model)),'fountain-'+today('-')+'.dxf');toast('تم تنزيل ملف DXF، افتحه في AutoCAD ثم احفظه باسم DWG')}
   catch(e){console.error(e);toast('تعذّر تجهيز ملف DXF')}};
 $('meshBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=10'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
+  try{const m=await import('./mesh-export.js?v=11'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
     be.downloadScript(m.toOBJ(o),'fountain-'+d+'.obj');setTimeout(()=>be.downloadScript(m.toSTL(o),'fountain-'+d+'.stl'),700);
     toast('تم تنزيل ملفين: OBJ لـ Blender وSTL لـ SketchUp، والوحدة سنتيمتر')}
   catch(e){console.error(e);toast('تعذّر تجهيز المجسّم')}};

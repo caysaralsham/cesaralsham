@@ -141,6 +141,79 @@ function cslabMesh(M){
   cl.push({loop:spN(cx,cy,Db/2*.03,Db/2*.03,2,N),z:bt});o.push(chain('Pool_Cavity',cl,false,false));
   if(seat&&sp)for(const m of seatPart(sp,sX,-front*.6)){m.name='Seat';o.push(m)}
   return o}
+/* ---- أعمدة / درابزين / سبالة ---- */
+const mergeM=(name,arr)=>{const v=[],f=[];for(const m of arr){const o=v.length;for(const p of m.v)v.push(p);for(const q of m.f)f.push(q.map(i=>i+o))}return{name,v,f}};
+const earTri=(P)=>{const n=P.length,idx=[...Array(n).keys()],tri=[];let area=0;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];area+=a[0]*b[1]-b[0]*a[1]}
+  if(area<0)idx.reverse();const cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const inT=(p,a,b,c)=>cr(a,b,p)>=0&&cr(b,c,p)>=0&&cr(c,a,p)>=0;let g=0;
+  while(idx.length>3&&g++<5000){let cut=false;for(let i=0;i<idx.length;i++){const a=idx[(i+idx.length-1)%idx.length],b=idx[i],c=idx[(i+1)%idx.length];
+    if(cr(P[a],P[b],P[c])<=1e-9)continue;let ok=true;for(const k of idx){if(k===a||k===b||k===c)continue;if(inT(P[k],P[a],P[b],P[c])){ok=false;break}}
+    if(ok){tri.push([a,b,c]);idx.splice(i,1);cut=true;break}}
+    if(!cut)break}
+  if(idx.length===3)tri.push([idx[0],idx[1],idx[2]]);return tri};
+function plate(name,P,y0,y1){ // لوح رأسي: مضلّع (x,z) بسماكة y0..y1
+  const n=P.length,v=[],f=[];for(const[x,z]of P)v.push([x,y0,z]);for(const[x,z]of P)v.push([x,y1,z]);
+  for(let i=0;i<n;i++){const j=(i+1)%n;f.push([i,j,n+j,n+i])}
+  for(const[a,b,c]of earTri(P)){f.push([a,b,c,c]);f.push([n+a,n+b,n+c,n+c])}
+  return{name,v,f}}
+function prism(name,xa,xb,zaA,zaB,h,y0,y1){const v=[[xa,y0,zaA],[xb,y0,zaB],[xb,y1,zaB],[xa,y1,zaA],[xa,y0,zaA+h],[xb,y0,zaB+h],[xb,y1,zaB+h],[xa,y1,zaA+h]];return{name,v,f:[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]}}
+function colMesh(M){
+  const{shape,outer,H,bT,bH,bW,cT,cH,cW}=M,hw=outer/2,o=[],sg=shape==='round'?[64,1,0]:shape==='oct'?[8,1/Math.cos(Math.PI/8),Math.PI/8]:[4,Math.SQRT2,Math.PI/4];
+  const L=(nm,pr)=>lathe(nm,pr,sg[0],sg[1],sg[2]),B=(nm,w,z0,z1)=>box(nm,-w/2,-w/2,z0,w/2,w/2,z1);
+  if(bH>0){
+    if(bT==='plain')o.push(B('Base_plain',bW,0,bH));
+    else if(bT==='step2'){o.push(B('Base_a',bW,0,bH/2),B('Base_b',bW*.84,bH/2,bH))}
+    else if(bT==='torus'){const pl=bH*.4,tw=hw+(bW/2-hw)*.75;o.push(B('Base_plinth',bW,0,pl),L('Base_torus',[[0,pl],[tw,pl],[tw*1.04,pl+(bH-pl)*.5],[tw,bH],[0,bH]]))}
+    else if(bT==='attic'){const pl=bH*.3,t1=bH*.3,sc=bH*.15,t2=bH*.25,w1=hw+(bW/2-hw)*.8,w2=hw+(bW/2-hw)*.55;o.push(B('Base_plinth',bW,0,pl));
+      let z=pl;o.push(L('Base_attic',[[0,z],[w1,z],[w1*1.03,z+t1/2],[w1,z+t1],[hw*1.02,z+t1+sc/2],[w2,z+t1+sc],[w2*1.03,z+t1+sc+t2/2],[w2,z+t1+sc+t2],[0,z+t1+sc+t2]]))}}
+  o.push(L('Shaft',[[0,bH],[hw,bH],[hw,bH+H],[0,bH+H]]));
+  const z0=bH+H;
+  if(cH>0){
+    if(cT==='plain')o.push(B('Cap_plain',cW,z0,z0+cH));
+    else if(cT==='doric'||cT==='corinth'){const ab=cH*(cT==='doric'?.35:.2),r2=cW*(cT==='doric'?.46:.44);o.push(L('Cap_cone',[[0,z0],[hw,z0],[r2,z0+cH-ab],[0,z0+cH-ab]]),B('Cap_abacus',cW,z0+cH-ab,z0+cH))}
+    else if(cT==='ionic'){const ab=cH*.25;o.push(B('Cap_body',cW*.9,z0,z0+cH-ab),B('Cap_abacus',cW,z0+cH-ab,z0+cH))}
+    else if(cT==='classic'){const pl=cH*.3,t1=cH*.3,sc=cH*.15,t2=cH*.25,w1=hw+(cW/2-hw)*.8,w2=hw+(cW/2-hw)*.55;let z=z0;
+      o.push(L('Cap_classic',[[0,z],[w2,z],[w2*1.03,z+t2/2],[w2,z+t2],[w1*.95,z+t2+sc],[w1*1.03,z+t2+sc+t1/2],[w1,z+t2+sc+t1],[0,z+t2+sc+t1]]),B('Cap_top',cW,z0+cH-pl,z0+cH))}}
+  return o}
+const BPR={vase:[[0,1],[.08,1],[.08,.75],[.12,.75],[.15,.55],[.32,.95],[.5,.7],[.68,.32],[.78,.3],[.82,.5],[.86,.5],[.88,.75],[.92,.75],[.92,1],[1,1]],
+  vase2:[[0,1],[.07,1],[.07,.72],[.1,.72],[.12,.4],[.28,.9],[.42,.45],[.47,.3],[.5,.55],[.53,.3],[.58,.45],[.72,.9],[.88,.4],[.9,.72],[.93,.72],[.93,1],[1,1]],
+  slim:[[0,.7],[.06,.7],[.06,.45],[.1,.45],[.12,.3],[.2,.42],[.26,.25],[.6,.22],[.75,.3],[.8,.42],[.82,.25],[.9,.3],[.92,.5],[.94,.5],[.94,.7],[1,.7]]};
+function balusMesh(M){
+  const{L,Hh,rise,go,pw,hrH,brH,type,geo,sp,bw,pe,cap,stair,ph}=M,tn=stair?rise/go:0,o=[],zf=x=>x*tn,hy=pw/2;
+  const nSeg=Math.max(1,Math.round(L/pe)),segL=L/nSeg,posts=[];for(let i=0;i<=nSeg;i++)posts.push(i*segL);
+  const postH=Math.max(Hh,ph||Math.round(Hh+hrH*.3)),capH=cap==='none'?0:cap==='ball'?pw*.9:cap==='pyr'?pw*.6:pw*.25,off=stair?rise*.15:0;
+  if(stair){const n=Math.ceil(L/go)+1;for(let i=0;i<n;i++)o.push(box('Step'+i,i*go,-pw*1.2,0,(i+1)*go,pw*1.2,(i+1)*rise))}
+  const bals=[];
+  for(let i=0;i<nSeg;i++){const xa=posts[i]+pw/2,xb=posts[i+1]-pw/2,len=xb-xa;if(len<=2)continue;
+    o.push(prism('Rail_bottom'+i,xa,xb,zf(xa)+off,zf(xb)+off,brH,-hy*.8,hy*.8));
+    o.push(prism('Rail_hand'+i,xa,xb,zf(xa)+Hh-hrH,zf(xb)+Hh-hrH,hrH,-hy,hy));
+    if(geo)o.push(prism('Panel'+i,xa,xb,zf(xa)+off+brH,zf(xb)+off+brH,Hh-hrH-off-brH,-hy*.3,hy*.3));
+    else{const n=Math.max(1,Math.floor(len/sp)),gap=len/n,k=bw/2;
+      for(let j=0;j<n;j++){const cx=xa+gap*(j+.5),zb=zf(cx)+off+brH,h=Hh-hrH-off-brH;
+        if(type==='square'||type==='twist'){const w=type==='twist'?.55:.62;bals.push(box('b',cx-k*w,-k*w,zb,cx+k*w,k*w,zb+h))}
+        else{const PR=BPR[type]||BPR.vase;const m=lathe('b',[[0,zb],...PR.map(([tt,r])=>[r*k,zb+h*tt]),[0,zb+h]],20);m.v=m.v.map(([a,b,c])=>[a+cx,b,c]);bals.push(m)}}}}
+  if(bals.length)o.push(mergeM('Balusters',bals));
+  posts.forEach((x,i)=>{const z=zf(x);o.push(box('Post'+i,x-pw/2,-hy,z,x+pw/2,hy,z+postH));
+    o.push(box('PostCap'+i,x-pw*.6,-pw*.6,z+postH,x+pw*.6,pw*.6,z+postH+pw*.18));
+    const zt=z+postH+pw*.18;
+    if(cap==='ball'){const pr=[];for(let a=0;a<=16;a++)pr.push([pw*.34*Math.sin(a*Math.PI/16),-pw*.34*Math.cos(a*Math.PI/16)]);const m=lathe('PostBall'+i,pr,24);m.v=m.v.map(([a,b,c])=>[a+x,b,c+zt+pw*.34]);o.push(m)}
+    else if(cap==='pyr'){const m=lathe('PostPyr'+i,[[pw*.55,0],[0,capH]],4,Math.SQRT2,Math.PI/4);m.v=m.v.map(([a,b,c])=>[a+x,b,c+zt]);o.push(m)}
+    else if(cap==='flat')o.push(box('PostFlat'+i,x-pw*.5,-pw*.5,zt,x+pw*.5,pw*.5,zt+capH))});
+  return o}
+function sabilMesh(M){
+  const{outline,z0,PW,BW,BH,ped,basin,depth}=M,o=[];
+  o.push(plate('Pool_Panel',outline,0,6));
+  const bt=ped+BH,bw=BW/2;
+  if(ped>0)o.push(box('Leg_ped',-bw*.35,-depth*.6,0,bw*.35,0,ped));
+  if(basin==='half'||basin==='petal'){
+    const rO=bw,K=10,outer=[],inner=[],wall=2.5,zb=ped;
+    for(let q=0;q<=K;q++){const u=q/K;outer.push([rO*(.3+.7*Math.sin(u*Math.PI/2)),zb+BH*u])}
+    for(let q=K;q>=0;q--){const u=q/K;inner.push([(rO-wall)*(.25+.75*Math.sin(u*Math.PI/2)),zb+(BH-1)*(.1+.9*u)])}
+    for(const m of jurnMesh({kind:'jurn',H:bt,bH:zb,half:true,syO:depth/rO,syI:(depth-wall)/(rO-wall),cy:0,base:null,outer,inner})){m.name='Pool_Basin';o.push(m)}}
+  else{const wl=2.5,wb=basin==='pool'?1:.97,zb=ped;
+    o.push(box('Pool_B_floor',-bw*wb,-depth,zb,bw*wb,0,zb+wl));
+    o.push(box('Pool_B_front',-bw,-depth,zb,bw,-depth+wl,bt),box('Pool_B_l',-bw,-depth,zb,-bw+wl,0,bt),box('Pool_B_r',bw-wl,-depth,zb,bw,0,bt))}
+  return o}
 function tableMesh(M){
   const o=[],{shape:sh,L,W,H,t,base,bw,nc,inset}=M,hl=L/2,hw=W/2,h=H-t,z0=H-t,N=96;
   const sph=(nm,cx,cy,zc,r)=>{const pr=[];for(let a=0;a<=24;a++)pr.push([r*Math.sin(a*Math.PI/24),-r*Math.cos(a*Math.PI/24)]);const m=lathe(nm,pr,32);m.v=m.v.map(([x,y,z])=>[x+cx,y+cy,z+zc]);return m};
@@ -161,6 +234,9 @@ export function buildMesh(M){
   if(M.kind==='jurn')return jurnMesh(M);
   if(M.kind==='table')return tableMesh(M);
   if(M.kind==='lav')return lavMesh(M);
+  if(M.kind==='column')return colMesh(M);
+  if(M.kind==='balus')return balusMesh(M);
+  if(M.kind==='sabil')return sabilMesh(M);
   if(M.kind==='corner')return cornerMesh(M);
   if(M.kind==='cslab')return cslabMesh(M);
   if(M.kind==='bath')return bathMesh(M);
