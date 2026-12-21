@@ -1595,7 +1595,7 @@ function drawJurnCone(s0){
   const bt=true?Math.max(3,H-Math.min(depOf(s),H-3)):Math.max(3,Math.min(8,H*.15)),D=H-bt,[hd,hu]=hatch(),fs=Math.max(4,S/16),kx=(Dt-Db)/2/H,rr=Math.min(D*.3,(Dt/2-rim)*.4);
   const tpC=tapOf(s)/2,xi=y=>Dt/2-rim-kx*(y+H)-tpC*Math.min(1,(y+H)/Math.max(1,D));// y from -H..0
   const sec=`M${f(-Dt/2)} ${f(-H)}L${f(Dt/2)} ${f(-H)}L${f(Db/2)} 0L${f(-Db/2)} 0Z`;
-  const bowlR=u=>xi(-H)*Math.sqrt(Math.max(0,1-(u/Math.max(1,D))**2)),bp=[];for(let k=0;k<=40;k++){const u=D*k/40;bp.push([bowlR(u),-H+u])}
+  const bowlR=u=>{const kk=.3*D,Dk=D+kk;return xi(-H)*Math.sqrt(Math.max(0,1-((u+kk)/Dk)**2))/Math.sqrt(1-(kk/Dk)**2)},bp=[];for(let k=0;k<=40;k++){const u=D*k/40;bp.push([bowlR(u),-H+u])}
   const cav='M'+bp.map(([x,y])=>f(-x)+' '+f(y)).join('L')+'L'+bp.slice().reverse().map(([x,y])=>f(x)+' '+f(y)).join('L')+'Z';
   const q=hd+P(sec,hu,LW*.8)+P(cav,'#FFFFFF',LW*.8)+L(-Dt/2-6,0,Dt/2+6,0,INK,LW*1.4)+sdimV(-bt,-H,Dt/2+fs*.8,'عمق '+Math.round(D),fs);
   let vol=0;for(let k=0;k<100;k++){const y=-H+(k+.5)*D/100,r=xi(y);vol+=Math.PI*r*r*D/100}
@@ -1818,7 +1818,7 @@ function drawJurn(s){
    const A=(globe?topW:Ln)/2-rim,cP=2.6,cav=(!s.cav||s.cav==='rounded')?'bowl':s.cav,tpS=globe?0:tapOf(s)/2,rr=Math.min(D*.55,(A-tpS)*.75);
    const hwIn=u=>{const y=yT+u,lim=hwOut(y)-rim;let w;
      if(barrel)w=A*Math.pow(Math.max(0,1-Math.pow(u/D,cP)),1/cP);
-     else if(cav==='bowl'&&!globe)w=A*Math.sqrt(Math.max(0,1-(u/D)**2));
+     else if(cav==='bowl'&&!globe){const kk=.3*D,Dk=D+kk;w=A*Math.sqrt(Math.max(0,1-((u+kk)/Dk)**2))/Math.sqrt(1-(kk/Dk)**2)}
      else{w=(globe?lim:A)-tpS*Math.min(1,u/D);if(cav!=='straight'&&u>D-rr)w-=rr-Math.sqrt(Math.max(0,rr*rr-(u-(D-rr))**2))}
      return Math.max(0,Math.min(w,lim))};
    const kB=sh==='oval'?(Wp/2-rim)/A:sh==='half'?(Wp-2*rim)/A:globe?Wp/Ln:1,area=w=>sh==='half'?Math.PI*w*w*kB/2:Math.PI*w*w*kB;
