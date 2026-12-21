@@ -404,6 +404,7 @@ export async function onRequest({ request, env, params }) {
   }
   if (a === 'site-videos' && request.method === 'GET') { // عام: فيديوهات القائمة التي حان موعدها، يدمجها الموقع مع معرض الفيديو
     if (!env.SOCIAL_KV) return json({ ok: true, items: [] });
+    if (url.searchParams.get('debug')) { const q = await ytqLoad(env); return json({ n: q.length, sample: q.slice(0, 6).map(x => ({ t: String(x.title || '').slice(0, 30), at: x.at, s: x.s, gh: GHOUT.test(String(x.url || '')), u: String(x.url || '').slice(-50) })), nongh: q.filter(x => !GHOUT.test(String(x.url || ''))).length }); }
     const r = json({ ok: true, items: await siteVideos(env) }); r.headers.set('cache-control', 'public, max-age=120'); return r;
   }
   if (a === 'enc-status' && request.method === 'GET') { // عام للقراءة فقط: حالة طابور المعالجة (بلا أي رابط أو سر)
