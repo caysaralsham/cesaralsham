@@ -133,7 +133,7 @@ const fixed = (r, len) => { if (r.buf) return r.buf; const { readable, writable 
 async function pubYouTube(env, b) {
   const t = await getTok(env, 'youtube');
   const v = (b.items || []).find(x => x.type === 'video'); if (!v) throw new Error('يوتيوب يقبل الفيديو فقط');
-  const src = await source(v.url);
+  const src = await source(v.url).catch(e => { throw new Error('مصدر الملف: ' + clean(e.message)); });
   // نشر مجدول: يُرفع خاصاً مع publishAt فينشره يوتيوب وحده في الموعد (يجب أن يكون بعد 10 دقائق على الأقل)
   const pa = b.publishAt ? new Date(b.publishAt) : null, sched = !!(pa && !isNaN(pa) && pa.getTime() > Date.now() + 600e3);
   if (b.publishAt && !sched) throw new Error('موعد النشر المجدول غير صالح أو قد مضى');
@@ -142,7 +142,7 @@ async function pubYouTube(env, b) {
   const init = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method: 'POST', headers: { authorization: 'Bearer ' + t.access, 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': src.type.startsWith('video/') ? src.type : 'video/mp4', 'x-upload-content-length': String(src.len) }, body: JSON.stringify(meta) });
   if (!init.ok) throw new Error('YouTube: ' + clean((await init.text()).slice(0, 300)));
   const loc = init.headers.get('location');
-  const up = await fetch(loc, { method: 'PUT', headers: { 'content-length': String(src.len), 'content-type': src.type.startsWith('video/') ? src.type : 'video/mp4' }, body: fixed(src.r, src.len) });
+  let up; try { up = await fetch(loc, { method: 'PUT', headers: { 'content-length': String(src.len), 'content-type': src.type.startsWith('video/') ? src.type : 'video/mp4' }, body: fixed(src.r, src.len) }); } catch (e) { throw new Error('YouTube PUT ' + src.len + ': ' + clean(e.message)); }
   const upT = await up.text(); let d = {}; try { d = JSON.parse(upT); } catch (e) {}
   if (!up.ok || !d.id) throw new Error('YouTube: [' + up.status + ' | ' + src.len + ' | ' + src.type + '] ' + clean((d.error ? JSON.stringify(d.error) : upT).slice(0, 250)));
   let note = '';
