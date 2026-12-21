@@ -1141,7 +1141,19 @@ window.addEventListener('DOMContentLoaded',()=>{
 // ---------- حالة الجدولة والجرد ----------
 const stFmt=t=>{const d=new Date(t);return isNaN(d)?'':new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Algiers',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)};
 const stKey=u=>{u=String(u||'');const m=/\/(?:ytq-out|yv)\/([^/?#]+\.mp4)/.exec(u);if(m)return m[1];const f=/\/o\/([^?]+)/.exec(u);return f?decodeURIComponent(f[1]):u};
-function stGuessCat(title){const t=String(title||'').split('|')[0].trim();for(const c of (CATS||[])){if(c==='__new__')continue;const n=c.split('|')[0].trim();if(n.length>=3&&(t.includes(n)||n.includes(t.split(' ')[0])&&t.split(' ')[0].length>=3))return c}return ''}
+const ST_CATRULES=[[/جرن|جرون|اجران/,'جرون حمامات رخام'],[/مغسل|مغاسل/,'مغاسل من الرخام الطبيعي'],[/نافور|نوافير|فسقي/,'نوافير رخام'],[/شلال/,'شلالات مياه'],[/شمين|مدفا/,'شمينه رخام'],[/سبيل|سبال/,'سبالات مياه رخام'],[/عمود|اعمد|درابزين/,'أعمدة ودرابزينات رخام'],[/طاول/,'طاولات رخام'],[/تابلو|ارضي|ميدالي/,'تابلوهات أرضية رخام'],[/واجه|تغليف/,'واجهات منازل حجر'],[/محراب|مسجد/,'ديكورات مساجد'],[/حائط|حوائط|جدار|منحوت/,'حوائط رخام منحوتة'],[/حمام/,'حمامات رخام']];
+const stNorm=x=>String(x||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْ]/g,'');
+function stGuessCat(title){const t0=String(title||'').split('|')[0].trim(),t=stNorm(t0),L=(CATS||[]).filter(c=>c&&c!=='__new__');
+  for(const [re,nm] of ST_CATRULES){if(re.test(t)){const c=L.find(x=>stNorm(x.split('|')[0].trim())===stNorm(nm));if(c)return c}}
+  for(const c of L){const n=c.split('|')[0].trim();if(n.length>=3&&(t0.includes(n)||n.includes(t0.split(' ')[0])&&t0.split(' ')[0].length>=3))return c}return ''}
+async function stFixCats(){const b=$('stCat');if(b)b.disabled=true;let n=0,miss=0;
+  try{if(!CATS.length){toast('لم تُحمَّل الأقسام بعد');if(b)b.disabled=false;return}
+    const snap=await db.collection(FS).get();
+    for(const d of snap.docs){if(!d.id.startsWith('videos_'))continue;const items=d.data().items||[];let ch=false;
+      const out=items.map(v=>{if(v&&v.src==='ytq'&&!v.category){const c=stGuessCat(v.title);if(c){ch=true;n++;return{...v,category:c}}miss++}return v});
+      if(ch)await db.collection(FS).doc(d.id).update({items:out})}
+    toast('ضُبط القسم لـ '+n+' فيديو'+(miss?' — وبقي '+miss+' بلا قسم لعدم وضوح العنوان':''))}catch(e){toast('تعذّر ضبط الأقسام: '+((e&&e.message)||''))}
+  stLoad()}
 let ST_MISSING=[],ST_F='all',ST_ROWS=[],ST_SUM='',STT=new Map(),ST_DIFF=[];
 const stN=v=>Number(v).toLocaleString('en');
 function stRender(){const P=$('stPanel');
@@ -1153,12 +1165,13 @@ function stRender(){const P=$('stPanel');
    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">'+tb+'<button type="button" class="btn ghost" id="stRef" style="padding:6px 12px;font-size:13px">تحديث</button></div>'
    +(ST_DIFF.length?'<div class="acts" style="margin-bottom:8px"><button type="button" class="btn" id="stSync">حدّث عناوين '+stN(ST_DIFF.length)+' فيديو في الموقع</button></div>':'')
    +(ST_ROWS.some(r=>r.yt==='bad')?'<div class="acts" style="margin-bottom:8px"><button type="button" class="btn" id="stRetry">أعد محاولة '+stN(ST_ROWS.filter(r=>r.yt==='bad').length)+' فيديو فاشل</button></div>':'')
+   +'<div class="acts" style="margin-bottom:8px"><button type="button" class="btn ghost" id="stCat">اضبط أقسام الفيديوهات بلا قسم</button></div>'
    +(ST_MISSING.length?'<div class="acts" style="margin-bottom:8px"><button type="button" class="btn" id="stAdd">أضِف '+stN(ST_MISSING.length)+' فيديو إلى الموقع</button></div>':'')
    +'<div style="display:grid;grid-template-columns:28px 1fr 70px 30px 30px 30px;gap:6px;font-size:12px;font-weight:800;color:#7a6a58;padding:0 4px"><span>#</span><span>العنوان</span><span>الموعد</span><span title="المعالجة">معا</span><span title="يوتيوب">يوت</span><span title="الموقع">موقع</span></div>'
    +'<div class="st">'+(rows.slice(0,400).map((r,i)=>'<div data-st="'+i+'" style="display:grid;grid-template-columns:28px 1fr 70px 30px 30px 30px;gap:6px;align-items:center;padding:7px 4px;border-bottom:1px solid #eee;cursor:pointer;font-size:13px"><b>'+r.n+'</b><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><bdi>'+esc(r.t||'')+'</bdi></span><span style="white-space:nowrap">'+esc(stFmt(r.at))+'</span><span>'+ic(r.pr)+'</span><span>'+ic(r.yt)+'</span><span>'+ic(r.site)+'</span></div><div class="note" hidden style="margin:0 0 6px;white-space:normal;word-break:break-all">'+esc(r.t||'')+(r.link?'<br><a href="'+esc(r.link)+'" target="_blank" rel="noopener">فتح على يوتيوب</a>':'')+(r.err?'<br>'+esc(r.err):'')+'</div>').join('')||'<div class="empty">لا توجد فيديوهات بهذا الفلتر</div>')+'</div>';
   P.querySelectorAll('[data-st]').forEach(e=>e.onclick=()=>{const nx=e.nextElementSibling;nx.hidden=!nx.hidden});
   P.querySelectorAll('[data-stf]').forEach(e=>e.onclick=()=>{ST_F=e.dataset.stf;stRender()});
-  const rf=$('stRef');if(rf)rf.onclick=stLoad;const ab=$('stAdd');if(ab)ab.onclick=stAddSite;const sy=$('stSync');if(sy)sy.onclick=stSyncTitles;const rt=$('stRetry');if(rt)rt.onclick=stRetry}
+  const rf=$('stRef');if(rf)rf.onclick=stLoad;const ab=$('stAdd');if(ab)ab.onclick=stAddSite;const sy=$('stSync');if(sy)sy.onclick=stSyncTitles;const rt=$('stRetry');if(rt)rt.onclick=stRetry;const sc=$('stCat');if(sc)sc.onclick=stFixCats}
 async function stLoad(){
   try{
     const h={authorization:'Bearer '+await idTok()};
