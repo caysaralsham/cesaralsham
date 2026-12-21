@@ -82,6 +82,35 @@ function lavMesh(M){
   if(vOn){o.push(box('Pool_Slab',-hl,-hd,z0,hl,hd,H));xs.forEach((x,i)=>o.push(bowlSolid('Bx_bowl'+i,x,cy,bLen/2,bWid/2,n,H,H+bDep,2.2)))}
   else{const secs=Math.max(1,nb);for(let i=0;i<secs;i++){const a=-hl+W*i/secs,b=-hl+W*(i+1)/secs;o.push(slabHole('Pool_Slab'+i,a,b,-hd,hd,z0,H,xs[i],cy,bLen/2,bWid/2,n));o.push(bowlSunk('Bx_bowl'+i,xs[i],cy,bLen/2,bWid/2,n,H,bDep))}}
   return o}
+/* ---- حمّام: أرضية وجدران بفتحة الباب وباسانات على الجدران (نصف دائرة/بيضوي) مع كراسيها ---- */
+function bathMesh(M){
+  const o=[],{W,L,H,WT,door,dw,dh,dc,J,jL,jW,jH,jY,half,seat,sp,ftab,gob}=M;
+  const toPlan=(i,t,d)=>i===1?[W-t,L-d]:i===3?[t,d]:i===2?[W-d,t]:[d,L-t];
+  const outw=i=>i===1?[0,-1]:i===3?[0,1]:i===2?[-1,0]:[1,0];
+  o.push(box('Pool_Floor',0,-L,-4,W,0,0));
+  if(ftab)o.push(box('Bx_tab',W/2-ftab.w/2,-(L/2+ftab.l/2),0,W/2+ftab.w/2,-(L/2-ftab.l/2),1));
+  if(gob&&gob.on)o.push(box('Bx_gob',W/2-gob.w/2,-(L/2+gob.l/2),0,W/2+gob.w/2,-(L/2-gob.l/2),gob.h||8));
+  const wl=[0,W,L,W,L],seg=(i,t0,t1,z0,z1)=>{const a=toPlan(i,t0,0),b=toPlan(i,t1,0),c=toPlan(i,t0,-WT),d=toPlan(i,t1,-WT),xs=[a[0],b[0],c[0],d[0]],ys=[a[1],b[1],c[1],d[1]];return box('Wall'+i,Math.min(...xs),-Math.max(...ys),z0,Math.max(...xs),-Math.min(...ys),z1)};
+  for(let i=1;i<=4;i++){
+    if(String(door)===String(i)){const a=Math.max(0,dc-dw/2),b=Math.min(wl[i],dc+dw/2);
+      const m=[];if(a>0.5)m.push(seg(i,0,a,0,H));if(b<wl[i]-.5)m.push(seg(i,b,wl[i],0,H));if(dh<H-.5)m.push(seg(i,a,b,dh,H));
+      m.forEach((x,k)=>{x.name='Wall'+i+(k?'_'+k:'');o.push(x)})}
+    else o.push(seg(i,0,wl[i],0,H))}
+  const tf=(m,i,c,dy)=>{const pc=toPlan(i,c,0),pe=toPlan(i,c+1,0),A=[pe[0]-pc[0],pe[1]-pc[1]],n=outw(i);
+    m.v=m.v.map(([x,y,z])=>{const px=pc[0]+A[0]*x+n[0]*(-(y+dy)),py=pc[1]+A[1]*x+n[1]*(-(y+dy));return[px,-py,z]});return m};
+  J.forEach((j,k)=>{
+    const rO=jL/2,K=10,outer=[],inner=[],wall=3,rI=rO-wall,z0=jY-jH,sy=half?jW/rO:jW/jL;
+    for(let q=0;q<=K;q++){const u=q/K;outer.push([rO*(.45+.55*Math.sin(u*Math.PI/2)),z0+jH*u])}
+    for(let q=K;q>=0;q--){const u=q/K;inner.push([rI*(.3+.7*Math.sin(u*Math.PI/2)),z0+(jH-1)*(.08+.92*u)])}
+    const syI=half?(jW-wall)/rI:(jW-2*wall)/(2*rI);
+    const dy=half?0:-jW/2;
+    const jm={kind:'jurn',H:jY,bH:z0,half,syO:sy,syI,cy:half?0:0,base:null,outer,inner};
+    const parts=jurnMesh(jm);
+    for(const m of parts){m.name='Bx_basin'+(k+1);tf(m,j.i,j.c,dy);o.push(m)}
+    if(seat&&sp){const sy2=-(jW+20+(sp.sh==='square'?sp.d:sp.sh==='hex'?sp.cc:sp.fw)/2);
+      const sj=jurnMesh({kind:'jurn',H:1,bH:0,half:false,syO:1,syI:1,cy:0,base:null,outer:[[.1,0],[.2,.1]],inner:[[.1,.1]],seat:{sh:sp.sh,w:sp.w,d:sp.d,h:sp.h,bw:sp.bw,x:0,y:sy2}}).filter(m=>m.name==='Seat');
+      for(const m of sj){m.name='Bx_seat'+(k+1);tf(m,j.i,j.c,0);o.push(m)}}});
+  return o}
 function tableMesh(M){
   const o=[],{shape:sh,L,W,H,t,base,bw,nc,inset}=M,hl=L/2,hw=W/2,h=H-t,z0=H-t,N=96;
   const sph=(nm,cx,cy,zc,r)=>{const pr=[];for(let a=0;a<=24;a++)pr.push([r*Math.sin(a*Math.PI/24),-r*Math.cos(a*Math.PI/24)]);const m=lathe(nm,pr,32);m.v=m.v.map(([x,y,z])=>[x+cx,y+cy,z+zc]);return m};
@@ -102,6 +131,7 @@ export function buildMesh(M){
   if(M.kind==='jurn')return jurnMesh(M);
   if(M.kind==='table')return tableMesh(M);
   if(M.kind==='lav')return lavMesh(M);
+  if(M.kind==='bath')return bathMesh(M);
   const o=[],P=M.pool;
   if(P){const{W,L,H,T,lipB,lipT,bro}=P,FT=P.FT||2,ro=W/2-bro,ri=ro-T;
     if(P.shape==='round'||P.shape==='oct'){const oc=P.shape==='oct';o.push(lathe('Pool',[[0,0],[W/2,0],[W/2,lipB],[ro,lipB],[ro,H-lipT],[W/2,H-lipT],[W/2,H],[ri,H],[ri,FT],[0,FT]],oc?8:96,oc?1/Math.cos(Math.PI/8):1,oc?Math.PI/8:0))}

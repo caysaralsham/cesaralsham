@@ -1952,7 +1952,9 @@ function drawBath(s){
   const box=[pos[4][0]-FS*2,pos[2][0]+Math.max(Lr,W)+FS*4.5,pos[3][1]-H-cR-FS*2.6,Math.max(yMid,Lr+WT+FS*2)+FS*3.4];
   const insetsB=nJ&&seat?[seatInset(sp,M(s.smat))]:[];
   {let q=R(0,0,W,Lr,s.ceil==='marble'?M(s.ceilmat):'#F7F5F0',LW);if(ccH)q+=R(0,0,W,Lr,'none',ccH*2,`stroke="#8C7A62" stroke-opacity=".5"`).replace(`stroke="${INK}" `,'');q+=dimH(0,W,Lr+FS*1.6,'العرض '+fmt(W))+dimV(Lr,0,W+FS*1.3,'الطول '+fmt(Lr));insetsB.unshift({svg:q,box:[-FS*1.2,W+FS*3,-FS*1.2,Lr+FS*2.8],label:'السقف '+{flat:'مستقيم',vault:'قوس',dome:'قبة'}[ceilT]+' ('+(s.ceil==='marble'?'رخام':'دهان')+')'})}
-  return{svg:o,insets:insetsB,noGround:true,box,stats,tables:[{title:'بيان للحساب',head:['البند','الكمية','الوحدة'],rows:bill}],
+  const bathModel={kind:'bath',W,L:Lr,H,WT,door:dWall,dw,dh,dc:dWall!=='0'?doorX(+dWall):0,J:J.map(j=>({i:j.i,c:j.c})),jL,jW:jWd,jH,jY,half:s.jshape==='half',seat:!!(nJ&&seat),sp,mat:s.fmat,mat2:s.wmat||'italian',mat3:s.ftmat,matMap:{Bx_basin:s.jmat,Bx_seat:s.smat,Bx_tab:s.ftmat,Bx_gob:s.gobmat},
+    ftab:+s.ftab?{w:ftW,l:ftL}:null,gob:(s.gob==='oct'||s.gob==='rect')?{on:true,w:Math.min(+s.gobW,W-40),l:s.gob==='oct'?Math.min(+s.gobW,W-40):Math.min(+s.gobL,Lr-40),h:8}:null,hide:['Wall1','Wall2']};
+  return{svg:o,model:bathModel,insets:insetsB,noGround:true,box,stats,tables:[{title:'بيان للحساب',head:['البند','الكمية','الوحدة'],rows:bill}],
     note:'كل حائط مرسوم كما تراه من داخل الحمام (الحائط 3 أعلى المسقط، و4 يسارًا، و2 يمينًا، و1 أعلى اليمين). يُقاس بُعد الباسان من طرف الحائط الأيسر وأنت واقف أمامه.'};
 }
 
@@ -3947,12 +3949,12 @@ $('shareBtn').onclick=()=>askCustomer('share');
 $('saveProjBtn').onclick=()=>askCustomer('proj');
 $('dxfBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=7'),be=await import('./blender-export.js?v=2');
+  try{const m=await import('./mesh-export.js?v=8'),be=await import('./blender-export.js?v=2');
     be.downloadScript(m.toDXF(m.buildMesh(lastR.model)),'fountain-'+today('-')+'.dxf');toast('تم تنزيل ملف DXF، افتحه في AutoCAD ثم احفظه باسم DWG')}
   catch(e){console.error(e);toast('تعذّر تجهيز ملف DXF')}};
 $('meshBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=7'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
+  try{const m=await import('./mesh-export.js?v=8'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
     be.downloadScript(m.toOBJ(o),'fountain-'+d+'.obj');setTimeout(()=>be.downloadScript(m.toSTL(o),'fountain-'+d+'.stl'),700);
     toast('تم تنزيل ملفين: OBJ لـ Blender وSTL لـ SketchUp، والوحدة سنتيمتر')}
   catch(e){console.error(e);toast('تعذّر تجهيز المجسّم')}};

@@ -1,6 +1,6 @@
 // عرض ثلاثي الأبعاد دقيق للنافورة — نفس مجسّم التصدير (OBJ/STL/DXF) بالسنتيمتر وبدون أي تقريب إضافي
 import * as THREE from './vendor/three-bundle.min.js?v=186';
-import { buildMesh } from './mesh-export.js?v=7';
+import { buildMesh } from './mesh-export.js?v=8';
 import { toGLB, toUSDZ } from './solid-export.js?v=1';
 import { buildPages, toPDF } from './customer-pdf.js?v=9';
 
@@ -154,7 +154,7 @@ let cur = null;
 // ملف مجسّم يفتحه هاتف الزبون: USDZ للآيفون وGLB للأندرويد. المشاركة تفتح قائمة الهاتف (واتساب)، وإلا ينزل الملف
 async function giveFile(kind) {
   if (!cur) return;
-  const col = n => (/^Bx/.test(n) ? cur.model.mat3 || cur.model.mat : /^(Pool|Base)/.test(n) ? cur.model.mat : cur.model.mat2 || cur.model.mat), pick = k => (cur.mats[k] || cur.mats.beigeL || { c: '#E9DCC1' }).c;
+  const col = n => matKey(n, cur.model), pick = k => (cur.mats[k] || cur.mats.beigeL || { c: '#E9DCC1' }).c;
   const objs = buildMesh(cur.model), color = n => pick(col(n));
   const bytes = kind === 'usdz' ? toUSDZ(objs, color) : toGLB(objs, color);
   const name = 'fountain-3d-' + new Date().toISOString().slice(0, 10) + (kind === 'usdz' ? '.usdz' : '.glb');
@@ -181,6 +181,10 @@ export async function makePDF() {
   ui.tip.textContent = 'نزل الملف ' + name + ' — أرسله للزبون من واتساب كمستند';
 }
 
+function matKey(n, md) {
+  if (md.matMap) for (const p in md.matMap) if (n.startsWith(p)) return md.matMap[p];
+  return /^Bx/.test(n) ? md.mat3 || md.mat : /^(Pool|Base)/.test(n) ? md.mat : md.mat2 || md.mat;
+}
 export function openFountain3D(model, mats, co) {
   cur = { model, mats, co: co || { name: 'قيصر الشام للحجر والرخام', phone: '' } };
   buildUI();
@@ -203,7 +207,7 @@ export function openFountain3D(model, mats, co) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.computeVertexNormals();
     const isPool = /^(Pool|Base)/.test(m.name);
-    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col(/^Bx/.test(m.name) ? model.mat3 || model.mat : isPool ? model.mat : model.mat2 || model.mat), roughness: 0.42, metalness: 0.02, side: THREE.DoubleSide, flatShading: true }));
+    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col(matKey(m.name, model)), roughness: 0.42, metalness: 0.02, side: THREE.DoubleSide, flatShading: true }));
     mesh.name = m.name;
     group.add(mesh);
     parts.push({ name: m.name, mesh });
@@ -216,11 +220,12 @@ export function openFountain3D(model, mats, co) {
   controls.minDistance = fit.dist * 0.15; controls.maxDistance = fit.dist * 4;
   // أبعاد الصندوق الكلي بالسنتيمتر (طول × عرض × ارتفاع)
   ui.wrap.querySelector('#f3d_dim').innerHTML = 'الأبعاد الكلية (سم)<br>العرض: <b>' + sz.x.toFixed(1) + '</b><br>الطول: <b>' + sz.z.toFixed(1) + '</b><br>الارتفاع: <b>' + sz.y.toFixed(1) + '</b>';
+  if (model.hide) for (const p of parts) if (model.hide.some(h => p.name === h || p.name.startsWith(h + '_'))) p.mesh.visible = false;
   const list = ui.wrap.querySelector('#f3parts');
   list.innerHTML = '';
   for (const p of parts) {
     const l = document.createElement('label'), i = document.createElement('input');
-    i.type = 'checkbox'; i.checked = true;
+    i.type = 'checkbox'; i.checked = p.mesh.visible;
     i.onchange = () => { p.mesh.visible = i.checked; needs = true; };
     l.append(i, document.createTextNode(p.name));
     list.appendChild(l);
