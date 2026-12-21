@@ -26,15 +26,17 @@ export function buildPages(shots, sz, co, stats) {
   x1.fillStyle = '#F2E9D8'; x1.fillRect(60, 255, W - 120, 640);
   fit(x1, crop(shots.iso), 90, 275, W - 180, 600);
   t(x1, 'الأبعاد الكلية (سم):  العرض ' + d1(sz.x) + '  ×  الطول ' + d1(sz.z) + '  ×  الارتفاع ' + d1(sz.y), W / 2, 950, 36);
-  const rows = (stats || []).filter(r => r && r[1] && r[0] !== 'الارتفاع الكلي'), top = 1010, bot = H - 110; let fs = 36, lines;
+  const rows = (stats || []).filter(r => r && r[1] && r[0] !== 'الارتفاع الكلي');
+  rows.push(['المساقط', 'أمام: العرض ' + n(sz.x) + ' × الارتفاع ' + n(sz.y) + '، جانب: الطول ' + n(sz.z) + ' × الارتفاع ' + n(sz.y) + '، أعلى: العرض ' + n(sz.x) + ' × الطول ' + n(sz.z) + ' سم']);
+  const top = 1010, bot = H - 110; let fs = 36, lines;
   const mk = f2 => { x1.direction = 'rtl'; x1.font = '600 ' + f2 + 'px Cairo,Tahoma,Arial,sans-serif'; return rows.map(r => wrap(x1, r[1], W - 180)); };
   for (; fs >= 22; fs -= 2) { lines = mk(fs); const h = lines.reduce((a, l) => a + (fs * 1.35) + l.length * fs * 1.4 + 14, 0); if (top + h <= bot) break; }
   let y = top + fs; lines = mk(fs);
   rows.forEach((r, i) => { t(x1, r[0], W - 70, y, fs + 2, '#8A5A1E', 'right'); y += fs * 1.35; x1.font = '600 ' + fs + 'px Cairo,Tahoma,Arial,sans-serif'; lines[i].forEach(l => { t(x1, l, W - 90, y, fs, DARK, 'right', 600); y += fs * 1.4; }); y += 14; });
-  const [p2, x2] = page(co);
-  t(x2, 'المساقط', W / 2, 230, 64);
-  const slots = [['أمام', shots.front, 'العرض ' + n(sz.x) + ' × الارتفاع ' + n(sz.y)], ['جانب', shots.side, 'الطول ' + n(sz.z) + ' × الارتفاع ' + n(sz.y)], ['أعلى', shots.top, 'العرض ' + n(sz.x) + ' × الطول ' + n(sz.z)]];
-  slots.forEach((s, i) => { const y = 290 + i * 440; x2.fillStyle = '#F2E9D8'; x2.fillRect(60, y, W - 120, 420); fit(x2, crop(s[1]), 90, y + 50, W - 180, 350); t(x2, s[0], W - 90, y + 36, 40, DARK, 'right'); t(x2, s[2] + ' سم', 90, y + 36, 34, '#6B5A44', 'left'); });
+  // الصفحة الثانية: صور فقط، بلا أي كلمة
+  const p2 = document.createElement('canvas'); p2.width = W; p2.height = H; const x2 = p2.getContext('2d');
+  x2.fillStyle = BG; x2.fillRect(0, 0, W, H);
+  [shots.front, shots.side, shots.top].forEach((s, i) => { const y = 60 + i * 562; x2.fillStyle = '#F2E9D8'; x2.fillRect(60, y, W - 120, 542); fit(x2, crop(s), 90, y + 30, W - 180, 482); });
   return [p1, p2];
 }
 function b64bytes(u) { const s = atob(u.split(',')[1]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }

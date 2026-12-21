@@ -2,7 +2,7 @@
 import * as THREE from './vendor/three-bundle.min.js?v=186';
 import { buildMesh } from './mesh-export.js?v=3';
 import { toGLB, toUSDZ } from './solid-export.js?v=1';
-import { buildPages, toPDF } from './customer-pdf.js?v=6';
+import { buildPages, toPDF } from './customer-pdf.js?v=7';
 
 const ui = {};
 let renderer, scene, camera, controls, raf = 0, needs = true, group, parts = [], measure = null, fit = null;
