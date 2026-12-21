@@ -120,10 +120,14 @@ const GHOUT = /^https:\/\/github\.com\/caysaralsham\/cesaralsham\/releases\/down
 async function source(url) {
   if (!ALLOW.test(String(url)) && !GHOUT.test(String(url))) throw new Error('رابط ملف غير مسموح');
   const r = await fetch(url); if (!r.ok) throw new Error('تعذر قراءة الملف (' + r.status + ')');
+  if (GHOUT.test(String(url))) { // ملفات GitHub: تُقرأ كاملة في الذاكرة ثم تُرفع (البث المباشر كان ينقطع)
+    const buf = await r.arrayBuffer(); if (!buf.byteLength || buf.byteLength > 100e6) throw new Error('حجم الملف غير مقبول');
+    return { r: { buf, arrayBuffer: async () => buf }, len: buf.byteLength, type: 'video/mp4' };
+  }
   const len = Number(r.headers.get('content-length') || 0); if (!len) throw new Error('حجم الملف غير معروف');
   return { r, len, type: r.headers.get('content-type') || 'application/octet-stream' };
 }
-const fixed = (r, len) => { const { readable, writable } = new FixedLengthStream(len); r.body.pipeTo(writable); return readable; };
+const fixed = (r, len) => { if (r.buf) return r.buf; const { readable, writable } = new FixedLengthStream(len); r.body.pipeTo(writable); return readable; };
 
 // ---------- YouTube ----------
 async function pubYouTube(env, b) {
