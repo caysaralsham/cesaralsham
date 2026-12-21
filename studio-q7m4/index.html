@@ -673,7 +673,7 @@ function drawFountain(s){
   if(finH)cut.push({cells:['التاج','عرض '+Math.round(fr*2),'ارتفاع '+Math.round(finH),'-','1']});
   const tables=[{title:'قائمة القطع للمعمل',head:['القطعة','القياس 1','القياس 2','القياس 3','العدد'],rows:cut}];
   const model={kind:'fountain',H,Wmax,water:!!+s.water,mat:s.mat,mat2:s.mat2,
-    pool:pool?{shape:shp,W:PW,L:PL,H:PH,T:PT,lipB,lipT,bro}:null,base:hasBase?{w:baseW,h:baseH}:null,
+    pool:pool?{shape:shp,W:PW,L:PL,H:PH,T:PT,lipB,lipT,bro,segN:(segOn&&segRound)?segN:0}:null,base:hasBase?{w:baseW,h:baseH}:null,
     bowls:B.map(b=>({k:b.k,d:b.d,t:b.t,sl:b.sl,cw:b.cw,cs:b.cs,bs:b.bs,none:!!b.none,colBot:-b.colBot,colTop:-b.colTop,top:-b.rimTop,bot:-b.bottom})),
     fin:finH?{key:fk,fr,w:fr*(FIN_W[fk]||2),h:finH,yb:-(finBot+Math.min(2,last.t*.15))}:null,
     jetZ0:-Math.min(finTop,last.rimTop-4),jetH:Jh,jetDx:last.d*.42,jetZl:-(last.rimTop+last.t*.3)};

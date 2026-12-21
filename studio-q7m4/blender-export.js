@@ -221,6 +221,16 @@ if P:
         ring_box('PoolWall', ro, L / 2 - bro, T, 0, H - lt, mat_pool)
         ring_box('PoolLipT', W / 2, L / 2, bro + T, H - lt, H, mat_pool) if lt > 0 else None
         box('PoolWater', -(ri), -(L / 2 - bro - T), zw - 1, ri, L / 2 - bro - T, zw, mat_water)
+if P and P.get('segN'):
+    jm, jnt, jb = new_mat('Joint')
+    setin(jb, ['Base Color'], hexcol('#5b5348'))
+    setin(jb, ['Roughness'], 0.8)
+    for k in range(P['segN']):
+        th = 2 * math.pi * k / P['segN']
+        r = ro + 0.05
+        b = box('Joint%d' % k, -0.12, -0.12, 0, 0.12, 0.12, H - lt - lb, jm)
+        b.location = (r * math.cos(th) * S, r * math.sin(th) * S, lb * S)
+        b.rotation_euler = (0, 0, th)
 B0 = M.get('base')
 if B0:
     bw, bh = B0['w'], B0['h']
