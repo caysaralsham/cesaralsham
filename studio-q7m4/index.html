@@ -1074,7 +1074,8 @@ function drawFireplace(s){
   if(crest)stats.push(['تاج فوق الرف','منحوت، ارتفاع '+Math.round(crH)+' سم تقريباً']);
   if(dH)stats.push(['الزخرفة','حزام نحت نباتي نافر بعرض الشمينيه، ارتفاع '+Math.round(dH)+' سم']);
   if(tabH>0)stats.push(['فوق الشمينيه',{rect:'تابلو',arch:'قوس مع مفتاح',mirror:'إطار مراية'}[s.tabType||'rect']+' '+tabW+' × '+tabH+' سم']);
-  return{svg:o,box:[-W/2-wing-S*.11,W/2+wing+S*(tabH>0?.22:.15),topAll-S*.06,S*.19],stats,
+  let fpm=null;try{const jw=kf>0?kf:Math.max(8,W*.14),tp=Math.max(kb*2,10);fpm={kind:'boxes',mat:s.mat,matMap:{Bx_back:'black'},boxes:[['Jamb_L',0,jw,-D,0,0,H],['Jamb_R',W-jw,W,-D,0,0,H],['Lintel',0,W,-D,0,H-tp,H],['Mantel',-6,W+6,-D-6,2,H,H+hT],['Hearth',-10,W+10,-D-25,0,-4,0],['Bx_back',jw,W-jw,-3,0,0,H-tp]]}}catch(e){fpm=null}
+  return{svg:o,model:fpm,box:[-W/2-wing-S*.11,W/2+wing+S*(tabH>0?.22:.15),topAll-S*.06,S*.19],stats,
     note:[(ow<+s.ow||oh<+s.oh)?'صغّرتُ فتحة النار لتتسع ضمن الشمينيه.':'',(+s.legW>0&&legWd&&Math.round(legWd)<+s.legW)?'أكبر عرض للرِّجل يتّسع له هو '+Math.round(legWd)+' سم — كبّر عرض الشمينيه أو صغّر الفتحة.':''].filter(Boolean).join(' ')};
 }
 
@@ -1378,7 +1379,8 @@ function drawFloor(s){
   }
   if(tab&&tab.moved)note+=' وصل التابلو إلى حدّ الجدار، ولا يتحرّك أكثر.';
   if(tab)note+=' اسحب التابلو بإيدك لتحركه.';
-  return{svg:o,noGround:true,box:[-15-S*.04,RW+15+S*.12,-15-S*.06,RL+15+S*.22],stats,tables,note};
+  let flm=null;try{flm={kind:'boxes',mat:s.mat,boxes:[['Floor',0,RW,0,RL,-2,0]]}}catch(e){flm=null}
+  return{svg:o,model:flm,noGround:true,box:[-15-S*.04,RW+15+S*.12,-15-S*.06,RL+15+S*.22],stats,tables,note};
 }
 
 function stripTable(iw,ih,sh,fw,gap,L){
@@ -1453,7 +1455,8 @@ function drawWallTablo(s){
    var insetsWT=[];}
   const LG=[[C_TAB,'التابلو']].concat(fw>0?[[C_FR,'الكادر']]:[],gap>0?[[C_GAP,'بُعد الكادر عن التابلو']]:[],[[C_DIST,'البُعد عن الأطراف']]),tall=WW<WH*.75;
   let lgL=0;if(!full){if(tall){const fsl=FS*.95;lgL=Math.max(...LG.map(([c,t])=>fsl*.85+fsl*.4+t.length*fsl*.64))+FS;o+=legend(-FS*.8,-WH+FS*2,LG,1)}else o+=legend(WW,S*.15,LG,WW)}
-  return{svg:o,insets:insetsWT,box:[-S*.08-lgL,WW+S*.12,Math.min(-WH,cy-oh/2-S*.08)-S*.03,full?S*.13:(tall?S*.13:S*.27)],stats,tables,
+  let wtm=null;try{wtm={kind:'boxes',mat:s.mat,matMap:{Bx_tab:s.tmat||'beigeL'},boxes:[['Wall',0,WW,0,10,0,WH],['Bx_tab',(WW-pw)/2,(WW+pw)/2,-3,0,(WH-ph)/2,(WH+ph)/2]]}}catch(e){wtm=null}
+  return{svg:o,model:wtm,insets:insetsWT,box:[-S*.08-lgL,WW+S*.12,Math.min(-WH,cy-oh/2-S*.08)-S*.03,full?S*.13:(tall?S*.13:S*.27)],stats,tables,
     note:(!full&&(+s.tW>iw||+s.tH>ih)?'صغّرتُ التابلو ليتسع بالحائط. ':'')+(moved?'وصل التابلو إلى حدّ الحائط. ':'')+(full?'':'اسحب التابلو بإيدك لتحركه.')};
 }
 
@@ -2301,7 +2304,8 @@ function drawTablo(s){
   if(hasD||corn)rows.push({cells:['الرسمة: '+(hasD?TB_DES[des]:'زوايا'),how(dm,mm),dm==='inlay'?MATS[s.dmat].name+' + '+MATS[s.d2mat].name:'من نفس الحجر']});
   if(txt)rows.push({cells:['الكتابة: '+txt,how(tm,tm==='relief'?+s.tht:+s.tdep),'خط '+(TB_FONTS[s.font]||TB_FONTS.naskh)[2]+'، حرف '+s.tsz+' سم، ريشة '+(+s.tsw||10)+' مم']});
   const note=[warn,tNote].filter(Boolean).join(' — ');
-  return{svg:o,lines,insets,noGround:true,tables:[{title:'تفصيل الشغل للمعمل',head:['الشغلة','التفصيل','ملاحظة'],rows}],
+  let tbm=null;try{tbm={kind:'boxes',mat:s.mat||s.tmat,boxes:[['Tablo',-hw,hw,-hh,hh,0,th]]}}catch(e){tbm=null}
+  return{svg:o,model:tbm,lines,insets,noGround:true,tables:[{title:'تفصيل الشغل للمعمل',head:['الشغلة','التفصيل','ملاحظة'],rows}],
     box:[-hw-S*.1,hw+S*.2,-hh-S*.13,hh+S*.1],stats,note};
 }
 
@@ -3975,12 +3979,12 @@ $('shareBtn').onclick=()=>askCustomer('share');
 $('saveProjBtn').onclick=()=>askCustomer('proj');
 $('dxfBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=12'),be=await import('./blender-export.js?v=2');
+  try{const m=await import('./mesh-export.js?v=13'),be=await import('./blender-export.js?v=2');
     be.downloadScript(m.toDXF(m.buildMesh(lastR.model)),'fountain-'+today('-')+'.dxf');toast('تم تنزيل ملف DXF، افتحه في AutoCAD ثم احفظه باسم DWG')}
   catch(e){console.error(e);toast('تعذّر تجهيز ملف DXF')}};
 $('meshBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=12'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
+  try{const m=await import('./mesh-export.js?v=13'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
     be.downloadScript(m.toOBJ(o),'fountain-'+d+'.obj');setTimeout(()=>be.downloadScript(m.toSTL(o),'fountain-'+d+'.stl'),700);
     toast('تم تنزيل ملفين: OBJ لـ Blender وSTL لـ SketchUp، والوحدة سنتيمتر')}
   catch(e){console.error(e);toast('تعذّر تجهيز المجسّم')}};
@@ -3988,7 +3992,7 @@ $('pdfBtn').onclick=async()=>{
   if(!lastR){toast('ارسم أولاً ثم اطلب الملف');return}
   const CO2={name:CO.name,phone:CO.phone,addr:CO.addr};
   try{
-    if(lastR.model){const mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};const m=await import('./fountain3d.js?v=24');m.openFountain3D(lastR.model,mats,{...CO2,stats:lastR.stats});await new Promise(r=>setTimeout(r,600));await m.makePDF();return}
+    if(lastR.model){const mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};const m=await import('./fountain3d.js?v=25');m.openFountain3D(lastR.model,mats,{...CO2,stats:lastR.stats});await new Promise(r=>setTimeout(r,600));await m.makePDF();return}
     toast('جارٍ تجهيز الملف…');await document.fonts.ready;
     const toC=async(el,w)=>{const cl=el.cloneNode(true),b=el.viewBox.baseVal,h=Math.round(w*b.height/b.width);cl.setAttribute('width',w);cl.setAttribute('height',h);
       const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(cl))});
@@ -4002,7 +4006,7 @@ $('pdfBtn').onclick=async()=>{
   }catch(e){console.error(e);toast('تعذّر تجهيز ملف PDF')}};
 $('f3Btn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('العرض الدقيق متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./fountain3d.js?v=24'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};m.openFountain3D(lastR.model,mats,{name:CO.name,phone:CO.phone,addr:CO.addr,stats:lastR.stats})}
+  try{const m=await import('./fountain3d.js?v=25'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};m.openFountain3D(lastR.model,mats,{name:CO.name,phone:CO.phone,addr:CO.addr,stats:lastR.stats})}
   catch(e){console.error(e);toast('تعذّر فتح العرض الثلاثي على هذا الجهاز')}};
 $('blenderBtn').onclick=async()=>{
   if(!lastR||!lastR.model||lastR.model.kind!=='fountain'&&lastR.model.kind){toast('التصدير إلى Blender متاح الآن للنافورة فقط، أما OBJ وSTL وDXF فمتاحة للباسان');return}

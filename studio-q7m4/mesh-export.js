@@ -254,6 +254,7 @@ export function buildMesh(M){
   if(M.kind==='balus')return balusMesh(M);
   if(M.kind==='sabil')return sabilMesh(M);
   if(M.kind==='ring')return ringMesh(M);
+  if(M.kind==='boxes')return M.boxes.map(b=>box(b[0],b[1],b[3],b[5],b[2],b[4],b[6]));
   if(M.kind==='corner')return cornerMesh(M);
   if(M.kind==='cslab')return cslabMesh(M);
   if(M.kind==='bath')return bathMesh(M);
