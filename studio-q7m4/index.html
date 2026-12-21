@@ -511,9 +511,9 @@ const finKey=v=>v==='none'?'none':v==='ball'?'smallball':v==='pine'?'sphere':(FI
 function drawFountain(s){
   const n=Math.max(1,Math.min(6,+s.tiers)),pool=+s.pool,PW=+s.poolW,PH=+s.poolH,m=M(s.mat),m2=M(s.mat2);
   const plainP=!!pool&&s.poolStyle==='plain'&&s.poolShape!=='oct',lipB=plainP?Math.max(0,+s.poolLB||0):0,lipT=plainP?Math.max(0,+s.poolLT||0):0,bro=plainP?Math.max(0,+s.poolBro||0):0,WH=PH-lipT-lipB,WW=PW-2*bro;
-  const segOn=plainP&&s.poolSeg!=='0',pcL=Math.max(20,+s.poolPL||100),pcH=(+s.poolPH>0)?Math.min(WH,+s.poolPH):WH,segRows=segOn?Math.max(1,Math.round(WH/pcH)):1;
+  const segOn=plainP&&s.poolSeg!=='0',pcL=Math.max(5,+s.poolPL||15),pcH=(+s.poolPH>0)?Math.min(WH,+s.poolPH):WH,segRows=segOn?Math.max(1,Math.round(WH/pcH)):1;
   const segRound=segOn&&s.poolShape!=='rect',segN=segRound?Math.max(4,Math.round(Math.PI*WW/pcL)):Math.max(1,Math.round(WW/pcL));
-  const SEGLN=(x1,y1,x2,y2)=>L(x1,y1,x2,y2,INK,LW*.55);
+  const SEGLN=(x1,y1,x2,y2)=>L(x1,y1,x2,y2,INK,LW*.4,'stroke-opacity=".4"');
   const hasBase=!pool&&s.fbase!=='0'&&s.fbase!==0,baseH=hasBase?15:0,B=[];let y=-baseH,fixed=false;
   for(let i=0;i<n;i++){
     const k=i+1,prev=B[i-1],t=Math.max(8,+s['t'+k]);
@@ -2293,7 +2293,7 @@ const fountainCtrls=[
   {id:'poolLB',label:'ارتفاع الحافة السفلية النافرة',type:'range',min:0,max:10,step:.5,val:3,show:s=>+s.pool&&s.poolStyle==='plain'&&s.poolShape!=='oct'},
   {id:'poolLT',label:'ارتفاع الحافة العلوية النافرة',type:'range',min:0,max:10,step:.5,val:3,show:s=>+s.pool&&s.poolStyle==='plain'&&s.poolShape!=='oct'},
   {id:'poolSeg',label:'تغليف الحوض بقطع رخام',type:'seg',options:[['1','بقطع'],['0','كتلة واحدة']],val:'1',show:s=>+s.pool&&s.poolStyle==='plain'&&s.poolShape!=='oct'},
-  {id:'poolPL',label:'طول قطعة الجدار',type:'range',min:30,max:300,step:5,val:100,unit:'سم',show:s=>+s.pool&&s.poolStyle==='plain'&&s.poolShape!=='oct'&&s.poolSeg!=='0'},
+  {id:'poolPL',label:'عرض القطعة',type:'range',min:5,max:300,step:1,val:15,unit:'سم',show:s=>+s.pool&&s.poolStyle==='plain'&&s.poolShape!=='oct'&&s.poolSeg!=='0'},
   {id:'poolPH',label:'ارتفاع قطعة الجدار (0 = كامل الجدار)',type:'range',min:0,max:100,step:1,val:0,unit:'سم',show:s=>+s.pool&&s.poolStyle==='plain'&&s.poolShape!=='oct'&&s.poolSeg!=='0'},
   {id:'poolBro',label:'بروز الحافتين',type:'range',min:0,max:10,step:.5,val:3,show:s=>+s.pool&&s.poolStyle==='plain'&&s.poolShape!=='oct'},
   {id:'mat3',label:'لون التطعيم 1',type:'mat',val:'black',show:s=>+s.pool&&s.poolStyle==='inlay'},
