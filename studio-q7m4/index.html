@@ -505,6 +505,8 @@ const FIN_DEFS={
 const finKey=v=>v==='none'?'none':v==='ball'?'smallball':v==='pine'?'sphere':(FIN_DEFS[v]?v:'sphere');
 function drawFountain(s){
   const n=Math.max(1,Math.min(6,+s.tiers)),pool=+s.pool,PW=+s.poolW,PH=+s.poolH,m=M(s.mat),m2=M(s.mat2);
+  const dish=!!pool&&s.poolStyle==='dish'&&s.poolShape!=='oct',dishW=PW*Math.max(.2,Math.min(.9,(+s.poolB||50)/100));
+  const dishD=(w1,w2,yt,yb)=>`M${f(-w1/2)} ${f(yt)}L${f(w1/2)} ${f(yt)}C${f(w1/2)} ${f(yt+(yb-yt)*.55)} ${f(w2/2+w1*.07)} ${f(yb)} ${f(w2/2)} ${f(yb)}L${f(-w2/2)} ${f(yb)}C${f(-w2/2-w1*.07)} ${f(yb)} ${f(-w1/2)} ${f(yt+(yb-yt)*.55)} ${f(-w1/2)} ${f(yt)}Z`;
   const hasBase=!pool&&s.fbase!=='0'&&s.fbase!==0,baseH=hasBase?15:0,B=[];let y=-baseH,fixed=false;
   for(let i=0;i<n;i++){
     const k=i+1,prev=B[i-1],t=Math.max(8,+s['t'+k]);
@@ -580,7 +582,9 @@ function drawFountain(s){
         o+=R(xa,-PH,xb-xa,6,m2)}}}
     o+=R(-PW/2,-PH,PW,6,m2);if(oct)o+=L(-cw/2,-PH,-cw/2,0,INK,LW*.7)+L(cw/2,-PH,cw/2,0,INK,LW*.7);
   }
-  if(pool&&!(s.poolShape==='oct'||s.poolStyle==='inlay')){
+  if(dish)o+=P(dishD(PW,dishW,-PH,0),m2)+R(-PW/2,-PH,PW,6,m2);
+  else if(pool&&s.poolStyle==='plain'&&!(s.poolShape==='oct'))o+=R(-PW/2,-PH,PW,PH,m2);
+  else if(pool&&!(s.poolShape==='oct'||s.poolStyle==='inlay')){
     if(s.poolStyle==='mold')o+=R(-PW/2+6,-10,PW-12,10,m2)+R(-PW/2+12,-PH+12,PW-24,PH-22,m2)+R(-PW/2+5,-PH+6,PW-10,6,m2)+R(-PW/2,-PH,PW,6,m2);
     else o+=R(-PW/2+4,-8,PW-8,8,m2)+R(-PW/2+8,-PH+10,PW-16,PH-18,m2)+R(-PW/2,-PH,PW,10,m2);
     const segs=Math.max(2,Math.round((PW-24)/90));
@@ -603,14 +607,16 @@ function drawFountain(s){
   if(finH)o+=seg(finBot,finTop,Math.round(finH)+'');
   o+=dimV(0,-H,Wmax/2+S*.2,fmt(H));
   const PT=+s.poolT||10;
-  if(pool)o+=L(-PW/2+PT,-PH+10,-PW/2+PT,-8,INK,LW*.6,'stroke-dasharray="4 3"')+L(PW/2-PT,-PH+10,PW/2-PT,-8,INK,LW*.6,'stroke-dasharray="4 3"')+dimH(-PW/2,PW/2,S*.08,'من الخارج '+fmt(PW))+dimH(-PW/2+PT,PW/2-PT,S*.08+FS*2.2,'من داخل '+fmt(PW-2*PT),C_TAB)+dimV(0,-PH,-Wmax/2-S*.05,fmt(PH));
+  if(pool)o+=(dish||s.poolStyle==='plain'&&s.poolShape!=='oct'?'':L(-PW/2+PT,-PH+10,-PW/2+PT,-8,INK,LW*.6,'stroke-dasharray="4 3"')+L(PW/2-PT,-PH+10,PW/2-PT,-8,INK,LW*.6,'stroke-dasharray="4 3"'))+dimH(-PW/2,PW/2,S*.08,'من الخارج '+fmt(PW))+dimH(-PW/2+PT,PW/2-PT,S*.08+FS*2.2,'من داخل '+fmt(PW-2*PT),C_TAB)+dimV(0,-PH,-Wmax/2-S*.05,fmt(PH));
   // ----- section inset -----
   let q='';const wallT=+s.poolT||10;
   if(pool){
     const hid=nid('hz');
     q+=`<pattern id="${hid}" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)"><rect width="8" height="8" fill="#D9D2C3"/><line x1="0" y1="0" x2="0" y2="8" stroke="#8A8275" stroke-width="1.6"/></pattern>`;
-    q+=R(-PW/2,0,PW,12,`url(#${hid})`)+R(-PW/2,-PH,wallT,PH,`url(#${hid})`)+R(PW/2-wallT,-PH,wallT,PH,`url(#${hid})`);
-    q+=`<rect x="${f(-PW/2+wallT)}" y="${f(-PH+8)}" width="${f(PW-2*wallT)}" height="${f(PH-8)}" fill="rgba(80,150,200,.3)"/>`+L(-PW/2+wallT,-PH+8,PW/2-wallT,-PH+8,WATER,LW*1.2);
+    if(dish){const cid=nid('dc'),inD=dishD(PW-2*wallT,Math.max(10,dishW-2*wallT),-PH,0);
+      q+=`<path d="${dishD(PW,dishW,-PH,12)} ${inD}" fill="url(#${hid})" fill-rule="evenodd" stroke="${INK}" stroke-width="${f(LW*.8)}"/><clipPath id="${cid}"><path d="${inD}"/></clipPath><g clip-path="url(#${cid})"><rect x="${f(-PW/2)}" y="${f(-PH+8)}" width="${f(PW)}" height="${f(PH)}" fill="rgba(80,150,200,.3)"/></g>`+L(-(PW/2-wallT),-PH+8,PW/2-wallT,-PH+8,WATER,LW*1.2)}
+    else{q+=R(-PW/2,0,PW,12,`url(#${hid})`)+R(-PW/2,-PH,wallT,PH,`url(#${hid})`)+R(PW/2-wallT,-PH,wallT,PH,`url(#${hid})`);
+    q+=`<rect x="${f(-PW/2+wallT)}" y="${f(-PH+8)}" width="${f(PW-2*wallT)}" height="${f(PH-8)}" fill="rgba(80,150,200,.3)"/>`+L(-PW/2+wallT,-PH+8,PW/2-wallT,-PH+8,WATER,LW*1.2)}
   }else if(hasBase)q+=R(-baseW/2,-8,baseW,8,m)+R(-baseW*.4,-baseH,baseW*.8,7,m);
   for(const b of B)if(!b.none)q+=column(0,b.colBot,b.colBot-b.colTop,b.cw,b.cs,m);
   q+=finial();
@@ -2253,7 +2259,8 @@ const fountainCtrls=[
   {id:'poolL',label:'طول الحوض من الخارج',type:'range',min:60,max:1500,step:1,val:250,show:s=>+s.pool&&s.poolShape==='rect'},
   {id:'poolT',label:'سماكة الجدار',type:'range',min:3,max:40,step:1,val:10,show:s=>+s.pool},
   {id:'poolH',label:'ارتفاع الجدار',type:'range',min:20,max:100,step:1,val:40,show:s=>+s.pool},
-  {id:'poolStyle',label:'شكل الجدار',type:'seg',options:[['plain','سادة'],['mold','بكورنيش'],['panels','بحشوات'],['scallop','حزام محفور'],['inlay','تطعيم هندسي ملون (شامي)']],val:'mold',show:s=>+s.pool},
+  {id:'poolStyle',label:'شكل الجدار',type:'seg',options:[['plain','سادة'],['mold','بكورنيش'],['panels','بحشوات'],['scallop','حزام محفور'],['inlay','تطعيم هندسي ملون (شامي)'],['dish','طبق مدوّر (كالصورة)']],val:'mold',show:s=>+s.pool},
+  {id:'poolB',label:'عرض القاعدة السفلية للحوض',type:'range',min:20,max:90,step:5,val:50,unit:'%',show:s=>+s.pool&&s.poolStyle==='dish'},
   {id:'mat3',label:'لون التطعيم 1',type:'mat',val:'black',show:s=>+s.pool&&s.poolStyle==='inlay'},
   {id:'mat4',label:'لون التطعيم 2',type:'mat',val:'black',show:s=>+s.pool&&s.poolStyle==='inlay'},
   {id:'mat2',label:'رخام الحوض',type:'mat',val:'beigeL',show:s=>+s.pool},
