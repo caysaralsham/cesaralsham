@@ -34,16 +34,20 @@ async function headerPage(co, title) {
 }
 export async function buildPages(shots, sz, co, stats) {
   const d1 = v => (+v).toFixed(1), [p1, x1] = await headerPage(co, 'مجسّم ثلاثي الأبعاد');
-  x1.fillStyle = '#F2E9D8'; x1.fillRect(60, 415, W - 120, 470);
-  fit(x1, crop(shots.iso), 90, 430, W - 180, 440);
-  t(x1, 'الأبعاد الكلية (سم):  العرض ' + d1(sz.x) + '  ×  الطول ' + d1(sz.z) + '  ×  الارتفاع ' + d1(sz.y), W / 2, 945, 36);
   const rows = (stats || []).filter(r => r && r[1] && r[0] !== 'الارتفاع الكلي');
   rows.push(['المساقط', 'أمام: العرض ' + n(sz.x) + ' × الارتفاع ' + n(sz.y) + '، جانب: الطول ' + n(sz.z) + ' × الارتفاع ' + n(sz.y) + '، أعلى: العرض ' + n(sz.x) + ' × الطول ' + n(sz.z) + ' سم']);
-  const top = 1000, bot = H - 60; let fs = 36, lines;
+  const short = r => String(r[1]).length <= 26;
+  let top, fs = 36, lines, imgH = 470; const bot = H - 60;
   const mk = f2 => { x1.direction = 'rtl'; x1.font = '600 ' + f2 + 'px Cairo,Tahoma,Arial,sans-serif'; return rows.map(r => wrap(x1, r[1], W - 180)); };
-  for (; fs >= 22; fs -= 2) { lines = mk(fs); const h = lines.reduce((a, l) => a + (fs * 1.35) + l.length * fs * 1.4 + 14, 0); if (top + h <= bot) break; }
+  const fits = () => { top = 415 + imgH + 100; const h = lines.reduce((a, l, i) => a + (short(rows[i]) ? fs * 1.5 + 8 : (fs * 1.35) + l.length * fs * 1.4 + 14), 0); return top + h <= bot; };
+  outer: for (; imgH >= 250; imgH -= 20) for (fs = 36; fs >= 28; fs -= 2) { lines = mk(fs); if (fits()) break outer; }
+  if (imgH < 250) { imgH = 250; for (fs = 28; fs >= 22; fs -= 2) { lines = mk(fs); if (fits()) break; } }
+  x1.fillStyle = '#F2E9D8'; x1.fillRect(60, 415, W - 120, imgH);
+  fit(x1, crop(shots.iso), 90, 430, W - 180, imgH - 30);
+  t(x1, 'الأبعاد الكلية (سم):  العرض ' + d1(sz.x) + '  ×  الطول ' + d1(sz.z) + '  ×  الارتفاع ' + d1(sz.y), W / 2, 415 + imgH + 75, 36);
+  top = 415 + imgH + 100;
   let y = top + fs; lines = mk(fs);
-  rows.forEach((r, i) => { t(x1, r[0], W - 70, y, fs + 2, '#8A5A1E', 'right'); y += fs * 1.35; x1.font = '600 ' + fs + 'px Cairo,Tahoma,Arial,sans-serif'; lines[i].forEach(l => { t(x1, l, W - 90, y, fs, DARK, 'right', 600); y += fs * 1.4; }); y += 14; });
+  rows.forEach((r, i) => { if (short(r)) { t(x1, r[0] + ':', W - 70, y, fs + 2, '#8A5A1E', 'right'); x1.font = '800 ' + (fs + 2) + 'px Cairo,Tahoma,Arial,sans-serif'; const lw = x1.measureText(r[0] + ':').width; t(x1, String(r[1]), W - 70 - lw - 16, y, fs, DARK, 'right', 600); y += fs * 1.5 + 8; return; } t(x1, r[0], W - 70, y, fs + 2, '#8A5A1E', 'right'); y += fs * 1.35; x1.font = '600 ' + fs + 'px Cairo,Tahoma,Arial,sans-serif'; lines[i].forEach(l => { t(x1, l, W - 90, y, fs, DARK, 'right', 600); y += fs * 1.4; }); y += 14; });
   // الصفحة الثانية: صور فقط، بلا أي كلمة
   const p2 = document.createElement('canvas'); p2.width = W; p2.height = H; const x2 = p2.getContext('2d');
   x2.fillStyle = BG; x2.fillRect(0, 0, W, H);
@@ -76,12 +80,14 @@ export function toPDF(pages) {
 export async function buildGeneric({ title, main, insets, stats, tables }, co) {
   const [p1, x1] = await headerPage(co, title);
   const rows = (stats || []).filter(r => r && r[1] !== '' && r[1] != null);
-  const tbs = (tables || []).filter(tb => tb && tb.rows && tb.rows.length);
+  let tbs = (tables || []).filter(tb => tb && tb.rows && tb.rows.length);
   const top0 = 415, bot = H - 50, setF = (s, w) => { x1.direction = 'rtl'; x1.font = (w || 600) + ' ' + s + 'px Cairo,Tahoma,Arial,sans-serif'; };
   const statLines = fs => { setF(fs); return rows.map(r => wrap(x1, r[1], W - 180)); };
   const need = (fs, sl) => { let h = 0; sl.forEach(l => { h += fs * 1.35 + l.length * fs * 1.4 + 12; }); tbs.forEach(tb => { h += fs * 1.8 + fs * 1.6 * (tb.rows.length + 1) + 16; }); return h; };
   let dh = 560, fs = 30, sl = statLines(fs);
-  while (top0 + dh + 30 + need(fs, sl) > bot && (dh > 300 || fs > 18)) { if (dh > 300) dh -= 20; else fs -= 1; sl = statLines(fs); }
+  const fit0 = () => top0 + dh + 30 + need(fs, sl) <= bot;
+  while (!fit0() && (dh > 240 || fs > 24)) { if (dh > 240) dh -= 20; else fs -= 1; sl = statLines(fs); }
+  if (!fit0() && tbs.length) { tbs = []; dh = 560; fs = 30; sl = statLines(fs); while (!fit0() && (dh > 240 || fs > 22)) { if (dh > 240) dh -= 20; else fs -= 1; sl = statLines(fs); } }
   x1.fillStyle = '#F2E9D8'; x1.fillRect(60, top0, W - 120, dh); if (main) fit(x1, crop(main), 80, top0 + 12, W - 160, dh - 24);
   let y = top0 + dh + 30 + fs;
   rows.forEach((r, i) => { t(x1, r[0], W - 70, y, fs + 2, '#8A5A1E', 'right'); y += fs * 1.35; sl[i].forEach(l => { t(x1, l, W - 90, y, fs, DARK, 'right', 600); y += fs * 1.4; }); y += 12; });
