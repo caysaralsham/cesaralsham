@@ -295,16 +295,24 @@ function renderGallery(){
   if(mb) mb.addEventListener('click', ()=>{ limit += PAGE; renderGallery(); });
 }
 
+
+/* فيديوهات النشر التلقائي: يضيفها الخادم عند حلول موعدها بلا حاجة لدخول المالك */
+let SV_EXTRA=[];
+function svMerge(list){const have=new Set(list.map(v=>String(v.url||'').split('/').pop())),cats=new Map();
+  list.forEach(v=>{const c=String(v.category||'').trim();if(c)cats.set(c.split('|')[0].trim(),c)});
+  const add=SV_EXTRA.filter(v=>!have.has(String(v.url||'').split('/').pop())&&(!v.pubAt||v.pubAt<=Date.now())).map(v=>({...v,category:cats.get(v.category)||v.category}));
+  return list.concat(add)}
+let SV_LAST=[];
+function svApply(){const c=svMerge(SV_LAST).sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));videos=c;renderFilters();renderGallery()}
+fetch('/api/oauth/site-videos').then(r=>r.json()).then(d=>{SV_EXTRA=(d&&d.items)||[];svApply()}).catch(()=>{});
 db.collection(FS_COLLECTION).onSnapshot((snap)=>{
   let combined = [];
   snap.forEach(doc=>{
     if(doc.id.startsWith(VCHUNK_PREFIX)) combined = combined.concat(doc.data().items || []);
   });
   combined = combined.filter(v=>!v.pubAt||v.pubAt<=Date.now());
-  combined.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
-  videos = combined;
-  renderFilters();
-  renderGallery();
+  SV_LAST = combined;
+  svApply();
 }, (err)=>{
   console.error(err);
   document.getElementById('galleryGrid').innerHTML = '<div class="empty-state">تعذر تحميل الفيديوهات حاليًا، حاول تحديث الصفحة.</div>';

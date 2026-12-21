@@ -13,8 +13,16 @@ jobs:
     steps:
       - name: تشغيل القائمة
         run: |
-          for i in 1 2 3; do
-            out=$(curl -sS --max-time 240 -X POST https://cesar-alcham.com/api/oauth/ytq-run) && echo "$out" && echo "$out" | grep -q '"ok":true' && exit 0
-            sleep 20
+          # ينشر ما حان موعده؛ إن تأخر الجدول يلحقه بحد أقصى 4 فيديوهات في التشغيل الواحد (حماية لحصة يوتيوب اليومية)
+          n=0
+          while [ $n -lt 4 ]; do
+            ok=0
+            for i in 1 2 3; do
+              out=$(curl -sS --max-time 240 -X POST https://cesar-alcham.com/api/oauth/ytq-run) && echo "$out" && echo "$out" | grep -q '"ok":true' && { ok=1; break; }
+              sleep 20
+            done
+            [ $ok = 1 ] || exit 1
+            echo "$out" | grep -q '"ran":1' || exit 0
+            echo "$out" | grep -q '"err":""' || exit 0
+            n=$((n+1)); sleep 15
           done
-          exit 1

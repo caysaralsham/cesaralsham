@@ -291,6 +291,7 @@ async function handleSnap(snap){
       videoChunks[cid].forEach(v=> combinedVideos.push(v));
     });
     combinedVideos = combinedVideos.filter(v=>!v.pubAt||v.pubAt<=Date.now());
+    try{ if(typeof svMerge==='function') combinedVideos = svMerge(combinedVideos); }catch(e){}
     combinedVideos.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
     videos = combinedVideos;
 
@@ -493,3 +494,11 @@ document.querySelectorAll('.overlay').forEach(ov=>{
     window.open('https://wa.me/213541737888?text='+encodeURIComponent(lines.join('\n')+'\n\nكتالوج أعمالنا (PDF): https://cesar-alcham.com/catalogue.pdf'),'_blank');
   });
 })();
+
+/* فيديوهات النشر التلقائي: يضيفها الخادم عند حلول موعدها بلا حاجة لدخول المالك */
+var SV_EXTRA=[];
+function svMerge(list){const have=new Set(list.map(v=>String(v.url||'').split('/').pop())),cats=new Map();
+  list.forEach(v=>{const c=String(v.category||'').trim();if(c)cats.set(c.split('|')[0].trim(),c)});
+  const add=SV_EXTRA.filter(v=>!have.has(String(v.url||'').split('/').pop())&&(!v.pubAt||v.pubAt<=Date.now())).map(v=>({...v,category:cats.get(v.category)||v.category}));
+  return list.concat(add)}
+fetch('/api/oauth/site-videos').then(r=>r.json()).then(d=>{SV_EXTRA=(d&&d.items)||[]; if(typeof window.__svRe==='function') window.__svRe();}).catch(()=>{});

@@ -344,6 +344,23 @@ async function ytqRun(env) {
   return { ok: true, ran: 1, id: due.id || '', err: due.err || '', left: left() };
 }
 
+// ---------- فيديوهات الموقع تلقائياً من قائمة النشر (بلا حاجة لدخول المالك) ----------
+const SV_RULES = [[/جرن|جرون|اجران/, 'جرون حمامات رخام'], [/مغسل|مغاسل/, 'مغاسل من الرخام الطبيعي'], [/نافور|نوافير|فسقي/, 'نوافير رخام'], [/شلال/, 'شلالات مياه'], [/شمين|مدفا/, 'شمينه رخام'], [/سبيل|سبال/, 'سبالات مياه رخام'], [/عمود|اعمد|درابزين|تاج عمود|قاعدة عمود/, 'أعمدة ودرابزينات رخام'], [/طاول/, 'طاولات رخام'], [/تابلو|ارضي|ميدالي|سجاد|روزا|روزيت/, 'تابلوهات أرضية رخام'], [/واجه|تغليف/, 'واجهات منازل حجر'], [/محراب|مسجد/, 'ديكورات مساجد'], [/حائط|حوائط|جدار|منحوت|لوح|كسوه|تلبيس/, 'حوائط رخام منحوتة'], [/حمام/, 'حمامات رخام']];
+const svNorm = x => String(x || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
+const svCat = t => { const n = svNorm(t); for (const [re, c] of SV_RULES) if (re.test(n)) return c; return ''; };
+async function siteVideos(env) {
+  const q = await ytqLoad(env), now = Date.now(), out = [];
+  for (const x of q) {
+    if (!GHOUT.test(String(x.url || ''))) continue;
+    const pa = Date.parse(x.at); if (!pa || pa > now) continue;
+    const parts = String(x.title || '').split('|'), ar = parts[0].trim();
+    if (!ar || /^رخام وحجر طبيعي\s*$/.test(ar)) continue;
+    const key = x.url.split('/').pop();
+    out.push({ id: 'ytq-' + key.replace(/[^A-Za-z0-9-]/g, '').slice(0, 60), title: ar.slice(0, 100), titleFr: (parts[1] || '').replace(/[–-]\s*الجزائر\s*$/, '').trim(), category: svCat(ar), ext: 'mp4', url: 'https://cesar-alcham.com/yv/' + key, poster: '', createdAt: pa, pubAt: pa, src: 'ytq' });
+  }
+  return out;
+}
+
 // ---------- قائمة المعالجة على الخادم (GitHub Actions يضيف الباركود والموسيقى) ----------
 const encLoad = async env => JSON.parse(await env.SOCIAL_KV.get('encq') || '[]');
 const encSave = (env, q) => env.SOCIAL_KV.put('encq', JSON.stringify(q));
@@ -384,6 +401,20 @@ export async function onRequest({ request, env, params }) {
     if (!r.ok) { if (r.error === 'rate') return json({ ok: false, error: 'rate' }, 429); it.rn = (it.rn || 0) + 1; if (it.rn >= 3) it.rt = 2; await ytqSave(env, q); return json({ ok: false, error: r.error }, 502); }
     const m = buildMeta(r); it.title = m.title; it.text = m.text; it.tags = m.tags; it.rt = 1; await ytqSave(env, q);
     return json({ ok: true, title: m.title });
+  }
+  if (a === 'site-videos' && request.method === 'GET') { // عام: فيديوهات القائمة التي حان موعدها، يدمجها الموقع مع معرض الفيديو
+    if (!env.SOCIAL_KV) return json({ ok: true, items: [] });
+    const r = json({ ok: true, items: await siteVideos(env) }); r.headers.set('cache-control', 'public, max-age=120'); return r;
+  }
+  if (a === 'enc-status' && request.method === 'GET') { // عام للقراءة فقط: حالة طابور المعالجة (بلا أي رابط أو سر)
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const q = await encLoad(env), c = {}; q.forEach(x => { c[x.s] = (c[x.s] || 0) + 1 });
+    return json({ ok: true, counts: c, open: q.filter(x => x.s !== 'd').map(x => ({ name: x.name, s: x.s, n: x.n || 0, err: x.err || '', t: x.t || 0 })) });
+  }
+  if (a === 'enc-retry' && request.method === 'POST') { // يعيد المحاولة للفيديوهات التي فشلت معالجتها (إعادة وضعها في الطابور فقط)
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const q = await encLoad(env); let n = 0; q.forEach(x => { if (x.s === 'e') { x.s = 'q'; x.n = 0; delete x.err; n++ } });
+    if (n) await encSave(env, q); return json({ ok: true, n });
   }
   if (a === 'enc-next' && request.method === 'POST') { // يستدعيه GitHub Actions: يعطي أقدم فيديو ينتظر المعالجة
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
