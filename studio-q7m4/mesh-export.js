@@ -214,6 +214,22 @@ function sabilMesh(M){
     o.push(box('Pool_B_floor',-bw*wb,-depth,zb,bw*wb,0,zb+wl));
     o.push(box('Pool_B_front',-bw,-depth,zb,bw,-depth+wl,bt),box('Pool_B_l',-bw,-depth,zb,-bw+wl,0,bt),box('Pool_B_r',bw-wl,-depth,zb,bw,0,bt))}
   return o}
+/* ---- إطار (شباك/باب/إطار): حلقة بين محيطين مع تعبئة وقطع إضافية ---- */
+const rayPoly=(P,cx,cz,a)=>{const dx=Math.cos(a),dz=Math.sin(a);let best=1e9;
+  for(let k=0;k<P.length;k++){const p=P[k],q=P[(k+1)%P.length],ex=q[0]-p[0],ez=q[1]-p[1],den=dx*ez-dz*ex;if(Math.abs(den)<1e-12)continue;
+    const tt=((p[0]-cx)*ez-(p[1]-cz)*ex)/den,ss=((p[0]-cx)*dz-(p[1]-cz)*dx)/den;if(tt>1e-6&&ss>=-1e-6&&ss<=1+1e-6&&tt<best)best=tt}
+  return best<1e8?[cx+dx*best,cz+dz*best]:null};
+function ringMesh(M){
+  const{outer,inner,depth,fill,boxes}=M,N=120,o=[];
+  const xs=outer.map(p=>p[0]),zs=outer.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=Math.min(...zs)+(Math.max(...zs)-Math.min(...zs))*.45;
+  const A=[],B=[];for(let i=0;i<N;i++){const a=2*Math.PI*i/N,po=rayPoly(outer,cx,cz,a),pi=rayPoly(inner,cx,cz,a);if(!po||!pi)continue;A.push(po);B.push(pi)}
+  const n=A.length,v=[],f=[],y0=-depth/2,y1=depth/2;
+  for(const[x,z]of A)v.push([x,y1,z]);for(const[x,z]of B)v.push([x,y1,z]);for(const[x,z]of A)v.push([x,y0,z]);for(const[x,z]of B)v.push([x,y0,z]);
+  for(let i=0;i<n;i++){const j=(i+1)%n;f.push([i,j,n+j,n+i]);f.push([2*n+i,2*n+j,3*n+j,3*n+i]);f.push([i,j,2*n+j,2*n+i]);f.push([n+i,n+j,3*n+j,3*n+i])}
+  o.push({name:'Pool_Frame',v,f});
+  if(fill)o.push(plate('Bx_fill',B,-depth*.15,depth*.15));
+  for(const b of boxes||[])o.push(box(b[0],b[1],b[3],b[5],b[2],b[4],b[6]));
+  return o}
 function tableMesh(M){
   const o=[],{shape:sh,L,W,H,t,base,bw,nc,inset}=M,hl=L/2,hw=W/2,h=H-t,z0=H-t,N=96;
   const sph=(nm,cx,cy,zc,r)=>{const pr=[];for(let a=0;a<=24;a++)pr.push([r*Math.sin(a*Math.PI/24),-r*Math.cos(a*Math.PI/24)]);const m=lathe(nm,pr,32);m.v=m.v.map(([x,y,z])=>[x+cx,y+cy,z+zc]);return m};
@@ -237,6 +253,7 @@ export function buildMesh(M){
   if(M.kind==='column')return colMesh(M);
   if(M.kind==='balus')return balusMesh(M);
   if(M.kind==='sabil')return sabilMesh(M);
+  if(M.kind==='ring')return ringMesh(M);
   if(M.kind==='corner')return cornerMesh(M);
   if(M.kind==='cslab')return cslabMesh(M);
   if(M.kind==='bath')return bathMesh(M);
