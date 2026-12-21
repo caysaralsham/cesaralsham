@@ -2,6 +2,7 @@
 import * as THREE from './vendor/three-bundle.min.js?v=186';
 import { buildMesh } from './mesh-export.js?v=3';
 import { toGLB, toUSDZ } from './solid-export.js?v=1';
+import { buildCustomerHTML } from './customer-html.js?v=2';
 
 const ui = {};
 let renderer, scene, camera, controls, raf = 0, needs = true, group, parts = [], measure = null, fit = null;
@@ -43,7 +44,7 @@ function buildUI() {
   w.innerHTML = `<div class="bar"><b>عرض ثلاثي الأبعاد دقيق (سم)</b><div class="g">
       <button type="button" data-v="front">أمام</button><button type="button" data-v="side">جانب</button>
       <button type="button" data-v="top">أعلى</button><button type="button" data-v="iso">منظور</button>
-      <button type="button" id="f3m">📏 قياس</button><button type="button" class="on" id="f3s">إرسال للزبون</button><button type="button" id="f3i">ملف آيفون</button><button type="button" id="f3a">ملف أندرويد</button><button type="button" id="f3x">✕ رجوع</button></div></div>
+      <button type="button" id="f3m">📏 قياس</button><button type="button" class="on" id="f3s">إرسال للزبون</button><button type="button" id="f3i">ملف آيفون</button><button type="button" id="f3a">ملف أندرويد</button><button type="button" class="on" id="f3h">ملف للزبون (HTML)</button><button type="button" id="f3x">✕ رجوع</button></div></div>
     <div class="main"><canvas id="f3c"></canvas><div class="read" id="f3r"></div>
     <div class="side"><div><div class="dim" id="f3d_dim"></div><div id="f3parts"></div></div></div>
     <div class="tip" id="f3t">حرّك للدوران، كبّر بإصبعين أو بعجلة الماوس</div></div>`;
@@ -55,6 +56,7 @@ function buildUI() {
   w.querySelector('#f3x').onclick = close;
   w.querySelector('#f3i').onclick = () => giveFile('usdz');
   w.querySelector('#f3a').onclick = () => giveFile('glb');
+  w.querySelector('#f3h').onclick = () => giveFile('html');
   // الإرسال يمر من نافذة اسم الزبون ورقمه، ثم مشاركة واتساب على جهازك؛ الصورة تطلع من المجسّم بالزاوية الحالية
   w.querySelector('#f3s').onclick = () => document.getElementById('shareBtn').click();
   w.querySelectorAll('[data-v]').forEach(b => b.onclick = () => view(b.dataset.v));
@@ -156,17 +158,19 @@ async function giveFile(kind) {
   if (!cur) return;
   const col = n => (/^(Pool|Base)/.test(n) ? cur.model.mat : cur.model.mat2 || cur.model.mat), pick = k => (cur.mats[k] || cur.mats.beigeL || { c: '#E9DCC1' }).c;
   const objs = buildMesh(cur.model), color = n => pick(col(n));
-  const bytes = kind === 'usdz' ? toUSDZ(objs, color) : toGLB(objs, color);
-  const name = 'نافورة-' + new Date().toISOString().slice(0, 10) + (kind === 'usdz' ? '.usdz' : '.glb');
-  const type = kind === 'usdz' ? 'model/vnd.usdz+zip' : 'model/gltf-binary';
+  let bytes;
+  if (kind === 'html') { try { bytes = await buildCustomerHTML(cur.model, cur.mats, cur.co); } catch (e) { console.error(e); ui.tip.textContent = 'تعذّر تجهيز ملف HTML'; return; } }
+  else bytes = kind === 'usdz' ? toUSDZ(objs, color) : toGLB(objs, color);
+  const name = 'نافورة-' + new Date().toISOString().slice(0, 10) + (kind === 'usdz' ? '.usdz' : kind === 'glb' ? '.glb' : '.html');
+  const type = kind === 'usdz' ? 'model/vnd.usdz+zip' : kind === 'glb' ? 'model/gltf-binary' : 'text/html';
   const file = new File([bytes], name, { type });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   ui.tip.textContent = 'نزل الملف ' + name + ' — أرسله للزبون من واتساب كمستند';
 }
 
-export function openFountain3D(model, mats) {
-  cur = { model, mats };
+export function openFountain3D(model, mats, co) {
+  cur = { model, mats, co: co || { name: 'قيصر الشام للحجر والرخام', phone: '' } };
   buildUI();
   ui.wrap.classList.add('on');
   initThree();
