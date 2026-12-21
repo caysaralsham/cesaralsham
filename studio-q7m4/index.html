@@ -626,14 +626,14 @@ function drawFountain(s){
   const PT=+s.poolT||10,PTe=PT+bro;
   if(pool)o+=(plainP?'':L(-PW/2+PT,-PH+10,-PW/2+PT,-8,INK,LW*.6,'stroke-dasharray="4 3"')+L(PW/2-PT,-PH+10,PW/2-PT,-8,INK,LW*.6,'stroke-dasharray="4 3"'))+dimH(-PW/2,PW/2,S*.08,'من الخارج '+fmt(PW))+dimH(-PW/2+PTe,PW/2-PTe,S*.08+FS*2.2,'من داخل '+fmt(PW-2*PTe),C_TAB)+dimV(0,-PH,-Wmax/2-S*.05,fmt(PH));
   // ----- section inset -----
-  let q='';const wallT=(+s.poolT||10)+bro;
+  let q='';const FT=Math.max(1,+s.poolFT||2),wallT=(+s.poolT||10)+bro;
   if(pool){
     const hid=nid('hz');
     q+=`<pattern id="${hid}" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)"><rect width="8" height="8" fill="#D9D2C3"/><line x1="0" y1="0" x2="0" y2="8" stroke="#8A8275" stroke-width="1.6"/></pattern>`;
     if(plainP&&(lipT||lipB||bro)){const W2=WW/2,hp=(sd)=>`M${f(sd*PW/2)} ${f(-PH)}L${f(sd*(PW/2-wallT))} ${f(-PH)}L${f(sd*(PW/2-wallT))} 0L${f(sd*PW/2)} 0L${f(sd*PW/2)} ${f(-lipB)}L${f(sd*W2)} ${f(-lipB)}L${f(sd*W2)} ${f(-PH+lipT)}L${f(sd*PW/2)} ${f(-PH+lipT)}Z`;
-      q+=R(-PW/2,0,PW,12,`url(#${hid})`)+P(hp(-1),`url(#${hid})`)+P(hp(1),`url(#${hid})`)+`<rect x="${f(-PW/2+wallT)}" y="${f(-PH+8)}" width="${f(PW-2*wallT)}" height="${f(PH-8)}" fill="rgba(80,150,200,.3)"/>`+L(-PW/2+wallT,-PH+8,PW/2-wallT,-PH+8,WATER,LW*1.2)}
-    else{q+=R(-PW/2,0,PW,12,`url(#${hid})`)+R(-PW/2,-PH,wallT,PH,`url(#${hid})`)+R(PW/2-wallT,-PH,wallT,PH,`url(#${hid})`);
-    q+=`<rect x="${f(-PW/2+wallT)}" y="${f(-PH+8)}" width="${f(PW-2*wallT)}" height="${f(PH-8)}" fill="rgba(80,150,200,.3)"/>`+L(-PW/2+wallT,-PH+8,PW/2-wallT,-PH+8,WATER,LW*1.2)}
+      q+=R(-PW/2,-FT,PW,FT,`url(#${hid})`)+P(hp(-1),`url(#${hid})`)+P(hp(1),`url(#${hid})`)+`<rect x="${f(-PW/2+wallT)}" y="${f(-PH+8)}" width="${f(PW-2*wallT)}" height="${f(PH-8-FT)}" fill="rgba(80,150,200,.3)"/>`+L(-PW/2+wallT,-PH+8,PW/2-wallT,-PH+8,WATER,LW*1.2)}
+    else{q+=R(-PW/2,-FT,PW,FT,`url(#${hid})`)+R(-PW/2,-PH,wallT,PH,`url(#${hid})`)+R(PW/2-wallT,-PH,wallT,PH,`url(#${hid})`);
+    q+=`<rect x="${f(-PW/2+wallT)}" y="${f(-PH+8)}" width="${f(PW-2*wallT)}" height="${f(PH-8-FT)}" fill="rgba(80,150,200,.3)"/>`+L(-PW/2+wallT,-PH+8,PW/2-wallT,-PH+8,WATER,LW*1.2)}
   }else if(hasBase)q+=R(-baseW/2,-8,baseW,8,m)+R(-baseW*.4,-baseH,baseW*.8,7,m);
   for(const b of B)if(!b.none)q+=column(0,b.colBot,b.colBot-b.colTop,b.cw,b.cs,m);
   q+=finial();
@@ -674,7 +674,7 @@ function drawFountain(s){
   if(finH)cut.push({cells:['التاج','عرض '+Math.round(fr*2),'ارتفاع '+Math.round(finH),'-','1']});
   const tables=[{title:'قائمة القطع للمعمل',head:['القطعة','القياس 1','القياس 2','القياس 3','العدد'],rows:cut}];
   const model={kind:'fountain',H,Wmax,water:!!+s.water,mat:s.mat,mat2:s.mat2,
-    pool:pool?{shape:shp,W:PW,L:PL,H:PH,T:PT,lipB,lipT,bro,segN:(segOn&&segRound)?segN:0}:null,base:hasBase?{w:baseW,h:baseH}:null,
+    pool:pool?{shape:shp,W:PW,L:PL,H:PH,T:PT,FT:Math.max(1,+s.poolFT||2),lipB,lipT,bro,segN:(segOn&&segRound)?segN:0}:null,base:hasBase?{w:baseW,h:baseH}:null,
     bowls:B.map(b=>({k:b.k,d:b.d,t:b.t,sl:b.sl,cw:b.cw,cs:b.cs,bs:b.bs,none:!!b.none,colBot:-b.colBot,colTop:-b.colTop,top:-b.rimTop,bot:-b.bottom})),
     fin:finH?{key:fk,fr,w:fr*(FIN_W[fk]||2),h:finH,yb:-(finBot+Math.min(2,last.t*.15))}:null,
     jetZ0:-Math.min(finTop,last.rimTop-4),jetH:Jh,jetDx:last.d*.42,jetZl:-(last.rimTop+last.t*.3)};
@@ -2289,6 +2289,7 @@ const fountainCtrls=[
   {id:'poolW',label:'عرض الحوض من الخارج',type:'range',min:60,max:1000,step:1,val:170,show:s=>+s.pool},
   {id:'poolL',label:'طول الحوض من الخارج',type:'range',min:60,max:1500,step:1,val:250,show:s=>+s.pool&&s.poolShape==='rect'},
   {id:'poolT',label:'سماكة الجدار',type:'range',min:3,max:40,step:1,val:10,show:s=>+s.pool},
+  {id:'poolFT',label:'سماكة القاعدة الأرضية',type:'range',min:1,max:20,step:.5,val:2,unit:'سم',show:s=>+s.pool},
   {id:'poolH',label:'ارتفاع الجدار',type:'range',min:20,max:100,step:1,val:40,show:s=>+s.pool},
   {id:'poolStyle',label:'شكل الجدار',type:'seg',options:[['plain','سادة'],['mold','بكورنيش'],['panels','بحشوات'],['scallop','حزام محفور'],['inlay','تطعيم هندسي ملون (شامي)']],val:'mold',show:s=>+s.pool},
   {id:'poolLB',label:'ارتفاع الحافة السفلية النافرة',type:'range',min:0,max:10,step:.5,val:3,show:s=>+s.pool&&s.poolStyle==='plain'&&s.poolShape!=='oct'},
@@ -3936,22 +3937,22 @@ $('shareBtn').onclick=()=>askCustomer('share');
 $('saveProjBtn').onclick=()=>askCustomer('proj');
 $('dxfBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=2'),be=await import('./blender-export.js?v=1');
+  try{const m=await import('./mesh-export.js?v=3'),be=await import('./blender-export.js?v=2');
     be.downloadScript(m.toDXF(m.buildMesh(lastR.model)),'fountain-'+today('-')+'.dxf');toast('تم تنزيل ملف DXF، افتحه في AutoCAD ثم احفظه باسم DWG')}
   catch(e){console.error(e);toast('تعذّر تجهيز ملف DXF')}};
 $('meshBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=2'),be=await import('./blender-export.js?v=1'),o=m.buildMesh(lastR.model),d=today('-');
+  try{const m=await import('./mesh-export.js?v=3'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
     be.downloadScript(m.toOBJ(o),'fountain-'+d+'.obj');setTimeout(()=>be.downloadScript(m.toSTL(o),'fountain-'+d+'.stl'),700);
     toast('تم تنزيل ملفين: OBJ لـ Blender وSTL لـ SketchUp، والوحدة سنتيمتر')}
   catch(e){console.error(e);toast('تعذّر تجهيز المجسّم')}};
 $('f3Btn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('العرض الدقيق متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./fountain3d.js?v=1'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};m.openFountain3D(lastR.model,mats)}
+  try{const m=await import('./fountain3d.js?v=2'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};m.openFountain3D(lastR.model,mats)}
   catch(e){console.error(e);toast('تعذّر فتح العرض الثلاثي على هذا الجهاز')}};
 $('blenderBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير إلى Blender متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./blender-export.js?v=1'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};
+  try{const m=await import('./blender-export.js?v=2'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};
     m.downloadScript(m.buildBlenderScript(lastR.model,mats),'fountain-'+today('-')+'.py');toast('تم تنزيل ملف Blender، افتحه من تبويب Scripting')}
   catch(e){toast('تعذّر تجهيز ملف Blender')}};
 $('cCancel').onclick=()=>$('cliModal').classList.remove('on');

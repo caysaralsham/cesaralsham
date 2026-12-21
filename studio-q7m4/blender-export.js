@@ -212,11 +212,12 @@ if P:
         seg = 96 if P['shape'] == 'round' else 8
         rs = 1.0 if P['shape'] == 'round' else 1 / math.cos(math.pi / 8)
         rot = 0.0 if P['shape'] == 'round' else math.pi / 8
-        prof = [(0, -12), (W / 2, -12), (W / 2, lb), (ro, lb), (ro, H - lt), (W / 2, H - lt), (W / 2, H), (ri, H), (ri, 0), (0, 0)]
+        FT = P.get('FT', 2)
+        prof = [(0, 0), (W / 2, 0), (W / 2, lb), (ro, lb), (ro, H - lt), (W / 2, H - lt), (W / 2, H), (ri, H), (ri, FT), (0, FT)]
         lathe('Pool', prof, mat_pool, seg=seg, rot=rot, rscale=rs, closed=True)
         lathe('PoolWater', [(0, zw - 1), (ri - .2, zw - 1), (ri - .2, zw), (0, zw)], mat_water, seg=seg, rot=rot, rscale=rs, closed=True)
     else:
-        box('PoolFloor', -W / 2, -L / 2, -12, W / 2, L / 2, 0, mat_pool)
+        box('PoolFloor', -W / 2, -L / 2, 0, W / 2, L / 2, P.get('FT', 2), mat_pool)
         ring_box('PoolLipB', W / 2, L / 2, bro, 0, lb, mat_pool) if (lb > 0 and bro > 0) else None
         ring_box('PoolWall', ro, L / 2 - bro, T, 0, H - lt, mat_pool)
         ring_box('PoolLipT', W / 2, L / 2, bro + T, H - lt, H, mat_pool) if lt > 0 else None

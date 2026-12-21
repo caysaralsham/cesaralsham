@@ -20,9 +20,9 @@ function bowlProf(b){
   return outer.concat(cav)}
 export function buildMesh(M){
   const o=[],P=M.pool;
-  if(P){const{W,L,H,T,lipB,lipT,bro}=P,ro=W/2-bro,ri=ro-T;
-    if(P.shape==='round'||P.shape==='oct'){const oc=P.shape==='oct';o.push(lathe('Pool',[[0,-12],[W/2,-12],[W/2,lipB],[ro,lipB],[ro,H-lipT],[W/2,H-lipT],[W/2,H],[ri,H],[ri,0],[0,0]],oc?8:96,oc?1/Math.cos(Math.PI/8):1,oc?Math.PI/8:0))}
-    else{o.push(box('PoolFloor',-W/2,-L/2,-12,W/2,L/2,0));
+  if(P){const{W,L,H,T,lipB,lipT,bro}=P,FT=P.FT||2,ro=W/2-bro,ri=ro-T;
+    if(P.shape==='round'||P.shape==='oct'){const oc=P.shape==='oct';o.push(lathe('Pool',[[0,0],[W/2,0],[W/2,lipB],[ro,lipB],[ro,H-lipT],[W/2,H-lipT],[W/2,H],[ri,H],[ri,FT],[0,FT]],oc?8:96,oc?1/Math.cos(Math.PI/8):1,oc?Math.PI/8:0))}
+    else{o.push(box('PoolFloor',-W/2,-L/2,0,W/2,L/2,FT));
       if(lipB>0&&bro>0)o.push(...ringBox('PoolLipB',W/2,L/2,bro,0,lipB));
       o.push(...ringBox('PoolWall',ro,L/2-bro,T,0,H-lipT));
       if(lipT>0)o.push(...ringBox('PoolLipT',W/2,L/2,bro+T,H-lipT,H))}}
