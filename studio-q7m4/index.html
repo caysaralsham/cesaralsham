@@ -712,7 +712,7 @@ function drawFacade(s){
   const colW=28,entHalf=dw/2+15+(ent!=='simple'?20+colW+10:0);
   const wh=Math.max(60,Math.min(+s.wh,FH-120)),ww=Math.max(30,Math.min(+s.ww,W/cols-40));
   let open=0,count=0;const balc=[];
-  const wd=[],tops=[];
+  const wd=[],tops=[],FWB=[];
   for(let fl=0;fl<F;fl++){
     const sill=fl*FH+(fl===0?Math.max(90,pl+30):90);
     for(let i=0;i<cols;i++){
@@ -725,7 +725,7 @@ function drawFacade(s){
       o+=L(cx,bot,cx,s.win==='rect'?top:sp,'#C9D2D8',LW*.8)+L(cx-ww/2,sp,cx+ww/2,sp,'#C9D2D8',LW*.8);
       if(s.win==='wide')for(const t of[-.25,.25])o+=L(cx+ww*t,bot,cx+ww*t,top,'#C9D2D8',LW*.8);
       o+=R(cx-ww/2-20,bot,ww+40,9,B);
-      open+=ww*wh;count++;
+      open+=ww*wh;count++;FWB.push(['Bx_win'+FWB.length,cx-ww/2,cx+ww/2,-24,-19,sill,sill+wh],['Sill'+FWB.length,cx-ww/2-20,cx+ww/2+20,-28,-19,sill-9,sill]);
       if(!wd[fl])wd[fl]={cx,top,bot,fl,sh:sill-fl*FH};if(fl===F-1)tops.push(cx);
       if(fl>0&&+s.balc)balc.push([cx,fl*FH]);
       else if(+s.panels&&sill>80){const pw3=ww+50,ph=Math.min(46,sill-fl*FH-30),py=bot+12;o+=R(cx-pw3/2,py,pw3,ph,B)+R(cx-pw3/2+5,py+5,pw3-10,ph-10,'none',LW*.4)+scrollBand(cx-pw3/2+10,cx+pw3/2-10,py+ph/2,ph*.65)}
@@ -842,7 +842,15 @@ function drawFacade(s){
     o+=R(x-6,y0-6,cw+12,hgt+12,B,LW*.8)+R(x,y0,cw,hgt,A,LW*.6);const u=Math.max(12,cw/6);const id=nid('cl');let g='';
     if(s.clp==='star')g+=sbGeo(x,y0,cw,hgt,u*1.6,'rgba(40,30,20,.75)','none');else for(let yy=y0+u*.25;yy<y1-u*.5;yy+=u)for(let xx=x+u*.25;xx<x+cw-u*.5;xx+=u)g+=R(xx,yy,u*.55,u*.55,'#2E2823',LW*.3);
     o+=`<clipPath id="${id}"><rect x="${f(x)}" y="${f(y0)}" width="${f(cw)}" height="${f(hgt)}"/></clipPath><g clip-path="url(#${id})">${g}</g>`;stats.push(['مشربية حجر مفرّغة',cw+' × '+Math.round(hgt)+' سم، '+(s.clp==='star'?'نجوم':'مربعات')])}
-  return{svg:o,tables:facCut,box:[xmin-S*(fence?.12:.05),xmax+S*.17,-Ht-roofH-S*.05,S*(fence?.29:.25)],stats,
+  let fm=null;try{const D=40,bx=[['Wall',0,W,-D/2,D/2,pl,H]];
+    if(pl)bx.push(['Base',0,W,-D/2-3,D/2,0,pl]);
+    if(ch)bx.push(['Cornice',-8,W+8,-D/2-12,D/2+4,H,H+ch]);
+    if(+s.bands)for(let k=1;k<F;k++)bx.push(['Band'+k,-4,W+4,-D/2-4,D/2,k*FH,k*FH+14]);
+    if(door){for(let i=0;i<nSt;i++){const w=dw+160+(nSt-1-i)*50;bx.push(['Step'+i,W/2-w/2,W/2+w/2,-D/2-30*(nSt-i),-D/2,i*stH,(i+1)*stH])}
+      bx.push(['Bx_door',W/2-dw/2,W/2+dw/2,-D/2-5,-D/2,dBase,dBase+dh])}
+    fm={kind:'ring',outer:[[0,0],[W,0],[W,H],[0,H]],inner:[[1,1],[W-1,1],[W-1,H-1],[1,H-1]],depth:.01,fill:false,mat:s.mat,matMap:{Bx_win:"black",Bx_door:'brown'},boxes:bx.concat(FWB)};
+    fm.outer=[[0,0],[.1,0],[.1,.1],[0,.1]];fm.inner=[[.02,.02],[.08,.02],[.08,.08],[.02,.08]]}catch(e){fm=null}
+  return{svg:o,model:fm,tables:facCut,box:[xmin-S*(fence?.12:.05),xmax+S*.17,-Ht-roofH-S*.05,S*(fence?.29:.25)],stats,
     note:(+s.ww>ww||+s.wh>wh)?'صغّرتُ الشبابيك لتتسع في الواجهة.':''};
 }
 
@@ -3980,7 +3988,7 @@ $('pdfBtn').onclick=async()=>{
   if(!lastR){toast('ارسم أولاً ثم اطلب الملف');return}
   const CO2={name:CO.name,phone:CO.phone,addr:CO.addr};
   try{
-    if(lastR.model){const mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};const m=await import('./fountain3d.js?v=23');m.openFountain3D(lastR.model,mats,{...CO2,stats:lastR.stats});await new Promise(r=>setTimeout(r,600));await m.makePDF();return}
+    if(lastR.model){const mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};const m=await import('./fountain3d.js?v=24');m.openFountain3D(lastR.model,mats,{...CO2,stats:lastR.stats});await new Promise(r=>setTimeout(r,600));await m.makePDF();return}
     toast('جارٍ تجهيز الملف…');await document.fonts.ready;
     const toC=async(el,w)=>{const cl=el.cloneNode(true),b=el.viewBox.baseVal,h=Math.round(w*b.height/b.width);cl.setAttribute('width',w);cl.setAttribute('height',h);
       const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(cl))});
@@ -3994,7 +4002,7 @@ $('pdfBtn').onclick=async()=>{
   }catch(e){console.error(e);toast('تعذّر تجهيز ملف PDF')}};
 $('f3Btn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('العرض الدقيق متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./fountain3d.js?v=23'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};m.openFountain3D(lastR.model,mats,{name:CO.name,phone:CO.phone,addr:CO.addr,stats:lastR.stats})}
+  try{const m=await import('./fountain3d.js?v=24'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};m.openFountain3D(lastR.model,mats,{name:CO.name,phone:CO.phone,addr:CO.addr,stats:lastR.stats})}
   catch(e){console.error(e);toast('تعذّر فتح العرض الثلاثي على هذا الجهاز')}};
 $('blenderBtn').onclick=async()=>{
   if(!lastR||!lastR.model||lastR.model.kind!=='fountain'&&lastR.model.kind){toast('التصدير إلى Blender متاح الآن للنافورة فقط، أما OBJ وSTL وDXF فمتاحة للباسان');return}
