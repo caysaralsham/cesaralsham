@@ -38,3 +38,16 @@ const tris=m=>{const t=[];for(const q of m.f){const a=m.v[q[0]],b=m.v[q[1]],c=m.
 export function toOBJ(objs){let s='# مرسم ديكور - الوحدة: سنتيمتر\n',off=0;
   for(const m of objs){s+='o '+m.name+'\n';for(const p of m.v)s+='v '+p[0].toFixed(3)+' '+p[2].toFixed(3)+' '+(-p[1]).toFixed(3)+'\n';for(const q of m.f)s+='f '+q.map(i=>i+1+off).join(' ')+'\n';off+=m.v.length}return s}
 export function toSTL(objs){let s='solid fountain\n';for(const m of objs)for(const t of tris(m)){s+=' facet normal '+t[3].map(x=>x.toFixed(5)).join(' ')+'\n  outer loop\n';for(let i=0;i<3;i++)s+='   vertex '+t[i].map(x=>x.toFixed(3)).join(' ')+'\n';s+='  endloop\n endfacet\n'}return s+'endsolid fountain\n'}
+export function toDXF(objs){
+  const g=(c,v)=>c+'\n'+v+'\n',names=objs.map(m=>m.name);
+  let s=g(0,'SECTION')+g(2,'HEADER')+g(9,'$ACADVER')+g(1,'AC1009')+g(9,'$INSUNITS')+g(70,5)+g(0,'ENDSEC');
+  s+=g(0,'SECTION')+g(2,'TABLES')+g(0,'TABLE')+g(2,'LAYER')+g(70,names.length+1);
+  const cols=[7,5,3,2,1,6,4,8];
+  ['0',...names].forEach((n,i)=>{s+=g(0,'LAYER')+g(2,n)+g(70,0)+g(62,cols[i%cols.length])+g(6,'CONTINUOUS')});
+  s+=g(0,'ENDTAB')+g(0,'ENDSEC')+g(0,'SECTION')+g(2,'ENTITIES');
+  for(const m of objs)for(const q of m.f){const p=q.map(i=>m.v[i]);
+    const degen=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<1e-6;
+    const pts=degen(p[2],p[3])?[p[0],p[1],p[2],p[2]]:degen(p[0],p[1])?[p[1],p[2],p[3],p[3]]:p;
+    s+=g(0,'3DFACE')+g(8,m.name);
+    pts.forEach((v,i)=>{s+=g(10+i,v[0].toFixed(3))+g(20+i,v[1].toFixed(3))+g(30+i,v[2].toFixed(3))})}
+  return s+g(0,'ENDSEC')+g(0,'EOF')}
