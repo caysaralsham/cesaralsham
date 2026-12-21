@@ -1585,7 +1585,10 @@ function drawJurnCone(s0){
   const lines=[{desc:'باسان مدور كونيك، من فوق '+Dt+' سم ومن تحت '+Db+' سم، ارتفاع '+H+' سم'+(DN[s.deco]||'')+'، لون '+mN(s.mat),qty:1,unit:'قطعة'}];
   if(seatOn)lines.push({desc:'كرسي '+sp.txt+' سم، لون '+mN(s.smat),qty:1,unit:'قطعة'});
   const insets=[{svg:q,box:[-Dt/2-8,Dt/2+fs*2.2,-H-fs*1.4,6],label:'مقطع من النص'}];if(seatOn)insets.push(seatInset(sp,M(s.smat)));
-  return{svg:o,insets,stats,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس','العدد'],rows}],box:[-Dt/2-S*.14,xR+S*(seatOn?.25:.2),pTop-S*.13,S*.15],note:Db>=Dt?'يجب أن يكون العرض من الأسفل أصغر منه في الأعلى.':''};
+  const jm={kind:'jurn',H,bH:0,half:false,syO:1,syI:1,cy:0,mat:s.mat,mat2:s.mat,base:null,outer:[[Db/2,0],[Dt/2,H]],inner:[]};
+  for(let k=0;k<=24;k++){const z=H-(H-bt)*k/24;jm.inner.push([xi(-z),z])}
+  if(seatOn){jm.mat2=s.smat;jm.seat={sh:sp.sh,w:sp.w,d:sp.d,h:sp.h,bw:sp.bw,x:sX,y:0}}
+  return{svg:o,model:jm,insets,stats,lines,tables:[{title:'قائمة القطع للمعمل',head:['القطعة','القياس','العدد'],rows}],box:[-Dt/2-S*.14,xR+S*(seatOn?.25:.2),pTop-S*.13,S*.15],note:Db>=Dt?'يجب أن يكون العرض من الأسفل أصغر منه في الأعلى.':''};
 }
 /* ---------- باسان زاوية بلوح (حمام): لوح زاوية بأذنين على الحيطين وباسان مدوّر مضلّع تحتو ---------- */
 function drawJurnCornerSlab(s){
@@ -3338,7 +3341,8 @@ function drawTable(s){
   const area=(sh==='round'?Math.PI*hl*hl:sh==='oval'?Math.PI*hl*W0/2:L0*W0)/1e4;
   const stats=[['الوجه',SN[sh]+'، '+(sh==='round'?'قطر '+L0:L0+' × '+W0)+' سم، سماكة '+t+' سم ('+area.toFixed(2)+' م²)'],['حرف الوجه',EN[edge]],['التطعيم',IN[inl]],['الرجل',BN[base]+(base.startsWith('col_')&&(sh==='rect'||sh==='oval')&&+s.nc===2?' × 2':'')],['الارتفاع',fmt(H)]];
   const rows=[{cells:['وجه الطاولة',SN[sh]+' '+(sh==='round'?'قطر '+L0:L0+'×'+W0),'سماكة '+t]},{cells:['الرجل',BN[base],'ارتفاع '+(H-t)]}];
-  return{svg:o,insets:[plan],stats,lines:[{desc:'طاولة رخام '+SN[sh]+' '+(sh==='round'?'قطر '+L0:L0+'×'+W0)+' سم، '+BN[base],qty:1,unit:'قطعة'}],tables:[{title:'قائمة القطع للمعمل',head:['القطعة','النوع','القياس'],rows}],box:[-hl-S*.1,hl+S*.18,yT-S*.1,S*.08],note:''};
+  const tm={kind:'table',shape:sh,L:L0,W:W0,H,t,base,bw,nc:+s.nc||1,inset:+s.inset||0,mat:s.mat,mat2:s.mat2};
+  return{svg:o,model:tm,insets:[plan],stats,lines:[{desc:'طاولة رخام '+SN[sh]+' '+(sh==='round'?'قطر '+L0:L0+'×'+W0)+' سم، '+BN[base],qty:1,unit:'قطعة'}],tables:[{title:'قائمة القطع للمعمل',head:['القطعة','النوع','القياس'],rows}],box:[-hl-S*.1,hl+S*.18,yT-S*.1,S*.08],note:''};
 }
 /* ---------- أقواس ومحراب (ديكور مساجد) ---------- */
 function mqArch(cx,w,yS,type){ // returns arch curve path top part from left spring to right spring (open path) + rise
@@ -3941,12 +3945,12 @@ $('shareBtn').onclick=()=>askCustomer('share');
 $('saveProjBtn').onclick=()=>askCustomer('proj');
 $('dxfBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=4'),be=await import('./blender-export.js?v=2');
+  try{const m=await import('./mesh-export.js?v=6'),be=await import('./blender-export.js?v=2');
     be.downloadScript(m.toDXF(m.buildMesh(lastR.model)),'fountain-'+today('-')+'.dxf');toast('تم تنزيل ملف DXF، افتحه في AutoCAD ثم احفظه باسم DWG')}
   catch(e){console.error(e);toast('تعذّر تجهيز ملف DXF')}};
 $('meshBtn').onclick=async()=>{
   if(!lastR||!lastR.model){toast('التصدير متاح الآن للنافورة فقط، وبقية الأنواع قيد الإضافة');return}
-  try{const m=await import('./mesh-export.js?v=4'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
+  try{const m=await import('./mesh-export.js?v=6'),be=await import('./blender-export.js?v=2'),o=m.buildMesh(lastR.model),d=today('-');
     be.downloadScript(m.toOBJ(o),'fountain-'+d+'.obj');setTimeout(()=>be.downloadScript(m.toSTL(o),'fountain-'+d+'.stl'),700);
     toast('تم تنزيل ملفين: OBJ لـ Blender وSTL لـ SketchUp، والوحدة سنتيمتر')}
   catch(e){console.error(e);toast('تعذّر تجهيز المجسّم')}};
@@ -3971,7 +3975,7 @@ $('f3Btn').onclick=async()=>{
   try{const m=await import('./fountain3d.js?v=21'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};m.openFountain3D(lastR.model,mats,{name:CO.name,phone:CO.phone,addr:CO.addr,stats:lastR.stats})}
   catch(e){console.error(e);toast('تعذّر فتح العرض الثلاثي على هذا الجهاز')}};
 $('blenderBtn').onclick=async()=>{
-  if(!lastR||!lastR.model||lastR.model.kind==='jurn'){toast('التصدير إلى Blender متاح الآن للنافورة فقط، أما OBJ وSTL وDXF فمتاحة للباسان');return}
+  if(!lastR||!lastR.model||lastR.model.kind!=='fountain'&&lastR.model.kind){toast('التصدير إلى Blender متاح الآن للنافورة فقط، أما OBJ وSTL وDXF فمتاحة للباسان');return}
   try{const m=await import('./blender-export.js?v=2'),mats={};for(const k in MATS)mats[k]={c:MATS[k].c,v:MATS[k].v};
     m.downloadScript(m.buildBlenderScript(lastR.model,mats),'fountain-'+today('-')+'.py');toast('تم تنزيل ملف Blender، افتحه من تبويب Scripting')}
   catch(e){toast('تعذّر تجهيز ملف Blender')}};

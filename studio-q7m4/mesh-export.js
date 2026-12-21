@@ -43,8 +43,25 @@ function jurnMesh(M){
     else if(S.sh==='cone'){a=pl(S.bw/2);b=pl(S.w/2)}else a=b=pl(S.w/2);
     o.push(chain('Seat',[{loop:a,z:z0},{loop:b,z:z1}],true,true))}
   return o}
+function tableMesh(M){
+  const o=[],{shape:sh,L,W,H,t,base,bw,nc,inset}=M,hl=L/2,hw=W/2,h=H-t,z0=H-t,N=96;
+  const sph=(nm,cx,cy,zc,r)=>{const pr=[];for(let a=0;a<=24;a++)pr.push([r*Math.sin(a*Math.PI/24),-r*Math.cos(a*Math.PI/24)]);const m=lathe(nm,pr,32);m.v=m.v.map(([x,y,z])=>[x+cx,y+cy,z+zc]);return m};
+  if(sh==='round'||sh==='oval')o.push(chain('Pool_Top',[{loop:loopFull(hl,sh==='round'?1:W/L,0,N),z:z0},{loop:loopFull(hl,sh==='round'?1:W/L,0,N),z:H}],true,true));
+  else o.push(box('Pool_Top',-hl,-hw,z0,hl,hw,H));
+  const ph=Math.max(3,h*.04);
+  if(base.startsWith('col_')){const st=base.slice(4),n=(sh==='rect'||sh==='oval')?Math.max(1,nc||1):1,cw=Math.min(bw,n>1?L*.3:L*.6),xs=n===1?[0]:[-hl*.55,hl*.55];
+    xs.forEach((x,i)=>{o.push(box('Leg_plinth'+i,x-cw*.62,-cw*.62,0,x+cw*.62,cw*.62,ph));
+      const pr=colProf(st==='vase'?'vase':st==='classic'?'classic':'straight',cw),hh=h-ph,m=lathe('Leg_col'+i,[[0,ph],...pr.map(([tt,r])=>[r,ph+tt*hh]),[0,ph+hh]],48);m.v=m.v.map(([a,b,c])=>[a+x,b,c]);o.push(m)})}
+  else if(base==='tulip')o.push(lathe('Leg_tulip',[[0,0],[bw*.5,0],[bw*.5,6],[bw*.16,h*.22],[bw*.12,h*.45],[bw*.16,h*.8],[bw*.18,h],[0,h]],64));
+  else if(base==='vase')o.push(lathe('Leg_vase',[[0,0],[bw*.45,0],[bw*.42,h*.08],[bw*.5,h*.3],[bw*.3,h*.5],[bw*.14,h*.6],[bw*.3,h],[0,h]],64));
+  else if(base==='cyl'){const cw=bw*.55;o.push(lathe('Leg_cyl',[[0,0],[bw/2,0],[bw/2,Math.min(18,H*.2)],[cw/2,Math.min(18,H*.2)],[cw/2,h],[0,h]],64))}
+  else if(base==='balls'){const r=Math.min(h/2,bw/3);for(const x of[-bw*.35,bw*.35])o.push(sph('Leg_ball',x,0,r,r))}
+  else if(base==='legs4'){const lw=Math.max(8,Math.min(L*.12,25)),dd=Math.min(hw*.8,W*.4);for(const sd of[-1,1]){const x=sd*(hl-lw/2-(inset||0));o.push(box('Leg_'+(sd<0?'L':'R'),x-lw/2,-dd,0,x+lw/2,dd,h))}}
+  else if(base==='block')o.push(box('Leg_block',-hl*.92,-hw*.92,0,hl*.92,hw*.92,h));
+  return o}
 export function buildMesh(M){
   if(M.kind==='jurn')return jurnMesh(M);
+  if(M.kind==='table')return tableMesh(M);
   const o=[],P=M.pool;
   if(P){const{W,L,H,T,lipB,lipT,bro}=P,FT=P.FT||2,ro=W/2-bro,ri=ro-T;
     if(P.shape==='round'||P.shape==='oct'){const oc=P.shape==='oct';o.push(lathe('Pool',[[0,0],[W/2,0],[W/2,lipB],[ro,lipB],[ro,H-lipT],[W/2,H-lipT],[W/2,H],[ri,H],[ri,FT],[0,FT]],oc?8:96,oc?1/Math.cos(Math.PI/8):1,oc?Math.PI/8:0))}
