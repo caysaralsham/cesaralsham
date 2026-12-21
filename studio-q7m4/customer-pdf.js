@@ -21,16 +21,19 @@ const t = (x, s, px, py, size, col, al, wt) => { x.direction = 'rtl'; x.fillStyl
 const n = v => (+v).toFixed(0);
 function wrap(x, s, mw) { const out = []; let line = ''; for (const w of String(s).split(' ')) { const t2 = line ? line + ' ' + w : w; if (line && x.measureText(t2).width > mw) { out.push(line); line = w; } else line = t2; } if (line) out.push(line); return out; }
 const loadImg = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
-export async function buildPages(shots, sz, co, stats) {
+async function headerPage(co, title) {
   const [logo, qr] = await Promise.all([loadImg(new URL('../img/katalog/logo-cream.jpg', import.meta.url).href), loadImg(new URL('../katalog/qr.svg', import.meta.url).href)]);
-  const d1 = v => (+v).toFixed(1), p1 = document.createElement('canvas'); p1.width = W; p1.height = H; const x1 = p1.getContext('2d');
+  const p1 = document.createElement('canvas'); p1.width = W; p1.height = H; const x1 = p1.getContext('2d');
   x1.fillStyle = BG; x1.fillRect(0, 0, W, H);
-  // الترويسة: الشعار يميناً، الاسم والعنوان والهاتف في الوسط، والباركود يساراً
   x1.fillStyle = '#8A5A1E'; x1.fillRect(0, 0, W, 10); x1.fillRect(60, 322, W - 120, 3);
   if (logo) x1.drawImage(logo, W - 60 - 250, 40, 250, 250);
   if (qr) { x1.fillStyle = '#FFFDF8'; x1.fillRect(60, 40, 230, 230); x1.drawImage(qr, 70, 50, 210, 210); t(x1, 'امسح الرمز', 175, 296, 26, '#8A5A1E'); }
   t(x1, co.name || '', 610, 100, 50); t(x1, '36 الطريق الوطني، دالي إبراهيم', 610, 170, 30, '#6B5A44', 'center', 600); t(x1, 'الجزائر العاصمة', 610, 212, 30, '#6B5A44', 'center', 600); t(x1, '\u202D0541 73 78 88\u202C', 610, 262, 46, '#8A5A1E');
-  t(x1, 'مجسّم ثلاثي الأبعاد', W / 2, 375, 52);
+  t(x1, title, W / 2, 375, 52);
+  return [p1, x1];
+}
+export async function buildPages(shots, sz, co, stats) {
+  const d1 = v => (+v).toFixed(1), [p1, x1] = await headerPage(co, 'مجسّم ثلاثي الأبعاد');
   x1.fillStyle = '#F2E9D8'; x1.fillRect(60, 415, W - 120, 470);
   fit(x1, crop(shots.iso), 90, 430, W - 180, 440);
   t(x1, 'الأبعاد الكلية (سم):  العرض ' + d1(sz.x) + '  ×  الطول ' + d1(sz.z) + '  ×  الارتفاع ' + d1(sz.y), W / 2, 945, 36);
@@ -67,4 +70,33 @@ export function toPDF(pages) {
   for (let i = 1; i < tot; i++) add(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
   add('trailer\n<< /Size ' + tot + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
   const out = new Uint8Array(len); let p = 0; for (const b of parts) { out.set(b, p); p += b.length; } return out;
+}
+
+// نسخة عامة لكل أنواع المرسم: الصفحة الأولى فيها كل القياسات، والثانية صور فقط
+export async function buildGeneric({ title, main, insets, stats, tables }, co) {
+  const [p1, x1] = await headerPage(co, title);
+  const rows = (stats || []).filter(r => r && r[1] !== '' && r[1] != null);
+  const tbs = (tables || []).filter(tb => tb && tb.rows && tb.rows.length);
+  const top0 = 415, bot = H - 50, setF = (s, w) => { x1.direction = 'rtl'; x1.font = (w || 600) + ' ' + s + 'px Cairo,Tahoma,Arial,sans-serif'; };
+  const statLines = fs => { setF(fs); return rows.map(r => wrap(x1, r[1], W - 180)); };
+  const need = (fs, sl) => { let h = 0; sl.forEach(l => { h += fs * 1.35 + l.length * fs * 1.4 + 12; }); tbs.forEach(tb => { h += fs * 1.8 + fs * 1.6 * (tb.rows.length + 1) + 16; }); return h; };
+  let dh = 560, fs = 30, sl = statLines(fs);
+  while (top0 + dh + 30 + need(fs, sl) > bot && (dh > 300 || fs > 18)) { if (dh > 300) dh -= 20; else fs -= 1; sl = statLines(fs); }
+  x1.fillStyle = '#F2E9D8'; x1.fillRect(60, top0, W - 120, dh); if (main) fit(x1, crop(main), 80, top0 + 12, W - 160, dh - 24);
+  let y = top0 + dh + 30 + fs;
+  rows.forEach((r, i) => { t(x1, r[0], W - 70, y, fs + 2, '#8A5A1E', 'right'); y += fs * 1.35; sl[i].forEach(l => { t(x1, l, W - 90, y, fs, DARK, 'right', 600); y += fs * 1.4; }); y += 12; });
+  tbs.forEach(tb => {
+    t(x1, String(tb.title).replace(/\s*\([^)]*\)\s*$/, ''), W - 70, y, fs + 2, '#8A5A1E', 'right'); y += fs * 1.8;
+    const n = tb.head.length, cw = (W - 140) / n, rh = fs * 1.6, cell = (v, i, yy, wt, col) => { let s = fs - 2; setF(s, wt); while (x1.measureText(String(v)).width > cw - 14 && s > 11) { s--; setF(s, wt); } x1.fillStyle = col; x1.textAlign = 'right'; x1.fillText(String(v), W - 70 - i * cw - 8, yy); };
+    x1.fillStyle = '#E9DEC8'; x1.fillRect(70, y - rh * .7, W - 140, rh); tb.head.forEach((h, i) => cell(h, i, y, 800, '#6B5A44')); y += rh;
+    tb.rows.forEach(r => { x1.strokeStyle = '#D9CDB4'; x1.lineWidth = 1; x1.beginPath(); x1.moveTo(70, y + rh * .3); x1.lineTo(W - 70, y + rh * .3); x1.stroke(); r.cells.forEach((v, i) => cell(v, i, y, r.sel ? 800 : 600, r.sel ? '#8A5A1E' : DARK)); y += rh; });
+    y += 16;
+  });
+  // الصفحة الثانية: صور فقط
+  const p2 = document.createElement('canvas'); p2.width = W; p2.height = H; const x2 = p2.getContext('2d');
+  x2.fillStyle = BG; x2.fillRect(0, 0, W, H);
+  const imgs = [...(insets || [])].filter(Boolean); if (!imgs.length && main) imgs.push(main);
+  const k = Math.min(imgs.length, 3), sh = (H - 120 - (k - 1) * 20) / k;
+  imgs.slice(0, 3).forEach((im, i) => { const yy = 60 + i * (sh + 20); x2.fillStyle = '#F2E9D8'; x2.fillRect(60, yy, W - 120, sh); fit(x2, crop(im), 90, yy + 24, W - 180, sh - 48); });
+  return [p1, p2];
 }

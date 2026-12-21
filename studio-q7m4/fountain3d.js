@@ -56,7 +56,7 @@ function buildUI() {
   w.querySelector('#f3x').onclick = close;
   w.querySelector('#f3i').onclick = () => giveFile('usdz');
   w.querySelector('#f3a').onclick = () => giveFile('glb');
-  w.querySelector('#f3p').onclick = () => givePDF();
+  w.querySelector('#f3p').onclick = () => makePDF();
   // الإرسال يمر من نافذة اسم الزبون ورقمه، ثم مشاركة واتساب على جهازك؛ الصورة تطلع من المجسّم بالزاوية الحالية
   w.querySelector('#f3s').onclick = () => document.getElementById('shareBtn').click();
   w.querySelectorAll('[data-v]').forEach(b => b.onclick = () => view(b.dataset.v));
@@ -168,7 +168,7 @@ async function giveFile(kind) {
 }
 
 // PDF للزبون: صفحة للمنظور وصفحة لأمام وجانب وأعلى
-async function givePDF() {
+export async function makePDF() {
   if (!cur || !fit) return;
   ui.tip.textContent = 'جارٍ تجهيز الملف…';
   const keepP = camera.position.clone(), keepT = controls.target.clone(), shots = {};
