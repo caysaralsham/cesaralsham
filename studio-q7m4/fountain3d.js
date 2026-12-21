@@ -1,6 +1,6 @@
 // عرض ثلاثي الأبعاد دقيق للنافورة — نفس مجسّم التصدير (OBJ/STL/DXF) بالسنتيمتر وبدون أي تقريب إضافي
 import * as THREE from './vendor/three-bundle.min.js?v=186';
-import { buildMesh } from './mesh-export.js?v=3';
+import { buildMesh } from './mesh-export.js?v=4';
 import { toGLB, toUSDZ } from './solid-export.js?v=1';
 import { buildPages, toPDF } from './customer-pdf.js?v=9';
 

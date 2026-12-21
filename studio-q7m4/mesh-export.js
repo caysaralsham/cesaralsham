@@ -18,7 +18,33 @@ function bowlProf(b){
   else{const rb=top-rimH,fw=cw*.45;outer=bs==='flat'?[[0,bot],[fw+(d2-fw)*.25,bot],[d2,rb],[d2,top]]:[[0,bot],[fw,bot],...bez([fw,bot],[fw+b.d*.12,bot],[d2*.98,rb-(rb-bot)*.75],[d2*.98,rb]),[d2,rb],[d2,top]]}
   const cav=[[d2-wall,top]];for(let i=1;i<=12;i++){const t=i/12,u=1-t;cav.push([u*u*(d2-wall)+2*u*t*(d2-wall),u*u*top+2*u*t*(top-dep)+t*t*(top-dep)])}
   return outer.concat(cav)}
+
+/* ---- باسان/جرن: يُبنى من حلقات مسقط على كل ارتفاع (يخدم الدائري والبيضوي ونصف الدائرة) ---- */
+const loopFull=(r,sy,cy,N=96)=>{const p=[];for(let i=0;i<N;i++){const a=2*Math.PI*i/N;p.push([r*Math.cos(a),cy+r*sy*Math.sin(a)])}return p};
+const loopHalf=(r,sy,cy,Na=48,Ns=6)=>{const p=[];for(let i=0;i<=Na;i++){const a=2*Math.PI-Math.PI*i/Na;p.push([r*Math.cos(a),cy+r*sy*Math.sin(a)])}for(let k=1;k<Ns;k++)p.push([-r+2*r*k/Ns,cy]);return p};
+function chain(name,levels,capFirst,capLast){
+  const n=levels[0].loop.length,v=[],f=[];
+  for(const L of levels)for(const[x,y]of L.loop)v.push([x,y,L.z]);
+  for(let l=0;l+1<levels.length;l++)for(let k=0;k<n;k++){const k2=(k+1)%n;f.push([l*n+k,l*n+k2,(l+1)*n+k2,(l+1)*n+k])}
+  const cap=(l)=>{const base=l*n;for(let k=1;k+1<n;k++)f.push([base,base+k,base+k+1,base+k+1])};
+  if(capFirst)cap(0);if(capLast)cap(levels.length-1);
+  return{name,v,f}}
+function jurnMesh(M){
+  const o=[],half=M.half,mk=(r,sy,cy)=>half?loopHalf(r,sy,cy):loopFull(r,sy,cy);
+  const lv=[{loop:mk(0,M.syO,0),z:M.bH}];
+  for(const[r,z]of M.outer)lv.push({loop:mk(r,M.syO,0),z});
+  for(const[r,z]of M.inner)lv.push({loop:mk(r,M.syI,M.cy),z});
+  const last=M.inner[M.inner.length-1];lv.push({loop:mk(0,M.syI,M.cy),z:last[1]});
+  o.push(chain('PoolBody',lv,false,false));
+  if(M.base)o.push(chain('BaseBlock',[{loop:mk(M.base.w/2,M.syO,0),z:0},{loop:mk(M.base.w/2,M.syO,0),z:M.base.h}],true,true));
+  if(M.seat){const S=M.seat,z0=0,z1=S.h,cx=S.x,cy=S.y,pl=(r)=>loopFull(r,1,0,S.sh==='hex'?6:S.sh==='square'?4:64).map(([x,y])=>[x+cx,y+cy]);
+    let a,b;if(S.sh==='square'){const w=S.w/2,d=S.d/2;a=b=[[-w,-d],[w,-d],[w,d],[-w,d]].map(([x,y])=>[x+cx,y+cy])}
+    else if(S.sh==='hex'){const R=S.w/Math.sqrt(3);a=b=loopFull(R,1,0,6).map(([x,y])=>[x+cx,y+cy])}
+    else if(S.sh==='cone'){a=pl(S.bw/2);b=pl(S.w/2)}else a=b=pl(S.w/2);
+    o.push(chain('Seat',[{loop:a,z:z0},{loop:b,z:z1}],true,true))}
+  return o}
 export function buildMesh(M){
+  if(M.kind==='jurn')return jurnMesh(M);
   const o=[],P=M.pool;
   if(P){const{W,L,H,T,lipB,lipT,bro}=P,FT=P.FT||2,ro=W/2-bro,ri=ro-T;
     if(P.shape==='round'||P.shape==='oct'){const oc=P.shape==='oct';o.push(lathe('Pool',[[0,0],[W/2,0],[W/2,lipB],[ro,lipB],[ro,H-lipT],[W/2,H-lipT],[W/2,H],[ri,H],[ri,FT],[0,FT]],oc?8:96,oc?1/Math.cos(Math.PI/8):1,oc?Math.PI/8:0))}
