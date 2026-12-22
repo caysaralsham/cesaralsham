@@ -305,15 +305,19 @@ function svMerge(list){const have=new Set(list.map(v=>String(v.url||'').split('/
 let SV_LAST=[],FS_READY=false;
 function svApply(){if(!FS_READY)return;const c=svMerge(SV_LAST).sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));videos=c;renderFilters();renderGallery()}
 fetch('/api/oauth/site-videos').then(r=>r.json()).then(d=>{SV_EXTRA=(d&&d.items)||[];svApply()}).catch(()=>{});
+let VPM={};const vpmP=fetch('/img/vp/map.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{VPM=m});
 db.collection(FS_COLLECTION).onSnapshot((snap)=>{
   let combined = [];
   snap.forEach(doc=>{
     if(doc.id.startsWith(VCHUNK_PREFIX)) combined = combined.concat(doc.data().items || []);
   });
   combined = combined.filter(v=>!v.pubAt||v.pubAt<=Date.now());
+  vpmP.then(()=>{
+  combined.forEach(v=>{if(!v.poster){const q=VPM[String(v.url||'').split('?')[0]];if(q)v.poster=location.origin+q}});
   SV_LAST = combined;
   FS_READY = true;
   svApply();
+  });
 }, (err)=>{
   console.error(err);
   document.getElementById('galleryGrid').innerHTML = '<div class="empty-state">تعذر تحميل الفيديوهات حاليًا، حاول تحديث الصفحة.</div>';

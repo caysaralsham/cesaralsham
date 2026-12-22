@@ -287,6 +287,23 @@ wr('works.html', w);
 let videos = [];
 for (const [id, d] of Object.entries(docs)) if (id.startsWith('videos_')) videos = videos.concat((d.items || []).filter(x => !x.pubAt || x.pubAt <= Date.now()));
 videos.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+// فيديوهات بلا غلاف: نلتقط إطاراً من الفيديو نفسه (ffmpeg) ونحفظه بموقعنا — حد 12 جديد بكل بناء
+{ const {spawnSync} = await import('node:child_process');
+  const dir = path.join(ROOT, 'img/vp'); fs.mkdirSync(dir, {recursive: true});
+  const mapF = path.join(dir, 'map.json'); let map = {}; try { map = JSON.parse(fs.readFileSync(mapF, 'utf8')); } catch {}
+  let made = 0, failed = 0;
+  for (const x of videos) {
+    if (x.poster || !/^https?:\/\//.test(x.url || '')) continue;
+    const base = String(x.url).split('?')[0], f = crypto.createHash('sha1').update(base).digest('hex').slice(0, 16) + '.jpg', fp = path.join(dir, f);
+    if (!fs.existsSync(fp) && made + failed < 12) {
+      const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '1', '-i', x.url, '-frames:v', '1', '-vf', 'scale=640:-2', '-q:v', '5', fp], {timeout: 60000});
+      if (r.status === 0 && fs.existsSync(fp)) made++; else { failed++; try { fs.unlinkSync(fp); } catch {} console.log('غلاف فشل:', base.slice(-40)); }
+    }
+    if (fs.existsSync(fp)) { map[base] = '/img/vp/' + f; x.poster = SITE + '/img/vp/' + f; }
+  }
+  fs.writeFileSync(mapF, JSON.stringify(map));
+  console.log(`أغلفة مولّدة من الفيديو: ${Object.keys(map).length} (${made} جديدة، ${failed} فشلت)`);
+}
 await makeThumbs(videos.filter(x => /^https?:\/\//.test(x.url || '')).slice(0, 8), x => x.poster || '');
 cleanThumbs();
 let v = rd('videos.html');
