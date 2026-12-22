@@ -110,7 +110,7 @@
   }
   /* بطاقات الفيديو: صورة مصغّرة + زر مشاهدة، والفيديو بيفتح بنافذة فوق الصفحة (js/vplayer.js) */
   .gallery-grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));}
-  .vcard{cursor:default;}
+  .vcard{cursor:default; content-visibility:auto; contain-intrinsic-size:auto 340px;}
   .vthumb{position:relative; display:block; width:100%; aspect-ratio:16/9; padding:0; border:0; background:#1b120b; cursor:pointer; overflow:hidden;}
   .vthumb video{width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; background:#1b120b; transition:transform .5s ease;}
   .vthumb::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(20,12,6,.55)); pointer-events:none;}
