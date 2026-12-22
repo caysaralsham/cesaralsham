@@ -395,7 +395,7 @@ async function siteVideos(env) {
     const parts = String(x.title || '').split('|'), ar = parts[0].trim();
     if (!ar || /^رخام وحجر طبيعي\s*$/.test(ar)) continue;
     const key = gh ? x.url.split('/').pop() : x.url.split('?')[0].split('/').pop();
-    out.push({ id: 'ytq-' + key.replace(/[^A-Za-z0-9-]/g, '').slice(0, 60), title: ar.slice(0, 100), titleFr: (parts[1] || '').replace(/[–-]\s*الجزائر\s*$/, '').trim(), category: svCat(ar), ext: 'mp4', url: gh ? 'https://cesar-alcham.com/yv/' + key : x.url, poster: '', createdAt: pa, pubAt: pa, src: 'ytq' });
+    out.push({ id: 'ytq-' + key.replace(/[^A-Za-z0-9-]/g, '').slice(0, 60), title: ar.slice(0, 100), titleFr: (parts[1] || '').replace(/[–-]\s*الجزائر\s*$/, '').trim(), category: svCat(ar), ext: 'mp4', url: gh ? 'https://cesar-alcham.com/yv/' + key : x.url, poster: gh ? 'https://cesar-alcham.com/yv/' + key.replace(/\.mp4$/, '.jpg') : '', createdAt: pa, pubAt: pa, src: 'ytq' });
   }
   return out;
 }

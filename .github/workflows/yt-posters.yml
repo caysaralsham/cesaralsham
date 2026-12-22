@@ -1,0 +1,26 @@
+name: yt-posters
+on:
+  schedule:
+    - cron: '10,40 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  posters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: أغلفة صغيرة لفيديوهات ytq-out
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/ytq-out" --paginate --jq '.assets[].name' > all.txt || exit 0
+          grep '\.mp4$' all.txt | while read -r N; do
+            B="${N%.mp4}"
+            grep -qx "$B.jpg" all.txt && continue
+            U="https://github.com/$GITHUB_REPOSITORY/releases/download/ytq-out/$N"
+            ffmpeg -nostdin -v error -y -ss 1 -i "$U" -frames:v 1 -vf "scale=640:-2" -q:v 5 "$B.jpg" || { echo "فشل $N"; continue; }
+            gh release upload ytq-out "$B.jpg" -R "$GITHUB_REPOSITORY" --clobber && echo "غلاف $B"
+            rm -f "$B.jpg"
+          done
