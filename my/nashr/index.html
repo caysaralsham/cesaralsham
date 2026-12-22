@@ -491,7 +491,9 @@ function renderPreview(){const ks=ORDER.filter(k=>sel.has(k));if(!ks.includes(pv
   else{const cols=m.length>1?'grid-template-columns:1fr 1fr':'';h=`<div class="pv"><div class="hd"><img src="${esc(prof.fb.pic||'/my/icon-192.png')}" alt=""><div><b>${esc(prof.fb.name||'قيصر الشام للحجر والرخام 2')}</b><small>الآن · 🌐</small></div></div><div class="tx">${esc(t)}</div><div class="md" style="${cols}">${m.slice(0,4).join('')}</div></div>`}
   $('pv').innerHTML=h}
 $('pvt').onclick=e=>{const b=e.target.closest('button');if(!b)return;pvK=b.dataset.k;renderPreview()};
-function render(){renderThumbs();renderPf();renderGTrim();sugAuto();renderCust();if(document.activeElement!==$('tkText'))$('tkText').value=custom.tk||'';renderPreview();renderChecks()}
+// الموسيقى والمسودة للفيديو فقط: تختفي مع منشور الصور
+function videoOnly(){const v=kind==='video';$('appSh').hidden=!v;$('trend').hidden=!v;$('draftMode').closest('label').hidden=!v;if(!v){$('appGuide').hidden=true;$('mdAfter').hidden=true}}
+function render(){videoOnly();renderThumbs();renderPf();renderGTrim();sugAuto();renderCust();if(document.activeElement!==$('tkText'))$('tkText').value=custom.tk||'';renderPreview();renderChecks()}
 // ---------- نص تيك توك الجاهز (قصير: عربي + فرنسي + الهاتف + الموقع + هاشتاغات) ----------
 $('tkIc').innerHTML=P.tk.ic;
 $('tkText').addEventListener('input',()=>{custom.tk=$('tkText').value;counts();renderPreview()});
@@ -902,7 +904,7 @@ const idTok=()=>A.currentUser.getIdToken();
 try{$('draftMode').checked=localStorage.getItem('nashr_draft')!=='0'}catch(e){$('draftMode').checked=true}
 $('draftMode').onchange=()=>{try{localStorage.setItem('nashr_draft',$('draftMode').checked?'1':'0')}catch(e){}toast($('draftMode').checked?'فيسبوك وإنستغرام ويوتيوب: مسودة لتضيف الأغنية':'فيسبوك وإنستغرام ويوتيوب: نشر مباشر')};
 async function publish(ks){
-  if(busy)return;const DR=$('draftMode').checked;const ps=problems(ks).filter(p=>p.bad);if(ps.length){$('check').click();toast('صحّح الملاحظات أولاً');return}
+  if(busy)return;const DR=kind==='video'&&$('draftMode').checked;const ps=problems(ks).filter(p=>p.bad);if(ps.length){$('check').click();toast('صحّح الملاحظات أولاً');return}
   // تيك توك بياخد الفيديو مسودة بلا نص: منجهّز النص (المكتوب أو المشتق من النص الرئيسي) لينسخه بعد الرفع
   const tkTxt=ks.includes('tk')?((custom.tk&&String(custom.tk).trim())?String(custom.tk).trim():tkFromMain()):'';
   if(tkTxt){try{navigator.clipboard.writeText(tkTxt).catch(()=>{})}catch(e){}}
@@ -1078,12 +1080,16 @@ $('appGuide').addEventListener('click',async e=>{const b=e.target.closest('[data
 $('sugCat').addEventListener('change',()=>{if(!appOk)appRender()});
 (function waitT(n){if(TREND)appRender();else if(n<40)setTimeout(()=>waitT(n+1),300)})(0);
 $('pubSel').onclick=()=>publish([...sel]);
-$('pubAll').onclick=()=>{const ks=ORDER.filter(k=>P[k].ready&&P[k].kinds.includes(kind));
-  if(ks.includes('pin')&&!$('board').value&&!pinBoardName()){ks.splice(ks.indexOf('pin'),1);toast('Pinterest: اختر اللوحة أو القسم في الخطوة 4',5000)}
-  if(ks.includes('site')&&!catVal()){ks.splice(ks.indexOf('site'),1);toast('الموقع الرسمي: اختر القسم في الخطوة 4 لينشر عليه أيضاً',5000)}
-  if(!ks.length){toast('لا توجد منصة مربوطة لهذا النوع');return}
-  const names=ks.map(k=>P[k].name).join('، ');const off=ORDER.filter(k=>!P[k].ready&&P[k].kinds.includes(kind)).map(k=>P[k].name);
-  if(!confirm('سيُنشر على: '+names+(off.length?'\n\nغير مربوط (لن يُنشر عليه): '+off.join('، '):'')+'\n\nمتابعة؟'))return;
+$('pubAll').onclick=()=>{const ks=ORDER.filter(k=>P[k].ready&&P[k].kinds.includes(kind)),skip=[];
+  const drop=(k,why)=>{const i=ks.indexOf(k);if(i>=0){ks.splice(i,1);skip.push(P[k].name+': '+why)}};
+  if(!$('board').value&&!pinBoardName())drop('pin','لم تختر اللوحة أو القسم في الخطوة 4');
+  if(!catVal())drop('site','لم تختر القسم في الخطوة 4');
+  ORDER.filter(k=>!P[k].ready&&P[k].kinds.includes(kind)).forEach(k=>skip.push(P[k].name+': غير مربوط'));
+  if(!ks.length){toast(skip.length?skip.join(' — '):'لا توجد منصة مربوطة لهذا النوع',6000);return}
+  const manual=kind==='video'&&$('draftMode').checked?ks.filter(k=>k==='fb'||k==='ig'):[];
+  const auto=ks.filter(k=>!manual.includes(k)),list=a=>a.map(k=>P[k].name).join('، ');
+  const msg=[auto.length?'سيُرسل إلى: '+list(auto):'',manual.length?'تنشره بنفسك من التطبيق (مسودة): '+list(manual):'',skip.length?'لن يُنشر على:\n• '+skip.join('\n• '):''].filter(Boolean).join('\n\n');
+  if(!confirm(msg+'\n\nمتابعة؟'))return;
   ks.forEach(k=>sel.add(k));render();publish(ks)};
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
 $('ytPlBtn').onclick=async()=>{const b=$('ytPlBtn');if(!CATS.length){toast('لم تُحمَّل الأقسام بعد');return}b.disabled=true;const t0=b.textContent;b.textContent='⏳ جارٍ إنشاء القوائم…';
