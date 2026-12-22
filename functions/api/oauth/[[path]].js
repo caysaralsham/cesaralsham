@@ -354,7 +354,7 @@ async function ytqRun(env) {
 // ---------- Google Maps: فيديو واحد يومياً من قائمة النشر (بلا تكرار، يتخطى الكبير والعام العنوان) ----------
 async function gbpRun(env) {
   const st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"done":[],"skip":[]}'), q = await ytqLoad(env), now = Date.now();
-  const key = x => String(x.url).split('/').pop();
+  const key = x => String(x.oldUrl || x.url).split('/').pop();
   const todo = q.filter(x => GHOUT.test(String(x.url || '')) && Date.parse(x.at) <= now && !st.done.includes(key(x)) && !st.skip.includes(key(x)) && !/^\s*رخام وحجر طبيعي\s*$/.test(String(x.title || '').split('|')[0])).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   if (!todo.length) return { ok: true, ran: 0, left: 0 };
   const t = await getTok(env, 'gbp');
@@ -372,7 +372,7 @@ async function gbpRun(env) {
 const PIN_PAGE = { 'جرون حمامات رخام': 'a3mal-bassin-en-bloc-de-marbre', 'مغاسل من الرخام الطبيعي': 'a3mal-lavabo-en-marbre-naturel', 'نوافير رخام': 'a3mal-fontaines-en-marbre', 'شلالات مياه': 'a3mal-cascades-murales', 'شمينه رخام': 'a3mal-cheminees-en-marbre', 'سبالات مياه رخام': 'a3mal-sabils-en-marbre', 'أعمدة ودرابزينات رخام': 'a3mal-colonnes-et-balustrades-en-marbre' };
 async function pinRun(env) {
   const st = JSON.parse(await env.SOCIAL_KV.get('pinst') || '{"done":[]}'), q = await ytqLoad(env), now = Date.now();
-  const key = x => String(x.url).split('/').pop();
+  const key = x => String(x.oldUrl || x.url).split('/').pop();
   const todo = q.filter(x => GHOUT.test(String(x.url || '')) && Date.parse(x.at) <= now && !st.done.includes(key(x)) && !/^\s*رخام وحجر طبيعي\s*$/.test(String(x.title || '').split('|')[0])).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   if (!todo.length) return { ok: true, ran: 0, left: 0 };
   let err = '';
@@ -428,6 +428,24 @@ export async function onRequest({ request, env, params }) {
   if (a === 'ytq-run' && request.method === 'POST') { // يستدعيه GitHub Actions؛ لا ينشر إلا ما حان موعده
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     try { return json(await ytqRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
+  }
+  if (a === 'ytq-wide-next' && request.method === 'POST') { // يعطي أسماء أول فيديوهات منتظرة لتُحوَّل إلى شكل أفقي عادي (بلا بيانات حساسة)
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const q = await ytqLoad(env), n = Math.min(5, Number(new URL(request.url).searchParams.get('n')) || 3);
+    const names = q.filter(x => x.s === 'q' && !x.wide && GHOUT.test(String(x.url || ''))).sort((x, y) => ((x.n || 0) - (y.n || 0)) || (Date.parse(x.at) - Date.parse(y.at))).slice(0, n).map(x => String(x.url).split('/').pop());
+    return json({ ok: true, names });
+  }
+  if (a === 'ytq-wide-apply' && request.method === 'POST') { // يستبدل ملف الفيديو المنتظر بنسخته الأفقية wd-<الاسم> بعد التأكد أنها مرفوعة؛ يحتفظ بالرابط القديم لمنع التكرار
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const b = await request.json().catch(() => ({})), q = await ytqLoad(env), res = [];
+    for (const nm of (Array.isArray(b.names) ? b.names : []).slice(0, 5)) {
+      const x = q.find(i => i.s === 'q' && !i.wide && String(i.url).split('/').pop() === String(nm));
+      if (!x || !/^[A-Za-z0-9._-]+$/.test(String(nm))) { res.push({ name: nm, ok: false }); continue; }
+      const nu = String(x.url).replace(/[^/]+$/, 'wd-' + nm), h = await fetch(nu, { method: 'HEAD' }).catch(() => null);
+      if (!h || !h.ok || !GHOUT.test(nu)) { res.push({ name: nm, ok: false }); continue; }
+      x.oldUrl = x.url; x.url = nu; x.wide = true; res.push({ name: nm, ok: true });
+    }
+    await ytqSave(env, q); return json({ ok: true, res });
   }
   if (a === 'gbp-run' && request.method === 'POST') { // يستدعيه GitHub Actions: فيديو واحد إلى Google Maps
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);

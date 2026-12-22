@@ -1,0 +1,36 @@
+name: تحويل فيديوهات منتظرة إلى شكل أفقي عادي
+
+# يختار أول N فيديو في طابور يوتيوب، يضعه في إطار أفقي 16:9 بخلفية مموهة، ثم يبدّل ملفه في الطابور
+on:
+  workflow_dispatch:
+    inputs:
+      n:
+        description: عدد الفيديوهات
+        default: '3'
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: تحويل
+        run: |
+          API=https://cesar-alcham.com/api/oauth; REPO=${GITHUB_REPOSITORY}
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          R=$(curl -sS -m 60 -X POST "$API/ytq-wide-next?n=${{ inputs.n }}"); echo "$R"
+          mkdir -p w; OK=()
+          for NM in $(echo "$R" | jq -r '.names[]'); do
+            curl -sSfL -m 600 -o "w/in.mp4" "https://github.com/$REPO/releases/download/ytq-out/$NM" || { echo "تعذر تنزيل $NM"; continue; }
+            WH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 w/in.mp4)
+            W=${WH%,*}; H=${WH#*,}
+            if [ "$W" -ge "$H" ]; then echo "$NM أفقي أصلاً"; continue; fi
+            ffmpeg -nostdin -v error -y -i w/in.mp4 -filter_complex "[0:v]split[a][b];[a]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,boxblur=40:6[bg];[b]scale=-2:1080[fg];[bg][fg]overlay=(W-w)/2:0,format=yuv420p[v]" -map '[v]' -map '0:a?' -c:v libx264 -preset veryfast -crf 21 -c:a copy -movflags +faststart "w/wd-$NM" || { echo "فشل ffmpeg $NM"; continue; }
+            gh release upload ytq-out "w/wd-$NM" -R "$REPO" --clobber && OK+=("$NM")
+            rm -f w/in.mp4 "w/wd-$NM"
+          done
+          [ ${#OK[@]} -eq 0 ] && { echo "لا شيء للتبديل"; exit 0; }
+          curl -sS -m 60 -X POST "$API/ytq-wide-apply" -H 'content-type: application/json' -d "$(printf '%s\n' "${OK[@]}" | jq -R . | jq -s '{names:.}')"

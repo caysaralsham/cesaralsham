@@ -1180,13 +1180,13 @@ async function stLoad(){
     const snap=await db.collection(FS).get();const site=new Map();STT=new Map();
     snap.docs.forEach(d=>{if(!d.id.startsWith('videos_'))return;(d.data().items||[]).forEach(v=>{site.set(stKey(v.url),v.pubAt&&v.pubAt>Date.now()?'wait':'ok');STT.set(stKey(v.url),v.title||'');if(v.oldUrl){site.set(stKey(v.oldUrl),site.get(stKey(v.url)));STT.set(stKey(v.oldUrl),v.title||'')}})});
     const enc=b.items||[],yq=a.items||[],M=new Map();
-    yq.forEach(x=>{M.set(stKey(x.url),{t:x.title,at:x.at,pr:'ok',yt:x.s==='d'?'ok':x.s==='e'?'bad':'wait',link:x.id?'https://youtu.be/'+x.id:'',err:x.err||'',key:stKey(x.url)})});
+    yq.forEach(x=>{M.set(stKey(x.oldUrl||x.url),{t:x.title,at:x.at,pr:'ok',yt:x.s==='d'?'ok':x.s==='e'?'bad':'wait',link:x.id?'https://youtu.be/'+x.id:'',err:x.err||'',key:stKey(x.oldUrl||x.url)})});
     enc.forEach(x=>{const k=x.id+'-'+x.name+'.mp4',o=M.get(k);if(o){o.pr=x.s==='e'?'bad':'ok';return}M.set(k,{t:x.title||x.name,at:x.at,pr:x.s==='e'?'bad':'wait',yt:x.s==='e'?'bad':'wait',link:'',err:x.err||'',key:k})});
     ST_ROWS=[...M.values()].map(r=>({...r,site:site.has(r.key)?site.get(r.key):'none',gm:GM.has(r.key)?'ok':'wait',pn:PN.has(r.key)?'ok':'wait'})).sort((x,y)=>Date.parse(x.at)-Date.parse(y.at)).map((r,i)=>({...r,n:i+1}));
     {const sl=[];const t0=Date.now();for(let d=0;sl.length<ST_ROWS.length+4&&d<400;d++){for(const h of [10,19]){const t=Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),new Date().getUTCDate()+d,h,0,0);if(t>t0)sl.push(t)}}
       let k=0;ST_ROWS.forEach(r=>{if(r.yt==='wait'&&r.pr!=='bad'&&k<sl.length)r.eta=new Date(sl[k++]).toISOString()})}
-    ST_MISSING=yq.filter(x=>!site.has(stKey(x.url)));
-    ST_DIFF=yq.filter(x=>x.s!=='d'&&site.has(stKey(x.url))&&String(STT.get(stKey(x.url))||'')!==String(x.title||'')).map(x=>({k:stKey(x.url),t:x.title}));
+    ST_MISSING=yq.filter(x=>!site.has(stKey(x.oldUrl||x.url)));
+    ST_DIFF=yq.filter(x=>x.s!=='d'&&site.has(stKey(x.oldUrl||x.url))&&String(STT.get(stKey(x.oldUrl||x.url))||'')!==String(x.title||'')).map(x=>({k:stKey(x.oldUrl||x.url),t:x.title}));
     const pub=ST_ROWS.filter(r=>r.yt==='ok').length,nx=ST_ROWS.filter(r=>r.yt==='wait'&&r.pr!=='bad').map(r=>Date.parse(r.eta||r.at)).filter(t=>t>0).sort((x,y)=>x-y)[0],bad=ST_ROWS.filter(r=>r.yt==='bad'||r.pr==='bad').length;
     ST_SUM='نُشر '+stN(pub)+' من '+stN(ST_ROWS.length)+(nx?' — القادم: '+stFmt(nx):'')+(bad?' — فيها مشكلة: '+stN(bad):'');
     stRender();
