@@ -30,13 +30,13 @@ jobs:
       - name: ضغط الملفات الكبيرة (حد الخادم 100 ميغا)
         run: |
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/ytq-out" --jq '.assets[]|select(.size>90000000)|.name' | while read -r N; do
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/ytq-out" --jq '.assets[]|select(.size>45000000)|.name' | while read -r N; do
             echo "ضغط $N"
             gh release download ytq-out -R "$GITHUB_REPOSITORY" -p "$N" -O in.mp4 --clobber || continue
             D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 in.mp4 | head -1)
-            VB=$(awk -v d="$D" 'BEGIN{printf "%d", (80*8*1000/d)-160}')
-            ffmpeg -nostdin -v error -y -i in.mp4 -vf "scale='min(1920,iw)':-2" -c:v libx264 -preset veryfast -b:v ${VB}k -maxrate ${VB}k -bufsize $((VB*2))k -c:a aac -b:a 128k -movflags +faststart out.mp4 || continue
+            VB=$(awk -v d="$D" 'BEGIN{printf "%d", (36*8*1000/d)-130}')
+            ffmpeg -nostdin -v error -y -i in.mp4 -vf "scale='min(1280,iw)':-2" -c:v libx264 -preset veryfast -b:v ${VB}k -maxrate ${VB}k -bufsize $((VB*2))k -c:a aac -b:a 128k -movflags +faststart out.mp4 || continue
             ls -l out.mp4
-            [ "$(stat -c %s out.mp4)" -lt 95000000 ] && gh release upload ytq-out out.mp4#"$N" -R "$GITHUB_REPOSITORY" --clobber 2>/dev/null || { cp out.mp4 "$N"; gh release upload ytq-out "$N" -R "$GITHUB_REPOSITORY" --clobber; }
+            [ "$(stat -c %s out.mp4)" -lt 48000000 ] && gh release upload ytq-out out.mp4#"$N" -R "$GITHUB_REPOSITORY" --clobber 2>/dev/null || { cp out.mp4 "$N"; gh release upload ytq-out "$N" -R "$GITHUB_REPOSITORY" --clobber; }
             rm -f in.mp4 out.mp4 "$N"
           done
