@@ -429,12 +429,12 @@ export async function onRequest({ request, env, params }) {
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     try { return json(await gbpRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
   }
-  if (a === 'gbp-status' && request.method === 'GET') { const st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"done":[],"skip":[]}'); return json({ ok: true, done: st.done.length, skip: st.skip.length, last: st.last || null }); }
+  if (a === 'gbp-status' && request.method === 'GET') { const st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"done":[],"skip":[]}'); return json({ ok: true, done: st.done.length, skip: st.skip.length, last: st.last || null, keys: st.done }); }
   if (a === 'pin-run' && request.method === 'POST') { // يستدعيه GitHub Actions: فيديو واحد إلى Pinterest
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     try { return json(await pinRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
   }
-  if (a === 'pin-status' && request.method === 'GET') { const st = JSON.parse(await env.SOCIAL_KV.get('pinst') || '{"done":[]}'); return json({ ok: true, done: st.done.length, last: st.last || null }); }
+  if (a === 'pin-status' && request.method === 'GET') { const st = JSON.parse(await env.SOCIAL_KV.get('pinst') || '{"done":[]}'); return json({ ok: true, done: st.done.length, last: st.last || null, keys: st.done }); }
   if (a === 'ytq-mirror-next' && request.method === 'POST') { // يستدعيه GitHub Actions: أقدم فيديو ما زال على Firebase ليُنسخ إلى ytq-out
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     const q = await ytqLoad(env), it = q.filter(x => x.s !== 'd' && /^https:\/\/firebasestorage\.googleapis\.com\//.test(String(x.url || ''))).sort((x, y) => Date.parse(x.at) - Date.parse(y.at))[0];
