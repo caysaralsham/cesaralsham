@@ -117,9 +117,10 @@ async function getTok(env, pf) {
 
 // ---------- ملف المصدر ----------
 const GHOUT = /^https:\/\/github\.com\/caysaralsham\/cesaralsham\/releases\/download\/ytq-out\/[A-Za-z0-9._-]+$/;
-async function source(url) {
+async function source(url, stream) {
   if (!ALLOW.test(String(url)) && !GHOUT.test(String(url))) throw new Error('رابط ملف غير مسموح');
   const r = await fetch(url); if (!r.ok) throw new Error('تعذر قراءة الملف (' + r.status + ')');
+  if (stream && GHOUT.test(String(url))) { const n = Number(r.headers.get('content-length') || 0); if (n > 30e6) return { r: { body: r.body }, len: n, type: 'video/mp4' }; } // Maps: الملفات الكبيرة تُبَث دون تحميلها في الذاكرة (حد الذاكرة 128 ميغا)
   if (GHOUT.test(String(url))) { // ملفات GitHub: تُقرأ كاملة في الذاكرة ثم تُرفع (البث المباشر كان ينقطع)
     const buf = await r.arrayBuffer(); if (!buf.byteLength || buf.byteLength > 100e6) throw new Error('حجم الملف غير مقبول');
     return { r: { buf, arrayBuffer: async () => buf }, len: buf.byteLength, type: 'video/mp4' };
@@ -252,7 +253,7 @@ async function gbpPhotoPost(t, loc, url, text) {
 }
 async function gbpVideo(t, loc, url, maps) { // Google لا يقبل الفيديو برابط (sourceUrl ← invalid argument): نرفع الملف نفسه ثم نسجّله
   const ref = await gapi(t.access, `https://mybusiness.googleapis.com/v4/${loc}/media:startUpload`, { method: 'POST', body: '{}' });
-  const src = await source(url); if (src.len > 75e6) throw new Error('BIG: حجم الفيديو أكبر من 75 ميغا (حد Google)');
+  const src = await source(url, true); if (src.len > 75e6) throw new Error('BIG: حجم الفيديو أكبر من 75 ميغا (حد Google)');
   const up = await fetch(`https://mybusiness.googleapis.com/upload/v1/media/${ref.resourceName}?upload_type=media`, { method: 'POST', headers: { authorization: 'Bearer ' + t.access, 'content-type': src.type.startsWith('video/') ? src.type : 'video/mp4', 'content-length': String(src.len) }, body: fixed(src.r, src.len) });
   if (!up.ok) throw new Error('Google Maps: تعذر رفع الفيديو (' + up.status + ')');
   const d = await gapi(t.access, `https://mybusiness.googleapis.com/v4/${loc}/media`, { method: 'POST', body: JSON.stringify({ mediaFormat: 'VIDEO', locationAssociation: { category: 'ADDITIONAL' }, dataRef: { resourceName: ref.resourceName } }) });
