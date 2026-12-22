@@ -1,4 +1,4 @@
-name: نشر فيديو يومي على Google Maps
+name: نشر فيديو يومي على Pinterest
 
 # كل يوم ٢٠:٣٠ بتوقيت الجزائر (١٩:٣٠ UTC): فيديو واحد من قائمة النشر إلى ملف دالي إبراهيم
 on:
@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: رفع فيديو إلى Maps
+      - name: رفع فيديو إلى Pinterest
         run: |
           for i in 1 2 3; do
             out=$(curl -sS --max-time 240 -X POST https://cesar-alcham.com/api/oauth/pin-run) && echo "$out" && echo "$out" | grep -q '"ok":true' && exit 0
