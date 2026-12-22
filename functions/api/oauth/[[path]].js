@@ -342,7 +342,7 @@ async function ytqRun(env) {
   if (!due) return { ok: true, ran: 0, left: left() };
   due.s = 'r'; due.t = now; await ytqSave(env, q);
   try { const r = await pubYouTube(env, { items: [{ type: 'video', url: due.url }], title: due.title, text: due.text, tags: due.tags }); due.s = 'd'; due.id = r.id; due.note = r.note || ''; delete due.err; await evAdd(env, 'pub', due.title, r.id ? 'https://youtu.be/' + r.id : ''); }
-  catch (e) { const m = clean(e.message || e).slice(0, 200); const qt = /quota/i.test(m); due.err = m; due.n = (due.n || 0) + (qt ? 0 : 1); due.s = (qt || due.n < 3) ? 'q' : 'e'; if (qt) await evAdd(env, 'warn', due.title, 'انتهت حصة يوتيوب اليومية، سيُعاد النشر لاحقاً'); else if (due.s === 'e') await evAdd(env, 'err', due.title, 'فشل النشر بعد 3 محاولات: ' + m); }
+  catch (e) { const m = clean(e.message || e).slice(0, 200); const qt = /quota/i.test(m); due.err = m; due.n = (due.n || 0) + (qt ? 0 : 1); const gh = String(due.url || '').includes('/releases/download/'); due.s = (qt || (due.n < 3 && gh)) ? 'q' : 'e'; if (qt) await evAdd(env, 'warn', due.title, 'انتهت حصة يوتيوب اليومية، سيُعاد النشر لاحقاً'); else if (due.s === 'e') await evAdd(env, 'err', due.title, 'فشل النشر بعد 3 محاولات: ' + m); }
   await ytqSave(env, q);
   return { ok: true, ran: 1, id: due.id || '', err: due.err || '', left: left() };
 }
