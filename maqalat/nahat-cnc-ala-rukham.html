@@ -71,7 +71,8 @@
   .filters{position:sticky; top:calc(var(--hh,115px) + 14px); display:grid; grid-template-columns:1fr 1fr; gap:5px; padding:2px;}
   .filters .filter-btn[data-cat="all"]{grid-column:1/-1;}
   .page-head{padding:0 0 14px !important;}
-  .filter-btn .n{font-weight:600; opacity:.65; font-size:12px; margin-inline-start:6px;}
+  .filter-btn .n{font-weight:600; opacity:.85; font-size:12px; margin-inline-start:6px;}
+  .filter-btn.active .n{opacity:1;}
   .filter-btn{background:var(--cream-2); border:1.5px solid var(--line); color:var(--ink); padding:6px 10px; border-radius:10px; font-size:12.5px; line-height:1.45; font-weight:700; cursor:pointer; transition:.2s; text-align:right; width:100%;}
   .filter-btn:hover{border-color:var(--gold);}
   .filter-btn.active{background:var(--gold); border-color:var(--gold); color:#fff;}

@@ -68,7 +68,8 @@
 
   .works-layout{max-width:1280px; margin:0 auto; padding:0 24px 80px; display:grid; grid-template-columns:240px 1fr; gap:28px; align-items:start;}
   .filters{position:sticky; top:calc(var(--hh,115px) + 10px); display:flex; flex-direction:column; gap:5px; padding:2px;}
-  .filter-btn .n{font-weight:600; opacity:.65; font-size:12px; margin-inline-start:6px;}
+  .filter-btn .n{font-weight:600; opacity:.85; font-size:12px; margin-inline-start:6px;}
+  .filter-btn.active .n{opacity:1;}
   .filter-btn{background:var(--cream-2); border:1.5px solid var(--line); color:var(--ink); padding:7px 14px; border-radius:10px; font-size:13px; line-height:1.5; font-weight:700; cursor:pointer; transition:.2s; text-align:right; width:100%;}
   .filter-btn:hover{border-color:var(--gold);}
   .filter-btn.active{background:var(--gold); border-color:var(--gold); color:#fff;}
