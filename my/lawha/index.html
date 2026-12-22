@@ -99,10 +99,9 @@ form.f input,form.f select,form.f textarea{width:100%;padding:10px 12px;border:1
 <div id="app">
 <header class="top">
   <div class="row"><span class="ttl">لوحة التحكم</span><a class="back" href="/my/">أدواتي</a></div>
-  <label class="find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CDB69A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="ابحث عن زبون أو فيديو أو عمل" aria-label="بحث شامل" autocomplete="off"></label>
+  <label class="find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CDB69A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="ابحث عن فيديو أو عمل" aria-label="بحث شامل" autocomplete="off"></label>
   <nav class="tabs" role="tablist" aria-label="الأقسام">
     <button role="tab" data-t="today" aria-selected="true">اليوم</button>
-    <button role="tab" data-t="leads" aria-selected="false">الزبائن<span class="dot" id="dLeads" hidden></span></button>
     <button role="tab" data-t="visits" aria-selected="false">الزوار</button>
     <button role="tab" data-t="pub" aria-selected="false">النشر</button>
     <button role="tab" data-t="health" aria-selected="false">صحة الموقع<span class="dot" id="dHealth" hidden></span></button>
@@ -119,31 +118,13 @@ form.f input,form.f select,form.f textarea{width:100%;padding:10px 12px;border:1
     <div class="bars" id="bars" role="img" aria-label="أعمدة الزوار اليومية"></div>
     <div class="legend"><span><s style="background:#6E4524"></s>الزوار</span><span><s style="background:#D9B98C"></s>اليوم</span><span><s style="background:#7DD3A0;border-radius:50%"></s>يوم فيه نقرات واتساب</span></div>
   </div>
-  <h2>يحتاج متابعة</h2>
-  <div id="todoOut" class="list"></div>
   <h2>الأسبوع</h2>
-  <div class="grid g4">
+  <div class="grid">
     <div class="kpi"><small>زوار 7 أيام</small><b id="k7u">–</b><em id="k7uD"></em></div>
     <div class="kpi"><small>نقرات واتساب 7 أيام</small><b id="k7w">–</b><em id="k7wD"></em></div>
-    <div class="kpi"><small>زبائن جدد 7 أيام</small><b id="k7l">–</b><em id="k7lD"></em></div>
-    <div class="kpi"><small>مؤكَّد هذا الشهر</small><b id="kWon">–</b><em>من صندوق الزبائن</em></div>
   </div>
   <h2>النشر والموقع</h2>
   <div class="card" id="todayPub"></div>
-</section>
-
-<section id="s-leads" hidden>
-  <div class="row" style="justify-content:space-between;margin-top:6px"><h2 style="margin:0">صندوق الزبائن</h2><div class="row"><button class="btn sm" id="addBtn">+ زبون جديد</button><button class="btn sm sec" id="expBtn">تنزيل نسخة</button></div></div>
-  <p class="muted">سجّل كل من يتواصل معك على واتساب أو الهاتف أو في المعرض، وحدّد موعد المتابعة. المتابعة بعد يومين من أكثر ما يرفع نسبة البيع.</p>
-  <form id="leadForm" class="card f" hidden>
-    <div class="two"><div><label for="lName">الاسم</label><input id="lName" required maxlength="60"></div><div><label for="lPhone">الهاتف</label><input id="lPhone" inputmode="tel" maxlength="20" dir="ltr" style="text-align:right"></div></div>
-    <div><label for="lWhat">المطلوب</label><input id="lWhat" placeholder="مثال: جرن حمام رخام بيج" maxlength="120"></div>
-    <div class="two"><div><label for="lSrc">مصدر الزبون</label><select id="lSrc"><option>واتساب</option><option>هاتف</option><option>المعرض</option><option>جوجل</option><option>خرائط جوجل</option><option>فيسبوك</option><option>إنستغرام</option><option>تيك توك</option><option>يوتيوب</option><option>بنترست</option><option>واد كنيس</option><option>معرفة شخصية</option><option>أخرى</option></select></div><div><label for="lNext">موعد المتابعة</label><input id="lNext" type="date"></div></div>
-    <div><label for="lNote">ملاحظة</label><textarea id="lNote" rows="2" maxlength="400"></textarea></div>
-    <div class="row"><button class="btn">حفظ</button><button type="button" class="btn sec" id="lCancel">إلغاء</button></div>
-  </form>
-  <div class="row" id="stF" style="margin:12px 0" role="group" aria-label="تصفية الحالة"></div>
-  <div id="leadsOut" class="list"></div>
 </section>
 
 <section id="s-visits" hidden>
@@ -178,9 +159,6 @@ document.addEventListener('DOMContentLoaded',function(){
 'use strict';
 const $=id=>document.getElementById(id);
 const RAW='https://raw.githubusercontent.com/caysaralsham/cesaralsham';
-const LEADS_DOC='lawha_leads';
-const ST=[['n','جديد','s1'],['r','تم الرد','s2'],['q','أُرسل سعر','s3'],['w','مؤكَّد','s4'],['l','خسرناه','s5']];
-const STN=Object.fromEntries(ST.map(s=>[s[0],s]));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>(Number(n)||0).toLocaleString('en-US');
 const p2=n=>String(n).padStart(2,'0');
@@ -197,7 +175,7 @@ const A=firebase.auth(),db=firebase.firestore();
 A.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 $('login').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='';try{await A.signInWithEmailAndPassword($('em').value.trim(),$('pw').value)}catch(x){$('err').textContent='البريد الإلكتروني أو كلمة السر غير صحيحة'}});
 
-let HITS=[],CLK=[],LEADS=[],YT=[],GBP=null,PIN=null,HEALTH=null,RANGE=7,loaded=false;
+let HITS=[],CLK=[],YT=[],GBP=null,PIN=null,HEALTH=null,RANGE=7,loaded=false;
 
 A.onAuthStateChanged(u=>{
   $('login').style.display=u?'none':'block';$('app').style.display=u?'block':'none';
@@ -205,22 +183,12 @@ A.onAuthStateChanged(u=>{
 });
 
 async function loadAll(){
-  await Promise.all([loadStats(),loadLeads(),loadPub(),loadHealth()]);
+  await Promise.all([loadStats(),loadPub(),loadHealth()]);
   renderAll();
 }
 async function loadStats(){
   try{const [h,c]=await Promise.all([db.collection('cesar_hits').orderBy('date','desc').limit(31).get(),db.collection('cesar_price_clicks').orderBy('date','desc').limit(31).get()]);
     HITS=h.docs.map(d=>d.data());CLK=c.docs.map(d=>d.data())}catch(e){console.error(e);toast('تعذّر تحميل الإحصائيات')}
-}
-const leadRef=()=>db.collection('miracos_accounting').doc(LEADS_DOC);
-async function loadLeads(){
-  try{const s=await leadRef().get();LEADS=(s.exists&&s.data().items)||[]}catch(e){console.error(e);toast('تعذّر تحميل الزبائن')}
-}
-async function saveLeads(mut){
-  try{
-    await db.runTransaction(async t=>{const s=await t.get(leadRef());let items=(s.exists&&s.data().items)||[];items=mut(items)||items;t.set(leadRef(),{items,updated:Date.now()});LEADS=items});
-    renderLeads();renderToday();badges();return true;
-  }catch(e){console.error(e);toast('لم يُحفظ التعديل، حاول مرة أخرى');return false}
 }
 async function loadPub(){
   let tok='';try{tok=await A.currentUser.getIdToken()}catch(e){}
@@ -249,14 +217,6 @@ function renderToday(){
   const u7=sumDays(d7,d=>hitOf(d).uniq),u7p=sumDays(p7,d=>hitOf(d).uniq),w7=sumDays(d7,d=>clkOf(d).count),w7p=sumDays(p7,d=>clkOf(d).count);
   const dl=(a,b)=>b?((a>=b?'▲ ':'▼ ')+num(Math.abs(a-b))+' عن الأسبوع السابق'):'';
   $('k7u').textContent=num(u7);$('k7uD').textContent=dl(u7,u7p);$('k7w').textContent=num(w7);$('k7wD').textContent=dl(w7,w7p);
-  const wk=addDays(new Date(),-7).getTime();const nl=LEADS.filter(l=>l.at>=wk).length;
-  $('k7l').textContent=num(nl);$('k7lD').textContent='سُجّلوا في الصندوق';
-  const mStart=new Date();mStart.setDate(1);mStart.setHours(0,0,0,0);
-  $('kWon').textContent=num(LEADS.filter(l=>l.st==='w'&&(l.wonAt||l.at)>=mStart.getTime()).length);
-  // المتابعات
-  const due=dueLeads();
-  $('todoOut').innerHTML=due.length?due.slice(0,6).map(l=>leadRow(l,true)).join(''):'<div class="empty">لا توجد متابعات متأخرة اليوم</div>';
-  if(due.length>6)$('todoOut').insertAdjacentHTML('beforeend',`<div class="muted" style="text-align:center">و ${num(due.length-6)} غيرها في قسم الزبائن</div>`);
   // النشر
   const q=ytCount();
   const hl=HEALTH?(HEALTH.level==='ok'?['ok','الموقع سليم']:HEALTH.level==='warn'?['warn',num((HEALTH.problems||[]).length)+' ملاحظات في الفحص']:['bad','توجد مشكلة تحتاج إصلاحًا']):['','لم يصل نتيجة الفحص بعد'];
@@ -268,61 +228,14 @@ function renderToday(){
 }
 function ytCount(){const r={q:0,r:0,d:0,e:0};YT.forEach(x=>{if(r[x.s]!=null)r[x.s]++});return r}
 
-/* ---------- الزبائن ---------- */
-function dueLeads(){return LEADS.filter(l=>l.st!=='w'&&l.st!=='l'&&l.next&&l.next<=TODAY).sort((a,b)=>a.next.localeCompare(b.next))}
-function leadRow(l,compact){
-  const s=STN[l.st]||ST[0],late=l.next&&l.next<TODAY&&l.st!=='w'&&l.st!=='l';
-  const nxt=l.next&&l.st!=='w'&&l.st!=='l'?`<span class="chip ${late?'late':''}">متابعة ${esc(fmtD(l.next))}</span>`:'';
-  const wa=l.phone?`<a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/${esc(waNum(l.phone))}">واتساب</a><a class="btn sec sm" href="tel:${esc(l.phone)}">اتصال</a>`:'';
-  const stBtns=ST.map(x=>`<button class="pill" data-st="${x[0]}" data-id="${esc(l.id)}" aria-pressed="${x[0]===l.st}">${x[1]}</button>`).join('');
-  const nb=[['غدًا',1],['بعد 3 أيام',3],['بعد أسبوع',7]].map(x=>`<button class="pill" data-nx="${x[1]}" data-id="${esc(l.id)}">${x[0]}</button>`).join('');
-  const log=(l.log||[]).slice(-4).reverse().map(x=>`<div class="muted">${esc(fmtD(x.d))}: ${esc(x.t)}</div>`).join('');
-  return `<div class="it" data-lead="${esc(l.id)}"><div class="h" role="button" tabindex="0" aria-expanded="false"><span class="n">${esc(l.name)}${l.what?' — '+esc(l.what):''}</span>${nxt}<span class="chip ${s[2]}">${s[1]}</span></div>
-  <div class="b" hidden>
-    <div class="muted" style="margin:8px 0">${l.phone?'<bdi dir="ltr">'+esc(l.phone)+'</bdi> · ':''}${esc(l.src||'')} · سُجّل ${esc(fmtD(dstr(new Date(l.at))))}</div>
-    ${l.note?`<div style="margin-bottom:8px">${esc(l.note)}</div>`:''}
-    <div class="row" style="margin-bottom:8px">${stBtns}</div>
-    <div class="row" style="margin-bottom:8px"><span class="muted">متابعة:</span>${nb}<input type="date" data-nd="${esc(l.id)}" value="${esc(l.next||'')}" style="padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--cream)"></div>
-    <div class="row" style="margin-bottom:8px">${wa}<button class="btn sec sm" data-note="${esc(l.id)}">ملاحظة</button><button class="btn del sm" data-del="${esc(l.id)}">حذف</button></div>
-    ${log}
-  </div></div>`;
-}
-function waNum(p){let n=String(p).replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);else if(n.startsWith('0'))n='213'+n.slice(1);return n}
-let STF='all';
-function renderLeads(){
-  const cnt={all:LEADS.length};ST.forEach(s=>cnt[s[0]]=LEADS.filter(l=>l.st===s[0]).length);
-  $('stF').innerHTML=[['all','الكل']].concat(ST.map(s=>[s[0],s[1]])).map(s=>`<button class="pill" data-f="${s[0]}" aria-pressed="${STF===s[0]}">${s[1]} (${num(cnt[s[0]])})</button>`).join('');
-  const arr=LEADS.filter(l=>STF==='all'||l.st===STF).sort((a,b)=>b.at-a.at);
-  $('leadsOut').innerHTML=arr.length?arr.map(l=>leadRow(l)).join(''):'<div class="empty">لا يوجد زبائن هنا. اضغط «+ زبون جديد» وسجّل أول زبون.</div>';
-}
-function badges(){
-  const n=dueLeads().length;$('dLeads').hidden=!n;$('dLeads').textContent=num(n);
-  const bad=HEALTH&&HEALTH.level==='bad';$('dHealth').hidden=!bad;$('dHealth').textContent='!';
-}
-$('addBtn').onclick=()=>{const f=$('leadForm');f.hidden=!f.hidden;if(!f.hidden){$('lNext').value=dstr(addDays(new Date(),2));$('lName').focus()}};
-$('lCancel').onclick=()=>{$('leadForm').hidden=true};
-$('leadForm').addEventListener('submit',async e=>{
-  e.preventDefault();const name=$('lName').value.trim();if(!name)return;
-  const l={id:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,phone:$('lPhone').value.trim(),what:$('lWhat').value.trim(),src:$('lSrc').value,next:$('lNext').value,note:$('lNote').value.trim(),st:'n',at:Date.now(),log:[{d:TODAY,t:'سُجّل الزبون'}]};
-  if(await saveLeads(it=>it.concat(l))){e.target.reset();e.target.hidden=true;toast('تم حفظ الزبون')}
-});
-function lead(id,fn,msg){return saveLeads(items=>items.map(l=>{if(l.id!==id)return l;const c={...l,log:(l.log||[]).slice()};fn(c);if(msg)c.log.push({d:TODAY,t:msg(c)});return c}))}
-document.addEventListener('click',async e=>{
+function badges(){const bad=HEALTH&&HEALTH.level==='bad';$('dHealth').hidden=!bad;$('dHealth').textContent='!'}
+document.addEventListener('click',e=>{
   const t=e.target;
-  const f=t.closest('[data-f]');if(f){STF=f.dataset.f;renderLeads();return}
   const h=t.closest('.it>.h');if(h){const b=h.nextElementSibling;b.hidden=!b.hidden;h.setAttribute('aria-expanded',String(!b.hidden));return}
-  const st=t.closest('[data-st]');if(st){const k=st.dataset.st;await lead(st.dataset.id,c=>{c.st=k;if(k==='w')c.wonAt=Date.now();if(k==='w'||k==='l')c.next=''},c=>'الحالة: '+STN[k][1]);reopen(st.dataset.id);return}
-  const nx=t.closest('[data-nx]');if(nx){const d=dstr(addDays(new Date(),+nx.dataset.nx));await lead(nx.dataset.id,c=>{c.next=d},()=>'موعد المتابعة: '+fmtD(d));reopen(nx.dataset.id);return}
-  const nt=t.closest('[data-note]');if(nt){const l=LEADS.find(x=>x.id===nt.dataset.note);const v=prompt('الملاحظة',l&&l.note||'');if(v!==null){await lead(nt.dataset.note,c=>{c.note=v.trim()},()=>'عُدّلت الملاحظة');reopen(nt.dataset.note)}return}
-  const dl=t.closest('[data-del]');if(dl){const l=LEADS.find(x=>x.id===dl.dataset.del);if(l&&confirm('حذف الزبون «'+l.name+'»؟ لا يمكن التراجع.')){await saveLeads(items=>items.filter(x=>x.id!==l.id));toast('حُذف')}return}
   const tb=t.closest('.tabs [data-t]');if(tb){go(tb.dataset.t);return}
   const pl=t.closest('[data-d]');if(pl){RANGE=+pl.dataset.d;renderVisits();return}
 });
-document.addEventListener('change',async e=>{const d=e.target.closest('[data-nd]');if(d){await lead(d.dataset.nd,c=>{c.next=d.value},c=>c.next?'موعد المتابعة: '+fmtD(c.next):'أُلغي الموعد');reopen(d.dataset.nd)}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.it>.h')){e.preventDefault();e.target.click()}});
-function reopen(id){document.querySelectorAll('[data-lead="'+id+'"] .b').forEach(b=>{b.hidden=false;b.previousElementSibling.setAttribute('aria-expanded','true')})}
-$('expBtn').onclick=()=>{const b=new Blob([JSON.stringify({exported:new Date().toISOString(),items:LEADS},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='customers-'+TODAY+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
-
 /* ---------- الزوار ---------- */
 function bars(rows,max){return rows.length?rows.map(r=>`<div class="src"><span title="${esc(r[0])}">${esc(r[0])}</span><div class="bar"><i style="width:${Math.max(3,Math.round(r[1]/max*100))}%"></i></div><b>${num(r[1])}</b></div>`).join(''):'<div class="empty">لا توجد بيانات بعد</div>'}
 function renderVisits(){
@@ -368,11 +281,9 @@ function search(q){
   q=q.trim().toLowerCase();const out=$('searchOut'),sec=$('s-search');
   if(!q){sec.hidden=true;go(curTab,true);return}
   document.querySelectorAll('main>section').forEach(s=>s.hidden=true);sec.hidden=false;
-  const L=LEADS.filter(l=>[l.name,l.phone,l.what,l.note,l.src].join(' ').toLowerCase().includes(q)).slice(0,8);
   const V=YT.filter(x=>String(x.title||'').toLowerCase().includes(q)).slice(0,8);
   const C=mergeMap(lastDays(31),d=>clkOf(d).cats).filter(r=>r[0].toLowerCase().includes(q)).slice(0,6);
   let h='';
-  if(L.length)h+='<h2>الزبائن</h2>'+L.map(l=>leadRow(l)).join('');
   if(V.length)h+='<h2>الفيديوهات المجدولة</h2>'+V.map(x=>`<div class="it"><div class="h"><span class="n">${esc(x.title)}</span><span class="m">${x.s==='d'?'نُشر':x.s==='e'?'فشل':'مجدول'}</span></div></div>`).join('');
   if(C.length)h+='<h2>أعمال طُلب سعرها</h2>'+C.map(r=>`<div class="it"><div class="h"><span class="n">${esc(r[0])}</span><span class="m">${num(r[1])} نقرة</span></div></div>`).join('');
   out.innerHTML=h||'<div class="empty">لا نتائج</div>';
@@ -386,7 +297,7 @@ function go(t,quiet){
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='s-'+t);
   if(!quiet){$('q').value='';window.scrollTo(0,0);try{history.replaceState(null,'','#'+t)}catch(e){}}
 }
-function renderAll(){renderToday();renderLeads();renderVisits();renderPub();renderHealth();badges();const h=location.hash.slice(1);go(['today','leads','visits','pub','health'].includes(h)?h:'today',true)}
+function renderAll(){renderToday();renderVisits();renderPub();renderHealth();badges();const h=location.hash.slice(1);go(['today','visits','pub','health'].includes(h)?h:'today',true)}
 });
 </script>
 </body></html>
