@@ -66,7 +66,7 @@ export function buildModels(c) {
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${url}"><meta property="og:image" content="${esc(abs(pics[0].src))}"><meta property="og:locale" content="ar_DZ">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="shortcut icon" href="/favicon.ico">
-<link rel="preload" href="/fonts/cairo-arabic.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/cairo.css?v=1">
+<link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/cairo.css?v=1">
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 <style>
 :root{--cream:#FBF6EE;--ink:#3B2414;--gold:#9A6A3A;--gold-deep:#6E4524;--line:#E6D6BC;--dim:#5b4636}
