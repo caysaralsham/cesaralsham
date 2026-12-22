@@ -411,6 +411,17 @@ export async function onRequest({ request, env, params }) {
     try { return json(await gbpRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
   }
   if (a === 'gbp-status' && request.method === 'GET') { const st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"done":[],"skip":[]}'); return json({ ok: true, done: st.done.length, skip: st.skip.length, last: st.last || null }); }
+  if (a === 'ytq-mirror-next' && request.method === 'POST') { // يستدعيه GitHub Actions: أقدم فيديو ما زال على Firebase ليُنسخ إلى ytq-out
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const q = await ytqLoad(env), it = q.filter(x => x.s !== 'd' && /^https:\/\/firebasestorage\.googleapis\.com\//.test(String(x.url || ''))).sort((x, y) => Date.parse(x.at) - Date.parse(y.at))[0];
+    return json({ ok: true, url: it ? it.url : '' });
+  }
+  if (a === 'ytq-mirror-done' && request.method === 'POST') { // يستبدل رابط Firebase برابط ytq-out ويعيد الفيديو إلى الطابور
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const bd = await request.json().catch(() => ({})), q = await ytqLoad(env), it = q.find(x => x.url === bd.from && x.s !== 'd');
+    if (!it || !GHOUT.test(String(bd.to || ''))) return json({ ok: false, error: 'bad' }, 400);
+    it.url = bd.to; it.s = 'q'; it.n = 0; delete it.err; await ytqSave(env, q); return json({ ok: true });
+  }
   if (a === 'ytq-heal' && request.method === 'POST') { // يعيد إلى قائمة النشر فيديوهات انتهت معالجتها لكن سقط سجلّها (تعارض كتابة): الملف موجود في ytq-out
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     const eq = await encLoad(env), yq = await ytqLoad(env), have = new Set(yq.map(x => String(x.url).split('/').pop())); let n = 0;

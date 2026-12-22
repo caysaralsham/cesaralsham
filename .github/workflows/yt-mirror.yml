@@ -1,0 +1,29 @@
+name: yt-mirror
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: نسخ فيديوهات Firebase إلى ytq-out
+        run: |
+          API=https://cesar-alcham.com/api/oauth
+          gh release view ytq-out -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create ytq-out -R "$GITHUB_REPOSITORY" --title "مخرجات" --notes "مؤقت" >/dev/null 2>&1
+          for i in 1 2 3 4 5; do
+            U=$(curl -sS -m 60 --retry 3 -X POST "$API/ytq-mirror-next" | jq -r '.url // empty')
+            [ -z "$U" ] && { echo "لا شيء للنسخ"; break; }
+            F="m$(echo "$U" | sha1sum | cut -c1-12).mp4"
+            curl -sSfL -m 1200 --retry 3 -o "$F" "$U" || { echo "تعذر التنزيل"; break; }
+            ls -l "$F"
+            gh release upload ytq-out "$F" -R "$GITHUB_REPOSITORY" --clobber || break
+            TO="https://github.com/$GITHUB_REPOSITORY/releases/download/ytq-out/$F"
+            curl -sS -m 60 -X POST "$API/ytq-mirror-done" -H 'content-type: application/json' -d "$(jq -n --arg f "$U" --arg t "$TO" '{from:$f,to:$t}')"; echo
+            rm -f "$F"
+          done
