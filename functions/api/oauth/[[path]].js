@@ -125,6 +125,9 @@ async function source(url) {
     return { r: { buf, arrayBuffer: async () => buf }, len: buf.byteLength, type: 'video/mp4' };
   }
   const len = Number(r.headers.get('content-length') || 0); if (!len) throw new Error('حجم الملف غير معروف');
+  if (len <= 100e6 && /^video\//.test(r.headers.get('content-type') || '')) { // الفيديو من Firebase أيضاً يُقرأ كاملاً: البث كان ينقطع ("Network connection lost") ويترك فيديوهات فارغة على يوتيوب
+    const buf = await r.arrayBuffer(); return { r: { buf, arrayBuffer: async () => buf }, len: buf.byteLength, type: r.headers.get('content-type') };
+  }
   return { r, len, type: r.headers.get('content-type') || 'application/octet-stream' };
 }
 const fixed = (r, len) => { if (r.buf) return r.buf; const { readable, writable } = new FixedLengthStream(len); r.body.pipeTo(writable); return readable; };
