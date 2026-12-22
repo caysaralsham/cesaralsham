@@ -1178,7 +1178,7 @@ async function stLoad(){
     const [a,b,gm,pn]=await Promise.all([fetch('/api/oauth/ytq-list',{headers:h}).then(r=>r.json()),fetch('/api/oauth/enc-list',{headers:h}).then(r=>r.json()),fetch('/api/oauth/gbp-status').then(r=>r.json()).catch(()=>({})),fetch('/api/oauth/pin-status').then(r=>r.json()).catch(()=>({}))]);const GM=new Set(gm.keys||[]),PN=new Set(pn.keys||[]);
     if(!a.ok||!b.ok)throw new Error('تعذر قراءة القائمة');
     const snap=await db.collection(FS).get();const site=new Map();STT=new Map();
-    snap.docs.forEach(d=>{if(!d.id.startsWith('videos_'))return;(d.data().items||[]).forEach(v=>{site.set(stKey(v.url),v.pubAt&&v.pubAt>Date.now()?'wait':'ok');STT.set(stKey(v.url),v.title||'')})});
+    snap.docs.forEach(d=>{if(!d.id.startsWith('videos_'))return;(d.data().items||[]).forEach(v=>{site.set(stKey(v.url),v.pubAt&&v.pubAt>Date.now()?'wait':'ok');STT.set(stKey(v.url),v.title||'');if(v.oldUrl){site.set(stKey(v.oldUrl),site.get(stKey(v.url)));STT.set(stKey(v.oldUrl),v.title||'')}})});
     const enc=b.items||[],yq=a.items||[],M=new Map();
     yq.forEach(x=>{M.set(stKey(x.url),{t:x.title,at:x.at,pr:'ok',yt:x.s==='d'?'ok':x.s==='e'?'bad':'wait',link:x.id?'https://youtu.be/'+x.id:'',err:x.err||'',key:stKey(x.url)})});
     enc.forEach(x=>{const k=x.id+'-'+x.name+'.mp4',o=M.get(k);if(o){o.pr=x.s==='e'?'bad':'ok';return}M.set(k,{t:x.title||x.name,at:x.at,pr:x.s==='e'?'bad':'wait',yt:x.s==='e'?'bad':'wait',link:'',err:x.err||'',key:k})});
