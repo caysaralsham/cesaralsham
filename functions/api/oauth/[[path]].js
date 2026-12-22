@@ -522,7 +522,7 @@ export async function onRequest({ request, env, params }) {
       await encSave(env, q); return json({ ok: true, added: n, files, left: q.filter(x => x.s === 'q' || x.s === 'r').length });
     }
     if (a === 'ytq-events') { const l = JSON.parse(await env.SOCIAL_KV.get('ytev') || '[]'); return json({ ok: true, items: l.slice().reverse() }); }
-    if (a === 'enc-list') { const q = await encLoad(env); return json({ ok: true, items: q.map(x => ({ id: x.id, name: x.name, title: x.title, at: x.at, s: x.s, err: x.err || '' })) }); }
+    if (a === 'enc-list') { const q = await encLoad(env); return json({ ok: true, items: q.map(x => ({ id: x.id, name: x.name, title: x.title, at: x.at, s: x.s, mus: x.mus || 'none', err: x.err || '' })) }); }
     if (a === 'ytq-add' && request.method === 'POST') {
       const bd = await request.json(), q = await ytqLoad(env), have = new Set(q.map(x => x.url)); let n = 0;
       for (const it of (bd.items || []).slice(0, 60)) {
