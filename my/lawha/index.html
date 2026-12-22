@@ -174,7 +174,7 @@ form.f input,form.f select,form.f textarea{width:100%;padding:10px 12px;border:1
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-(function(){
+document.addEventListener('DOMContentLoaded',function(){
 'use strict';
 const $=id=>document.getElementById(id);
 const RAW='https://raw.githubusercontent.com/caysaralsham/cesaralsham';
@@ -387,6 +387,6 @@ function go(t,quiet){
   if(!quiet){$('q').value='';window.scrollTo(0,0);try{history.replaceState(null,'','#'+t)}catch(e){}}
 }
 function renderAll(){renderToday();renderLeads();renderVisits();renderPub();renderHealth();badges();const h=location.hash.slice(1);go(['today','leads','visits','pub','health'].includes(h)?h:'today',true)}
-})();
+});
 </script>
 </body></html>
