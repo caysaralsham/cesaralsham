@@ -297,7 +297,7 @@ videos.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const base = String(x.url).split('?')[0], f = crypto.createHash('sha1').update(base).digest('hex').slice(0, 16) + '.jpg', fp = path.join(dir, f);
     if (!fs.existsSync(fp) && made + failed < 12) {
       const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '1', '-i', x.url, '-frames:v', '1', '-vf', 'scale=640:-2', '-q:v', '5', fp], {timeout: 60000});
-      if (r.status === 0 && fs.existsSync(fp)) made++; else { failed++; try { fs.unlinkSync(fp); } catch {} console.log('غلاف فشل:', base.slice(-40)); }
+      if (r.status === 0 && fs.existsSync(fp)) made++; else { failed++; try { fs.unlinkSync(fp); } catch {} console.log('غلاف فشل:', base.slice(-40), r.error ? r.error.message : String(r.stderr || '').slice(0, 160)); }
     }
     if (fs.existsSync(fp)) { map[base] = '/img/vp/' + f; x.poster = SITE + '/img/vp/' + f; }
   }
