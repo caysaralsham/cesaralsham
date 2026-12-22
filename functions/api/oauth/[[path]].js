@@ -364,6 +364,21 @@ async function gbpRun(env) {
   return { ok: true, ran: 0, left: todo.length, err };
 }
 
+// ---------- Pinterest: فيديو واحد يومياً من قائمة النشر إلى لوحة القسم برابط صفحة القسم ----------
+const PIN_PAGE = { 'جرون حمامات رخام': 'a3mal-bassin-en-bloc-de-marbre', 'مغاسل من الرخام الطبيعي': 'a3mal-lavabo-en-marbre-naturel', 'نوافير رخام': 'a3mal-fontaines-en-marbre', 'شلالات مياه': 'a3mal-cascades-murales', 'شمينه رخام': 'a3mal-cheminees-en-marbre', 'سبالات مياه رخام': 'a3mal-sabils-en-marbre', 'أعمدة ودرابزينات رخام': 'a3mal-colonnes-et-balustrades-en-marbre' };
+async function pinRun(env) {
+  const st = JSON.parse(await env.SOCIAL_KV.get('pinst') || '{"done":[]}'), q = await ytqLoad(env), now = Date.now();
+  const key = x => String(x.url).split('/').pop();
+  const todo = q.filter(x => GHOUT.test(String(x.url || '')) && Date.parse(x.at) <= now && !st.done.includes(key(x)) && !/^\s*رخام وحجر طبيعي\s*$/.test(String(x.title || '').split('|')[0])).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  if (!todo.length) return { ok: true, ran: 0, left: 0 };
+  const x = todo[0], ar = String(x.title).split('|')[0].trim(), cat = svCat(ar), page = PIN_PAGE[cat];
+  try {
+    const r = await pubPinterest(env, { items: [{ type: 'video', url: x.url }], title: ar, text: ar + ' — قيصر الشام للحجر والرخام، دالي إبراهيم، الجزائر. للاستفسار والأسعار تواصلوا معنا.', link: page ? SITE + '/' + page + '.html' : SITE, boardName: cat || 'أعمال الرخام والحجر' });
+    st.done.push(key(x)); st.last = { title: ar, at: new Date().toISOString(), id: r.id }; await env.SOCIAL_KV.put('pinst', JSON.stringify(st));
+    return { ok: true, ran: 1, title: ar, left: todo.length - 1, err: '' };
+  } catch (e) { return { ok: true, ran: 0, left: todo.length, err: clean(e.message || e).slice(0, 200) }; }
+}
+
 // ---------- فيديوهات الموقع تلقائياً من قائمة النشر (بلا حاجة لدخول المالك) ----------
 const SV_RULES = [[/جرن|جرون|اجران/, 'جرون حمامات رخام'], [/مغسل|مغاسل/, 'مغاسل من الرخام الطبيعي'], [/نافور|نوافير|فسقي/, 'نوافير رخام'], [/شلال/, 'شلالات مياه'], [/شمين|مدفا/, 'شمينه رخام'], [/سبيل|سبال/, 'سبالات مياه رخام'], [/عمود|اعمد|درابزين|تاج عمود|قاعدة عمود/, 'أعمدة ودرابزينات رخام'], [/طاول/, 'طاولات رخام'], [/تابلو|ارضي|ميدالي|سجاد|روزا|روزيت/, 'تابلوهات أرضية رخام'], [/واجه|تغليف/, 'واجهات منازل حجر'], [/محراب|مسجد/, 'ديكورات مساجد'], [/حائط|حوائط|جدار|منحوت|لوح|كسوه|تلبيس/, 'حوائط رخام منحوتة'], [/حمام/, 'حمامات رخام']];
 const svNorm = x => String(x || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
@@ -411,6 +426,11 @@ export async function onRequest({ request, env, params }) {
     try { return json(await gbpRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
   }
   if (a === 'gbp-status' && request.method === 'GET') { const st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"done":[],"skip":[]}'); return json({ ok: true, done: st.done.length, skip: st.skip.length, last: st.last || null }); }
+  if (a === 'pin-run' && request.method === 'POST') { // يستدعيه GitHub Actions: فيديو واحد إلى Pinterest
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    try { return json(await pinRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
+  }
+  if (a === 'pin-status' && request.method === 'GET') { const st = JSON.parse(await env.SOCIAL_KV.get('pinst') || '{"done":[]}'); return json({ ok: true, done: st.done.length, last: st.last || null }); }
   if (a === 'ytq-mirror-next' && request.method === 'POST') { // يستدعيه GitHub Actions: أقدم فيديو ما زال على Firebase ليُنسخ إلى ytq-out
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     const q = await ytqLoad(env), it = q.filter(x => x.s !== 'd' && /^https:\/\/firebasestorage\.googleapis\.com\//.test(String(x.url || ''))).sort((x, y) => Date.parse(x.at) - Date.parse(y.at))[0];
