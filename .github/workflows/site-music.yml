@@ -1,0 +1,36 @@
+name: إضافة موسيقى لفيديوهات الموقع
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 * * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-music
+  cancel-in-progress: false
+
+jobs:
+  mix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: معالجة
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAX: '10'
+        run: node tools/site-music.mjs
+      - name: حفظ السجل
+        run: |
+          git config user.name "seo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/site-music.json
+          if ! git diff --cached --quiet; then
+            git commit -m "سجل إضافة الموسيقى لفيديوهات الموقع"
+            git pull -q --rebase && git push
+          fi
