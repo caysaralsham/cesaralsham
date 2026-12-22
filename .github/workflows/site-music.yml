@@ -23,7 +23,7 @@ jobs:
       - name: معالجة
         env:
           GH_TOKEN: ${{ github.token }}
-          MAX: '10'
+          MAX: '80'
         run: node tools/site-music.mjs
       - name: حفظ السجل
         run: |
