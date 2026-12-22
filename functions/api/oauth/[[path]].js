@@ -199,7 +199,7 @@ async function pubPinterest(env, b) {
     board = f ? f.id : (await pinApi(env, t, '/v5/boards', { method: 'POST', body: JSON.stringify({ name: want, description: 'قيصر الشام للحجر والرخام — ' + want, privacy: 'PUBLIC' }) })).id;
   }
   if (!board) board = String(t.board || ''); if (!board) throw new Error('اختر لوحة Pinterest أو قسماً');
-  const items = (b.items || []).filter(x => ALLOW.test(String(x.url)));
+  const items = (b.items || []).filter(x => ALLOW.test(String(x.url)) || GHOUT.test(String(x.url)));
   const text = String(b.text || ''), title = String(b.title || text.split('\n')[0] || 'قيصر الشام للحجر والرخام').slice(0, 100);
   const pin = { board_id: board, title, description: text.slice(0, 500), link: String(b.link || SITE), alt_text: title.slice(0, 500) };
   if (items[0] && items[0].type === 'video') {
