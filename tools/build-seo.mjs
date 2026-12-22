@@ -190,12 +190,13 @@ items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 const THUMB_DIR = 'img/w';
 const thumbs = new Map();
 const thumbKey = u => crypto.createHash('sha1').update(String(u).split('?')[0]).digest('hex').slice(0, 16);
-async function makeThumbs(list){
+const WANT = new Set();
+async function makeThumbs(list, urlOf = imgUrl){
   let sharp = null;
   try { sharp = (await import('sharp')).default; } catch { console.log('sharp مش مثبّت — الصفحات بتستعمل الصور الأصلية'); }
-  const urls = [...new Set(list.map(imgUrl).filter(u => /^https:\/\/firebasestorage\.googleapis\.com\//.test(u)))];
+  const urls = [...new Set(list.map(urlOf).filter(u => /^https:\/\/firebasestorage\.googleapis\.com\//.test(u)))];
   const dir = path.join(ROOT, THUMB_DIR); fs.mkdirSync(dir, {recursive: true});
-  const want = new Set(), todo = [];
+  const want = WANT, todo = [];
   for (const u of urls) { const f = thumbKey(u) + '.webp'; want.add(f); if (fs.existsSync(path.join(dir, f))) thumbs.set(u, '/' + THUMB_DIR + '/' + f); else if (sharp) todo.push([u, f]); }
   let made = 0, failed = 0;
   const worker = async () => { while (todo.length) { const [u, f] = todo.shift();
@@ -205,10 +206,10 @@ async function makeThumbs(list){
     } catch (e) { failed++; console.log('مصغّرة فشلت:', u.split('?')[0].slice(-40), e.message); } } };
   await Promise.all(Array.from({length: 8}, worker));
   // صور انحذفت من الموقع: مصغّرتها بتنحذف كمان (بس إذا قرينا الأعمال بنجاح)
-  if (urls.length) for (const f of fs.readdirSync(dir)) if (f.endsWith('.webp') && !want.has(f)) fs.unlinkSync(path.join(dir, f));
   console.log(`مصغّرات WebP: ${thumbs.size} جاهزة (${made} جديدة، ${failed} فشلت)`);
 }
 await makeThumbs(items);
+const cleanThumbs = () => { const dir = path.join(ROOT, THUMB_DIR); if (WANT.size) for (const f of fs.readdirSync(dir)) if (f.endsWith('.webp') && !WANT.has(f)) fs.unlinkSync(path.join(dir, f)); };
 const th = u => thumbs.get(u) || u;
 const byCat = new Map();
 for (const it of items) { const c = String(it.category || '').trim(); if (!c) continue; if (!byCat.has(c)) byCat.set(c, []); byCat.get(c).push(it); }
@@ -286,9 +287,11 @@ wr('works.html', w);
 let videos = [];
 for (const [id, d] of Object.entries(docs)) if (id.startsWith('videos_')) videos = videos.concat((d.items || []).filter(x => !x.pubAt || x.pubAt <= Date.now()));
 videos.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+await makeThumbs(videos.filter(x => /^https?:\/\//.test(x.url || '')).slice(0, 8), x => x.poster || '');
+cleanThumbs();
 let v = rd('videos.html');
 // بطاقة فيديو: صورة مصغّرة + زر مشاهدة (الفيديو بيفتح بنافذة: js/vplayer.js) — نفس vCard بـ videos.html
-const vCardHtml = (x, t, meta, watch, price, cls = '') => `<div class="card vcard${cls}"><button type="button" class="vthumb" data-vsrc="${esc(x.url)}" data-vtitle="${esc(t)}"${x.poster ? ` data-vposter="${esc(x.poster)}"` : ''} aria-label="${esc(watch.replace(/^▶\s*/, '') + ': ' + t)}"><video src="${esc(x.url)}#t=0.5" preload="none" muted playsinline${x.poster ? ` poster="${esc(x.poster)}"` : ' data-lazy'} title="${esc(t)}"></video><span class="vplay" aria-hidden="true"></span></button><div class="body b"><div class="title" title="${esc(t)}">${esc(t)}</div><div class="meta">${esc(meta)}</div><div class="vact"><button type="button" class="vwatch" data-vsrc="${esc(x.url)}" data-vtitle="${esc(t)}"${x.poster ? ` data-vposter="${esc(x.poster)}"` : ''}>${watch}</button>${price}</div></div></div>`;
+const vCardHtml = (x, t, meta, watch, price, cls = '') => `<div class="card vcard${cls}"><button type="button" class="vthumb" data-vsrc="${esc(x.url)}" data-vtitle="${esc(t)}"${x.poster ? ` data-vposter="${esc(x.poster)}"` : ''} aria-label="${esc(watch.replace(/^▶\s*/, '') + ': ' + t)}"><video src="${esc(x.url)}#t=0.5" preload="none" muted playsinline${x.poster ? ` poster="${esc(th(x.poster))}"` : ' data-lazy'} title="${esc(t)}"></video><span class="vplay" aria-hidden="true"></span></button><div class="body b"><div class="title" title="${esc(t)}">${esc(t)}</div><div class="meta">${esc(meta)}</div><div class="vact"><button type="button" class="vwatch" data-vsrc="${esc(x.url)}" data-vtitle="${esc(t)}"${x.poster ? ` data-vposter="${esc(x.poster)}"` : ''}>${watch}</button>${price}</div></div></div>`;
 const vNameAr = x => (x.title && splitName(x.title).ar) || splitName(x.category || '').ar || 'فيديو من أعمالنا';
 v = inject(v, 'VIDEOS', videos.filter(x => /^https?:\/\//.test(x.url || '')).slice(0, 8).map(x => vCardHtml(x, vNameAr(x), splitName(x.category || '').ar, '▶ مشاهدة الفيديو', `<button type="button" class="price-btn" data-vp="${esc(vNameAr(x))}">💬 اطلب السعر</button>`)).join('') || '<div class="empty-state">جاري تحميل الفيديوهات...</div>');
 const vSchema = videos.filter(x => x.poster && /^https?:\/\//.test(x.url || '')).slice(0, 60).map(x => ({'@type':'VideoObject', name: (x.title && splitName(x.title).ar) || splitName(x.category || '').ar || 'فيديو من أعمال قيصر الشام', description: `${(x.title && splitName(x.title).ar) || splitName(x.category || '').ar || 'فيديو'} — من أعمال قيصر الشام للحجر والرخام، الجزائر`, thumbnailUrl: x.poster, contentUrl: x.url, uploadDate: new Date(x.createdAt || Date.now()).toISOString()}));
