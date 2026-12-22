@@ -338,7 +338,7 @@ async function evAdd(env, type, title, msg) {
 async function ytqRun(env) {
   const q = await ytqLoad(env), now = Date.now();
   const left = () => q.filter(x => x.s === 'q' || x.s === 'r').length;
-  const due = q.filter(x => (x.s === 'q' || (x.s === 'r' && x.t < now - 30 * 60e3)) && Date.parse(x.at) <= now + 20 * 60e3).sort((x, y) => Date.parse(x.at) - Date.parse(y.at))[0];
+  const due = q.filter(x => (x.s === 'q' || (x.s === 'r' && x.t < now - 30 * 60e3)) && Date.parse(x.at) <= now + 20 * 60e3).sort((x, y) => ((x.n || 0) - (y.n || 0)) || (Date.parse(x.at) - Date.parse(y.at)))[0]; // الفيديو الذي فشل يتأخر: لا يحجب غيره
   if (!due) return { ok: true, ran: 0, left: left() };
   due.s = 'r'; due.t = now; await ytqSave(env, q);
   try { const r = await pubYouTube(env, { items: [{ type: 'video', url: due.url }], title: due.title, text: due.text, tags: due.tags }); due.s = 'd'; due.id = r.id; due.note = r.note || ''; delete due.err; await evAdd(env, 'pub', due.title, r.id ? 'https://youtu.be/' + r.id : ''); }
