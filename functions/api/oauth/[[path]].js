@@ -338,10 +338,10 @@ async function evAdd(env, type, title, msg) {
 async function ytqRun(env) {
   const q = await ytqLoad(env), now = Date.now();
   const left = () => q.filter(x => x.s === 'q' || x.s === 'r').length;
-  // فيديو واحد فقط في اليوم (بتوقيت الجزائر): إن نُشر فيديو اليوم لا يُنشر غيره حتى لو تأخر الجدول
-  const day = t => new Date(t + 3600e3).toISOString().slice(0, 10);
-  try { const ev = JSON.parse(await env.SOCIAL_KV.get('ytev') || '[]'); if (ev.some(e => e.type === 'pub' && day(e.t) === day(now))) return { ok: true, ran: 0, left: left(), limit: 'daily' }; } catch (e) {}
-  const due = q.filter(x => (x.s === 'q' || (x.s === 'r' && x.t < now - 30 * 60e3)) && Date.parse(x.at) <= now + 20 * 60e3).sort((x, y) => ((x.n || 0) - (y.n || 0)) || (Date.parse(x.at) - Date.parse(y.at)))[0]; // الفيديو الذي فشل يتأخر: لا يحجب غيره
+  // فيديوان يوميًا بتوقيت الجزائر: واحد صباحًا (11:00) وواحد مساءً (20:00)؛ لكل فترة فيديو واحد فقط مهما تأخر الجدول أو تكرر التشغيل
+  const loc = t => new Date(t + 3600e3), day = t => loc(t).toISOString().slice(0, 10), slot = t => (loc(t).getUTCHours() < 16 ? 'am' : 'pm');
+  try { const ev = JSON.parse(await env.SOCIAL_KV.get('ytev') || '[]'); if (ev.some(e => e.type === 'pub' && day(e.t) === day(now) && slot(e.t) === slot(now))) return { ok: true, ran: 0, left: left(), limit: 'slot' }; } catch (e) {}
+  const due = q.filter(x => (x.s === 'q' || (x.s === 'r' && x.t < now - 30 * 60e3))).sort((x, y) => ((x.n || 0) - (y.n || 0)) || (Date.parse(x.at) - Date.parse(y.at)))[0]; // الفيديو الذي فشل يتأخر: لا يحجب غيره
   if (!due) return { ok: true, ran: 0, left: left() };
   due.s = 'r'; due.t = now; await ytqSave(env, q);
   try { const r = await pubYouTube(env, { items: [{ type: 'video', url: due.url }], title: due.title, text: due.text, tags: due.tags }); due.s = 'd'; due.id = r.id; due.note = r.note || ''; delete due.err; await evAdd(env, 'pub', due.title, r.id ? 'https://youtu.be/' + r.id : ''); }
