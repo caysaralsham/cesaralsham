@@ -499,6 +499,6 @@ document.querySelectorAll('.overlay').forEach(ov=>{
 var SV_EXTRA=[];
 function svMerge(list){const have=new Set(list.map(v=>String(v.url||'').split('/').pop())),cats=new Map();
   list.forEach(v=>{const c=String(v.category||'').trim();if(c)cats.set(c.split('|')[0].trim(),c)});
-  const add=SV_EXTRA.filter(v=>!have.has(String(v.url||'').split('/').pop())&&(!v.pubAt||v.pubAt<=Date.now())).map(v=>({...v,category:cats.get(v.category)||v.category}));
+  const tt=new Set(list.map(v=>String(v.title||'').trim())),add=SV_EXTRA.filter(v=>{const t=String(v.title||'').trim();if(have.has(String(v.url||'').split('/').pop())||tt.has(t)||(v.pubAt&&v.pubAt>Date.now()))return false;tt.add(t);return true}).map(v=>({...v,category:cats.get(v.category)||v.category}));
   return list.concat(add)}
 fetch('/api/oauth/site-videos').then(r=>r.json()).then(d=>{SV_EXTRA=(d&&d.items)||[]; if(typeof window.__svRe==='function') window.__svRe();}).catch(()=>{});
