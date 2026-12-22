@@ -371,12 +371,16 @@ async function pinRun(env) {
   const key = x => String(x.url).split('/').pop();
   const todo = q.filter(x => GHOUT.test(String(x.url || '')) && Date.parse(x.at) <= now && !st.done.includes(key(x)) && !/^\s*رخام وحجر طبيعي\s*$/.test(String(x.title || '').split('|')[0])).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   if (!todo.length) return { ok: true, ran: 0, left: 0 };
-  const x = todo[0], ar = String(x.title).split('|')[0].trim(), cat = svCat(ar), page = PIN_PAGE[cat];
-  try {
-    const r = await pubPinterest(env, { items: [{ type: 'video', url: x.url }], title: ar, text: ar + ' — قيصر الشام للحجر والرخام، دالي إبراهيم، الجزائر. للاستفسار والأسعار تواصلوا معنا.', link: page ? SITE + '/' + page + '.html' : SITE, boardName: cat || 'أعمال الرخام والحجر' });
-    st.done.push(key(x)); st.last = { title: ar, at: new Date().toISOString(), id: r.id }; await env.SOCIAL_KV.put('pinst', JSON.stringify(st));
-    return { ok: true, ran: 1, title: ar, left: todo.length - 1, err: '' };
-  } catch (e) { return { ok: true, ran: 0, left: todo.length, err: clean(e.message || e).slice(0, 200) }; }
+  let err = '';
+  for (const x of todo.slice(0, 5)) {
+    const ar = String(x.title).split('|')[0].trim(), cat = svCat(ar), page = PIN_PAGE[cat];
+    try {
+      const r = await pubPinterest(env, { items: [{ type: 'video', url: x.url }], title: ar, text: ar + ' — قيصر الشام للحجر والرخام، دالي إبراهيم، الجزائر. للاستفسار والأسعار تواصلوا معنا.', link: page ? SITE + '/' + page + '.html' : SITE, boardName: cat || 'أعمال الرخام والحجر' });
+      st.done.push(key(x)); st.last = { title: ar, at: new Date().toISOString(), id: r.id }; await env.SOCIAL_KV.put('pinst', JSON.stringify(st));
+      return { ok: true, ran: 1, title: ar, left: todo.length - 1, err: '' };
+    } catch (e) { err = clean(e.message || e).slice(0, 200); if (!/Memory limit|أكبر من/.test(err)) break; }
+  }
+  return { ok: true, ran: 0, left: todo.length, err };
 }
 
 // ---------- فيديوهات الموقع تلقائياً من قائمة النشر (بلا حاجة لدخول المالك) ----------
