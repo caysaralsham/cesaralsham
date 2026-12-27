@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import {areaServed, HOURS} from './wilayas.mjs';
 import {buildModels} from './build-models.mjs';
 import {arHeader, HEADER_ASSETS, HEADER_JS} from './site-header.mjs';
+import {katalogHeader} from './katalog-header.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SITE = 'https://cesar-alcham.com';
@@ -789,7 +790,7 @@ const day = t => t ? new Date(t).toISOString().slice(0, 10) : today;
 const lastOf = list => day(Math.max(0, ...list.map(it => it.createdAt || 0)) || 0);
 const urlE = (loc, lm, pr, imgs = []) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lm}</lastmod>\n    <priority>${pr}</priority>\n${imgs.slice(0, 50).map(x => `    <image:image><image:loc>${esc(abs(x.src))}</image:loc><image:title>${esc(x.title)}</image:title></image:image>\n`).join('')}  </url>`;
 const imgsOf = (list, c) => list.map(it => ({src: imgUrl(it), title: altOf(it, c)})).filter(x => x.src);
-wr('katalog/index.html', inject(rd('katalog/index.html'), 'HEADER', arHeader(ROOT, {active: 'katalog'})));
+wr('katalog/index.html', katalogHeader(ROOT, rd('katalog/index.html')));
 const modelPages = buildModels({ROOT, SITE, WA, PHONE, esc, abs, th, imgUrl, albums, byCat, cats, slugs, splitName, altOf, wr, live});
 const sm = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">

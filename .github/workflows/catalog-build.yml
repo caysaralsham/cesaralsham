@@ -32,6 +32,11 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: بناء الكتالوج
         run: python tools/catalog/build_catalog.py --out /tmp/catalog-out
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: الترويسة الموحّدة وزر البحث في صفحة الكتالوج
+        run: node tools/katalog-header.mjs
       - name: رفع ملفات PDF (إصدار «catalogue» على GitHub)
         env:
           GH_TOKEN: ${{ github.token }}
