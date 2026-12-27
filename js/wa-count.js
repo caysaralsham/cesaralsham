@@ -61,6 +61,8 @@
     var m=String(src||'').match(/gallery%2F([A-Za-z0-9_-]+)/), k=m?m[1]:key(String(cap||'').split('|')[0].trim().slice(0,40));
     if(k) hitDoc([{fieldPath:'works.`'+key(k)+'`',increment:{integerValue:'1'}}]);
   };
+  // كلمات البحث في الموقع (js/search.js) — تُحفظ ضمن works بمفتاح يبدأ بـ q: (أو q0: إذا بلا نتائج)
+  window.__searchHit=function(q,n){ hitDoc([{fieldPath:'works.`'+key((n?'q:':'q0:')+q)+'`',increment:{integerValue:'1'}}]); };
   // روابط واتساب العادية (الهيدر، الفوتر، صفحات الأقسام، زر السعر بالمعرض)
   document.addEventListener('click',function(e){
     var a=e.target&&e.target.closest&&e.target.closest('a[href*="wa.me/"],a[href*="api.whatsapp.com"],a[href*="whatsapp://"]'); if(!a) return;

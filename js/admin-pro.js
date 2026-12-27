@@ -213,6 +213,7 @@
   const sumMaps = (docs, f) => { const o = {}; Object.values(docs).forEach(d => Object.entries(d[f] || {}).forEach(([k, n]) => o[k] = (o[k] || 0) + (n || 0))); return o; };
   const bars = (obj, lim, lab) => { const e = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, lim || 10); const mx = e.length ? e[0][1] : 1;
     return e.length ? `<div class="pro-bars">${e.map(([k, n]) => `<div class="pro-bar"><span class="lb" title="${esc(lab ? lab(k) : k)}">${esc(lab ? lab(k) : k)}</span><span><i style="width:${Math.max(1, n / mx * 100)}%"></i></span><b>${nf(n)}</b></div>`).join('')}</div>` : '<p class="pro-note">لا توجد بيانات بعد.</p>'; };
+  const searchTerms = (works, pre) => Object.fromEntries(Object.entries(works).filter(([k]) => k.startsWith(pre)).map(([k, n]) => [k.slice(pre.length), n]));
   const workIndex = () => { const m = {}; groupWorks(I()).forEach(e => e.pics.forEach(p => m[p.id] = e)); return m; };
   const countryAr = c => { try { const t = new Intl.DisplayNames(['ar'], { type: 'region' }).of(String(c).toUpperCase()); return t && t !== c ? t : c; } catch (e) { return c; } };
   const pageAr = p => { if (p === '/' || p === '_') return 'الرئيسية'; const s = String(p).replace(/^_/, '/'); try { const sl = s.replace(/^\/(fr\/)?/, ''); const c = Object.entries(SLUGS || {}).find(([, v]) => v === sl); if (c) return (s.startsWith('/fr') ? '🇫🇷 ' : '') + arT(c[0]); } catch (e) {} return s; };
@@ -230,7 +231,7 @@
     const hd = days.filter(d => (hits[d] || {}).uniq), tuDays = hd.length, waUh = hd.reduce((a, d) => a + ((wa[d] || {}).uniq || 0), 0);
     const mx = Math.max(1, ...days.map(d => Math.max((visits[d] || {}).count || 0, (hits[d] || {}).views || 0)));
     const wIdx = workIndex(); const works = sumMaps(hits, 'works'); const byWork = {};
-    Object.entries(works).forEach(([id, n]) => { const e = wIdx[id]; const k = e ? e.it.id : id; byWork[k] = (byWork[k] || 0) + n; });
+    Object.entries(works).forEach(([id, n]) => { if (/^q0?:/.test(id)) return; const e = wIdx[id]; const k = e ? e.it.id : id; byWork[k] = (byWork[k] || 0) + n; });
     const topW = Object.entries(byWork).sort((a, b) => b[1] - a[1]).slice(0, 8);
     const topWHtml = await Promise.all(topW.map(async ([id, n]) => { const it = I().find(x => x.id === id); if (!it) return ''; const t = await thumbOf(it.img);
       return `<div class="pro-log" style="cursor:pointer" data-pro="model" data-id="${esc(id)}">${imgTag(t, it.img, '', '')}<span class="sp" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(arT(it.title) || it.category)}</span><b>${nf(n)}</b></div>`; }));
@@ -250,6 +251,8 @@
         <div class="panel"><h2>من أي دولة</h2>${bars(sumMaps(visits, 'countries'), 10, countryAr)}</div>
         <div class="panel"><h2>الصفحات الأكثر فتحًا</h2>${hitsErr ? '<p class="pro-note">يبدأ التسجيل بعد تفعيل العدّاد.</p>' : bars(sumMaps(hits, 'pages'), 12, pageAr)}</div>
         <div class="panel"><h2>الموديلات الأكثر مشاهدة</h2>${hitsErr ? '<p class="pro-note">يبدأ التسجيل بعد تفعيل العدّاد.</p>' : (topWHtml.join('') || '<p class="pro-note">لم يفتح أحد أي موديل في هذه الفترة.</p>')}</div>
+        <div class="panel"><h2>ماذا يبحث الزبائن</h2>${bars(searchTerms(works, 'q:'), 12)}</div>
+        <div class="panel"><h2>بحثوا ولم يجدوا</h2>${bars(searchTerms(works, 'q0:'), 12)}</div>
         <div class="panel" style="grid-column:1/-1"><h2>الأكثر طلبًا للسعر</h2>${bars(sumMaps(wa, 'cats'), 12)}</div>
       </div>`;
     $('stBody').querySelectorAll('.pro-log img').forEach(i => { i.style.cssText = 'width:44px;height:44px;object-fit:cover;border-radius:8px'; });

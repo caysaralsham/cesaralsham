@@ -23,4 +23,4 @@ export function arHeader(ROOT, {active = '', frHref = '/fr/'} = {}) {
   return h;
 }
 export const HEADER_ASSETS = '<link rel="stylesheet" href="/css/site-header.css?v=1"><link rel="stylesheet" href="/css/brand-lux.css?v=1">';
-export const HEADER_JS = '<script src="/js/site-header.js" defer></script>';
+export const HEADER_JS = '<script src="/js/site-header.js" defer></script><script src="/js/search.js?v=1" defer></script>';

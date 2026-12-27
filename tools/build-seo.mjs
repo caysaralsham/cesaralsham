@@ -246,6 +246,17 @@ for (const c of cats) {
 }
 wr(slugFile, JSON.stringify({...saved, ...slugs}, null, 1) + '\n');
 
+// فهرس البحث (js/search.js): عمل لكل ألبوم، ورقم الموديل من عنوانه («موديل 100»)
+{ const catsOut = cats.map(c => ({ar: splitName(c).ar, fr: splitName(c).fr, slug: slugs[c]}));
+  const works = [];
+  cats.forEach((c, ci) => { for (const e of albums(byCat.get(c))) {
+    const pics = e.pics.map(imgUrl).filter(Boolean); if (!pics.length) continue;
+    const [a, f] = String(e.it.title || '').split('|').map(x => x.trim());
+    const m = String(a || '').match(/موديل\s*([0-9]+)/) || String(f || '').match(/mod[eè]le\s*([0-9]+)/i);
+    works.push({c: ci, n: m ? Number(m[1]) : null, a: a || '', f: f || '', x: [e.it.color, e.it.type, e.it.size].filter(Boolean).join(' '), t: th(pics[0]), p: pics});
+  } });
+  wr('data/search.json', JSON.stringify({c: catsOut, w: works})); }
+
 // صفحة لكل قسم
 const live = new Set();
 for (const c of cats) { wr(slugs[c] + '.html', catPage(c, slugs[c], byCat.get(c), cats, slugs, settings)); live.add(slugs[c] + '.html'); }
@@ -519,7 +530,7 @@ ${lbScript('💬 Demander le prix sur WhatsApp', 'Bonjour, je voudrais connaîtr
 addEventListener('scroll',()=>{if(scrollY>80)h.classList.add('scrolled');else if(scrollY<20)h.classList.remove('scrolled')},{passive:true});addEventListener('resize',hh,{passive:true});hh();
 b.addEventListener('click',()=>{const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);hh()});n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{n.classList.remove('open');b.setAttribute('aria-expanded','false')}));
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.rv-card p,.rv-head b');if(x)x.classList.toggle('open')});})();</script>
-<script src="/js/my-back.js" defer></script><script src="/js/wa-count.js" defer></script><script src="/js/gads.js" defer></script><script src="/js/review-cta.js" defer></script>
+<script src="/js/search.js?v=1" defer></script><script src="/js/my-back.js" defer></script><script src="/js/wa-count.js" defer></script><script src="/js/gads.js" defer></script><script src="/js/review-cta.js" defer></script>
 </body>
 </html>
 `;
