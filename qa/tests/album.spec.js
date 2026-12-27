@@ -116,7 +116,7 @@ test('لوحة الموقع: ضمّ صور كعمل واحد، تغيير الغ
   });
   expect(errs).toEqual([]);
   expect(r.cards).toEqual(['a', 'b+d', 'c']);
-  expect(r.tags).toEqual(['🖼 غلاف عمل · صورتان']);                     // بعد الضم بتبين صورة الغلاف بس، والباقي تحتها
+  expect(r.tags).toEqual(['🖼 غلاف عمل · صورتان', '🗂 2 من 2']);                     // بعد الضم ينفتح العمل: الغلاف، ومعه صور العمل مرقّمة
   expect(r.cover).toEqual(['a', 'd+b', 'c']);
   expect(r.moved).toEqual(['d+b', 'a', 'c']);
   expect(r.join3).toEqual(['d+b+c', 'a']);

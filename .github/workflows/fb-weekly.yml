@@ -7,15 +7,20 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
       - name: تحديث مكتبة «صور فيسبوك» بأدواتي
         run: |
+          . scripts/job-auth.sh
           for i in 1 2 3; do
-            out=$(curl -sS -X POST "https://cesar-alcham.com/api/fb-lib?cron=1" --max-time 120) && echo "$out" && echo "$out" | grep -q '"ok":true' && exit 0
+            out=$(job_curl -sS -X POST "https://cesar-alcham.com/api/fb-lib?cron=1" --max-time 120) && echo "$out" && echo "$out" | grep -q '"ok":true' && exit 0
             sleep 30
           done
           exit 1

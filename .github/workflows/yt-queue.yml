@@ -9,19 +9,27 @@ on:
     - cron: '40 19 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
       - name: تشغيل القائمة
         run: |
+          . scripts/job-auth.sh
           # ينشر ما حان موعده؛ إن تأخر الجدول يلحقه بحد أقصى 4 فيديوهات في التشغيل الواحد (حماية لحصة يوتيوب اليومية)
           n=0
           while [ $n -lt 4 ]; do
             ok=0
             for i in 1 2 3; do
-              out=$(curl -sS --max-time 240 -X POST https://cesar-alcham.com/api/oauth/ytq-run) && echo "$out" && echo "$out" | grep -q '"ok":true' && { ok=1; break; }
+              out=$(job_curl -sS --max-time 240 -X POST https://cesar-alcham.com/api/oauth/ytq-run) && echo "$out" && echo "$out" | grep -q '"ok":true' && { ok=1; break; }
               sleep 20
             done
             [ $ok = 1 ] || exit 1

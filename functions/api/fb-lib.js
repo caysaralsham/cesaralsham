@@ -1,9 +1,10 @@
 // مكتبة «صور فيسبوك»: صور وفيديوهات صفحة قيصر الشام محفوظة بمخزن SOCIAL_KV، بدون تكرار
 // قراءة فقط من فيسبوك (ما في نشر ولا حذف). بتتحدّث لحالها كل أسبوع:
-//   POST /api/fb-lib?cron=1   ← من GitHub Actions كل أسبوع (بدون حساب؛ ما بيعمل شي إذا آخر تحديث أقل من 6 أيام)
+//   POST /api/fb-lib?cron=1   ← من GitHub Actions كل أسبوع (بهوية المهمة؛ ما بيعمل شي إذا آخر تحديث أقل من 6 أيام)
 //   GET  /api/fb-lib          ← المكتبة (لازم حسابك)
 //   GET  /api/fb-lib?sync=1   ← تحديث فوري من صفحة «صور فيسبوك» (لازم حسابك)
 import { verifyUser, gget, ids } from './meta-photos.js';
+import { verifyJob } from './job-auth.js';
 
 const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const KEY = 'fblib', BUDGET = 38, WEEK = 6 * 864e5;
@@ -66,6 +67,7 @@ export async function onRequest({ request, env }) {
   const u = new URL(request.url);
   try {
     if (request.method === 'POST' && u.searchParams.get('cron')) {
+      if (!(await verifyJob(request)) && !(await verifyUser(request, env))) return json({ ok: false, error: 'login' }, 401);
       const lib = await load(env);
       if (lib && Date.now() - (lib.syncedAt || 0) < WEEK) return json({ ok: true, skipped: true, syncedAt: lib.syncedAt });
       const { added } = await sync(env);

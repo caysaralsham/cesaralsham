@@ -14,14 +14,19 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: write
+      id-token: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
       - name: تحويل
         run: |
+          . scripts/job-auth.sh
           API=https://cesar-alcham.com/api/oauth; REPO=${GITHUB_REPOSITORY}
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
-          R=$(curl -sS -m 60 -X POST "$API/ytq-wide-next?n=${{ inputs.n }}"); echo "$R"
+          R=$(job_curl -sS -m 60 -X POST "$API/ytq-wide-next?n=${{ inputs.n }}"); echo "$R"
           mkdir -p w; OK=()
           for NM in $(echo "$R" | jq -r '.names[]'); do
             curl -sSfL -m 600 -o "w/in.mp4" "https://github.com/$REPO/releases/download/ytq-out/$NM" || { echo "تعذر تنزيل $NM"; continue; }
@@ -33,4 +38,4 @@ jobs:
             rm -f w/in.mp4 "w/wd-$NM"
           done
           [ ${#OK[@]} -eq 0 ] && { echo "لا شيء للتبديل"; exit 0; }
-          curl -sS -m 60 -X POST "$API/ytq-wide-apply" -H 'content-type: application/json' -d "$(printf '%s\n' "${OK[@]}" | jq -R . | jq -s '{names:.}')"
+          job_curl -sS -m 60 -X POST "$API/ytq-wide-apply" -H 'content-type: application/json' -d "$(printf '%s\n' "${OK[@]}" | jq -R . | jq -s '{names:.}')"

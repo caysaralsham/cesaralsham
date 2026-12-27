@@ -12,16 +12,24 @@ concurrency:
   group: gbp-queue
   cancel-in-progress: false
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
       - name: رفع الفيديوهات إلى Maps
         run: |
+          . scripts/job-auth.sh
           n=0
           while [ $n -lt 12 ]; do
-            out=$(curl -sS --max-time 240 -X POST https://cesar-alcham.com/api/oauth/gbp-run) || { sleep 20; out=$(curl -sS --max-time 240 -X POST https://cesar-alcham.com/api/oauth/gbp-run) || exit 1; }
+            out=$(job_curl -sS --max-time 240 -X POST https://cesar-alcham.com/api/oauth/gbp-run) || { sleep 20; out=$(job_curl -sS --max-time 240 -X POST https://cesar-alcham.com/api/oauth/gbp-run) || exit 1; }
             echo "$out"
             echo "$out" | grep -q '"ok":true' || exit 1
             echo "$out" | grep -q '"ran":1' || break

@@ -11,6 +11,7 @@
 
 // ---- التحقق أن الطلب من حسابك (نفس طريقة ai-title.js) ----
 import { geminiMeta } from '../vt-lib.js';
+import { verifyJob } from '../job-auth.js';
 const FB_PROJECT = 'basel-7b29b';
 let _jwks = null, _jwksAt = 0;
 const _b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -409,6 +410,8 @@ const encLoad = async env => JSON.parse(await env.SOCIAL_KV.get('encq') || '[]')
 const encSave = (env, q) => env.SOCIAL_KV.put('encq', JSON.stringify(q));
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(16).padStart(2, '0')).join('');
 
+const JOB_ROUTES = ['ytq-run', 'ytq-wide-next', 'ytq-wide-apply', 'gbp-run', 'pin-run', 'ytq-mirror-next', 'ytq-mirror-done', 'ytq-heal', 'ytq-retitle-next', 'ytq-retitle', 'enc-retry', 'enc-next', 'enc-done'];
+
 export async function onRequest({ request, env, params }) {
   const parts = [].concat(params.path || []); const [a, b] = parts; const url = new URL(request.url);
   // رجوع المنصة بعد الموافقة
@@ -425,6 +428,8 @@ export async function onRequest({ request, env, params }) {
       return page('تم ربط ' + PF[a].name + (who.name ? ' — ' + who.name : ''), true);
     } catch (e) { return page(clean(e.message), false); }
   }
+  // أوامر المهام التلقائية: لا تُقبل إلا من GitHub Actions في مستودع الموقع، أو من المالك بعد تسجيل الدخول
+  if (request.method === 'POST' && JOB_ROUTES.includes(a) && !(await verifyJob(request)) && !(await verifyUser(request, env))) return json({ ok: false, error: 'login' }, 401);
   if (a === 'ytq-run' && request.method === 'POST') { // يستدعيه GitHub Actions؛ لا ينشر إلا ما حان موعده
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     try { return json(await ytqRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
