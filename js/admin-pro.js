@@ -94,6 +94,7 @@
 
   // ================= التبويبات الجديدة =================
   const VIEWS = {
+    review: ['مراجعة المحتوى', 'العناوين والأوصاف والصور والفيديوهات التي تحتاج إلى تعديل، بطاقة بعد بطاقة.'],
     health: ['صحة الموقع', 'فحص تلقائي كل 3 ساعات للصور والفيديوهات والصفحات وحساب الدفع في غوغل، مع تنبيه بالبريد الإلكتروني.'],
     stats: ['الإحصائيات', 'الزوار ومصادرهم، والصفحات والموديلات الأكثر مشاهدة، وطلبات السعر.'],
     models: ['الموديلات', 'كل موديل في بطاقة واحدة: صوره وتفاصيله ومشاهداته وطلبات سعره. اسحب البطاقات لترتيبها.'],
@@ -112,12 +113,12 @@
   const homeTab = nav.querySelector('.tab[data-view="home"]');
   afterEl(homeTab, mkTab('stats')); afterEl(homeTab, mkTab('health'));
   const contentH = [...nav.querySelectorAll('.nav-h')].find(h => h.textContent.trim() === 'المحتوى');
-  afterEl(contentH, mkTab('models'));
+  afterEl(contentH, mkTab('models')); afterEl(contentH, mkTab('review'));
   const siteH = [...nav.querySelectorAll('.nav-h')].find(h => h.textContent.trim() === 'الموقع');
   const upd = nav.querySelector('.tab[data-view="updates"]');
   let ref = siteH; ['seo', 'costs', 'backup', 'log'].forEach(k => { const t = mkTab(k); afterEl(ref, t); ref = t; });
   // السلوك نفسه متل التبويبات الأصلية
-  const LOAD = {};
+  const LOAD = { review: () => window.openReview($('view-review')) };
   nav.querySelectorAll('.tab[data-view]').forEach(tab => {
     if (!VIEWS[tab.dataset.view]) return;
     tab.addEventListener('click', () => {

@@ -2225,6 +2225,7 @@ const TT=(()=>{
       // 2) العناوين
       $('ttStatus').textContent='جارٍ كتابة العناوين...';
       const ti=TT.make(items,false),tv=TT.make(videos,true);
+      for(const x of items)if(x.manualText)delete ti[x.id];for(const x of videos)if(x.manualText)delete tv[x.id];
       for(const it of items){if(ti[it.id]){ti[it.id].oldTitle=it.oldTitle||it.title||'';ti[it.id].titleV2=true}}
       for(const v of videos){if(tv[v.id]){tv[v.id].oldTitle=v.oldTitle||v.title||'';tv[v.id].titleV2=true}}
       $('ttStatus').textContent='جارٍ الحفظ...';
@@ -2300,7 +2301,7 @@ const TT=(()=>{
     }catch(e){$('aiStatus').textContent='تعذّر التنفيذ: '+e.message}
   };
   $('aiRun').onclick=async()=>{
-    const need=items.filter(it=>it.img&&it.aiV!==1);
+    const need=items.filter(it=>it.img&&it.aiV!==1&&!it.manualText);
     if(!need.length&&!confirm('كل الصور محلّلة. هل تريد إعادة كتابة العناوين فقط؟'))return;
     if(need.length&&!confirm('تحليل '+need.length+' صورة بالذكاء الاصطناعي وكتابة عناوين جديدة؟ تبقى العناوين القديمة محفوظة.'))return;
     stop=false;window.__bgBusy=true;keepAwake(true);$('aiRun').disabled=true;$('aiTest').disabled=true;$('aiStop').style.display='';
@@ -2313,7 +2314,7 @@ const TT=(()=>{
       if(Object.keys(pend).length){await saveFresh(pend,CHUNK_PREFIX);pend={}}
       if(stop)throw new Error('stopped');
       $('aiStatus').textContent='جارٍ كتابة العناوين...';
-      const ti=TT.make(items,false);
+      const ti=TT.make(items,false);for(const x of items)if(x.manualText)delete ti[x.id];
       for(const it of items){if(ti[it.id]){ti[it.id].oldTitle=it.oldTitle||it.title||'';ti[it.id].titleV2=true}}
       const a=await saveFresh(ti,CHUNK_PREFIX);items=items.map(it=>ti[it.id]?{...it,...ti[it.id]}:it);renderItemsTable();
       $('aiStatus').textContent='اكتمل ✓ — '+a+' صورة أصبح لها عنوان ذكي'+(bad?' ('+bad+' تعذّرت — اضغط مرة أخرى ليعيد المحاولة)':'')+'. تتحدّث الصفحات تلقائيًا خلال 3 ساعات.';
@@ -2945,7 +2946,8 @@ document.getElementById('btnUploadVideo').addEventListener('click', async ()=>{
 <script src="/js/clean-titles.js?v=2"></script>
 <script src="/js/model-numbers.js?v=1"></script>
 <script src="/js/my-back.js" defer></script>
-<script src="/js/admin-pro.js?v=8" defer></script>
+<script src="/js/content-review.js?v=1" defer></script>
+<script src="/js/admin-pro.js?v=9" defer></script>
 <script id="latin-digits">/* أرقام لاتينية دائماً (0-9): أي رقم عربي ٠-٩ أو فارسي ۰-۹ يُكتب أو يُلصق في أي خانة يتحول فوراً */
 (function(){
   var AR=/[٠-٩۰-۹]/, AR_G=/[٠-٩۰-۹]/g;
