@@ -329,7 +329,11 @@ function renderFilters(){
 const WA_NUM='213541737888',SITE_URL='https://cesar-alcham.com';
 const linkCache=new Map();
 async function imgLink(src){
-  src=String(src||'');if(/^https?:\/\//.test(src))return src;if(src.startsWith('/'))return SITE_URL+src;
+  src=String(src||'');
+  // صورة من المعرض: رابط قصير على الموقع بدل رابط التخزين الطويل
+  const g=src.match(/^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/basel-7b29b\.firebasestorage\.app\/o\/gallery%2F([^?]+)\?alt=media/);
+  if(g){const n=decodeURIComponent(g[1]);if(/^[\w.\-\/]+\.(jpe?g|png|webp)$/i.test(n))return SITE_URL+'/s/'+n}
+  if(/^https?:\/\//.test(src))return src;if(src.startsWith('/'))return SITE_URL+src;
   if(linkCache.has(src))return linkCache.get(src);
   const m=src.match(/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/);if(!m||!crypto.subtle)return '';
   const d=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(m[2]));
