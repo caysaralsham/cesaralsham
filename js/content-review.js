@@ -8,11 +8,11 @@
   const bare = t => { const [a, f] = half(t); return [a.replace(NUM_AR, '').trim(), f.replace(NUM_FR, '').trim()]; };
   const PHRASES = [['حسب الطلب', 'sur mesure'], ['بنحت CNC', 'sculpté en CNC'], ['تركيب في كل الولايات', 'pose dans toutes les wilayas'], ['رخام طبيعي', 'marbre naturel']];
   const KINDS = [['all','الكل'],['title','العناوين'],['desc','الوصف'],['img','الصور'],['video','الفيديو']];
-  const S = {kind:'all', list:[], i:0, skip:new Set(), ok:new Set(), undo:[], scan:{}, scanning:false, busy:false, el:null, sugg:0};
+  const S = {kind:'all', list:[], i:0, skip:new Set(), ok:new Set(), undo:[], scan:{}, scanning:false, busy:false, el:null, sugg:0, sel:new Set()};
 
   // ---------- الفحص ----------
   function units() {
-    const out = groupWorks(items.filter(x => (x.category || '').trim() || x.img)).map(w => ({id:w.it.id, it:w.it, pics:w.pics, video:false}));
+    const out = groupWorks(items.filter(x => ((x.category || '').trim() || x.img) && !hiddenMap[x.id])).map(w => ({id:w.it.id, it:w.it, pics:w.pics, video:false}));
     return out.concat(videos.map(v => ({id:v.id, it:v, pics:[v], video:true})));
   }
   function problems(u, dup) {
@@ -119,6 +119,7 @@
   }
   async function undo() {
     const last = S.undo.pop(); if (!last) return;
+    if (last.hide) return guard(async () => { await unhide(last.hide); S.skip.clear(); toast('✓ عادت إلى الموقع'); refresh(); });
     await guard(async () => { await write(last.map, last.video); Object.keys(last.map).forEach(id => { S.skip.delete(id); }); S.skip.clear(); toast('✓ تراجعت عن آخر تعديل'); refresh(); });
   }
   async function markOk() {
@@ -171,6 +172,64 @@
     });
   }
 
+  // ---------- الحذف والإخفاء ----------
+  const modelOf = u => u.it.mn ? 'موديل ' + u.it.mn : (half(u.it.title)[0].match(/(موديل|عمل)\s*[0-9]+/) || [''])[0];
+  const picked = u => u.pics.filter(x => S.sel.has(x.id));
+  const what = (u, list) => (u.video ? 'هذا الفيديو' : u.pics.length === 1 ? 'هذه الصورة' : list.length === u.pics.length ? 'العمل كله (عدد الصور: ' + list.length + ')' : 'الصور المحددة (عددها: ' + list.length + ')') + (modelOf(u) ? '، ' + modelOf(u) : '');
+  const hiddenRef = () => db.collection(FS_COLLECTION).doc('site_hidden');
+  // لا يبقى في «تراجع» ما يشير إلى عنصر محذوف
+  function forget(ids) {
+    S.undo.forEach(u => ids.forEach(id => { if (u.map) delete u.map[id]; if (u.hide) u.hide = u.hide.filter(x => x !== id); }));
+    S.undo = S.undo.filter(u => u.hide ? u.hide.length : Object.keys(u.map).length);
+  }
+  async function remove(all) {
+    const u = S.list[S.i]; if (!u) return;
+    const list = all || u.pics.length === 1 ? u.pics : picked(u);
+    if (!list.length) return toast('اضغط على الصور التي تريد حذفها أولًا');
+    if (!confirm('حذف ' + what(u, list) + ' نهائيًا؟ لا يمكن استرجاعه.')) return;
+    const ids = list.map(x => x.id);
+    await guard(async () => {
+      if (u.video) {
+        const t = u.it;
+        if (await removeVideoCloud(t.id) < 0) return;
+        videos = videos.filter(v => v.id !== t.id);
+        renderVideosTable(); forget(ids); refresh(true);
+        // نسجّل المحذوف حتى لا يعيده النشر التلقائي إلى الموقع
+        try { if (t.url) await db.collection(FS_COLLECTION).doc('site_videos_deleted').set({keys: firebase.firestore.FieldValue.arrayUnion(videoKey(t.url))}, {merge:true}); }
+        catch (e) { console.error(e); return toast('⚠️ حُذف الفيديو، لكن قد يعيده النشر التلقائي إلى الموقع'); }
+        try { if (t.ext) await storage.ref('gallery/' + t.id + '.' + t.ext).delete(); } catch (e) {}
+        return toast('تم الحذف ✓');
+      }
+      ids.forEach(id => pendingDel.add(id));
+      try {
+        if (await removeIdsCloud(ids, CHUNK_PREFIX) < 0) return toast('⚠️ تعذر الحذف من السحابة — تأكد من الإنترنت وحاول مرة أخرى');
+        items = items.filter(x => !ids.includes(x.id));
+        ids.forEach(id => { selected.delete(id); S.sel.delete(id); });
+        renderItemsTable(); forget(ids); refresh(true);
+        for (const x of list) {
+          await safeDelFile('gallery/' + x.id + '.jpg');
+          for (const url of [x.img, x.oldImg]) if (url && /firebasestorage/.test(url)) await safeDelFile(url);
+        }
+        toast('تم الحذف ✓');
+      } finally { ids.forEach(id => pendingDel.delete(id)); }
+    });
+  }
+  async function hide() {
+    const u = S.list[S.i]; if (!u || u.video) return;
+    const sel = picked(u), list = sel.length ? sel : u.pics, ids = list.map(x => x.id);
+    if (!confirm('إخفاء ' + what(u, list) + ' من الموقع؟ تستطيع إظهارها لاحقًا.')) return;
+    await guard(async () => {
+      const add = list.map(x => ({id:x.id, img:x.img || '', title:x.title || '', at:Date.now()}));
+      await db.runTransaction(async t => { const d = await t.get(hiddenRef()); const arr = ((d.exists && d.data().items) || []).filter(x => x && !ids.includes(x.id)); t.set(hiddenRef(), {items: arr.concat(add)}); });
+      add.forEach(x => { hiddenMap[x.id] = x; });
+      S.undo.push({hide:ids}); S.sel.clear(); renderItemsTable(); refresh(true); toast('✓ أُخفيت من الموقع');
+    });
+  }
+  async function unhide(ids) {
+    await db.runTransaction(async t => { const d = await t.get(hiddenRef()); const arr = (d.exists && d.data().items) || []; t.set(hiddenRef(), {items: arr.filter(x => x && !ids.includes(x.id))}); });
+    ids.forEach(id => delete hiddenMap[id]); renderItemsTable();
+  }
+
   // ---------- فحص الملفات (يفتح كل صورة وفيديو) ----------
   const loadImg = src => new Promise(res => { const im = new Image(), t = setTimeout(() => res(null), 25000); im.onload = () => { clearTimeout(t); res(im); }; im.onerror = () => { clearTimeout(t); res(null); }; im.src = src; });
   const loadVid = src => new Promise(res => { const v = document.createElement('video'), t = setTimeout(() => done(false), 20000); const done = ok => { clearTimeout(t); v.removeAttribute('src'); v.load(); res(ok); }; v.preload = 'metadata'; v.muted = true; v.onloadedmetadata = () => done(true); v.onerror = () => done(false); v.src = src; });
@@ -220,6 +279,10 @@
   .rv textarea:focus,.rv input:focus,.rv select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(154,106,58,.18)}
   .rv-sugg{background:var(--cream-2);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.8}.rv-sugg div[dir=ltr]{color:var(--text-dim);text-align:left}
   .rv-row{display:flex;gap:6px;flex-wrap:wrap}
+  .rv .pro-chip[data-danger]{color:#8f1d1d;border-color:#d9a3a3;background:#fdf1f1}.rv .pro-chip:disabled{opacity:.45}
+  .rv-hint{font-size:12px;color:var(--text-dim);margin-bottom:4px}
+  .rv-thumbs{display:flex;gap:6px;overflow-x:auto;padding:2px}.rv-thumbs button{flex:none;width:64px;height:64px;padding:0;border:3px solid transparent;border-radius:10px;overflow:hidden;background:var(--cream-2);cursor:pointer}
+  .rv-thumbs button[aria-pressed="true"]{border-color:#8f1d1d}.rv-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
   .rv-act{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
   .rv-act .btn,.rv-act .pro-chip{justify-content:center;min-height:44px}
   .rv-empty{text-align:center;padding:40px 16px;line-height:2}.rv-list{max-height:52vh;overflow:auto;font-size:13px;line-height:1.8}.rv-list div{border-bottom:1px solid var(--line);padding:8px 0}`;
@@ -232,7 +295,11 @@
     const it = u.it, v = autofill(u, suggestions(u)[0]), sg = suggestions(u)[S.sugg % suggestions(u).length];
     const media = u.video ? `<video src="${esc(it.url)}" poster="${esc(it.poster || '')}" controls playsinline preload="metadata"></video>` : `<img src="${esc(it.img)}" alt="">`;
     const [a] = bare(it.title), num = it.mn ? 'موديل ' + it.mn : (half(it.title)[0].match(/(موديل|عمل)\s*[0-9]+/) || [''])[0];
-    return `<div class="rv-card"><div class="rv-media">${media}</div><div class="rv-body">
+    const many = u.pics.length > 1;
+    const n = picked(u).length;
+    const thumbs = many ? `<div><div class="rv-hint">اضغط على الصور لتحديدها</div><div class="rv-thumbs">${u.pics.map((x, i) => `<button type="button" data-rv="pick" data-id="${esc(x.id)}" aria-pressed="${S.sel.has(x.id)}" aria-label="صورة ${i + 1}"><img src="${esc(x.img)}" alt="" loading="lazy"></button>`).join('')}</div></div>` : '';
+    const del = `<div class="rv-row">${many ? chip('del', n ? 'حذف المحددة (' + n + ')' : 'حذف المحددة', false, ' data-danger' + (n ? '' : ' disabled')) + chip('delall', 'حذف العمل كله', false, ' data-danger') : chip('del', 'حذف', false, ' data-danger')}${u.video ? '' : chip('hide', n ? 'إخفاء المحددة من الموقع' : 'إخفاء من الموقع')}</div>`;
+    return `<div class="rv-card"><div class="rv-media">${media}</div><div class="rv-body">${thumbs}${del}
       <div class="rv-tags">${u.p.map(q => `<span>${esc(q.t)}</span>`).join('')}</div>
       <div style="font-size:12.5px;color:var(--text-dim)">${esc(half(it.category)[0] || 'بلا قسم')}${num ? '، ' + esc(num) : ''}${u.pics.length > 1 ? '، عدد الصور: ' + u.pics.length : ''}</div>
       <div class="rv-sugg"><strong>نص مقترح</strong><div>${esc(sg.t[0])}</div><div dir="ltr">${esc(sg.t[1])}</div>
@@ -271,6 +338,11 @@
     else if (a === 'again') { S.skip.clear(); S.i = 0; refresh(); }
     else if (a === 'undo') undo();
     else if (a === 'ok') markOk();
+    else if (a === 'pick') { const id = b.dataset.id; S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); b.setAttribute('aria-pressed', S.sel.has(id)); const n = picked(u).length;
+      const d = S.el.querySelector('[data-rv="del"]'); d.disabled = !n; d.textContent = n ? 'حذف المحددة (' + n + ')' : 'حذف المحددة'; S.el.querySelector('[data-rv="hide"]').textContent = n ? 'إخفاء المحددة من الموقع' : 'إخفاء من الموقع'; }
+    else if (a === 'del') remove(false);
+    else if (a === 'delall') remove(true);
+    else if (a === 'hide') hide();
     else if (a === 'use') { const l = suggestions(u); fill(l[S.sugg % l.length]); }
     else if (a === 'next') { S.sugg++; const l = suggestions(u), sg = l[S.sugg % l.length], box = S.el.querySelector('.rv-sugg'); box.children[1].textContent = sg.t[0]; box.children[2].textContent = sg.t[1]; }
     else if (a === 'ai') fromImage();

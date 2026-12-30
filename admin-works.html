@@ -1725,7 +1725,7 @@ function groupHTML(list, kind){
     const warn=(noTitle?`<span class="tag warn">${noTitle} بلا عنوان</span>`:'')+(dup?`<span class="tag warn">${dup} عنوان مكرر</span>`:'');
     const cards=arr.map((x,k)=>`
       <div class="acard${selected.has(x.id)?' picked':''}${al[x.id]&&al[x.id].n>1?' in-alb':''}" data-card="${x.id}">
-        ${kind==='img'?`<label class="sel"><input type="checkbox" class="sel-cb" data-id="${x.id}"${selected.has(x.id)?' checked':''}></label>${x.cover?'<span class="cover-badge">⭐ صورة القسم</span>':''}${hiddenMap[x.id]?`<span class="cover-badge" style="background:#7a1f1f;color:#fff">🙈 مخفية (مكررة)</span>`:''}<div class="img-box"><img src="${x.img}" loading="lazy" decoding="async" alt=""${hiddenMap[x.id]?' data-dim="1"':''}>${al[x.id].n>1?`<span class="alb-tag${al[x.id].i?'':' c'}">${al[x.id].i?'🗂 '+(al[x.id].i+1)+' من '+al[x.id].n:'🖼 غلاف عمل · '+picsAr(al[x.id].n)}</span>`:''}${al[x.id].n>1&&!al[x.id].i?`<button type="button" class="btn btn-sm alb-open" onclick="toggleAlb('${x.id}')" style="position:absolute;top:8px;left:8px;z-index:3;padding:3px 9px;font-size:12px">${openAlbs.has(workKey(x))?'▲ أغلق العمل':'▼ افتح العمل ('+al[x.id].n+')'}</button>`:''}</div>`:`<video src="${x.url}" muted preload="none"${x.poster?` poster="${x.poster}"`:''}></video>${x.poster?'':'<span class="cover-badge" style="background:#FCEBD9;color:#A0640C">بلا غلاف</span>'}`}
+        ${kind==='img'?`<label class="sel"><input type="checkbox" class="sel-cb" data-id="${x.id}"${selected.has(x.id)?' checked':''}></label>${x.cover?'<span class="cover-badge">⭐ صورة القسم</span>':''}${hiddenMap[x.id]?`<span class="cover-badge" style="background:#7a1f1f;color:#fff">🙈 مخفية</span>`:''}<div class="img-box"><img src="${x.img}" loading="lazy" decoding="async" alt=""${hiddenMap[x.id]?' data-dim="1"':''}>${al[x.id].n>1?`<span class="alb-tag${al[x.id].i?'':' c'}">${al[x.id].i?'🗂 '+(al[x.id].i+1)+' من '+al[x.id].n:'🖼 غلاف عمل · '+picsAr(al[x.id].n)}</span>`:''}${al[x.id].n>1&&!al[x.id].i?`<button type="button" class="btn btn-sm alb-open" onclick="toggleAlb('${x.id}')" style="position:absolute;top:8px;left:8px;z-index:3;padding:3px 9px;font-size:12px">${openAlbs.has(workKey(x))?'▲ أغلق العمل':'▼ افتح العمل ('+al[x.id].n+')'}</button>`:''}</div>`:`<video src="${x.url}" muted preload="none"${x.poster?` poster="${x.poster}"`:''}></video>${x.poster?'':'<span class="cover-badge" style="background:#FCEBD9;color:#A0640C">بلا غلاف</span>'}`}
         <div class="acard-b">
           <div class="acard-t">${(x.title||'').trim()||'<span style="color:var(--danger);">بلا عنوان</span>'}${(x.title||'').trim()&&titleCount[(x.title||'').trim()]>1?' <span class="tag warn">مكرر</span>':''}</div>
           <div class="row-actions">
@@ -2946,7 +2946,7 @@ document.getElementById('btnUploadVideo').addEventListener('click', async ()=>{
 <script src="/js/clean-titles.js?v=2"></script>
 <script src="/js/model-numbers.js?v=1"></script>
 <script src="/js/my-back.js" defer></script>
-<script src="/js/content-review.js?v=1" defer></script>
+<script src="/js/content-review.js?v=2" defer></script>
 <script src="/js/admin-pro.js?v=9" defer></script>
 <script id="latin-digits">/* أرقام لاتينية دائماً (0-9): أي رقم عربي ٠-٩ أو فارسي ۰-۹ يُكتب أو يُلصق في أي خانة يتحول فوراً */
 (function(){
