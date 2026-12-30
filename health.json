@@ -1,21 +1,29 @@
 {
- "at": "2026-12-30T06:54:31.177Z",
+ "at": "2026-12-30T17:11:42.790Z",
  "level": "ok",
  "problems": [],
  "stats": {
   "images": 891,
-  "videos": 96,
-  "files": 1051,
-  "filesOk": 1051,
-  "imgBytes": 256730490,
-  "vidBytes": 2870065117,
-  "pages": 66,
+  "videos": 70,
+  "files": 1017,
+  "filesOk": 1017,
+  "imgBytes": 253938722,
+  "vidBytes": 2133758782,
+  "pages": 69,
   "pagesBad": 0,
-  "docs": 12
+  "docs": 16
  },
  "broken": [],
  "pagesBad": [],
  "history": [
+  {
+   "at": "2026-12-30T17:11:42.790Z",
+   "level": "ok",
+   "n": 0,
+   "files": 1017,
+   "broken": 0,
+   "bytes": 2387697504
+  },
   {
    "at": "2026-12-30T06:54:31.177Z",
    "level": "ok",
