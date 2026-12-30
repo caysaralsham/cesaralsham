@@ -153,17 +153,32 @@
     .works-layout>*{min-width:0;}
     .works-layout{grid-template-columns:minmax(0,1fr);}
   }
-  /* الأنواع: سطر واحد بسهمين على كل الأجهزة، والتلاشي يدل على وجود المزيد */
+  /* الأنواع: سطران ثابتان دون تحريك. على الحاسوب كل الأنواع، وعلى الهاتف خمسة وزر «المزيد» */
   .works-layout{grid-template-columns:minmax(0,1fr) !important}
   .works-layout>*{min-width:0}
-  .catbar{position:sticky;top:var(--hh,115px);z-index:20;display:flex;align-items:center;gap:6px;background:var(--cream);padding:10px 0;margin-bottom:10px;min-width:0}
-  .works-layout .catbar .filters{position:static;display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;flex:1;min-width:0;max-height:none;gap:6px;margin:0;padding:2px 0;background:none;border:0;scrollbar-width:none;scroll-behavior:smooth}
-  .works-layout .catbar .filters::-webkit-scrollbar{display:none}
-  .works-layout .catbar .filter-btn{flex:0 0 auto;width:auto;white-space:nowrap;border-radius:999px;padding:8px 14px}
-  .catbar[data-more~="start"] .filters{--fs:28px}.catbar[data-more~="end"] .filters{--fe:28px}
-  .works-layout .catbar .filters{-webkit-mask-image:linear-gradient(to left,transparent,#000 var(--fs,0px),#000 calc(100% - var(--fe,0px)),transparent);mask-image:linear-gradient(to left,transparent,#000 var(--fs,0px),#000 calc(100% - var(--fe,0px)),transparent)}
-  .cat-arrow{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
-  .cat-arrow:disabled{opacity:.3;cursor:default}
+  .works-layout .catbar{min-width:0;padding:10px 0;margin-bottom:6px}
+  .works-layout .catbar .filters{position:static;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;overflow:visible;max-height:none;gap:6px;margin:0;padding:0;background:none;border:0}
+  .works-layout .catbar .filter-btn,.catbar .more-btn{flex:0 0 auto;width:auto;white-space:nowrap;text-align:center;border-radius:999px;padding:7px 10px;font-size:12.5px}
+  .catbar .n,.catbar .cat-break{display:none}
+  .catbar .more-btn{display:none;background:#fff;border:1.5px solid var(--gold);color:var(--ink);font-family:inherit;font-weight:700;cursor:pointer}
+  @media(min-width:1000px) and (max-width:1199px){.works-layout .catbar .filter-btn{font-size:11.5px;padding:6px 8px}}
+  @media(max-width:999px){
+    .works-layout .catbar .filter-btn{display:none}
+    .works-layout .catbar .filter-btn.pin,.works-layout .catbar .more-btn{display:block;min-height:42px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+    .works-layout .catbar .filter-btn.pin{flex:1 1 0;min-width:max-content;order:1}
+    .works-layout .catbar .cat-break{display:block;flex-basis:100%;height:0;order:2}
+    .works-layout .catbar .filter-btn.pin.low{flex:0 0 auto;min-width:88px;order:3}
+    .works-layout .catbar .more-btn{order:4;min-width:88px}
+  }
+  #catSheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:520px;max-height:82vh;border:0;border-radius:22px 22px 0 0;padding:0 14px calc(16px + env(safe-area-inset-bottom));background:var(--cream);color:var(--ink);overflow:auto}
+  #catSheet::backdrop{background:rgba(30,18,8,.55)}
+  #catSheet .sh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px;background:var(--cream)}
+  #catSheet h2{font-size:18px;margin:0}
+  #catSheet button{font-family:inherit;cursor:pointer;color:var(--ink)}
+  #catSheet .x{border:0;background:none;font-size:28px;line-height:1;width:44px;height:44px}
+  #catSheet .sg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #catSheet .sg button{min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:14px;font-weight:700;line-height:1.5;padding:6px 8px}
+  #catSheet .sg button[aria-current="true"]{background:var(--gold);border-color:var(--gold);color:#fff}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://cesar-alcham.com/"},{"@type":"ListItem","position":2,"name":"أعمالنا","item":"https://cesar-alcham.com/works"}]}</script>
 <link rel="stylesheet" href="/css/brand-lux.css?v=1">
@@ -200,7 +215,7 @@
 <main>
 
 <div class="works-layout">
-  <div class="catbar"><button type="button" class="cat-arrow prev" aria-label="الأنواع السابقة">›</button><div class="filters" id="filters"><button class="filter-btn active" data-cat="all">الكل<span class="n">(891)</span></button><button class="filter-btn " data-cat="منوع" title="منوع">أعمال مميزة<span class="n">(26)</span></button><button class="filter-btn " data-cat="أعمدة ودرابزينات رخام | Colonnes et balustrades en marbre" title="أعمدة ودرابزينات رخام | Colonnes et balustrades en marbre">أعمدة ودرابزينات رخام<span class="n">(21)</span></button><button class="filter-btn " data-cat="تابلوهات أرضية رخام | Tableaux de sol en marbre" title="تابلوهات أرضية رخام | Tableaux de sol en marbre">تابلوهات أرضية رخام<span class="n">(114)</span></button><button class="filter-btn " data-cat="جرون حمامات رخام | bassin en bloc de marbre" title="جرون حمامات رخام | bassin en bloc de marbre">جرون حمامات رخام<span class="n">(68)</span></button><button class="filter-btn " data-cat="حمامات رخام | Salles de bains en marbre" title="حمامات رخام | Salles de bains en marbre">حمامات رخام<span class="n">(32)</span></button><button class="filter-btn " data-cat="حوائط رخام منحوتة | Murs en marbre sculpté" title="حوائط رخام منحوتة | Murs en marbre sculpté">حوائط رخام منحوتة<span class="n">(93)</span></button><button class="filter-btn " data-cat="ديكورات مساجد | Décoration de mosquées" title="ديكورات مساجد | Décoration de mosquées">ديكورات مساجد<span class="n">(30)</span></button><button class="filter-btn " data-cat="سبالات مياه رخام | Sabils en marbre" title="سبالات مياه رخام | Sabils en marbre">سبالات مياه رخام<span class="n">(56)</span></button><button class="filter-btn " data-cat="شلالات مياه | Cascades murales" title="شلالات مياه | Cascades murales">شلالات مياه<span class="n">(20)</span></button><button class="filter-btn " data-cat="شمينه رخام | Cheminées en marbre" title="شمينه رخام | Cheminées en marbre">شمينه رخام<span class="n">(150)</span></button><button class="filter-btn " data-cat="طاولات رخام | Tables en marbre" title="طاولات رخام | Tables en marbre">طاولات رخام<span class="n">(23)</span></button><button class="filter-btn " data-cat="مغاسل من الرخام الطبيعي | Lavabo en marbre naturel" title="مغاسل من الرخام الطبيعي | Lavabo en marbre naturel">مغاسل من الرخام الطبيعي<span class="n">(57)</span></button><button class="filter-btn " data-cat="نوافذ رخام | Fenêtres en marbre" title="نوافذ رخام | Fenêtres en marbre">نوافذ رخام<span class="n">(11)</span></button><button class="filter-btn " data-cat="نوافير رخام | Fontaines en marbre" title="نوافير رخام | Fontaines en marbre">نوافير رخام<span class="n">(105)</span></button><button class="filter-btn " data-cat="واجهات منازل حجر | Façades de maisons en pierre" title="واجهات منازل حجر | Façades de maisons en pierre">واجهات منازل حجر<span class="n">(85)</span></button></div><button type="button" class="cat-arrow next" aria-label="المزيد من الأنواع">‹</button></div>
+  <div class="catbar"><div class="filters" id="filters"><button class="filter-btn active" data-cat="all">الكل<span class="n">(891)</span></button><button class="filter-btn " data-cat="منوع" title="منوع">أعمال مميزة<span class="n">(26)</span></button><button class="filter-btn " data-cat="أعمدة ودرابزينات رخام | Colonnes et balustrades en marbre" title="أعمدة ودرابزينات رخام | Colonnes et balustrades en marbre">أعمدة ودرابزينات رخام<span class="n">(21)</span></button><button class="filter-btn " data-cat="تابلوهات أرضية رخام | Tableaux de sol en marbre" title="تابلوهات أرضية رخام | Tableaux de sol en marbre">تابلوهات أرضية رخام<span class="n">(114)</span></button><button class="filter-btn " data-cat="جرون حمامات رخام | bassin en bloc de marbre" title="جرون حمامات رخام | bassin en bloc de marbre">جرون حمامات رخام<span class="n">(68)</span></button><button class="filter-btn " data-cat="حمامات رخام | Salles de bains en marbre" title="حمامات رخام | Salles de bains en marbre">حمامات رخام<span class="n">(32)</span></button><button class="filter-btn " data-cat="حوائط رخام منحوتة | Murs en marbre sculpté" title="حوائط رخام منحوتة | Murs en marbre sculpté">حوائط رخام منحوتة<span class="n">(93)</span></button><button class="filter-btn " data-cat="ديكورات مساجد | Décoration de mosquées" title="ديكورات مساجد | Décoration de mosquées">ديكورات مساجد<span class="n">(30)</span></button><button class="filter-btn " data-cat="سبالات مياه رخام | Sabils en marbre" title="سبالات مياه رخام | Sabils en marbre">سبالات مياه رخام<span class="n">(56)</span></button><button class="filter-btn " data-cat="شلالات مياه | Cascades murales" title="شلالات مياه | Cascades murales">شلالات مياه<span class="n">(20)</span></button><button class="filter-btn " data-cat="شمينه رخام | Cheminées en marbre" title="شمينه رخام | Cheminées en marbre">شمينه رخام<span class="n">(150)</span></button><button class="filter-btn " data-cat="طاولات رخام | Tables en marbre" title="طاولات رخام | Tables en marbre">طاولات رخام<span class="n">(23)</span></button><button class="filter-btn " data-cat="مغاسل من الرخام الطبيعي | Lavabo en marbre naturel" title="مغاسل من الرخام الطبيعي | Lavabo en marbre naturel">مغاسل من الرخام الطبيعي<span class="n">(57)</span></button><button class="filter-btn " data-cat="نوافذ رخام | Fenêtres en marbre" title="نوافذ رخام | Fenêtres en marbre">نوافذ رخام<span class="n">(11)</span></button><button class="filter-btn " data-cat="نوافير رخام | Fontaines en marbre" title="نوافير رخام | Fontaines en marbre">نوافير رخام<span class="n">(105)</span></button><button class="filter-btn " data-cat="واجهات منازل حجر | Façades de maisons en pierre" title="واجهات منازل حجر | Façades de maisons en pierre">واجهات منازل حجر<span class="n">(85)</span></button></div></div>
   <div>
   <div class="page-head">
     <h1>أعمالنا في <span>الحجر والرخام</span></h1>
@@ -286,11 +301,33 @@ let activeCategory = 'all';
 const FEAT='منوع';   // يظهر باسم «أعمال مميزة» وأولًا بين الأنواع
 const catOrder=(a,b)=>(a===FEAT?0:1)-(b===FEAT?0:1)||a.localeCompare(b,'ar');
 (function(){
-  const bar=document.querySelector('.catbar'), f=document.getElementById('filters'), prev=bar.querySelector('.prev'), next=bar.querySelector('.next');
-  const upd=()=>{ const x=Math.abs(f.scrollLeft), max=f.scrollWidth-f.clientWidth, a=x>4, b=x<max-4; prev.disabled=!a; next.disabled=!b; bar.dataset.more=(a?'start ':'')+(b?'end':''); };
-  const go=d=>f.scrollBy({left:d*f.clientWidth*.75,behavior:'smooth'});   // الصفحة من اليمين إلى اليسار
-  prev.addEventListener('click',()=>go(1)); next.addEventListener('click',()=>go(-1));
-  f.addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); new MutationObserver(upd).observe(f,{childList:true}); upd();
+  const f=document.getElementById('filters');
+  const sheet=document.createElement('dialog'); sheet.id='catSheet'; sheet.setAttribute('aria-labelledby','catSheetT');
+  sheet.innerHTML='<div class="sh"><h2 id="catSheetT">اختر النوع</h2><button type="button" class="x" aria-label="إغلاق">×</button></div><div class="sg"></div>';
+  document.body.appendChild(sheet);
+  const grid=sheet.querySelector('.sg');
+  sheet.addEventListener('click',e=>{ if(e.target===sheet || e.target.closest('.x')) return sheet.close(); const b=e.target.closest('[data-pick]'); if(!b) return; sheet.close(); const t=f.querySelector(`.filter-btn[data-cat="${CSS.escape(b.dataset.pick)}"]`); if(t) t.click(); });
+  const obs=new MutationObserver(()=>fit());
+  function fit(){
+    obs.disconnect();
+    f.querySelectorAll('.more-btn,.cat-break').forEach(x=>x.remove());
+    const all=[...f.querySelectorAll('.filter-btn')];
+    all.forEach(b=>{ const t=b.firstChild; if(t && t.nodeType===3) t.nodeValue=t.nodeValue.replace(/\s*(من الرخام الطبيعي|منازل حجر|رخام)/,'').trim(); b.classList.remove('pin','low'); });
+    const find=re=>all.find(b=>re.test(b.dataset.cat));
+    const pins=[/^all$/,/^منوع$/,/^جرون/,/^شمين/,/^نوافير/].map(find).filter(Boolean);
+    const on=all.find(b=>b.classList.contains('active'));
+    if(on && !pins.includes(on)) pins[pins.length-1]=on;   // النوع المختار يظهر دائمًا في السطرين
+    pins.forEach((b,i)=>{ b.classList.add('pin'); if(i>2) b.classList.add('low'); });
+    // الترتيب على الحاسوب يبقى كما هو؛ على الهاتف يرتبه CSS
+    if(all.length>pins.length){
+      const br=document.createElement('span'); br.className='cat-break';
+      const more=document.createElement('button'); more.type='button'; more.className='more-btn'; more.textContent='المزيد ▾'; more.setAttribute('aria-haspopup','dialog');
+      more.addEventListener('click',()=>{ grid.innerHTML=''; all.forEach(b=>{ const x=document.createElement('button'); x.type='button'; x.dataset.pick=b.dataset.cat; x.textContent=b.firstChild.textContent; if(b.classList.contains('active')) x.setAttribute('aria-current','true'); grid.appendChild(x); }); sheet.showModal(); });
+      f.append(br,more);
+    }
+    obs.observe(f,{childList:true});
+  }
+  fit();
 })();
 
 // لو الرابط جاي من القائمة المنسدلة بـ index.html بشكل works.html?category=اسم_القسم
@@ -319,7 +356,7 @@ function renderFilters(){
       renderFilters();
       renderGallery();
       showActiveChip();
-      const g=document.getElementById('galleryGrid');window.scrollTo({top:g.getBoundingClientRect().top+window.scrollY-(document.querySelector('header').offsetHeight+(true?document.querySelector('.catbar').offsetHeight:0))-12,behavior:'smooth'});
+      const g=document.getElementById('galleryGrid');window.scrollTo({top:g.getBoundingClientRect().top+window.scrollY-(document.querySelector('header').offsetHeight)-12,behavior:'smooth'});
       try{history.replaceState(null,'',activeCategory==='all'?'/works':'/works?category='+encodeURIComponent(activeCategory))}catch(e){}
     });
   });
