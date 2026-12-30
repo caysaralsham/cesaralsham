@@ -1214,6 +1214,33 @@ async function unhideItem(id){
     toast('عادت الصورة إلى الموقع ✓');
   }catch(e){ console.error(e); toast('تعذّر التنفيذ — تأكد من الإنترنت'); }
 }
+// أرقام موديلات فريدة (js/model-numbers.js): تُعيَّن تلقائيًا لكل عمل جديد بعد وصول البيانات من السحابة
+let mnTimer=null, mnBusy=false;
+function queueModelNumbers(){ clearTimeout(mnTimer); mnTimer=setTimeout(()=>assignModelNumbers().catch(e=>console.error('model-numbers',e)), 6000); }
+async function assignModelNumbers(){
+  if(!window.ModelNumbers || !fbReady || mnBusy || window.__bgBusy){ queueModelNumbers(); return 0; }
+  mnBusy=true;
+  try{
+    const ref=db.collection(FS_COLLECTION).doc('model_numbers');
+    const d=await ref.get({source:'server'}); const state=d.exists?d.data():null;
+    const r=ModelNumbers.plan(items,state);
+    if(!state && r.changed){ // أول مرة: نحفظ العناوين القديمة قبل التغيير
+      const titles={}; items.forEach(it=>{ titles[it.id]=it.title||''; });
+      await db.collection(FS_COLLECTION).doc('title_backup_numbers').set({titles, at:Date.now()});
+    }
+    if(r.changed){
+      for(const cid of Object.keys(chunkCache)){
+        const doc=db.collection(FS_COLLECTION).doc(cid);
+        await db.runTransaction(async t=>{ const cur=await t.get(doc); if(!cur.exists) return; let ch=false;
+          const arr=(cur.data().items||[]).map(it=>{ const u=it&&r.out[it.id]; if(!u) return it; ch=true; return {...it,...u}; });
+          if(ch) t.set(doc,{items:arr}); });
+      }
+    }
+    if(r.changed || JSON.stringify(state&&state.last)!==JSON.stringify(r.state.last)) await ref.set(r.state);
+    if(r.changed && state) toast('✓ أُعطيت أرقام موديلات للأعمال الجديدة', 4000);
+    return r.changed;
+  } finally{ mnBusy=false; }
+}
 function startSync(){
   db.collection(FS_COLLECTION).onSnapshot((snap)=>{
     const itemChunks = {};
@@ -1250,6 +1277,7 @@ function startSync(){
     videos = combinedVideos;
     renderVideosTable();
     if(!snap.metadata.fromCache && !autoPostersBusy) linkReadyPosters().catch(e=>console.error(e));
+    if(!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) queueModelNumbers();
   }, err=> console.error(err));
 }
 
@@ -2230,17 +2258,15 @@ const TT=(()=>{
     }
     return {out, changed};
   }
+  // الصور: لكل قسم نطاقه ولا يُعاد استخدام رقم محذوف (js/model-numbers.js). الفيديوهات: ترقيم متسلسل لكل قسم.
   $('renumRun').onclick=async()=>{
-    const pi=plan(items), pv=plan(videos);
-    if(!pi.changed && !pv.changed){ $('ttStatus').textContent='✓ أرقام الموديلات مرتّبة، لا يوجد ما يتغيّر'; return; }
-    const ex=Object.keys(pi.out).slice(0,3).map(id=>{ const it=items.find(x=>x.id===id); return '• '+(it.title||'').split('|')[0].trim()+'  ←  '+pi.out[id].title.split('|')[0].trim(); }).join('\n');
-    if(!confirm('سيتغيّر رقم الموديل في '+pi.changed+' صورة و'+pv.changed+' فيديو (يبدأ كل قسم من 01 بلا فراغات، وتأخذ صور الموديل نفسه الرقم نفسه). العنوان والوصف لا يتغيّران.\n\nمثال:\n'+ex+'\n\nمتابعة؟')) return;
-    $('renumRun').disabled=true; $('ttStatus').textContent='جارٍ حفظ الأرقام الجديدة...';
+    const pv=plan(videos);
+    if(pv.changed && !confirm('سيتغيّر رقم العمل في '+pv.changed+' فيديو. أرقام موديلات الصور الحالية لا تتغيّر. متابعة؟')) return;
+    $('renumRun').disabled=true; $('ttStatus').textContent='جارٍ فحص الأرقام...';
     try{
-      const a=await saveFresh(pi.out,CHUNK_PREFIX), b=await saveFresh(pv.out,VCHUNK_PREFIX);
-      items=items.map(it=>pi.out[it.id]?{...it,...pi.out[it.id]}:it); videos=videos.map(v=>pv.out[v.id]?{...v,...pv.out[v.id]}:v);
-      renderItemsTable(); if(typeof renderVideosTable==='function') renderVideosTable();
-      $('ttStatus').textContent='اكتمل ✓ — رُتِّبت أرقام '+a+' صورة و'+b+' فيديو. تتحدّث الصفحات تلقائيًا خلال 3 ساعات.';
+      const a=await assignModelNumbers(), b=await saveFresh(pv.out,VCHUNK_PREFIX);
+      videos=videos.map(v=>pv.out[v.id]?{...v,...pv.out[v.id]}:v); if(typeof renderVideosTable==='function') renderVideosTable();
+      $('ttStatus').textContent=(a||b)?'اكتمل ✓ — حُدِّثت أرقام '+a+' صورة و'+b+' فيديو.':'✓ أرقام الموديلات مرتّبة، لا يوجد ما يتغيّر';
     }catch(e){ console.error(e); $('ttStatus').textContent='تعذّر التنفيذ: '+(e.message||e); }
     finally{ $('renumRun').disabled=false; }
   };
@@ -2917,6 +2943,7 @@ document.getElementById('btnUploadVideo').addEventListener('click', async ()=>{
 });
 </script>
 <script src="/js/clean-titles.js?v=2"></script>
+<script src="/js/model-numbers.js?v=1"></script>
 <script src="/js/my-back.js" defer></script>
 <script src="/js/admin-pro.js?v=8" defer></script>
 <script id="latin-digits">/* أرقام لاتينية دائماً (0-9): أي رقم عربي ٠-٩ أو فارسي ۰-۹ يُكتب أو يُلصق في أي خانة يتحول فوراً */
