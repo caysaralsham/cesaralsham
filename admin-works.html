@@ -1249,6 +1249,7 @@ function startSync(){
     combinedVideos.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
     videos = combinedVideos;
     renderVideosTable();
+    if(!snap.metadata.fromCache && !autoPostersBusy) linkReadyPosters().catch(e=>console.error(e));
   }, err=> console.error(err));
 }
 
@@ -1895,45 +1896,91 @@ function posterFromFile(file){
     v.onerror=()=>done(null); setTimeout(()=>done(null),15000);
   });
 }
-// غلاف من فيديو مرفوع من قبل: الفيديو بيمرق من /img-proxy (نفس الموقع) حتى نقدر ناخد منه صورة
+// غلاف جاهز على الخادم: فيديوهات /yv/ إلها صورة بنفس الاسم (.jpg) بيصنعها GitHub
+async function readyPoster(url){
+  let u; try{ u = new URL(url, location.href); }catch(e){ return ''; }
+  if(!/^\/yv\/[^\/]+\.mp4$/i.test(u.pathname)) return '';
+  const jpg = u.pathname.replace(/\.mp4$/i, '.jpg');
+  try{ const r = await fetch(jpg, {method:'HEAD'}); if(r.ok) return new URL(jpg, u).href; }catch(e){}
+  return '';
+}
+// بيحفظ الأغلفة بس (بمعاملة وحدة لكل مقطع) بدون ما يلمس باقي بيانات الفيديو
+async function savePosters(found){
+  const byChunk = {};
+  for(const id of Object.keys(found)){ const c = videoChunkOf[id]; if(c) (byChunk[c] = byChunk[c] || []).push(id); }
+  let n = 0;
+  for(const cid of Object.keys(byChunk)){
+    try{
+      const ref = db.collection(FS_COLLECTION).doc(cid);
+      let k = 0;
+      await db.runTransaction(async t=>{
+        const d = await t.get(ref); k = 0; if(!d.exists) return;
+        const arr = (d.data().items || []).map(v => (found[v.id] && !v.poster) ? (k++, { ...v, poster: found[v.id] }) : v);
+        if(k) t.update(ref, { items: arr });
+      });
+      n += k;
+    }catch(e){ console.error('أغلفة', cid, e); }
+  }
+  return n;
+}
+const posterTried = new Set();
+// ربط الأغلفة الجاهزة بفيديوهاتها (بيشتغل لحاله عند فتح اللوحة)
+async function linkReadyPosters(){
+  const list = videos.filter(v => !v.poster && v.url && !posterTried.has(v.id + v.url));
+  if(!list.length) return 0;
+  list.forEach(v => posterTried.add(v.id + v.url));
+  const found = {};
+  let i = 0;
+  await Promise.all(Array.from({length:6}, async ()=>{ while(i < list.length){ const v = list[i++]; const p = await readyPoster(v.url); if(p) found[v.id] = p; } }));
+  return savePosters(found);
+}
+// غلاف من الفيديو نفسه (للي ما إله غلاف جاهز). الآيفون ما بيحمّل الصورة إلا إذا الفيديو بالصفحة واشتغل (صامت)
 function posterFromUrl(url){
   return new Promise((res)=>{
-    const v=document.createElement('video'); v.muted=true; v.playsInline=true; v.preload='auto';
-    let fin=false; const done=b=>{ if(fin) return; fin=true; try{ v.removeAttribute('src'); v.load(); }catch(e){} res(b); };
-    v.onloadedmetadata=()=>{ v.currentTime=Math.min(1.5, (v.duration||2)/3); };
-    v.onseeked=()=>{ try{ const w=Math.min(960,v.videoWidth||960), h=Math.round(w*(v.videoHeight||540)/(v.videoWidth||960)); const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(v,0,0,w,h); c.toBlob(b=>done(b),'image/jpeg',.82); }catch(e){ done(null); } };
-    v.onerror=()=>done(null); setTimeout(()=>done(null),45000);
-    v.src='/img-proxy?u='+encodeURIComponent(url);
+    const u = new URL(url, location.href);
+    const same = u.hostname === location.hostname || /^(www\.)?cesar-alcham\.com$/.test(u.hostname);
+    const v=document.createElement('video'); v.muted=true; v.defaultMuted=true; v.playsInline=true; v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.preload='auto';
+    v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+    let fin=false, seeking=false, timer=0;
+    const done=b=>{ if(fin) return; fin=true; clearTimeout(timer); try{ v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }catch(e){} res(b); };
+    const seek=()=>{ if(seeking||fin) return; seeking=true; v.pause(); v.currentTime=Math.min(1.5, (v.duration||2)/3); };
+    v.onloadedmetadata=()=>{ const p=v.play(); if(p) p.then(seek, seek); else seek(); };
+    v.onseeked=()=>setTimeout(()=>{ try{ if(!v.videoWidth) return done(null); const w=Math.min(960,v.videoWidth), h=Math.round(w*v.videoHeight/v.videoWidth); const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(v,0,0,w,h); c.toBlob(b=>done(b),'image/jpeg',.82); }catch(e){ done(null); } }, 150);
+    v.onerror=()=>done(null); timer=setTimeout(()=>done(null),45000);
+    document.body.appendChild(v);
+    v.src = same ? u.pathname + u.search : '/img-proxy?u='+encodeURIComponent(url);
+    v.load();
   });
 }
 var autoPostersBusy = false; // var: ممكن تنقرا قبل هالسطر
 async function autoPosters(){
-  const list = videos.filter(v => !v.poster && v.url);
-  if(!list.length || autoPostersBusy) return;
+  if(autoPostersBusy || !videos.some(v => !v.poster && v.url)) return;
   autoPostersBusy = true;
   const btn = document.getElementById('btnAutoPosters'), st = document.getElementById('autoPostersStatus');
   btn.disabled = true;
+  st.textContent = 'جارٍ ربط الأغلفة الجاهزة…';
+  posterTried.clear();
   let ok = 0, fail = 0;
-  for(let i = 0; i < list.length; i++){
-    const v = list[i];
-    st.textContent = `جارٍ إنشاء غلاف ${i+1} من ${list.length}…`;
+  const before = videos.filter(v => !v.poster && v.url);
+  ok += await linkReadyPosters();
+  // الباقي: من الفيديو نفسه
+  const rest = [];
+  for(const v of before){ if(!(await readyPoster(v.url))) rest.push(v); }
+  for(let i = 0; i < rest.length; i++){
+    const v = rest[i];
+    st.textContent = `جارٍ إنشاء غلاف ${i+1} من ${rest.length}…`;
     try{
       const pb = await posterFromUrl(v.url);
       if(!pb) throw new Error('تعذّر أخذ صورة من الفيديو');
       const pr = storage.ref('gallery/posters/' + v.id + '.jpg');
       await pr.put(pb, {contentType:'image/jpeg'});
-      const updated = { ...v, poster: await pr.getDownloadURL() };
-      if(await updateVideoInCloud(updated)){
-        videos = videos.map(x => x.id === v.id ? updated : x);
-        const cid = videoChunkOf[v.id]; if(cid && videoChunkCache[cid]) videoChunkCache[cid] = videoChunkCache[cid].map(x => x.id === v.id ? updated : x);
-        ok++;
-      } else fail++;
+      if(await savePosters({[v.id]: await pr.getDownloadURL()})) ok++; else fail++;
     }catch(e){ console.error('غلاف', v.id, e); fail++; }
   }
   autoPostersBusy = false; btn.disabled = false;
   renderVideosTable();
-  st.textContent = fail ? `تم ${ok} غلاف، و${fail} فيديو تعذّر (جرّب «تعديل» واختر صورة).` : `تم ${ok} غلاف ✔`;
-  toast(`تم ${ok} غلاف`);
+  st.textContent = fail ? `تم إنشاء ${ok} غلاف، وتعذّر ${fail} (اضغط «تعديل» واختر صورة).` : `تم إنشاء ${ok} غلاف ✔`;
+  toast(`تم إنشاء ${ok} غلاف`);
 }
 document.getElementById('btnAutoPosters').addEventListener('click', autoPosters);
 
