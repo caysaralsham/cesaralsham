@@ -233,7 +233,8 @@ const ALB_CSS = '.card a.lb{display:block;position:relative}.card.alb{box-shadow
 const lbScript = (label, waText) => `<script>document.querySelectorAll('a.lb').forEach(a=>a.addEventListener('click',e=>{if(!window.Album)return;e.preventDefault();const f=a.closest('figure');let al=null;try{al=JSON.parse(f.dataset.al||'null')}catch(_){}
 const pics=(al||[[a.getAttribute('href'),a.querySelector('img').alt]]).map(p=>({src:p[0],alt:p[1]})),name=f.dataset.work||'',wa=s=>'https://wa.me/${WA}?text='+encodeURIComponent(${JSON.stringify(waText)}+name+'\\n'+new URL(s,location.href).href+'\\n\\nكتالوج أعمالنا (PDF): https://cesar-alcham.com/catalogue.pdf');
 Album.open({pics,cap:name,price:{label:${JSON.stringify(label)},base:wa(pics[0].src),href:wa}})}));</script>`;
-const cats = [...byCat.keys()].sort((a, b) => a.localeCompare(b, 'ar'));
+// «منوع» (أعمال مميزة) أول الأنواع
+const cats = [...byCat.keys()].sort((a, b) => (a === 'منوع' ? 0 : 1) - (b === 'منوع' ? 0 : 1) || a.localeCompare(b, 'ar'));
 
 // روابط ثابتة: الاسم بيضل نفسه حتى لو تغيّر ترتيب الأقسام
 const slugFile = 'tools/seo-slugs.json';
@@ -379,6 +380,10 @@ function baHtml(lang){
   return `${BA_CSS}<section class="basec" id="${fr ? 'avant-apres' : 'qabl-baad'}"><h2>${fr ? 'Avant et après' : 'قبل وبعد'}</h2><p>${fr ? 'Faites glisser pour voir le même lieu avant et après nos travaux.' : 'اسحب الخط لترى نفس المكان قبل شغلنا وبعده.'}</p><div class="bagrid">${figs}</div></section>${BA_JS}`;
 }
 h = inject(h, 'BEFOREAFTER', baHtml('ar'));
+{ const list = [];
+  for (const x of ((docs.featured && docs.featured.items) || [])) { const src = x.type === 'video' ? x.poster : (x.photos || [])[0]; if (/^https?:\/\//.test(src || '')) list.push({src, name: x.title || 'عمل مميز'}); }
+  for (const e of albums(sortCat(byCat.get('منوع') || []))) { const src = imgUrl(e.it); if (src) list.push({src: th(src), name: (e.it.title && splitName(e.it.title).ar) || 'عمل مميز'}); }
+  h = inject(h, 'FEATURED', list.length ? `<section class="feat-home" aria-labelledby="featT"><h2 id="featT">أعمال مميزة</h2><div class="fg">${list.slice(0, 6).map(w => `<a href="/a3mal-mumayyaza"><img src="${esc(w.src)}" alt="${esc(w.name)}" loading="lazy" decoding="async" width="600" height="450"><span>${esc(w.name)}</span></a>`).join('')}</div><a class="btn" href="/a3mal-mumayyaza">شاهد الكل</a></section>` : ''); }
 // «مشروع منجز»: الرقم الأساسي اللي كان بالموقع + كل وصل/فاتورة خلص تنفيذها ببرنامجي ميراكوس (المعرض والمعمل بيكتبوا العدد بـ site_stats)
 { const st = docs.site_stats || {}; const done = (+st.done_main || 0) + (+st.done_factory || 0);
   var PROJECTS = '+' + (PROJECTS_BASE + done); }
@@ -657,7 +662,8 @@ const colorBody = lang => COLORS.map((c, i) => byColor[i].length >= 2 ? `<sectio
 }
 // ---------- «أعمال مميزة» (/a3mal-mumayyaza): صور وفيديوهات يضيفها صاحب الموقع من لوحة التحكم (مستند featured) ----------
 const featItems = ((docs.featured && Array.isArray(docs.featured.items)) ? docs.featured.items : []).filter(x => x && (x.type === 'video' ? /^https?:\/\//.test(x.url || '') : (x.photos || []).some(p => /^https?:\/\//.test(p))));
-const featOn = featItems.length > 0;
+const featList = byCat.get('منوع') || [];   // «أعمال مميزة» = ما يضاف من اللوحة + صور «منوع»
+const featOn = featItems.length > 0 || featList.length > 0;
 if (featOn) {
   const t = 'أعمال مميزة من قيصر الشام للحجر والرخام', d = 'أفضل أعمالنا بالصور والفيديو: واجهات حجر، شمينه رخام، جرون ونوافير منفّذة في مختلف ولايات الجزائر. قيصر الشام، دالي إبراهيم.';
   const cardOf = x => x.type === 'video'
@@ -665,7 +671,7 @@ if (featOn) {
     : x.photos.filter(p => /^https?:\/\//.test(p)).map((p, i) => `<figure class="card"><a href="${esc(p)}" class="lb"><img src="${esc(p)}" loading="lazy" decoding="async" alt="${esc(x.title + (x.photos.length > 1 ? ' - صورة ' + (i + 1) : '') + ' - قيصر الشام')}"></a><figcaption><b>${esc(x.title)}</b></figcaption></figure>`).join('');
   const vSch = featItems.filter(x => x.type === 'video' && /^https?:\/\//.test(x.poster || '')).map(x => ({'@type':'VideoObject', name:x.title, description:x.title + ' - قيصر الشام للحجر والرخام', thumbnailUrl:x.poster, contentUrl:x.url, uploadDate:new Date(x.createdAt || Date.now()).toISOString().slice(0, 10), inLanguage:'ar'}));
   const ld = [{'@context':'https://schema.org','@type':'CollectionPage',name:t,description:d,url:SITE + '/a3mal-mumayyaza',inLanguage:'ar'}, {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['الرئيسية','/'],['أعمالنا','/works'],['أعمال مميزة','/a3mal-mumayyaza']].map(([n, u], i) => ({'@type':'ListItem',position:i + 1,name:n,item:SITE + u}))}, ...vSch];
-  let h = catPage('أعمال مميزة | Réalisations phares', 'a3mal-mumayyaza', [], cats, slugs, settings);
+  let h = catPage('أعمال مميزة | Réalisations phares', 'a3mal-mumayyaza', featList, cats, slugs, settings);
   h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(t)}</title>`).replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(d)}">`)
     .replace(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(t)}">`).replace(/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${esc(d)}">`)
     .replace(/<link rel="alternate" hreflang="fr" href="[^"]*">/, '').replace(/<link rel="alternate" hreflang="ar" href="[^"]*">/, `<link rel="alternate" hreflang="ar" href="${SITE}/a3mal-mumayyaza">`)
@@ -674,8 +680,9 @@ if (featOn) {
     .replace(/<div class="crumbs">[\s\S]*?<\/div>/, '<div class="crumbs"><a href="/">الرئيسية</a> › <a href="/works">أعمالنا</a> › أعمال مميزة</div>')
     .replace(/<h1>[\s\S]*?<\/h1>/, '<h1>أعمال مميزة</h1>')
     .replace(/<p class="intro">[\s\S]*?<\/p>/, '<p class="intro">مختارات من أفضل أعمالنا المنفّذة بالصور والفيديو. للاستفسار عن أي عمل تواصل معنا على واتساب.</p>')
-    .replace(/<section class="grid">[\s\S]*?<\/section>/, () => `<section class="grid">${featItems.map(cardOf).join('')}</section>`);
+    .replace(/<section class="grid">/, () => `<section class="grid">${featItems.map(cardOf).join('')}`);
   wr('a3mal-mumayyaza.html', h);
+  if (slugs['منوع']) wr(slugs['منوع'] + '.html', h);   // الرابط القديم يعرض الصفحة نفسها (canonical إلى /a3mal-mumayyaza)
   console.log('أعمال مميزة:', featItems.length);
 }
 // ---------- صفحات الظهور في غوغل (ديسمبر 2026): ورشة رخام في العاصمة، الرخام الأبيض، مشروع من فرنسا ----------

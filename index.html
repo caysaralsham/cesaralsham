@@ -396,6 +396,14 @@
   .ac-about .stat span{color:#C9B08F;}
   .ac-img{margin-top:22px;} .ac-img #aboutImg{width:100%; height:200px; object-fit:cover; border-radius:var(--radius-sm);}
   @media (max-width:900px){ .ac-grid{grid-template-columns:1fr; gap:36px; padding-block:40px;} .ac-img #aboutImg{height:170px;} }
+  .feat-home{max-width:1080px;margin:34px auto 10px;padding:0 16px;text-align:center}
+  .feat-home h2{font-size:26px;margin:0 0 16px}
+  .feat-home .fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  .feat-home .fg a{display:block;text-decoration:none;color:inherit;text-align:right}
+  .feat-home .fg img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block}
+  .feat-home .fg span{display:block;font-size:13px;font-weight:700;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .feat-home>.btn{display:inline-block;text-decoration:none}
+  @media(max-width:700px){.feat-home .fg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 </style>
 <link rel="stylesheet" href="/css/brand-lux.css?v=1">
 </head>
@@ -413,6 +421,7 @@
         <nav>
           <a href="#home" class="active">الرئيسية</a>
           <a href="/works" id="navGallery">أعمالنا</a>
+          <a href="/a3mal-mumayyaza">أعمال مميزة</a>
           <a href="/taghlif-wajihat-hajar">تغليف الواجهات</a>
           <a href="/videos" id="navVideos">معرض الفيديو</a>
           <a href="/katalog/">الكتالوج</a>
@@ -469,6 +478,7 @@
     </div>
   </div>
 
+  <!--SEO:FEATURED--><!--/SEO:FEATURED-->
   <div class="showcase-wrap" id="works">
     <h2 class="sc-title">أحدث أعمالنا</h2>
     <p class="sc-lead">صور حقيقية من مشاريعنا المنجزة بالرخام والحجر الطبيعي</p>
