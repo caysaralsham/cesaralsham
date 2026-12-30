@@ -197,7 +197,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="/js/clean-titles.js"></script>
+<script src="/js/clean-titles.js?v=2"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyDi1Pn7guMnyc0CetV8Z9IUC-k0gtav2_8",
@@ -299,9 +299,10 @@ function renderGallery(){
 
 /* فيديوهات النشر التلقائي: يضيفها الخادم عند حلول موعدها بلا حاجة لدخول المالك */
 let SV_EXTRA=[];
-function svMerge(list){const have=new Set(list.map(v=>String(v.url||'').split('/').pop())),cats=new Map();
+let SV_DEL=new Set(); // مفاتيح الفيديوهات المحذوفة من اللوحة: لا تعود من قائمة النشر
+function svMerge(list){const have=new Set(list.map(v=>videoKey(v.url))),cats=new Map();
   list.forEach(v=>{const c=String(v.category||'').trim();if(c)cats.set(c.split('|')[0].trim(),c)});
-  const tt=new Set(list.map(v=>String(v.title||'').trim())),add=SV_EXTRA.filter(v=>{const t=String(v.title||'').trim();if(have.has(String(v.url||'').split('/').pop())||tt.has(t)||(v.pubAt&&v.pubAt>Date.now()))return false;tt.add(t);return true}).map(v=>({...v,category:cats.get(v.category)||v.category}));
+  const tt=new Set(list.map(v=>String(v.title||'').trim())),add=SV_EXTRA.filter(v=>{const t=String(v.title||'').trim();if(have.has(videoKey(v.url))||SV_DEL.has(videoKey(v.url))||tt.has(t)||(v.pubAt&&v.pubAt>Date.now()))return false;tt.add(t);return true}).map(v=>({...v,category:cats.get(v.category)||v.category}));
   return list.concat(add)}
 let SV_LAST=[],FS_READY=false;
 function svApply(){if(!FS_READY)return;const c=svMerge(SV_LAST).sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));videos=c.map(v => ({...v, title: cleanTitle(v.title)}));renderFilters();renderGallery()}
@@ -310,6 +311,7 @@ let VPM={};const vpmP=fetch('/img/vp/map.json').then(r=>r.ok?r.json():{}).catch(
 db.collection(FS_COLLECTION).onSnapshot((snap)=>{
   let combined = [];
   snap.forEach(doc=>{
+    if(doc.id === 'site_videos_deleted') SV_DEL = new Set(doc.data().keys || []);
     if(doc.id.startsWith(VCHUNK_PREFIX)) combined = combined.concat(doc.data().items || []);
   });
   combined = combined.filter(v=>!v.pubAt||v.pubAt<=Date.now());

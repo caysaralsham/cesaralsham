@@ -269,6 +269,7 @@ async function handleSnap(snap){
       if(doc.id === FS_DOC) mainDoc = doc.data();
       else if(doc.id === 'site_faq') renderFaq(doc.data().items);
       else if(doc.id === 'site_reviews') renderReviews(doc.data().items);
+      else if(doc.id === 'site_videos_deleted') SV_DEL = new Set(doc.data().keys||[]);
       else if(doc.id === 'site_hidden') hiddenIds = new Set(((doc.data().items)||[]).map(x=>x&&x.id));
       else if(doc.id.startsWith(VCHUNK_PREFIX)) videoChunks[doc.id] = doc.data().items || [];
       else if(doc.id.startsWith(CHUNK_PREFIX)) itemChunks[doc.id] = doc.data().items || [];
@@ -497,8 +498,9 @@ document.querySelectorAll('.overlay').forEach(ov=>{
 
 /* فيديوهات النشر التلقائي: يضيفها الخادم عند حلول موعدها بلا حاجة لدخول المالك */
 var SV_EXTRA=[];
-function svMerge(list){const have=new Set(list.map(v=>String(v.url||'').split('/').pop())),cats=new Map();
+var SV_DEL=new Set(); // مفاتيح الفيديوهات المحذوفة من اللوحة: لا تعود من قائمة النشر
+function svMerge(list){const have=new Set(list.map(v=>videoKey(v.url))),cats=new Map();
   list.forEach(v=>{const c=String(v.category||'').trim();if(c)cats.set(c.split('|')[0].trim(),c)});
-  const tt=new Set(list.map(v=>String(v.title||'').trim())),add=SV_EXTRA.filter(v=>{const t=String(v.title||'').trim();if(have.has(String(v.url||'').split('/').pop())||tt.has(t)||(v.pubAt&&v.pubAt>Date.now()))return false;tt.add(t);return true}).map(v=>({...v,category:cats.get(v.category)||v.category}));
+  const tt=new Set(list.map(v=>String(v.title||'').trim())),add=SV_EXTRA.filter(v=>{const t=String(v.title||'').trim();if(have.has(videoKey(v.url))||SV_DEL.has(videoKey(v.url))||tt.has(t)||(v.pubAt&&v.pubAt>Date.now()))return false;tt.add(t);return true}).map(v=>({...v,category:cats.get(v.category)||v.category}));
   return list.concat(add)}
 fetch('/api/oauth/site-videos').then(r=>r.json()).then(d=>{SV_EXTRA=(d&&d.items)||[]; if(typeof window.__svRe==='function') window.__svRe();}).catch(()=>{});

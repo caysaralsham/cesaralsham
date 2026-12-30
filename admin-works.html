@@ -1994,6 +1994,9 @@ async function deleteVideo(id){
   renderVideosTable();
   const n = await removeVideoCloud(id);
   if(n < 0){ if(target){ videos = [target, ...videos]; } renderVideosTable(); return; }
+  // نسجّل المحذوف حتى لا تعيده قائمة النشر التلقائي إلى الموقع
+  try{ if(target && target.url) await db.collection(FS_COLLECTION).doc('site_videos_deleted').set({keys: firebase.firestore.FieldValue.arrayUnion(videoKey(target.url))}, {merge:true}); }
+  catch(e){ console.error(e); toast('⚠️ حُذف الفيديو، لكن قد يعيده النشر التلقائي إلى الموقع'); return; }
   try{ if(target && target.ext) await storage.ref('gallery/' + id + '.' + target.ext).delete(); }catch(e){}
   toast('تم حذف الفيديو ✓');
 }
@@ -2913,6 +2916,7 @@ document.getElementById('btnUploadVideo').addEventListener('click', async ()=>{
   finally{ uploadBtn.disabled = false; uploadBtn.textContent = 'رفع الفيديو'; }
 });
 </script>
+<script src="/js/clean-titles.js?v=2"></script>
 <script src="/js/my-back.js" defer></script>
 <script src="/js/admin-pro.js?v=8" defer></script>
 <script id="latin-digits">/* أرقام لاتينية دائماً (0-9): أي رقم عربي ٠-٩ أو فارسي ۰-۹ يُكتب أو يُلصق في أي خانة يتحول فوراً */
