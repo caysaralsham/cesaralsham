@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import {areaServed, HOURS} from './wilayas.mjs';
 import {buildModels} from './build-models.mjs';
 import {arHeader, HEADER_ASSETS, HEADER_JS} from './site-header.mjs';
+import {contactPage} from './contact.mjs';
 import {katalogHeader} from './katalog-header.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -380,7 +381,7 @@ function baHtml(lang){
 h = inject(h, 'BEFOREAFTER', baHtml('ar'));
 // «مشروع منجز»: الرقم الأساسي اللي كان بالموقع + كل وصل/فاتورة خلص تنفيذها ببرنامجي ميراكوس (المعرض والمعمل بيكتبوا العدد بـ site_stats)
 { const st = docs.site_stats || {}; const done = (+st.done_main || 0) + (+st.done_factory || 0);
-  h = inject(h, 'PROJECTS', '+' + (PROJECTS_BASE + done)); }
+  var PROJECTS = '+' + (PROJECTS_BASE + done); }
 wr('index.html', h);
 
 // ================= النسخة الفرنسية /fr =================
@@ -521,7 +522,7 @@ ${withVideos ? '<script src="/js/vplayer.js" defer></script>' : ''}
 <header><div class="hi">
   <a class="brand" href="/fr/"><img src="/img/site/243fa7c39e4b.jpg" alt="Cesar Al Cham — marbre et pierre naturelle" width="56" height="56"><span><b>Cesar Al Cham</b><span>Marbre et pierre naturelle · Algérie</span></span></a>
   <button class="burger" id="burgerBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="frNav">☰</button>
-  <nav id="frNav"><a href="/fr/"${on(pth==='/fr/')}>Accueil</a><a href="/fr/works"${on(pth.startsWith('/fr/works')||pth.startsWith('/fr/a3mal'))}>Nos réalisations</a><a href="/fr/videos"${on(pth==='/fr/videos')}>Vidéos</a><a href="/fr/#avis">Avis</a><a href="/fr/#contact">Contact</a><a class="lang" href="${arPath || '/'}" hreflang="ar" lang="ar" dir="rtl" title="النسخة العربية">العربية</a></nav>
+  <nav id="frNav"><a href="/fr/"${on(pth==='/fr/')}>Accueil</a><a href="/fr/works"${on(pth.startsWith('/fr/works')||pth.startsWith('/fr/a3mal'))}>Nos réalisations</a><a href="/fr/videos"${on(pth==='/fr/videos')}>Vidéos</a><a href="/fr/#avis">Avis</a><a href="/fr/contact">Contact</a><a class="lang" href="${arPath || '/'}" hreflang="ar" lang="ar" dir="rtl" title="النسخة العربية">العربية</a></nav>
   <div class="hx"><a class="hph" href="tel:${PHONE}">${PHONE_SVG}<span dir="ltr">0541 73 78 88</span></a><div class="social-icons">${socialIcons('fr')}</div></div>
 </div></header>
 <main class="wrap">${body}</main>
@@ -600,8 +601,7 @@ wr('fr/index.html', frLayout({motion: true, title: 'Cesar Al Cham | Marbre, pier
   <div class="cats">${cats.map(c => `<a href="/fr/${slugs[c]}">${esc(frOf(c))}</a>`).join('')}</div>
   <div class="acts"><a class="btn btn-gold" href="/fr/works">Voir toutes nos réalisations</a><a class="btn btn-dark" href="/fr/videos">▶ Vidéos</a></div></section>
   ${reviewsHtml()}
-  <section class="sec faq"><h2>Questions fréquentes</h2>${FAQ_FR.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
-  <section class="sec" id="contact"><h2>Contact</h2><p style="text-align:center">📞 <a href="tel:${PHONE}" dir="ltr"><b>0541 73 78 88</b></a> · WhatsApp : <a href="https://wa.me/${WA}" style="color:#16774A;font-weight:800">écrivez-nous</a><br>📍 36, Route Nationale, Dely Ibrahim, Alger — <a href="https://www.google.com/maps?cid=9304963512715322872" target="_blank" rel="noopener" style="color:var(--gold-deep);text-decoration:underline">voir sur Google Maps ↗</a></p></section>`}));
+  <section class="sec faq"><h2>Questions fréquentes</h2>${FAQ_FR.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>`}));
 live.add('fr/index.html');
 // صفحات فرنسية لأقسام انحذفت أو انعدّل اسمها: بتتحول على أعمالنا بالفرنسي
 for (const s of Object.values(saved)) if (!live.has(`fr/${s}.html`) && fs.existsSync(path.join(ROOT, 'fr', s + '.html')))
@@ -700,6 +700,12 @@ const BIZ_FR_LD = {'@context':'https://schema.org','@type':'HomeAndConstructionB
 const catLinks = lang => `<ul class="cats">${cats.map(c => `<li><a href="${lang === 'fr' ? '/fr/' : '/'}${slugs[c]}">${esc(lang === 'fr' ? frOf(c) : splitName(c).ar)}</a></li>`).join('')}</ul>`;
 const recent = pickRecent(8);
 const SEO_PAGES = [];
+{ // صفحة «من نحن وتواصل معنا» المستقلة
+  const footer = (rd('index.html').match(/<footer>[\s\S]*?<\/footer>/) || [''])[0];
+  for (const lang of ['ar', 'fr']) wr(lang === 'fr' ? 'fr/contact.html' : 'contact.html',
+    contactPage({ROOT, lang, SITE, WA, PHONE, esc, settings, projects: PROJECTS, footer, frLayout}));
+  SEO_PAGES.push('/contact', '/fr/contact');
+}
 { // 1) Marbrerie à Alger  ↔  الرخام في الجزائر العاصمة
   const QA_FR = [
     ['Où se trouve votre marbrerie à Alger ?', 'Notre showroom est au 36, Route Nationale, à Dely Ibrahim (Alger). Il est ouvert du samedi au jeudi, de 9h00 à 17h00, et fermé le vendredi.'],

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+<script>if(/^#(contact|about)$/.test(location.hash))location.replace("/contact")</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>قيصر الشام | رخام وحجر وتغليف واجهات في الجزائر العاصمة</title>
@@ -415,7 +416,7 @@
           <a href="/taghlif-wajihat-hajar">تغليف الواجهات</a>
           <a href="/videos" id="navVideos">معرض الفيديو</a>
           <a href="/katalog/">الكتالوج</a>
-          <a href="#contact">تواصل معنا</a>
+          <a href="/contact">تواصل معنا</a>
           <a href="/fr/" hreflang="fr" lang="fr" class="lang-btn" title="Version française">FR</a>
         </nav>
         <div id="navCategoryDropdown" style="display:none; position:absolute; top:100%; margin-top:10px; background:#4A2E1A; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.35); padding:8px; min-width:180px; max-height:340px; overflow-y:auto; z-index:60;"></div>
@@ -639,40 +640,6 @@
   <details><summary>ما أنواع الرخام المتوفّرة لديكم؟</summary><p>نوفّر الرخام والحجر الطبيعي المحلي والمستورد</p></details>
   <details><summary>كيف يمكنني طلب عرض سعر؟</summary><p>يمكنك مراسلتنا مباشرة عبر واتساب على الرقم 0541737888 مع صور المكان والمقاسات التقريبية، أو الاتصال بنا هاتفيًا، وسنوافيك بعرض السعر.</p></details><!--/SEO:FAQ-->
 </section>
-<section class="contact" id="contact">
-  <div class="section ac-grid">
-    <div class="ac-about" id="about">
-      <h2 id="aboutTitle">من نحن</h2>
-      <p id="aboutText">قيصر الشام للحجر والرخام — شركة جزائرية متخصصة في تصميم ونحت وتركيب الحجر والرخام بأعلى معايير الجودة، من المداخن والمغاسل إلى الأعمدة والحوائط المنحوتة. نجمع بين الحرفية التقليدية والدقة الحديثة لنقدم قطعاً تدوم.</p>
-      <div class="stats">
-        <div class="stat"><b>+15</b><span>سنوات خبرة</span></div>
-        <div class="stat"><b><!--SEO:PROJECTS-->+769<!--/SEO:PROJECTS--></b><span>مشروع منجز</span></div>
-        <div class="stat"><b>100%</b><span>رخام وحجر طبيعي</span></div>
-      </div>
-      <div class="ac-img"><img id="aboutImg" width="800" height="600" alt="قيصر الشام للحجر والرخام - Marbre et Pierre naturelle Algérie"></div>
-    </div>
-    <div class="ac-contact">
-      <h2>تواصل معنا</h2>
-    <p id="contactTagline">لأي استفسار أو طلب عرض سعر، نحن في خدمتكم دائمًا</p>
-    <div class="contact-row">
-      <div class="contact-item"><div class="lbl">الهاتف</div><div class="val" dir="ltr">0541 73 78 88</div></div>
-      <div class="contact-item"><div class="lbl">العنوان</div><div class="val">36 الطريق الوطني، دالي إبراهيم، الجزائر</div></div>
-      <div class="contact-item"><div class="lbl">واتساب</div><div class="val"><a id="contactWhatsapp" href="https://wa.me/213541737888" style="color:#fff;">راسلنا مباشرة</a></div></div>
-    </div>
-    <div style="max-width:600px; margin:28px auto 0; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);">
-      <iframe
-        title="موقعنا على الخريطة - قيصر الشام للحجر والرخام"
-        src="https://www.google.com/maps?cid=9304963512715322872&output=embed"
-        width="100%" height="200" style="border:0; display:block;" loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"></iframe>
-    </div>
-    <div style="text-align:center; margin-top:14px;">
-      <a href="https://www.google.com/maps?cid=9304963512715322872" target="_blank" style="color:#E3BE8E; font-weight:700;">فتح الموقع بخرائط غوغل ↗</a>
-    </div>
-    </div>
-  </div>
-</section>
-
 </main>
 
 <footer>
@@ -710,7 +677,7 @@
 <script>
 (function(){
   var FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
-  var srcs = [FB+'firebase-app-compat.js', FB+'firebase-firestore-compat.js', '/js/clean-titles.js?v=2', '/js/home-app.js?v=9']; // الزائر ما بيحتاج تسجيل دخول ولا رفع ملفات: لوحة التحكم صارت بـ admin-works.html
+  var srcs = [FB+'firebase-app-compat.js', FB+'firebase-firestore-compat.js', '/js/clean-titles.js?v=2', '/js/home-app.js?v=10']; // الزائر ما بيحتاج تسجيل دخول ولا رفع ملفات: لوحة التحكم صارت بـ admin-works.html
   function go(){
     srcs.forEach(function(u){ var s = document.createElement('script'); s.src = u; s.async = false; document.body.appendChild(s); });
   }

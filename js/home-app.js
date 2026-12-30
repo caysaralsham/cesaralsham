@@ -111,7 +111,6 @@ function renderSocialIcons(){
   const html = links.map(l => `<a href="${l.url}" target="_blank" title="${l.label}">${l.icon}</a>`).join('');
   document.getElementById('headerSocial').innerHTML = html;
   document.getElementById('footerSocial').innerHTML = html;
-  document.getElementById('contactWhatsapp').href = `https://wa.me/${(settings.whatsapp||'213541737888').replace(/[^0-9]/g,'')}`;
   renderBusinessSchema();
 }
 
@@ -445,6 +444,7 @@ function renderVideoShowcase(){
 }
 
 function renderAboutSection(){
+  if(!document.getElementById('aboutTitle')) return; // القسم صار بصفحة /contact
   document.getElementById('aboutTitle').textContent = settings.aboutTitle || DEFAULT_SETTINGS.aboutTitle;
   document.getElementById('aboutText').textContent = settings.aboutText || DEFAULT_SETTINGS.aboutText;
   document.getElementById('contactTagline').textContent = settings.contactTagline || DEFAULT_SETTINGS.contactTagline;
