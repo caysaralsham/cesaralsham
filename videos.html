@@ -160,7 +160,6 @@
         <a href="/taghlif-wajihat-hajar">تغليف الواجهات</a>
         <a href="/videos" class="active">معرض الفيديو</a>
         <a href="/katalog/">الكتالوج</a>
-        <a href="/#about">من نحن</a>
         <a href="/#contact">تواصل معنا</a>
           <a href="/fr/videos" hreflang="fr" lang="fr" class="lang-btn" title="Version française">FR</a>
       </nav>
@@ -198,6 +197,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/js/clean-titles.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyDi1Pn7guMnyc0CetV8Z9IUC-k0gtav2_8",
@@ -263,7 +263,7 @@ function renderFilters(){
   if(!cats.length){ wrap.innerHTML = ''; return; }
   const cnt=c=>videos.filter(v=>(v.category||'').trim()===c).length;
   const allBtn = `<button class="filter-btn ${activeCategory==='all'?'active':''}" data-cat="all">الكل<span class="n">(${videos.length})</span></button>`;
-  const catBtns = cats.map(c => `<button class="filter-btn ${activeCategory===c?'active':''}" data-cat="${c}" title="${c}">${c.split('|')[0].trim()}<span class="n">(${cnt(c)})</span></button>`).join('');
+  const catBtns = cats.map(c => `<button class="filter-btn ${activeCategory===c?'active':''}" data-cat="${c}" title="${c}">${catName(c)}<span class="n">(${cnt(c)})</span></button>`).join('');
   wrap.innerHTML = allBtn + catBtns;
   wrap.querySelectorAll('.filter-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -276,10 +276,10 @@ function renderFilters(){
 }
 
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const vName = v => String(v.title || v.category || 'فيديو من أعمالنا').replace(/\*\*/g,'').split('|')[0].trim() || 'فيديو من أعمالنا';
+const vName = v => (v.title ? String(v.title).replace(/\*\*/g,'').split('|')[0].trim() : catName(v.category)) || 'فيديو من أعمالنا';
 // نفس شكل البطاقة اللي بتكتبها tools/build-seo.mjs بالصفحة (حتى ما تنط الصفحة لحظة التحميل)
 function vCard(v){
-  const t = vName(v), c = String(v.category || '').replace(/\*\*/g,'').split('|')[0].trim();
+  const t = vName(v), c = catName(v.category);
   return `<div class="card vcard"><button type="button" class="vthumb" data-vsrc="${esc(v.url)}" data-vtitle="${esc(t)}"${v.poster ? ` data-vposter="${esc(v.poster)}"` : ''} aria-label="مشاهدة الفيديو: ${esc(t)}"><video src="${esc(v.url)}#t=0.5" preload="none" muted playsinline${v.poster ? ` poster="${esc(v.poster)}"` : ' data-lazy'} title="${esc(t)}"></video><span class="vplay" aria-hidden="true"></span></button><div class="body"><div class="title" title="${esc(t)}">${esc(t)}</div><div class="meta">${esc(c)}</div><div class="vact"><button type="button" class="vwatch" data-vsrc="${esc(v.url)}" data-vtitle="${esc(t)}"${v.poster ? ` data-vposter="${esc(v.poster)}"` : ''}>▶ مشاهدة الفيديو</button><button type="button" class="price-btn" data-vp="${esc(t)}">💬 اطلب السعر</button></div></div></div>`;
 }
 function renderGallery(){
@@ -304,7 +304,7 @@ function svMerge(list){const have=new Set(list.map(v=>String(v.url||'').split('/
   const tt=new Set(list.map(v=>String(v.title||'').trim())),add=SV_EXTRA.filter(v=>{const t=String(v.title||'').trim();if(have.has(String(v.url||'').split('/').pop())||tt.has(t)||(v.pubAt&&v.pubAt>Date.now()))return false;tt.add(t);return true}).map(v=>({...v,category:cats.get(v.category)||v.category}));
   return list.concat(add)}
 let SV_LAST=[],FS_READY=false;
-function svApply(){if(!FS_READY)return;const c=svMerge(SV_LAST).sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));videos=c;renderFilters();renderGallery()}
+function svApply(){if(!FS_READY)return;const c=svMerge(SV_LAST).sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));videos=c.map(v => ({...v, title: cleanTitle(v.title)}));renderFilters();renderGallery()}
 fetch('/api/oauth/site-videos').then(r=>r.json()).then(d=>{SV_EXTRA=(d&&d.items)||[];svApply()}).catch(()=>{});
 let VPM={};const vpmP=fetch('/img/vp/map.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{VPM=m});
 db.collection(FS_COLLECTION).onSnapshot((snap)=>{

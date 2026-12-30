@@ -145,6 +145,14 @@
     .burger{width:42px; height:42px; border:1.5px solid rgba(217,185,140,.5); border-radius:10px; font-size:20px; line-height:1;}
     #navRow.open{background:#4A2E1A; border-radius:14px; padding:6px 14px; box-shadow:0 12px 30px rgba(0,0,0,.25);}
     #navRow nav{gap:0 !important;} #navRow nav a{width:100%; padding:12px 4px; border-bottom:1px solid rgba(217,185,140,.15); font-size:15.5px;} #navRow nav a:last-child{border-bottom:0;} #navRow nav a::after{display:none;} #navRow nav a.lang-btn{width:auto; margin:10px 0 6px; padding:6px 16px;} }
+  /* الأنواع بالهاتف: سطر واحد يُسحب بالإصبع ويبقى أعلى الصفحة، فتظهر الصور مباشرة */
+  @media (max-width:960px){
+    .works-layout .filters{position:sticky; top:var(--hh,115px); z-index:20; flex-wrap:nowrap; overflow-x:auto; min-width:0; background:var(--cream); margin-inline:-16px; padding:10px 16px; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain;}
+    .works-layout .filters::-webkit-scrollbar{display:none;}
+    .works-layout .filters .filter-btn{flex:0 0 auto; border-radius:999px;}
+    .works-layout>*{min-width:0;}
+    .works-layout{grid-template-columns:minmax(0,1fr);}
+  }
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://cesar-alcham.com/"},{"@type":"ListItem","position":2,"name":"أعمالنا","item":"https://cesar-alcham.com/works"}]}</script>
 <link rel="stylesheet" href="/css/brand-lux.css?v=1">
@@ -164,7 +172,6 @@
         <a href="/works" class="active">أعمالنا</a>
         <a href="/taghlif-wajihat-hajar">تغليف الواجهات</a>
         <a href="/videos">معرض الفيديو</a><a href="/katalog/">الكتالوج</a>
-        <a href="/#about">من نحن</a>
         <a href="/#contact">تواصل معنا</a>
           <a href="/fr/works" hreflang="fr" lang="fr" class="lang-btn" title="Version française">FR</a>
       </nav>
@@ -209,6 +216,7 @@
 </footer>
 
 <script src="/js/album.js"></script>
+<script src="/js/clean-titles.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -269,19 +277,27 @@ const params = new URLSearchParams(location.search);
 const initialCategory = params.get('category');
 if(initialCategory) activeCategory = initialCategory;
 
+// الشريط الأفقي بالهاتف: يبقي النوع المختار ظاهراً في وسطه
+function showActiveChip(){
+  const w=document.getElementById('filters'), a=w.querySelector('.filter-btn.active');
+  if(a && w.scrollWidth>w.clientWidth) w.scrollBy({left:a.getBoundingClientRect().left+a.offsetWidth/2-(w.getBoundingClientRect().left+w.clientWidth/2)});
+}
 function renderFilters(){
+  const bar=document.getElementById('filters'), keep=bar.scrollLeft;
+  setTimeout(()=>{ bar.scrollLeft=keep; showActiveChip(); });
   const cats = [...new Set(items.map(it => (it.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
   const wrap = document.getElementById('filters');
   if(!cats.length){ wrap.innerHTML = ''; return; }
   const cnt=c=>items.filter(it=>(it.category||'').trim()===c).length;
   const allBtn = `<button class="filter-btn ${activeCategory==='all'?'active':''}" data-cat="all">الكل<span class="n">(${items.length})</span></button>`;
-  const catBtns = cats.map(c => `<button class="filter-btn ${activeCategory===c?'active':''}" data-cat="${c}" title="${c}">${c.split('|')[0].trim()}<span class="n">(${cnt(c)})</span></button>`).join('');
+  const catBtns = cats.map(c => `<button class="filter-btn ${activeCategory===c?'active':''}" data-cat="${c}" title="${c}">${catName(c)}<span class="n">(${cnt(c)})</span></button>`).join('');
   wrap.innerHTML = allBtn + catBtns;
   wrap.querySelectorAll('.filter-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       activeCategory = btn.dataset.cat;
       renderFilters();
       renderGallery();
+      showActiveChip();
       const g=document.getElementById('galleryGrid');window.scrollTo({top:g.getBoundingClientRect().top+window.scrollY-(document.querySelector('header').offsetHeight+(innerWidth<=960?document.getElementById('filters').offsetHeight:0))-12,behavior:'smooth'});
       try{history.replaceState(null,'',activeCategory==='all'?'/works':'/works?category='+encodeURIComponent(activeCategory))}catch(e){}
     });
@@ -309,7 +325,7 @@ function wirePrices(grid){
 const sortCat=arr=>arr.slice().sort((a,b)=>(b.cover?1:0)-(a.cover?1:0)||((a.order??1e9)-(b.order??1e9))||((b.createdAt||0)-(a.createdAt||0)));
 function renderGallery(){
   const grid = document.getElementById('galleryGrid');
-  const short = c => (c||'').replace(/\*\*/g,'').split('|')[0].trim();
+  const short = c => catName(c);
   const hint = document.getElementById('pageHint');
   if(activeCategory === 'all'){
     const per = new Map();
@@ -375,7 +391,7 @@ db.collection(FS_COLLECTION).onSnapshot((snap)=>{
   });
   combined = combined.filter(it => !hiddenIds.has(it.id));
   combined.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
-  items = combined;
+  items = combined.map(x => ({...x, title: cleanTitle(x.title)}));
   renderFilters();
   renderGallery();
 }, (err)=>{

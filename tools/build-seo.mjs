@@ -61,7 +61,7 @@ function slugify(name){
   return base || 'works';
 }
 // أسماء أقسام تحتاج اسم عرض أوضح لغوغل (القسم نفسه ورابطه ما بيتغيروا)
-const NAME_FIX = {'منوع': {ar: 'أعمال رخام وحجر متنوعة', fr: 'Réalisations diverses en marbre et pierre'}};
+const NAME_FIX = {'منوع': {ar: 'أعمال مميزة', fr: 'Nos plus belles réalisations'}};
 const splitName = c => { const raw = String(c).replace(/\*\*/g, '').trim(); if (NAME_FIX[raw]) return {...NAME_FIX[raw]}; const [ar, fr] = raw.split('|').map(x => x.trim()); return {ar: ar || raw, fr: fr ? fr.charAt(0).toUpperCase() + fr.slice(1) : ''}; };
 
 
@@ -181,6 +181,8 @@ ${lbScript('💬 اطلب السعر على واتساب', 'السلام علي�
 
 // ---------- main ----------
 const docs = await loadDocs();
+await import('../js/clean-titles.js'); // عناوين نظيفة للعرض بدون تعديل البيانات
+for (const d of Object.values(docs)) if (Array.isArray(d.items)) d.items = d.items.map(x => x && x.title ? {...x, title: cleanTitle(x.title)} : x);
 const settings = (docs.main && docs.main.settings) || {};
 let items = [];
 for (const [id, d] of Object.entries(docs)) if (id.startsWith('items_')) items = items.concat(d.items || []);
@@ -285,13 +287,13 @@ function putSocial(h) {
 // works.html: صور ثابتة (Google بيشوفها قبل ما تشتغل الصفحة) وروابط الأقسام
 // نفس شكل البطاقات والأزرار اللي بيرسمها كود الصفحة بالضبط، حتى ما تنط الصفحة لحظة التحميل (CLS)
 const waAsk = name => 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، أريد معرفة سعر هذا العمل: ' + name + CAT_AR);
-const shortC = c => String(c).replace(/\*\*/g, '').split('|')[0].trim();
+const shortC = c => splitName(c).ar;
 const allCard = (c, i) => { const it = byCat.get(c)[0], src = imgUrl(it); if (!src) return ''; const s = shortC(c);
   return `<div class="card" data-go="${esc(c)}"><a href="/${slugs[c]}" style="display:contents"><div class="img-wrap"><img src="${esc(th(src))}" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} alt="${esc(altOf(it, c))}"></div></a><div class="body"><div class="title">${esc(s)}</div><div class="meta">${byCat.get(c).length} صورة — اضغط لعرضها جميعًا</div><a class="price-btn" data-pi="${i}" href="${esc(waAsk(s))}" target="_blank" rel="noopener">💬 اطلب السعر</a></div></div>`; };
 let w = rd('works.html');
 w = inject(w, 'GALLERY', cats.map(allCard).join(''));
 w = inject(w, 'CATS', cats.map(c => `<li><a href="/${slugs[c]}">${esc(splitName(c).ar)}</a> <span>(${byCat.get(c).length})</span></li>`).join(''));
-w = w.replace(/(<div class="filters" id="filters">)[\s\S]*?(<\/div>)/, (x, a, b) => a + `<button class="filter-btn active" data-cat="all">الكل<span class="n">(${items.length})</span></button>` + cats.map(c => `<button class="filter-btn " data-cat="${esc(c)}" title="${esc(c)}">${esc(String(c).split('|')[0].trim())}<span class="n">(${byCat.get(c).length})</span></button>`).join('') + b);
+w = w.replace(/(<div class="filters" id="filters">)[\s\S]*?(<\/div>)/, (x, a, b) => a + `<button class="filter-btn active" data-cat="all">الكل<span class="n">(${items.length})</span></button>` + cats.map(c => `<button class="filter-btn " data-cat="${esc(c)}" title="${esc(c)}">${esc(splitName(c).ar)}<span class="n">(${byCat.get(c).length})</span></button>`).join('') + b);
 w = putSocial(w);
 wr('works.html', w);
 
@@ -327,13 +329,13 @@ const vSchema = videos.filter(x => x.poster && /^https?:\/\//.test(x.url || ''))
 v = inject(v, 'VSCHEMA', vSchema.length ? `<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':vSchema})}</script>` : '');
 { const vc = [...new Set(videos.map(x => String(x.category || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
   const n = c => videos.filter(x => String(x.category || '').trim() === c).length;
-  v = v.replace(/(<div class="filters" id="filters">)[\s\S]*?(<\/div>)/, (x, a, b) => a + (vc.length ? `<button class="filter-btn active" data-cat="all">الكل<span class="n">(${videos.length})</span></button>` + vc.map(c => `<button class="filter-btn " data-cat="${esc(c)}" title="${esc(c)}">${esc(c.split('|')[0].trim())}<span class="n">(${n(c)})</span></button>`).join('') : '') + b); }
+  v = v.replace(/(<div class="filters" id="filters">)[\s\S]*?(<\/div>)/, (x, a, b) => a + (vc.length ? `<button class="filter-btn active" data-cat="all">الكل<span class="n">(${videos.length})</span></button>` + vc.map(c => `<button class="filter-btn " data-cat="${esc(c)}" title="${esc(c)}">${esc(splitName(c).ar)}<span class="n">(${n(c)})</span></button>`).join('') : '') + b); }
 v = putSocial(v);
 wr('videos.html', v);
 
 // index.html: صورتين من كل قسم ثابتين
 let h = rd('index.html');
-const faq = ((docs.site_faq && docs.site_faq.items) || []).filter(x => x && x.q && x.a);
+const faq = ((docs.site_faq && docs.site_faq.items) || []).filter(x => x && x.q && x.a).map(x => ({...x, a: String(x.a).replace('تعبئة نموذج «اطلب عرض سعر» في هذه الصفحة، أو ', '')}));
 if (faq.length) {
   h = inject(h, 'FAQ', faq.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a).replace(/\n/g, '<br>')}</p></details>`).join('\n  '));
   h = inject(h, 'FAQSCHEMA', `<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(x => ({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:x.a}}))}).replace(/</g,'\\u003c')}</script>`);

@@ -284,7 +284,7 @@ async function handleSnap(snap){
       itemChunks[cid].forEach(it=>{ chunkOf[it.id] = cid; combined.push(it); });
     });
     combined.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
-    items = combined;
+    items = combined.map(x => ({...x, title: cleanTitle(x.title)}));
 
     let combinedVideos = [];
     Object.keys(videoChunks).forEach(cid=>{
@@ -293,7 +293,7 @@ async function handleSnap(snap){
     combinedVideos = combinedVideos.filter(v=>!v.pubAt||v.pubAt<=Date.now());
     try{ if(typeof svMerge==='function') combinedVideos = svMerge(combinedVideos); }catch(e){}
     combinedVideos.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
-    videos = combinedVideos;
+    videos = combinedVideos.map(x => ({...x, title: cleanTitle(x.title)}));
 
     renderCategoryFilters();
     renderSocialIcons();
@@ -311,7 +311,7 @@ function renderFaq(list){
   const e=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const sec=document.getElementById('faq'); if(!sec) return;
   sec.querySelectorAll('details').forEach(d=>d.remove());
-  sec.insertAdjacentHTML('beforeend', list.filter(x=>x&&x.q&&x.a).map(x=>`<details><summary>${e(x.q)}</summary><p>${e(x.a).replace(/\n/g,'<br>')}</p></details>`).join(''));
+  sec.insertAdjacentHTML('beforeend', list.filter(x=>x&&x.q&&x.a).map(x=>`<details><summary>${e(x.q)}</summary><p>${e(String(x.a).replace('تعبئة نموذج «اطلب عرض سعر» في هذه الصفحة، أو ','')).replace(/\n/g,'<br>')}</p></details>`).join(''));
 }
 // آراء غوغل الحقيقية (من /api/google-reviews) — إذا ما اشتغلت بتضل الآراء المكتوبة باليد
 let googleReviewsOn=false;
@@ -371,7 +371,7 @@ function renderHomeShowcase(){
   const wrap = document.getElementById('homeShowcase');
   if(!wrap || !items.length) return;
   const e = t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const short = c => String(c||'').replace(/\*\*/g,'').split('|')[0].trim();
+  const short = c => catName(c);
   // نفس العمل ممكن يكون محفوظ مرتين (نفس ملف الصورة أو نفس العنوان والقسم) — بيبين مرة وحدة بس
   // صور نفس العمل (ألبوم: نفس grp) بتبين مرة وحدة وبصورة الغلاف — نفس منطق js/album.js
   const workKey=it=>(it.grp||it.id)+'|'+(it.category||'').trim();
@@ -396,14 +396,14 @@ function renderHomeCats(){
   const box = document.querySelector('.sc-cats'); if(!box || !items.length) return;
   const cats = [...new Set(items.map(it=>(it.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
   const shown = new Set([...box.querySelectorAll('a')].map(a=>a.textContent.trim()));
-  const short = c => c.replace(/\*\*/g,'').split('|')[0].trim();
+  const short = c => catName(c);
   cats.filter(c=>!shown.has(short(c))).forEach(c=>{ const a=document.createElement('a'); a.href='/works?category='+encodeURIComponent(c); a.textContent=short(c); box.appendChild(a); });
 }
 // «أحدث الإضافات»: آخر الأعمال اللي انضافت (آخر 30 يوم)، كل وحدة مع اسم قسمها ورابط القسم نفسه
 function renderHomeLatest(){
   const wrap = document.getElementById('homeShowcase'); if(!wrap) return;
   let sec = document.getElementById('homeLatest');
-  const short = c => String(c||'').replace(/\*\*/g,'').split('|')[0].trim();
+  const short = c => catName(c);
   const fresh = items.filter(it=>it.img && (it.category||'').trim() && (Date.now()-(it.createdAt||0)) < 30*864e5)
     .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,6);
   if(!fresh.length){ if(sec) sec.remove(); return; }
