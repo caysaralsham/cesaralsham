@@ -1,0 +1,23 @@
+name: فحص مؤقت لربط Meta
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/meta-check.yml']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts }
+      - run: |
+          . scripts/job-auth.sh
+          U=https://cesar-alcham.com/api/meta-check
+          # ننتظر حتى ينشر Cloudflare النسخة الجديدة
+          for i in $(seq 1 20); do out=$(job_curl -sS -X POST "$U?do=audio" -m 60 || true); echo "$out" | head -c 1500; echo; echo "$out" | grep -q '"ok":' && break; sleep 15; done
+          echo "$out" | grep -q '"ok":true' || exit 1
+          d=$(job_curl -sS -X POST "$U?do=draft" -m 100); echo "$d"
+          id=$(echo "$d" | jq -r '.draft // empty'); [ -n "$id" ] || exit 1
+          sleep 60; job_curl -sS -X POST "$U?do=state&id=$id" -m 60
