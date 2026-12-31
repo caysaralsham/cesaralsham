@@ -66,9 +66,9 @@ export async function ids(token, env) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // قائمة أغاني إنستغرام المسموح تركيبها من أداة خارجية: بلا كلمة بحث = الرائجة الآن
-export async function igAudio(stored, I, q) {
+export async function igAudio(stored, I, q, type = 'music') {
   if (!I.igId) throw new Error('حساب إنستغرام غير مربوط بالصفحة');
-  const path = `ig_audio?audio_type=music&user_id=${I.igId}` + (q ? '&search_query=' + encodeURIComponent(q) : '');
+  const path = `ig_audio?audio_type=${type}&user_id=${I.igId}` + (q ? '&search_query=' + encodeURIComponent(q) : '');
   let d, err; // Meta تطلب مفتاح مستخدم هنا، فنجرّب المفتاح المحفوظ أولاً ثم مفتاح الصفحة
   for (const t of [...new Set([stored, I.token])]) { try { d = await gget(path, t, GA); break; } catch (e) { err = err || e; } }
   if (!d) throw err;
@@ -130,7 +130,7 @@ export async function onRequest({ request, env }) {
   if (request.method === 'GET') { // فحص الربط
     const U = new URL(request.url).searchParams;
     if (U.has('audio')) { // أغاني إنستغرام (قراءة فقط)
-      try { return json({ ok: true, items: await igAudio(token, await ids(token, env), String(U.get('q') || '').trim().slice(0, 80)) }); }
+      try { return json({ ok: true, items: await igAudio(token, await ids(token, env), String(U.get('q') || '').trim().slice(0, 80), U.get('type') === 'original_sound' ? 'original_sound' : 'music') }); }
       catch (e) { return json({ ok: false, error: String(e.message || e) }); }
     }
     if (U.has('drafts')) { // هل نُشرت مسودات فيسبوك؟ (قراءة فقط)
