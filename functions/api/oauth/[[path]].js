@@ -432,17 +432,20 @@ async function ytqRun(env) {
   const left = () => q.filter(x => x.s === 'q' || x.s === 'r').length;
   // فيديوان يوميًا بتوقيت الجزائر: واحد صباحًا (11:00) وواحد مساءً (20:00)؛ لكل فترة فيديو واحد فقط مهما تأخر الجدول أو تكرر التشغيل
   const loc = t => new Date(t + 3600e3), day = t => loc(t).toISOString().slice(0, 10), slot = t => (loc(t).getUTCHours() < 16 ? 'am' : 'pm');
+  const period = t => loc(t).getUTCHours() < 3 ? day(t - 3 * 3600e3) + 'pm' : day(t) + slot(t);
   // تصحيح لمرة واحدة: الفيديوهات التي نُشرت بإطار أفقي مموه تعود بنسختها العمودية الأصلية إلى القائمة (نفس العنصر، فلا تتكرر على الموقع أو الخرائط أو بنترست)
   let back = 0;
   for (const x of q) if (x.wide && x.s === 'd' && x.oldUrl) { x.prevId = x.id || ''; x.url = x.oldUrl; delete x.oldUrl; delete x.wide; delete x.id; x.s = 'q'; x.n = 0; back++; }
   // فيديوهات حذفها المالك من القناة لأنها ظهرت كفيديو عادي: تعود إلى القائمة لتُنشر Shorts (لا تتكرر: بعد النشر يتغير المعرّف)
   const gone = ['qLz0R_py1Go', 'IMbNwM5HRio', '5T02ecNayXo', 'CP7gbnpF-r8', 'L1kHHOBp0tU', 'X9M7-AdQeEM', 'K7iMXHp4I_4', 'IEok1ISkax8'];
   for (const x of q) if (x.s === 'd' && gone.includes(x.id)) { x.prevId = x.id; delete x.id; x.s = 'q'; x.n = 0; back++; }
+  // ما فشل نشره يعود مرة واحدة إلى القائمة
+  for (const x of q) if (x.s === 'e' && !x.again) { x.again = 1; x.s = 'q'; x.n = 0; delete x.err; back++; }
   if (back) await ytqSave(env, q);
-  // لا يُنشر شيء قبل موعده: من 11:00 حتى 15:59 صباحًا، ومن 20:00 حتى منتصف الليل مساءً
+  // لا يُنشر شيء قبل موعده: من 11:00 حتى 15:59 صباحًا، ومن 20:00 حتى 02:59 مساءً (تأخر الجدول بعد منتصف الليل يُحسب لمساء اليوم السابق)
   const h = loc(now).getUTCHours();
-  if (!((h >= 11 && h < 16) || h >= 20)) return { ok: true, ran: 0, left: left(), limit: 'time' };
-  try { const ev = JSON.parse(await env.SOCIAL_KV.get('ytev') || '[]'); if (ev.some(e => e.type === 'pub' && day(e.t) === day(now) && slot(e.t) === slot(now))) return { ok: true, ran: 0, left: left(), limit: 'slot' }; } catch (e) {}
+  if (!((h >= 11 && h < 16) || h >= 20 || h < 3)) return { ok: true, ran: 0, left: left(), limit: 'time' };
+  try { const ev = JSON.parse(await env.SOCIAL_KV.get('ytev') || '[]'); if (ev.some(e => e.type === 'pub' && period(e.t) === period(now))) return { ok: true, ran: 0, left: left(), limit: 'slot' }; } catch (e) {}
   const due = q.filter(x => (x.s === 'q' || (x.s === 'r' && x.t < now - 30 * 60e3))).sort((x, y) => ((x.n || 0) - (y.n || 0)) || (Date.parse(x.at) - Date.parse(y.at)))[0]; // الفيديو الذي فشل يتأخر: لا يحجب غيره
   if (!due) return { ok: true, ran: 0, left: left() };
   due.s = 'r'; due.t = now; await ytqSave(env, q);

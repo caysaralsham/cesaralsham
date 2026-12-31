@@ -5,6 +5,7 @@ on:
   schedule:
     - cron: '3,23,43 10-14 * * *'
     - cron: '3,23,43 19-22 * * *'
+    - cron: '3,23,43 23,0,1 * * *'
   workflow_dispatch:
 
 permissions:
