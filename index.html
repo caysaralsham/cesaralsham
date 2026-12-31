@@ -83,7 +83,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/img/site/fav-180.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/cairo.css?v=1">
-<script src="/js/price-req.js" defer></script>
+<script src="/js/wa-msg.js" defer></script><script src="/js/price-req.js" defer></script>
 <script src="/js/motion.js" defer></script>
 <style>
   :root{
@@ -687,7 +687,7 @@
 <script>
 (function(){
   var FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
-  var srcs = [FB+'firebase-app-compat.js', FB+'firebase-firestore-compat.js', '/js/clean-titles.js?v=2', '/js/home-app.js?v=10']; // الزائر ما بيحتاج تسجيل دخول ولا رفع ملفات: لوحة التحكم صارت بـ admin-works.html
+  var srcs = [FB+'firebase-app-compat.js', FB+'firebase-firestore-compat.js', '/js/clean-titles.js?v=2', '/js/home-app.js?v=11']; // الزائر ما بيحتاج تسجيل دخول ولا رفع ملفات: لوحة التحكم صارت بـ admin-works.html
   function go(){
     srcs.forEach(function(u){ var s = document.createElement('script'); s.src = u; s.async = false; document.body.appendChild(s); });
   }

@@ -492,7 +492,7 @@ document.querySelectorAll('.overlay').forEach(ov=>{
     const lines=['السلام عليكم، أرغب في الحصول على عرض سعر من قيصر الشام للحجر والرخام:','الاسم: '+d.name,'الهاتف: '+d.phone,'نوع العمل: '+d.type];
     if(d.place) lines.push('المنطقة: '+d.place); if(d.size) lines.push('القياسات: '+d.size); if(d.msg) lines.push('التفاصيل: '+d.msg);
     lines.push('(سأرسل صور المكان في هذه المحادثة)');
-    window.open('https://wa.me/213541737888?text='+encodeURIComponent(lines.join('\n')+'\n\nكتالوج أعمالنا (PDF): https://cesar-alcham.com/catalogue.pdf'),'_blank');
+    window.open('https://wa.me/213541737888?text='+encodeURIComponent(lines.join('\n')),'_blank');
   });
 })();
 

@@ -6,11 +6,11 @@
   var L=fr?{open:'Rechercher',ph:'Numéro du modèle ou nom : 100, cheminée…',x:'Fermer',hint:'Saisissez le numéro du modèle ou le nom de l’ouvrage, ou choisissez une catégorie.',
       none:'Aucun modèle ne correspond. Envoyez-nous la photo de ce que vous cherchez.',wa:'Envoyer sur WhatsApp',price:'💬 Demander le prix sur WhatsApp',more:'Afficher plus',load:'Chargement…',
       err:'La recherche n’a pas pu être chargée. Vérifiez la connexion puis réessayez.',retry:'Réessayer',model:'Modèle',count:function(n){return n+' résultat'+(n>1?'s':'')},
-      ask:'Bonjour, je souhaite connaître le prix de cet ouvrage : ',askNone:'Bonjour, je cherche : ',cat:'\n\nNotre catalogue (PDF) : https://cesar-alcham.com/catalogue.pdf'}
+      askNone:'Bonjour, je cherche : '}
     :{open:'بحث',ph:'رقم الموديل أو الاسم: 100، شمينه…',x:'إغلاق',hint:'اكتب رقم الموديل أو اسم العمل، أو اختر قسمًا.',
       none:'لم نجد موديلًا مطابقًا. أرسل لنا صورة ما تريد.',wa:'أرسل عبر واتساب',price:'💬 اطلب السعر على واتساب',more:'عرض المزيد',load:'جارٍ التحميل…',
       err:'تعذّر تحميل البحث. تحقق من الاتصال ثم أعد المحاولة.',retry:'إعادة المحاولة',model:'موديل',count:function(n){return 'النتائج: '+n},
-      ask:'السلام عليكم، أريد معرفة سعر هذا العمل: ',askNone:'السلام عليكم، أبحث عن: ',cat:'\n\nكتالوج أعمالنا (PDF): https://cesar-alcham.com/catalogue.pdf'};
+      askNone:'السلام عليكم، أبحث عن: '};
   var WA='https://wa.me/213541737888?text=';
 
   function norm(s){
@@ -97,12 +97,13 @@
     }).catch(function(e){loading=null;throw e});
     return loading;
   }
-  function album(){
-    if(window.Album)return Promise.resolve();
-    return new Promise(function(ok,no){var s=document.createElement('script');s.src='/js/album.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  function need(has,src){
+    if(has)return Promise.resolve();
+    return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   }
+  function album(){return Promise.all([need(window.Album,'/js/album.js'),need(window.waPriceMsg,'/js/wa-msg.js')])}
   function openWork(w){
-    var name=title(w),wa=function(src){return WA+encodeURIComponent(L.ask+name+'\n'+new URL(src,location.href).href+L.cat)};
+    var name=title(w),wa=function(src){return WA+encodeURIComponent(waPriceMsg(name,new URL(src,location.href).href,fr))};
     log();
     album().then(function(){Album.open({pics:w.p.map(function(s){return {src:s,alt:name}}),cap:name,price:{label:L.price,base:wa(w.p[0]),href:wa}})})
       .catch(function(){location.href='/'+(fr?'fr/':'')+DATA.c[w.c].slug});

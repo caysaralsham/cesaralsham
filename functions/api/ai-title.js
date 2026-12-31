@@ -81,15 +81,20 @@ export async function onRequest({ request, env, waitUntil }) {
   if (!key) return json({ ok: false, error: 'no-key' }, 503);
   let body; try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'bad-json' }, 400); }
   const img = String(body.img || ''), cat = String(body.cat || '').slice(0, 200);
-  if (!ALLOW.test(img)) return json({ ok: false, error: 'not-allowed' }, 400);
+  // صورة لم تُرفع بعد (اقتراح الاسم قبل النشر): JPEG مصغّرة بصيغة base64 — لصاحب الحساب فقط، بلا كاش
+  const raw = String(body.data || '').replace(/^data:image\/\w+;base64,/, '');
+  if (raw ? (raw.length > 400000 || !/^[A-Za-z0-9+/]+=*$/.test(raw)) : !ALLOW.test(img)) return json({ ok: false, error: 'not-allowed' }, 400);
 
   const cache = caches.default, ck = new Request('https://cache.local/ai-title/v1?u=' + encodeURIComponent(img) + '&c=' + encodeURIComponent(cat));
-  const hit = await cache.match(ck); if (hit) return hit;
+  if (!raw) { const hit = await cache.match(ck); if (hit) return hit; }
 
-  const r = await fetch(img); if (!r.ok) return json({ ok: false, error: 'img-' + r.status }, 404);
-  const buf = await r.arrayBuffer(); if (buf.byteLength > 15e6) return json({ ok: false, error: 'too-big' }, 413);
-  const mime = (r.headers.get('content-type') || 'image/jpeg').split(';')[0];
-  const req = { contents: [{ parts: [{ text: prompt(cat) }, { inline_data: { mime_type: mime, data: b64(buf) } }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3 } };
+  let data = raw, mime = 'image/jpeg';
+  if (!raw) {
+    const r = await fetch(img); if (!r.ok) return json({ ok: false, error: 'img-' + r.status }, 404);
+    const buf = await r.arrayBuffer(); if (buf.byteLength > 15e6) return json({ ok: false, error: 'too-big' }, 413);
+    mime = (r.headers.get('content-type') || 'image/jpeg').split(';')[0]; data = b64(buf);
+  }
+  const req = { contents: [{ parts: [{ text: prompt(cat) }, { inline_data: { mime_type: mime, data } }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3 } };
 
   let last = '';
   for (const m of (env.GEMINI_MODEL ? [env.GEMINI_MODEL] : MODELS)) {
@@ -102,8 +107,8 @@ export async function onRequest({ request, env, waitUntil }) {
       const t = d.candidates[0].content.parts.map(p => p.text || '').join('');
       const o = JSON.parse(t), cl = s => String(s || '').replace(/[|«»"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
       const out = { ok: true, model: m }; for (const k of Object.keys(SCHEMA.properties)) out[k] = k === 'kindOk' ? o[k] !== false : cl(o[k]);
-      const res = json(out, 200, 365 * 86400);
-      waitUntil(cache.put(ck, res.clone()));
+      const res = json(out, 200, raw ? 0 : 365 * 86400);
+      if (!raw) waitUntil(cache.put(ck, res.clone()));
       return res;
     } catch (e) { return json({ ok: false, error: 'parse' }, 502); }
   }

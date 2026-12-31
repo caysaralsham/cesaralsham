@@ -40,7 +40,7 @@ export function buildModels(c) {
     const specs = [['القسم', ar], ['المقاس', it.size], ['اللون', it.color], ['النوع', it.type]].filter(([, v]) => v);
     const title = `${name} | ${ar} في الجزائر | قيصر الشام`.slice(0, 70);
     const desc = `${name}: ${n} صور حقيقية لعمل منجز من ${ar}${it.size ? '، المقاس ' + it.size : ''}. تصميم حسب الطلب وتركيب في 69 ولاية، معرض دالي إبراهيم: 0541737888`;
-    const waLink = `https://wa.me/${WA}?text=${encodeURIComponent('السلام عليكم، أريد معرفة سعر هذا العمل: ' + name + '\n' + SITE + url)}`;
+    const waLink = `https://wa.me/${WA}?text=${encodeURIComponent(waPriceMsg(name, SITE + url))}`;
     const catUrl = `${SITE}/${slugs[m.cat]}`;
     const related = byCat.get(m.cat).filter(x => keyOf(x) !== m.key);
     const rel4 = albums(related).slice(0, 4).map(e => ({e, src: imgUrl(e.it)})).filter(x => x.src);

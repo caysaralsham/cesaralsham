@@ -155,11 +155,13 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
 .tkafter{margin-top:12px;padding:14px;border:2px solid var(--br);border-radius:14px;background:#FFF8EC}
 .tkafter b{display:block;font-size:15px;margin-bottom:4px}.tkafter p{margin:0 0 8px;font-size:13px;line-height:1.8}
 .tkafter textarea{min-height:150px;background:#fff}.tkafter .acts{margin-top:8px}.tkafter .acts .btn{text-decoration:none}
+#noName[hidden]{display:none!important}
 </style></head><body>
 <header><b>المنشورات</b><span>ارفع صورة أو فيديو، اكتب المنشور، اختر المنصات، ثم انشر وتابع النتيجة</span></header>
 <form id="login"><b style="font-size:17px">تسجيل الدخول</b><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" required><label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password" required><button>دخول</button><div id="lerr"></div></form>
 <div id="app">
 <div class="tabs" id="tabs"><button data-t="image" class="on">🖼️ منشور صور</button><button data-t="video">🎬 منشور فيديو</button><a href="/my/ytq/" style="text-decoration:none;color:inherit;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 18px;font-weight:800;white-space:nowrap">📅 جدولة يوتيوب والموقع ↗</a><button data-t="log">🕓 سجل النشر</button></div>
+<div class="warn" id="noName" hidden style="margin:14px 16px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="noNameTx" aria-live="polite" style="flex:1 1 220px"></span><button type="button" class="btn" id="noNameGo">✨ سمِّها من الصورة</button></div>
 <div class="wrap" id="compose">
   <div>
     <div class="card"><h3><span class="n">1</span><span id="mTitle">الصور</span></h3>
@@ -231,7 +233,7 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
         <input type="text" id="catNew" placeholder="اسم القسم الجديد (عربي | Français)" hidden style="margin-top:8px">
         <p class="note" id="ytPlNote" hidden>📋 فيديو يوتيوب يُضاف تلقائياً إلى قائمة التشغيل الخاصة بهذا القسم، وإن لم تكن موجودة تُنشأ.</p>
         <button type="button" class="btn ghost" id="ytPlBtn" hidden style="margin-top:6px">📋 إنشاء قوائم تشغيل يوتيوب لكل الأقسام</button>
-        <div id="siteOnly"><label class="l" for="siteTitle">العنوان على الموقع (اختياري)</label><input type="text" id="siteTitle" maxlength="120" placeholder="يُترك فارغاً ليظهر اسم القسم"></div>
+        <div id="siteOnly"><label class="l" for="siteTitle">اسم العمل على الموقع</label><input type="text" id="siteTitle" maxlength="240" placeholder="اختر القسم والصور ليُقترح الاسم تلقائياً"><button type="button" class="btn ghost" id="nameAi" style="margin-top:6px">✨ اقترح اسماً آخر من الصورة</button><p class="note" id="nameNote" aria-live="polite">رقم الموديل يُضاف تلقائياً عند النشر.</p></div>
         <div id="workRow" hidden><label class="l" for="siteWork">الصور في الموقع</label>
           <select id="siteWork"><option value="">عمل جديد</option></select>
           <p class="note" id="workNote"></p></div>
@@ -364,7 +366,7 @@ function applySiy(d){
   const k=d.pick?kind:(d.kind==='video'?'video':(d.kind==='image'?'image':kind));
   const tb=[...$('tabs').children].find(x=>x.dataset.t===k);if(tb&&!d.pick)tb.click();
   $('text').value=d.fb||d.ig||'';custom={};if(d.ig)custom.ig=d.ig;if(d.tt)custom.tk=d.tt;if(d.pin)custom.pin=d.pin;if(d.yt&&d.yt.desc)custom.yt=d.yt.desc;
-  if(d.site)$('siteTitle').value=d.site;
+  if(d.site&&kind!=='image')$('siteTitle').value=d.site; // الصور: الاسم من الصورة نفسها (nameAuto)
   // القسم: نختاره تلقائياً إن طابق نوع العمل قسماً موجوداً في الموقع ولم تختر قسماً بعد
   if(!$('cat').value&&(d.catAr||d.catFr)){const nm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0652]/g,'').toLowerCase().replace(/\s+/g,' ').trim();const fr=nm(d.catFr),ar=nm(d.catAr);const o=[...$('cat').options].find(x=>{if(!x.value||x.value==='__new__')return false;const p=x.value.split('|').map(nm);return (p[1]&&fr&&(p[1]===fr||fr.includes(p[1])||p[1].includes(fr)))||(p[0]&&ar&&p[0]===ar)});if(o){$('cat').value=o.value;pinAutoBoard()}}
   if(d.yt&&d.yt.title)$('vTitle').value=d.yt.title;
@@ -485,7 +487,7 @@ function renderPreview(){const ks=ORDER.filter(k=>sel.has(k));if(!ks.includes(pv
   if(!files.length||!pvK){$('pv').innerHTML='<div class="empty">أضف ملفاً ونصاً واختر منصة لترى المعاينة</div>';return}
   const m=kind==='image'?files.map(x=>`<img src="${x.url}" alt="">`):[`<video src="${files[0].url}" ${cover?`poster="${cover.url}"`:''} controls muted playsinline></video>`];
   const t=txt(pvK);let h='';
-  if(pvK==='site'){const cat=catVal();h=`<div class="pv site"><div class="md">${m[0]}</div><div class="bd"><b>${esc($('siteTitle').value.trim()||(kind==='video'?$('vTitle').value.trim():'')||cat.split('|')[0].trim()||'اختر القسم')}</b><small>${esc(cat.split('|')[0].trim()||'—')}</small></div></div>`}
+  if(pvK==='site'){const cat=catVal();h=`<div class="pv site"><div class="md">${m[0]}</div><div class="bd"><b>${esc($('siteTitle').value.split('|')[0].trim()||(kind==='video'?$('vTitle').value.trim():'')||cat.split('|')[0].trim()||'اختر القسم')}</b><small>${esc(cat.split('|')[0].trim()||'—')}</small></div></div>`}
   else if(pvK==='ig'){const cap=t.length>125?esc([...t].slice(0,125).join(''))+'… <b>المزيد</b>':esc(t);h=`<div class="pv ig"><div class="hd"><img src="${esc(prof.ig.pic||'/my/icon-192.png')}" alt=""><div><b>${esc(prof.ig.user||'cesar_du_sham2')}</b></div></div><div class="md">${m[0]}</div>${m.length>1?`<div class="dots">${m.map(()=>'<i></i>').join('')}</div>`:''}<div class="tx"><b>${esc(prof.ig.user||'cesar_du_sham2')}</b> ${cap}</div></div>`}
   else if(pvK==='yt'||pvK==='tk'){h=`<div class="pv"><div class="md">${m[0]}</div><div class="hd"><div><b>${esc(vTitleEff())}</b><small>${esc(t).slice(0,300)}</small></div></div></div>`}
   else{const cols=m.length>1?'grid-template-columns:1fr 1fr':'';h=`<div class="pv"><div class="hd"><img src="${esc(prof.fb.pic||'/my/icon-192.png')}" alt=""><div><b>${esc(prof.fb.name||'قيصر الشام للحجر والرخام 2')}</b><small>الآن · 🌐</small></div></div><div class="tx">${esc(t)}</div><div class="md" style="${cols}">${m.slice(0,4).join('')}</div></div>`}
@@ -493,7 +495,7 @@ function renderPreview(){const ks=ORDER.filter(k=>sel.has(k));if(!ks.includes(pv
 $('pvt').onclick=e=>{const b=e.target.closest('button');if(!b)return;pvK=b.dataset.k;renderPreview()};
 // الموسيقى والمسودة للفيديو فقط: تختفي مع منشور الصور
 function videoOnly(){const v=kind==='video';$('appSh').hidden=!v;$('trend').hidden=!v;$('draftMode').closest('label').hidden=!v;if(!v){$('appGuide').hidden=true;$('mdAfter').hidden=true}}
-function render(){videoOnly();renderThumbs();renderPf();renderGTrim();sugAuto();renderCust();if(document.activeElement!==$('tkText'))$('tkText').value=custom.tk||'';renderPreview();renderChecks()}
+function render(){videoOnly();renderThumbs();renderPf();renderGTrim();sugAuto();nameAuto();renderCust();if(document.activeElement!==$('tkText'))$('tkText').value=custom.tk||'';renderPreview();renderChecks()}
 // ---------- نص تيك توك الجاهز (قصير: عربي + فرنسي + الهاتف + الموقع + هاشتاغات) ----------
 $('tkIc').innerHTML=P.tk.ic;
 $('tkText').addEventListener('input',()=>{custom.tk=$('tkText').value;counts();renderPreview()});
@@ -516,7 +518,7 @@ function pinBoardName(){const c=catVal();if(!c)return '';const pr=c.split('|').m
 function pinAutoBoard(){const n=pinBoardName();if(!n)return;const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();const o=[...$('board').options].find(x=>x.value&&norm(x.textContent)===norm(n));if(o)$('board').value=o.value}
 function catVal(){const v=$('cat').value;return v==='__new__'?$('catNew').value.trim().replace(/\s*\|\s*/g,' | '):v}
 $('board').onchange=async()=>{try{await fetch('/api/oauth/board',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({board:$('board').value})})}catch(e){}};
-$('cat').onchange=()=>{$('catNew').hidden=$('cat').value!=='__new__';pinAutoBoard();renderWork();renderPreview();renderChecks()};$('siteWork').onchange=renderWork;$('catNew').oninput=()=>{renderPreview();renderChecks()};$('siteTitle').oninput=renderPreview;
+$('cat').onchange=()=>{$('catNew').hidden=$('cat').value!=='__new__';pinAutoBoard();renderWork();nameAuto();renderPreview();renderChecks()};$('siteWork').onchange=()=>{renderWork();nameAuto()};$('catNew').oninput=()=>{renderPreview();renderChecks()};$('siteTitle').oninput=renderPreview;
 // ---------- ألبوم العمل على الموقع: صور المنشور = عمل واحد (بطاقة واحدة تتقلّب صورها) — نفس منطق js/album.js ----------
 const picsAr=n=>n===2?'صورتان':n<=10?n+' صور':n+' صورة';
 function siteWorks(cat){const at=new Map();
@@ -889,14 +891,66 @@ async function siteAdd(prefix,objs){const snap=await db.collection(FS).get();let
   snap.docs.forEach(d=>{if(!d.id.startsWith(prefix))return;const i=parseInt(d.id.slice(prefix.length));if(isNaN(i))return;if(i>maxI){maxI=i;size=JSON.stringify(d.data().items||[]).length}});
   let idx=Math.max(0,maxI);for(const o of objs){const b=JSON.stringify(o).length;if(maxI>=0&&size+b>CHUNK_MAX){idx++;size=0;maxI=idx}
     await db.collection(FS).doc(prefix+idx).set({items:firebase.firestore.FieldValue.arrayUnion(o)},{merge:true});size+=b}}
-async function publishSite(id,prep){const cat=catVal(),title=$('siteTitle').value.trim();
+// ---------- اسم العمل ورقم الموديل ----------
+// الاسم من الصورة: اسم القسم + اللون + وصف قصير، بالعربية والفرنسية (نفس شكل عناوين «لوحة الموقع»)
+let nameFor='',nameLast='',nameT=0;
+function nameFrom(cat,d){const [a,f]=String(cat||'').replace(/\*\*/g,'').split('|').map(x=>x.trim()),j=(...x)=>x.filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  const misc=!a||a==='منوع';return j(misc?'عمل '+(d.stoneAr||'رخام'):a,d.colorAr,d.descAr)+' | '+j(misc?'Réalisation en '+(d.stoneFr||'marbre'):(f||a),d.colorFr,d.descFr)}
+async function nameAsk(body){const r=await fetch('/api/ai-title',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)});
+  const d=await r.json().catch(()=>({}));if(!d.ok)throw new Error({rate:'طلبات كثيرة — حاول بعد دقيقة',login:'سجّل الدخول من جديد','no-key':'مفتاح Gemini غير موجود'}[d.error]||'خدمة الاقتراح مشغولة الآن');return d}
+const nameNote=t=>{$('nameNote').textContent=t+' رقم الموديل يُضاف تلقائياً عند النشر.'};
+async function nameSuggest(){const cat=catVal(),key=filesKey()+'|'+cat;if(!files.length||kind!=='image'){toast('اختر الصور أولاً');return}if(!cat){toast('اختر القسم أولاً');return}
+  nameFor=key;const was=$('siteTitle').value;$('nameAi').disabled=true;nameNote('✨ جارٍ اقتراح الاسم من الصورة…');
+  try{const d=await nameAsk({data:await smallJpeg(files[0].f),cat});
+    if(nameFor!==key||$('siteTitle').value!==was)return; // تغيّرت الصور أو كتب الاسم بنفسه أثناء الانتظار
+    nameLast=nameFrom(cat,d);$('siteTitle').value=nameLast;nameNote('الاسم مقترح من الصورة، عدّله كما تريد.');renderPreview()}
+  catch(e){if(nameFor===key)nameNote('تعذّر اقتراح الاسم: '+(e.message||e)+'. اكتبه بنفسك أو أعد المحاولة.')}
+  finally{$('nameAi').disabled=false}}
+// تلقائياً مرة واحدة لكل صور + قسم، وفقط إذا كانت الخانة فارغة أو فيها اسم اقترحناه نحن
+function nameAuto(){const on=kind==='image'&&!$('siteWork').value;$('nameAi').hidden=!on;$('nameNote').hidden=!on;clearTimeout(nameT);
+  const v=$('siteTitle').value.trim(),mine=v&&v===nameLast,fk=filesKey(),key=fk+'|'+catVal();
+  if(mine&&(!on||key!==nameFor)){$('siteTitle').value='';nameLast=''}
+  if(!on||!fk||!catVal()||!sel.has('site')||key===nameFor||(v&&!mine))return;
+  nameT=setTimeout(nameSuggest,700)}
+$('nameAi').onclick=()=>nameSuggest();
+// كتابة حقول على أعمال موجودة: كل مقطع بمعاملة واحدة فوق آخر نسخة في السحابة
+async function siteMerge(map,docs){for(const d of docs){if(!d.id.startsWith('items_')||!(d.data().items||[]).some(it=>it&&map[it.id]))continue;const ref=db.collection(FS).doc(d.id);
+  await db.runTransaction(async t=>{const cur=await t.get(ref);if(!cur.exists)return;let ch=false;const arr=(cur.data().items||[]).map(it=>{const u=it&&map[it.id];if(!u)return it;ch=true;return {...it,...u}});if(ch)t.set(ref,{items:arr})})}}
+// أرقام الموديلات فور النشر (نفس js/model-numbers.js الذي تستعمله «لوحة الموقع»). يرجع رقم العمل المطلوب
+async function numberWorks(id){const snap=await db.collection(FS).get({source:'server'}),docs=snap.docs,st=docs.find(d=>d.id==='model_numbers');
+  if(!window.ModelNumbers||!st)return 0;const state=st.data(),items=[],seen=new Set();
+  docs.forEach(d=>{if(d.id.startsWith('items_'))(d.data().items||[]).forEach(it=>{if(it&&it.id&&!seen.has(it.id)){seen.add(it.id);items.push(it)}})});
+  const r=ModelNumbers.plan(items,state);if(r.changed)await siteMerge(r.out,docs);
+  if(r.changed||JSON.stringify(state.last)!==JSON.stringify(r.state.last))await db.collection(FS).doc('model_numbers').set(r.state);
+  SITE_ITEMS.forEach(it=>{if(r.out[it.id])it.title=r.out[it.id].title});
+  const me=items.find(x=>x.id===id);return (r.out[id]&&r.out[id].mn)||(me&&me.mn)||0}
+async function siteRebuild(){try{await fetch('/api/rebuild',{method:'POST',headers:{authorization:'Bearer '+await idTok()}})}catch(e){}}
+// أعمال نزلت بلا اسم: عنوانها فارغ أو هو اسم القسم فقط
+const bareTitle=t=>String(t||'').replace(/\*\*/g,'').split('|')[0].replace(/\s*—?\s*(موديل|عمل)\s*[0-9]+\s*$/,'').trim();
+function namelessWorks(){return CATS.flatMap(c=>siteWorks(c)).filter(w=>{const b=bareTitle(w.it.title);return /^https/.test(w.it.img||'')&&(!b||b===String(w.it.category||'').split('|')[0].trim())})}
+function renderNameless(){const n=namelessWorks().length;$('noName').hidden=!n;if(n)$('noNameTx').textContent=n===1?'عمل واحد في الموقع بلا اسم.':n===2?'عملان في الموقع بلا اسم.':(n<=10?n+' أعمال':n+' عملاً')+' في الموقع بلا اسم.'}
+$('noNameGo').onclick=async()=>{const b=$('noNameGo'),ws=namelessWorks();if(!ws.length||b.disabled)return;b.disabled=true;const map={},names=[];let bad=0,why='';
+  try{for(let i=0;i<ws.length;i++){$('noNameTx').textContent='✨ جارٍ تسمية العمل '+(i+1)+' من '+ws.length+'…';
+      try{const w=ws[i],d=await nameAsk({img:w.it.img,cat:w.it.category||''}),t=nameFrom(w.it.category,d);names.push(t.split('|')[0].trim());
+        w.pics.forEach(p=>{const pb=bareTitle(p.title);if(!pb||pb===String(p.category||'').split('|')[0].trim())map[p.id]={title:t}});Object.assign(map[w.it.id],{aiAltAr:d.altAr,aiAltFr:d.altFr})}catch(e){bad++;why=e.message||String(e)}}
+    if(names.length){const snap=await db.collection(FS).get({source:'server'});await siteMerge(map,snap.docs);SITE_ITEMS.forEach(it=>{if(map[it.id])it.title=map[it.id].title});await numberWorks('');renderWork();siteRebuild()}
+    if(bad){$('noNameTx').textContent=(names.length?'سُمّي '+names.length+'، و':'')+'تعذّرت تسمية '+bad+': '+why+'.'}
+    else{$('noNameTx').textContent='✓ تمت التسمية: '+names.join('، ')+'. تعدّلها متى شئت من «مراجعة المحتوى».';b.hidden=true}}
+  catch(e){$('noNameTx').textContent='تعذّر حفظ الأسماء: '+(e.message||e)+'. أعد المحاولة.'}
+  finally{b.disabled=false}};
+async function publishSite(id,prep){const cat=catVal();let title=$('siteTitle').value.trim(),ai=null;
   if(kind==='image'){
     // عدة صور = عمل واحد (ألبوم) بنفس grp والأولى غلاف. «إضافة إلى عمل موجود»: الصور بتاخد رقم ذلك العمل وبتنضاف بعد صوره (إضافة فقط، بلا تعديل القديم)
-    const join=siteWorks(cat).find(w=>w.g===$('siteWork').value),grp=join?join.g:(prep.media.length>1?id:''),t=title||(join?String(join.it.title||''):'');
-    const objs=prep.media.map((m,i)=>({id:id+(i?'-'+i:''),createdAt:Date.now()+i,title:t,category:cat,size:'',color:'',type:'',price:'',img:m.url,...(prep.wm?{qrV1:true,wmV2:true}:{}),...(grp?{grp}:{}),...(grp&&!join?{gi:i}:{}),src:'nashr'}));
-    await siteAdd('items_',objs);SITE_ITEMS.push(...objs.map(o=>({id:o.id,grp:o.grp,gi:o.gi,category:o.category,title:o.title,createdAt:o.createdAt})));renderWork();
+    const join=siteWorks(cat).find(w=>w.g===$('siteWork').value),grp=join?join.g:(prep.media.length>1?id:''),jt=join?String(join.it.title||''):'';
+    // تُركت الخانة فارغة: الاسم من الصورة المرفوعة، وإن تعذّر فاسم القسم مع الرقم
+    if(!title&&!join){try{ai=await nameAsk({img:prep.media[0].url,cat});title=nameFrom(cat,ai)}catch(e){console.warn('name',e)}}
+    const t=title||jt;
+    const objs=prep.media.map((m,i)=>({id:id+(i?'-'+i:''),createdAt:Date.now()+i,title:t,category:cat,size:'',color:'',type:'',price:'',img:m.url,...(ai&&!i?{aiAltAr:ai.altAr,aiAltFr:ai.altFr}:{}),...(prep.wm?{qrV1:true,wmV2:true}:{}),...(grp?{grp}:{}),...(grp&&!join?{gi:i}:{}),src:'nashr'}));
+    await siteAdd('items_',objs);SITE_ITEMS.push(...objs.map(o=>({id:o.id,grp:o.grp,gi:o.gi,category:o.category,title:o.title,createdAt:o.createdAt,img:o.img})));
+    let num=0;try{num=await numberWorks(objs[0].id)}catch(e){console.warn('number',e)}
+    renderWork();renderNameless();siteRebuild();
     const cn=cat.split('|')[0].trim();
-    return {link:'https://cesar-alcham.com/works?category='+encodeURIComponent(cat),msg:(join?picsAr(objs.length)+' أُضيفت إلى عمل موجود في قسم «'+cn+'»':objs.length>1?picsAr(objs.length)+' كعمل واحد في قسم «'+cn+'»':'صورة في قسم «'+cn+'»')+' — تظهر في صفحة الأعمال فوراً، وصفحة القسم تتحدّث خلال 3 ساعات'}}
+    return {link:'https://cesar-alcham.com/works?category='+encodeURIComponent(cat),msg:(join?picsAr(objs.length)+' أُضيفت إلى عمل موجود في قسم «'+cn+'»':objs.length>1?picsAr(objs.length)+' كعمل واحد في قسم «'+cn+'»':'صورة في قسم «'+cn+'»')+(num?' — موديل '+num:' — يأخذ رقمه عند فتح «لوحة الموقع»')+' — تظهر في صفحة الأعمال فوراً، وصفحة القسم خلال دقائق'}}
   const m=prep.media[0];const v={poster:prep.cover||'',id,createdAt:Date.now(),title:title||$('vTitle').value.trim()||vTitleEff(),category:cat,ext:m.ext,url:m.url,src:'nashr'};
   await siteAdd('videos_',[v]);return {link:'https://cesar-alcham.com/videos?category='+encodeURIComponent(cat),msg:'الفيديو في قسم «'+cat.split('|')[0].trim()+'» — يظهر في معرض الفيديو'}}
 // ---------- النشر ----------
@@ -1108,8 +1162,8 @@ async function checkConn(){const msgs=[];
       if(d.expiresAt){const days=Math.round((d.expiresAt*1000-Date.now())/864e5);if(days<15)msgs.push('⚠️ مفتاح Meta ينتهي خلال '+days+' يوم')}}
     else{P.fb.err=P.ig.err='Meta: '+(d.error||'غير مربوط');msgs.push('فيسبوك/إنستغرام: '+(d.error||'غير مربوط'))}}catch(e){P.fb.err=P.ig.err='تعذر الفحص';msgs.push('تعذر فحص ربط Meta')}
   try{const r=await fetch('/api/social-feed');const d=await r.json();if(d.fb)prof.fb.pic=d.fb.picture;if(d.ig)prof.ig.pic=d.ig.picture}catch(e){}
-  try{const s=await db.collection(FS).get();const c=new Set();SITE_ITEMS=[];s.docs.forEach(d=>{if(/^(items_|videos_)/.test(d.id))(d.data().items||[]).forEach(it=>{const x=String(it.category||'').trim();if(x)c.add(x);if(d.id.startsWith('items_')&&it&&it.id)SITE_ITEMS.push({id:it.id,grp:it.grp,gi:it.gi,category:it.category,title:it.title,createdAt:it.createdAt})})});
-    CATS=[...c].sort((a,b)=>a.localeCompare(b,'ar'));$('cat').innerHTML='<option value="">— اختر القسم —</option>'+CATS.map(x=>`<option value="${esc(x)}">${esc(x.split('|')[0].trim())}</option>`).join('')+'<option value="__new__">➕ قسم جديد…</option>';P.site.ready=true;renderWork()}
+  try{const s=await db.collection(FS).get();const c=new Set();SITE_ITEMS=[];s.docs.forEach(d=>{if(/^(items_|videos_)/.test(d.id))(d.data().items||[]).forEach(it=>{const x=String(it.category||'').trim();if(x)c.add(x);if(d.id.startsWith('items_')&&it&&it.id)SITE_ITEMS.push({id:it.id,grp:it.grp,gi:it.gi,category:it.category,title:it.title,createdAt:it.createdAt,img:it.img})})});
+    CATS=[...c].sort((a,b)=>a.localeCompare(b,'ar'));$('cat').innerHTML='<option value="">— اختر القسم —</option>'+CATS.map(x=>`<option value="${esc(x)}">${esc(x.split('|')[0].trim())}</option>`).join('')+'<option value="__new__">➕ قسم جديد…</option>';P.site.ready=true;const hid=new Set(((s.docs.find(d=>d.id==='site_hidden')||{data:()=>({})}).data().items||[]).map(x=>x&&x.id));SITE_ITEMS=SITE_ITEMS.filter(x=>!hid.has(x.id));renderWork();renderNameless()}
   catch(e){P.site.err='تعذر قراءة الأقسام';msgs.push('تعذر قراءة أقسام الموقع')}
   try{const r=await fetch('/api/oauth/status',{headers:{authorization:'Bearer '+await idTok()}});const d=await r.json();
     if(d.ok)for(const [k,s] of Object.entries(SKEY)){const x=d[s]||{};P[k].conf=!!x.configured;P[k].ready=!!(x.configured&&x.connected);if(x.name)P[k].who=x.name}
@@ -1159,5 +1213,5 @@ window.addEventListener('DOMContentLoaded',()=>{
   function startLatn(){ latnLang(document); new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var m=ms[i]; for(var j=0;j<m.addedNodes.length;j++){ var n=m.addedNodes[j]; if(n.nodeType!==1) continue; if(n.tagName==='INPUT'){ if(/^(number|date|time|datetime-local|month)$/.test(n.type)&&n.getAttribute('lang')!=='en') n.setAttribute('lang','en'); } else if(n.querySelector&&n.querySelector('input')) latnLang(n); } } }).observe(document.documentElement,{childList:true,subtree:true}); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', startLatn); else startLatn();
 })();
-</script><script src="/js/my-back.js" defer></script>
+</script><script src="/js/model-numbers.js?v=1" defer></script><script src="/js/my-back.js" defer></script>
 </body></html>

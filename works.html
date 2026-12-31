@@ -17,7 +17,7 @@
 <meta property="og:locale" content="ar_DZ">
 <meta name="description" content="معرض أعمال قيصر الشام للحجر والرخام — شمينة، جرن حمام، سبالة، تابلوهات أرضية وحائطية وأعمدة منحوتة. Galerie de nos réalisations en marbre et pierre naturelle.">
 <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/cairo.css?v=1">
-<script src="/js/price-req.js" defer></script>
+<script src="/js/wa-msg.js"></script><script src="/js/price-req.js" defer></script>
 <style>
   :root{
     --ink:#3B2414; --gold:#9A6A3A; --gold-deep:#6E4524; --cream:#FBF6EE; --cream-2:#F5ECDD;
@@ -106,8 +106,12 @@
     .filter-btn{white-space:nowrap; width:auto; padding:7px 12px; font-size:12.5px;}
     .gallery-grid{grid-template-columns:repeat(2,1fr);}
   }
+  /* الهاتف: الصورة بعرض البطاقة كاملاً وبارتفاعها الطبيعي (max-height مع النسبة الثابتة كان يضيّق الإطار ويترك فراغاً) */
+  @media (max-width:960px){ .card .img-wrap{max-height:none;} }
   @media (max-width:520px){
     .gallery-grid{grid-template-columns:1fr; gap:16px;}
+    .card .img-wrap{aspect-ratio:auto;}
+    .card .img-wrap img{height:auto; aspect-ratio:auto 4/5;}
   }
   .price-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#16774A;color:#fff !important;font-weight:800;font-size:13px;padding:7px 14px;border-radius:10px;text-decoration:none}
   .price-btn:hover{background:#18744A}
@@ -377,7 +381,7 @@ async function imgLink(src){
   const h=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,16);
   const u=SITE_URL+'/img/works/'+h+'.'+(m[1]==='jpeg'?'jpg':m[1]);linkCache.set(src,u);return u;
 }
-const waHref=(name,link)=>'https://wa.me/'+WA_NUM+'?text='+encodeURIComponent('السلام عليكم، أريد معرفة سعر هذا العمل: '+name+(link?'\n'+link:''));
+const waHref=(name,link)=>'https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(waPriceMsg(name,link));
 const priceBtn=(i,name)=>`<a class="price-btn" data-pi="${i}" href="${waHref(name,'')}" target="_blank" rel="noopener">💬 اطلب السعر</a>`;
 let shown=[];
 function wirePrices(grid){
@@ -444,6 +448,8 @@ function openLightbox(i){
     click:(src,e)=>{if(window.askPrice){e.preventDefault();imgLink(src).then(l=>askPrice(x.name,l)).catch(()=>askPrice(x.name,''))}}}});
 }
 
+let modelOpened=false;
+const numOf=it=>{const m=String(it.title||'').match(/موديل\s*([0-9]+)/);return m?+m[1]:0};
 db.collection(FS_COLLECTION).onSnapshot((snap)=>{
   let combined = [];
   let hiddenIds = new Set(); // الصور المكررة المخفية (site_hidden) — مخفية من الموقع بس، مش محذوفة
@@ -456,8 +462,12 @@ db.collection(FS_COLLECTION).onSnapshot((snap)=>{
   // صور «أعمال مميزة» المضافة من لوحة التحكم تنضم إلى النوع نفسه
   snap.forEach(d=>{ if(d.id==='featured') (d.data().items||[]).forEach((w,i)=>{ if(w.type!=='video') (w.photos||[]).forEach((p,j)=>combined.push({id:'ft'+i+'-'+j,grp:'ft'+i,gi:j,img:p,title:w.title||'',category:FEAT,createdAt:Date.now()-i})); }); });
   items = combined.map(x => ({...x, title: cleanTitle(x.title)}));
+  // رابط مباشر لموديل: ‎/works?m=1039 (تحوّل إليه ‎/m/1039 إذا كان العمل جديداً ولم يدخل الفهرس بعد)
+  const wantM=+params.get('m')||0, hitM=wantM&&!modelOpened&&items.find(it=>numOf(it)===wantM);
+  if(hitM) activeCategory=(hitM.category||'').trim();
   renderFilters();
   renderGallery();
+  if(hitM){ modelOpened=true; const i=shown.findIndex(x=>numOf({title:x.name})===wantM); if(i>=0) openLightbox(i); }
 }, (err)=>{
   console.error(err);
   document.getElementById('galleryGrid').innerHTML = '<div class="empty-state">تعذر تحميل الأعمال حاليًا، حاول تحديث الصفحة.</div>';
