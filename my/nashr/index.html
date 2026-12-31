@@ -157,7 +157,7 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
 .tkafter textarea{min-height:150px;background:#fff}.tkafter .acts{margin-top:8px}.tkafter .acts .btn{text-decoration:none}
 #noName[hidden]{display:none!important}
 /* أغنية ريلز إنستغرام: ترند أو بحث */
-.igs{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}.igs[hidden],.igs [hidden],#mdAfter [hidden]{display:none!important}
+.igs{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}.igs[hidden],.igs [hidden],#mdAfter [hidden]{display:none!important}.mdsteps b{display:inline!important;font-size:inherit!important}
 .igs .h{padding:10px 12px 0;font-weight:800;font-size:14px}
 .igs .seg{display:grid;grid-template-columns:1fr 1fr;margin:8px 12px 10px;border:1.5px solid var(--br);border-radius:10px;overflow:hidden}
 .igs .seg button{font:inherit;font-weight:800;font-size:13.5px;min-height:44px;border:0;background:#fff;color:var(--deep);cursor:pointer;white-space:nowrap}
@@ -1049,7 +1049,7 @@ async function publish(ks){
       await saveRes()}})());
     if(run.includes('site')){row('site','run','جارٍ الإضافة إلى الموقع…');jobs.push((async()=>{try{const o=await publishSite(id,prep);results.site={status:'ok',link:o.link};row('site','ok',o.msg,o.link)}catch(e){results.site={status:'fail',error:String(e.message||e)};row('site','fail',results.site.error)}await saveRes()})())}
     await Promise.all(jobs);
-    const sent=run.filter(k=>results[k].status!=='skip'),okN=sent.filter(k=>results[k].status==='ok').length;if(sent.length)toast(okN===sent.length?(sent.some(k=>results[k].draft)?'✓ تم الإرسال — المسودات بانتظارك':'✓ تم النشر على كل المنصات المحددة'):okN?`وصل إلى ${okN} من ${sent.length} — راجع الحالة`:'فشل النشر — راجع الحالة');
+    const sent=run.filter(k=>results[k].status!=='skip'),okN=sent.filter(k=>results[k].status==='ok').length;if(sent.length)toast(okN===sent.length?(man.length?'✓ تم — بقي أن تنشر على '+man.map(k=>P[k].name).join(' و')+' من التطبيق':sent.some(k=>results[k].draft)?'✓ تم الإرسال — المسودات بانتظارك':'✓ تم النشر على كل المنصات المحددة'):okN?`وصل إلى ${okN} من ${sent.length} — راجع الحالة`:'فشل النشر — راجع الحالة');
     await loadLog();
     const bad=run.filter(k=>results[k].status==='fail');if(bad.length){RETRY=bad;$('retry').hidden=false}
     render();
