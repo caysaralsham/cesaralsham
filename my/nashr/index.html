@@ -162,6 +162,8 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
 .igs .seg{display:grid;grid-template-columns:1fr 1fr;margin:8px 12px 10px;border:1.5px solid var(--br);border-radius:10px;overflow:hidden}
 .igs .seg button{font:inherit;font-weight:800;font-size:13.5px;min-height:44px;border:0;background:#fff;color:var(--deep);cursor:pointer;white-space:nowrap}
 .igs .seg button[aria-pressed=true]{background:var(--br);color:#fff}
+.igs .kd{display:flex;gap:18px;padding:0 12px 10px;font-size:13px;font-weight:700}.igs .kd label{display:flex;align-items:center;gap:7px;min-height:36px;white-space:nowrap;cursor:pointer}.igs .kd input{width:18px;height:18px;accent-color:var(--br)}
+.igs .nt{padding:0 12px 10px;font-size:12px;color:var(--deep);line-height:1.7}
 .igs form{display:flex;gap:8px;margin:0 12px 10px}.igs form input{flex:1;min-width:0;font-size:16px}.igs form .btn{padding:10px 16px}
 .igs .lst{max-height:320px;overflow-y:auto;direction:ltr;border-top:1px solid var(--line)}
 .igs .s{direction:rtl;display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #F1E8DA;cursor:pointer;min-width:0}
@@ -201,6 +203,8 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
         <p class="mu-note" id="vqrNote" hidden>يُرسم الباركود والرقم على الفيديو قبل النشر على كل المنصات وقبل المشاركة إلى واتساب. هذا يعيد تجهيز الفيديو على الهاتف، بنفس مقاس الفيديو الأصلي وبجودة عالية جداً لا يظهر فرقها للعين. يأخذ بضع دقائق حسب طول الفيديو (فيديو 4K أبطأ بكثير)، فأبقِ الشاشة مفتوحة.</p>
         <div class="igs" id="igs"><div class="h">🎵 أغنية إنستغرام</div>
           <div class="seg" role="group" aria-label="طريقة اختيار الأغنية"><button type="button" id="igsT" aria-pressed="true">الترند الآن</button><button type="button" id="igsS" aria-pressed="false">أبحث بنفسي</button></div>
+          <div class="kd" id="igsK" role="radiogroup" aria-label="نوع الصوت"><label><input type="radio" name="igk" value="m" checked> موسيقى مرخّصة</label><label><input type="radio" name="igk" value="o"> أصوات الريلز</label></div>
+          <div class="nt" id="igsNt"></div>
           <form id="igsF" hidden><input type="text" id="igsQ" enterkeyhint="search" maxlength="80" placeholder="اسم الأغنية أو الفنان" aria-label="اسم الأغنية أو الفنان"><button class="btn">بحث</button></form>
           <div class="lst" id="igsL" role="radiogroup" aria-label="الأغاني"></div>
           <div class="pk" id="igsP" hidden><div class="t"><b id="igsN" dir="auto"></b><button type="button" class="btn ghost" id="igsX">إلغاء الاختيار</button></div>
@@ -1095,26 +1099,32 @@ $('waShare').onclick=async()=>{if(!files.length){toast(kind==='image'?'اختر 
     await navigator.share({files:waCache.fl});toast('النص منسوخ — الصقه في الحالة أو في وصف منتج الكتالوج',6000)
   }catch(e){if(e&&e.name==='AbortError')return;toast(e&&e.name==='NotAllowedError'?'الملف جاهز — اضغط الزر مرة ثانية للمشاركة':'تعذرت المشاركة',5000)}};
 // ---------- أغنية ريلز إنستغرام: من مكتبة Meta الرسمية (الرائجة أو بالبحث) وتُركَّب عند النشر ----------
-let igSong=null,igsMode='t',igsReq=0;const igsData={t:null,s:null};
+let igSong=null,igsMode='t',igsKind='m',igsReq=0;const igsData={}; // المفتاح: الطريقة + النوع (tm، to، sm، so)
+const igsKey=()=>igsMode+igsKind;
+const igsNote=()=>{$('igsNt').textContent=igsKind==='m'?'موسيقى من مكتبة Meta، وهي الأسلم لحساب تجاري. لا تشمل أغاني المشاهير.':'أصوات يستعملها الناس في الريلز، ومنها أغانٍ معروفة. قد يكتم إنستغرام صوتاً محمياً، فاسمعه أولاً.'};
 const igsMsg=m=>{$('igsL').innerHTML='<div class="em">'+m+'</div>'};
 function igsStop(){const a=$('igsA');if(!a.paused)a.pause();document.querySelectorAll('#igsL [data-pl]').forEach(b=>b.textContent='▶ اسمع')}
-async function igsLoad(m,q){const n=++igsReq;igsMsg('جارٍ التحميل…');
-  try{const r=await fetch('/api/meta-publish?audio=1'+(q?'&q='+encodeURIComponent(q):''),{headers:{authorization:'Bearer '+await idTok()}});const d=await r.json();
-    if(!d.ok)throw new Error(d.error||httpMsg(r.status));igsData[m]=d.items||[];if(n===igsReq&&igsMode===m)igsRender()}
-  catch(e){if(n===igsReq&&igsMode===m)igsMsg('تعذر جلب الأغاني: <bdi>'+esc(e.message||e)+'</bdi><br>يمكنك إضافة الأغنية من داخل تطبيق إنستغرام.<br><button type="button" class="btn ghost" data-again>إعادة المحاولة</button>')}}
-function igsRender(){igsStop();const L=igsData[igsMode];
+async function igsLoad(q){const n=++igsReq,m=igsKey();igsMsg('جارٍ التحميل…');
+  try{const r=await fetch('/api/meta-publish?audio=1'+(igsKind==='o'?'&type=original_sound':'')+(q?'&q='+encodeURIComponent(q):''),{headers:{authorization:'Bearer '+await idTok()}});const d=await r.json();
+    if(!d.ok)throw new Error(d.error||httpMsg(r.status));igsData[m]=d.items||[];if(n===igsReq)igsRender()}
+  catch(e){if(n===igsReq)igsMsg('تعذر جلب الأغاني: <bdi>'+esc(e.message||e)+'</bdi><br>يمكنك إضافة الأغنية من داخل تطبيق إنستغرام.<br><button type="button" class="btn ghost" data-again>إعادة المحاولة</button>')}}
+function igsRender(){igsStop();igsNote();const L=igsData[igsKey()];
   if(!L){igsMsg('اكتب اسم الأغنية أو الفنان ثم اضغط «بحث».');return}
   if(!L.length){igsMsg(igsMode==='s'?'لا توجد نتيجة. جرّب اسماً آخر، أو بالحروف اللاتينية.':'لا توجد أغانٍ رائجة متاحة لحسابك الآن. جرّب «أبحث بنفسي».');return}
-  $('igsL').innerHTML=L.map((x,i)=>`<label class="s"><input type="radio" name="igs" value="${i}"${igSong&&igSong.id===x.id?' checked':''}><span class="tx"><b dir="auto">${esc(x.title)}</b><small><bdi>${esc(x.artist)}</bdi>${x.ms?' <bdi>'+mmss(x.ms/1000)+'</bdi>':''}</small></span>${/^https:/.test(x.play)?`<button type="button" data-pl="${i}">▶ اسمع</button>`:/^https:/.test(x.page)?`<a href="${esc(x.page)}" target="_blank" rel="noopener">▶ اسمع</a>`:''}</label>`).join('')}
-function igsPick(x){igSong=x;$('igsP').hidden=!x;if(x)$('igsN').textContent=x.title+(x.artist?' — '+x.artist:'')}
-function igsTab(m){igsMode=m;igsReq++;$('igsT').setAttribute('aria-pressed',m==='t');$('igsS').setAttribute('aria-pressed',m==='s');$('igsF').hidden=m!=='s';if(m==='t'&&!igsData.t)igsLoad('t');else igsRender();if(m==='s')$('igsQ').focus()}
-let igsOn=false;function igsInit(){if(igsOn)return;igsOn=true;igsLoad('t')}
+  $('igsL').innerHTML=L.map((x,i)=>`<label class="s"><input type="radio" name="igs" value="${i}"${igSong&&igSong.id===x.id?' checked':''}><span class="tx"><b dir="auto">${esc(igsName(x))}</b><small><bdi>${esc(igsKind==='o'?'@'+x.artist:x.artist)}</bdi>${x.ms?' <bdi>'+mmss(x.ms/1000)+'</bdi>':''}</small></span>${/^https:/.test(x.play)?`<button type="button" data-pl="${i}">▶ اسمع</button>`:/^https:/.test(x.page)?`<a href="${esc(x.page)}" target="_blank" rel="noopener">▶ اسمع</a>`:''}</label>`).join('')}
+// أصوات بلا اسم: Meta تسمّيها كلها «المقطع الصوتي الأصلي»، فنميّزها بصاحبها
+function igsName(x){return !x.title||/^(المقطع الصوتي الأصلي|original audio|audio original)$/i.test(x.title.trim())?'صوت '+x.artist:x.title}
+function igsPick(x){if(x)x={...x,title:igsName(x)};igSong=x;$('igsP').hidden=!x;if(x)$('igsN').textContent=x.title+(x.artist?' — '+x.artist:'')}
+function igsShow(){igsNote();const q=$('igsQ').value.trim();if(igsMode==='t'&&!igsData[igsKey()])igsLoad();else if(igsMode==='s'&&q)igsLoad(q);else igsRender()}
+function igsTab(m){igsMode=m;igsReq++;$('igsT').setAttribute('aria-pressed',m==='t');$('igsS').setAttribute('aria-pressed',m==='s');$('igsF').hidden=m!=='s';igsShow();if(m==='s'&&!$('igsQ').value)$('igsQ').focus()}
+let igsOn=false;function igsInit(){if(igsOn)return;igsOn=true;igsShow()}
+$('igsK').onchange=e=>{igsKind=e.target.value;igsReq++;igsShow()};
 $('igsT').onclick=()=>igsTab('t');$('igsS').onclick=()=>igsTab('s');
-$('igsF').onsubmit=e=>{e.preventDefault();const q=$('igsQ').value.trim();if(!q){toast('اكتب اسم الأغنية أولاً');return}$('igsQ').blur();igsLoad('s',q)};
-$('igsL').addEventListener('change',e=>{if(e.target.name==='igs')igsPick(igsData[igsMode][+e.target.value])});
-$('igsL').addEventListener('click',e=>{if(e.target.closest('[data-again]')){igsLoad(igsMode,igsMode==='s'?$('igsQ').value.trim():'');return}
+$('igsF').onsubmit=e=>{e.preventDefault();const q=$('igsQ').value.trim();if(!q){toast('اكتب اسم الأغنية أولاً');return}$('igsQ').blur();igsLoad(q)};
+$('igsL').addEventListener('change',e=>{if(e.target.name==='igs')igsPick(igsData[igsKey()][+e.target.value])});
+$('igsL').addEventListener('click',e=>{if(e.target.closest('[data-again]')){igsLoad(igsMode==='s'?$('igsQ').value.trim():'');return}
   const b=e.target.closest('[data-pl]');if(!b)return;e.preventDefault();const was=b.textContent.startsWith('■');igsStop();if(was)return;
-  const a=$('igsA');a.src=igsData[igsMode][+b.dataset.pl].play;b.textContent='■ إيقاف';a.play().catch(x=>{if(x&&x.name==='AbortError')return;igsStop();toast('تعذر تشغيل المقطع')})});
+  const a=$('igsA');a.src=igsData[igsKey()][+b.dataset.pl].play;b.textContent='■ إيقاف';a.play().catch(x=>{if(x&&x.name==='AbortError')return;igsStop();toast('تعذر تشغيل المقطع')})});
 $('igsA').onended=igsStop;
 $('igsX').onclick=()=>{igsPick(null);document.querySelectorAll('#igsL input:checked').forEach(x=>x.checked=false)};
 $('igsAv').oninput=()=>$('igsAo').textContent=$('igsAv').value+'%';$('igsVv').oninput=()=>$('igsVo').textContent=$('igsVv').value+'%';

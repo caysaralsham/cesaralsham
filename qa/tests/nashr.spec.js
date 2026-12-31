@@ -83,3 +83,23 @@ test('النشر: المنصات واحدة بعد الأخرى، وسبب مف�
   await expect(page.locator('#status')).toContainText('الخادم تجاوز طاقته');
   await expect(page.locator('#status')).not.toContainText('HTTP 503');
 });
+
+test('أغنية إنستغرام: ترند أو بحث، والاختيار يُرسل مع الريلز وفيسبوك يصل مسودة', async ({ page }) => {
+  const errs = await open(page);
+  const r = await page.evaluate(async () => {
+    const calls = []; const J = o => new Response(JSON.stringify(o));
+    window.fetch = async (u, o) => { u = String(u); if (!u.includes('/api/meta-publish')) return J({});
+      if (u.includes('audio=1')) { calls.push(u); return J({ ok: true, items: [{ id: '123456789', title: u.includes('q=') ? 'بحث' : 'ترند', artist: 'x', ms: 9000, play: '', page: '' }] }); }
+      const b = JSON.parse(o.body); calls.push(b); return J({ ok: true, out: { [b.platforms[0]]: { ok: true, id: '1', draft: b.platforms[0] === 'fb' && b.fbDraft } } }); };
+    A = { currentUser: { getIdToken: async () => 't' } }; const q = { orderBy: () => q, limit: () => q, get: async () => ({ docs: [] }), doc: () => ({ set: async () => {}, update: async () => {} }) }; db = { collection: () => q };
+    upload = async () => 'https://f/v.mp4'; confirm = () => true;
+    kind = 'video'; files = [{ f: new File(['x'], 'a.mp4', { type: 'video/mp4' }), hash: 'z', d: 9, w: 1080, h: 1920 }]; $('text').value = 'نص'; $('vqr').checked = false; $('draftMode').checked = true;
+    sel.clear(); sel.add('fb'); sel.add('ig'); render(); await new Promise(r => setTimeout(r, 100));
+    $('igsS').click(); $('igsQ').value = 'بيانو'; $('igsF').requestSubmit(); await new Promise(r => setTimeout(r, 100));
+    document.querySelector('#igsL input').click(); await publish(['fb', 'ig']); return calls;
+  });
+  expect(r[0]).not.toContain('q='); expect(r[1]).toContain('q=');
+  const fb = r.find(x => x.platforms && x.platforms[0] === 'fb'), ig = r.find(x => x.platforms && x.platforms[0] === 'ig');
+  expect(fb.fbDraft).toBe(true); expect(ig.igAudio.id).toBe('123456789');
+  expect(errs).toEqual([]);
+});

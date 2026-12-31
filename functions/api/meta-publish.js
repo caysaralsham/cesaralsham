@@ -54,7 +54,7 @@ async function gpost(path, params, token, base = G) {
 }
 const PAGE_ID = '112512051459689'; // قيصر الشام للحجر والرخام 2
 // المفتاح المحفوظ قد يكون مفتاح صفحة أو مفتاح مستخدم؛ في الحالة الثانية نأخذ منه مفتاح الصفحة
-export async function ids(token, env) {
+async function ids(token, env) {
   let acc = null;
   try { acc = await gget('me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&limit=100', token); } catch (e) {}
   const p = acc && (acc.data || []).find(x => x.id === (env.META_PAGE_ID || PAGE_ID));
@@ -66,13 +66,13 @@ export async function ids(token, env) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // قائمة أغاني إنستغرام المسموح تركيبها من أداة خارجية: بلا كلمة بحث = الرائجة الآن
-export async function igAudio(stored, I, q, type = 'music') {
+async function igAudio(stored, I, q, type = 'music') {
   if (!I.igId) throw new Error('حساب إنستغرام غير مربوط بالصفحة');
   const path = `ig_audio?audio_type=${type}&user_id=${I.igId}` + (q ? '&search_query=' + encodeURIComponent(q) : '');
   let d, err; // Meta تطلب مفتاح مستخدم هنا، فنجرّب المفتاح المحفوظ أولاً ثم مفتاح الصفحة
   for (const t of [...new Set([stored, I.token])]) { try { d = await gget(path, t, GA); break; } catch (e) { err = err || e; } }
   if (!d) throw err;
-  return (d.audio || d.data || []).filter(x => x && x.audio_id).map(x => ({ id: String(x.audio_id), title: x.title || '', artist: x.display_artist || x.ig_username || '', ms: +x.duration_in_ms || 0, play: x.download_url || '', page: x.on_platform_audio_preview_link || '', cover: x.cover_artwork_thumbnail_uri || '' }));
+  return (d.audio || d.data || []).filter(x => x && x.audio_id).map(x => ({ id: String(x.audio_id), title: x.title || '', artist: x.display_artist || x.ig_username || '', ms: +x.duration_in_ms || 0, play: x.download_url || '', page: x.on_platform_audio_preview_link || (type === 'original_sound' ? `https://www.instagram.com/reels/audio/${x.audio_id}/` : ''), cover: x.cover_artwork_thumbnail_uri || '' }));
 }
 // اختيار الأغنية القادم من الصفحة: معرّف رقمي ومستويات صوت بين 1 و100
 function cleanAudio(a) {
@@ -102,7 +102,7 @@ async function publishIG(igId, token, items, caption, audio) {
   return { id: r.id, link };
 }
 
-export async function publishFB(pageId, token, items, caption, draft) {
+async function publishFB(pageId, token, items, caption, draft) {
   if (items.length === 1 && items[0].type === 'video') {
     if (draft) { // مسودة في Meta Business Suite ← المحتوى ← المسودات: لا يراها أحد حتى ينشرها صاحب الصفحة
       const d = await gpost(`${pageId}/videos`, { file_url: items[0].url, description: caption, published: 'false', unpublished_content_type: 'DRAFT' }, token);
