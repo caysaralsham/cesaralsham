@@ -569,7 +569,7 @@ function problems(ks){const out=[];const add=(k,m,bad=true)=>out.push({k,m,bad})
     if(k==='site'&&!catVal())add(k,'اختر قسم الموقع في الخطوة 4');
     if(k==='pin'&&!$('board').value&&!pinBoardName())add(k,'اختر لوحة Pinterest أو قسم الموقع في الخطوة 4');
     if(k==='gbp'){const gt=gNeed();if(gt)add(k,'الفيديو أطول من 30 ثانية: يُقصّ لـ Google Maps فقط من '+mmss(gStart)+' إلى '+mmss(Math.min(files[0].d,gStart+GLEN))+' (غيّر البداية من «قصّ الفيديو» في الخطوة 1)',false);
-      if(kind==='video'&&files[0]&&(gt?files[0].f.size*GLEN/files[0].d:files[0].f.size)>75e6)add(k,'Google Maps يقبل فيديو حتى 75 ميغا'+(gt?' — حتى بعد القصّ فيديوك كبير (جودة عالية جداً)':''));
+      if(kind==='video'&&files[0]&&(gt?files[0].f.size*GLEN/files[0].d:files[0].f.size)>75e6)add(k,'الفيديو أكبر من 75 ميغا: تُصغَّر نسخة Google Maps وحدها تلقائياً، وتصل خلال ساعة تقريباً',false);
       if(kind==='image'&&files.length>1)add(k,'Google Maps: تُنشر الصورة الأولى فقط مع المنشور',false);
       if(/\d[\d\s.\-]{7,}\d/.test(txt(k)))add(k,'رقم الهاتف يُحذف من نص Google Maps تلقائياً (Google يرفضه) — الاتصال يكون من زر «اتصال»',false)}
     if(k==='yt'&&!catVal())add(k,'لم تختر القسم في الخطوة 4 — الفيديو لن يُضاف إلى قائمة تشغيل',false);
@@ -600,7 +600,7 @@ function renderLog(){const L=$('log');const note=logCloud?'':'<div class="warn">
 $('log').addEventListener('click',e=>{const t=e.target.closest('.t');if(t)t.classList.toggle('open')});
 // ---------- حالة النشر ----------
 const S={};function row(k,status,msg,link){S[k]={status,msg,link};const lab={wait:'بانتظار',run:'قيد التنفيذ',ok:'تم النشر',fail:'فشل النشر',skip:'تم التخطي'}[status];
-  $('status').innerHTML=Object.keys(S).map(k=>{const x=S[k],p=P[k];return `<div class="sr"><span class="ic ${p.cls}">${p.ic}</span><b>${p.name}</b><span class="pill p-${x.status}">${x.status==='ok'&&/مسودة/.test(x.msg||'')?'مسودة جاهزة':({wait:'بانتظار',run:'قيد التنفيذ',ok:'تم النشر',fail:'فشل النشر',skip:'تم التخطي'})[x.status]}</span><span class="m" title="${esc(x.msg||'')}">${esc(x.msg||'')}</span>${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">فتح المنشور ↗</a>`:''}</div>`}).join('')}
+  $('status').innerHTML=Object.keys(S).map(k=>{const x=S[k],p=P[k];return `<div class="sr"><span class="ic ${p.cls}">${p.ic}</span><b>${p.name}</b><span class="pill p-${x.status}">${x.status==='ok'&&/مسودة/.test(x.msg||'')?'مسودة جاهزة':x.status==='ok'&&/تُصغَّر/.test(x.msg||'')?'قيد التصغير':({wait:'بانتظار',run:'قيد التنفيذ',ok:'تم النشر',fail:'فشل النشر',skip:'تم التخطي'})[x.status]}</span><span class="m" title="${esc(x.msg||'')}">${esc(x.msg||'')}</span>${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">فتح المنشور ↗</a>`:''}</div>`}).join('')}
 $('status').addEventListener('click',e=>{const m=e.target.closest('.m');if(m)m.classList.toggle('open')});
 // بعد وصول مسودة تيك توك: النص ظاهر مع زر نسخ وزر إرساله للهاتف عبر واتساب (المسودة بتنفتح بتطبيق الهاتف)
 function tkAfterShow(t){if(!t)return;$('tkAfterTx').value=t;$('tkAfterWa').href='https://wa.me/?text='+encodeURIComponent(t);$('tkAfter').hidden=false;

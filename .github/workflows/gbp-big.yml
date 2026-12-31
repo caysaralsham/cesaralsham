@@ -1,0 +1,32 @@
+name: تصغير الفيديوهات الكبيرة لـ Google Maps
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      again:
+        description: عدد آخر الفيديوهات المتخطّاة سابقاً التي تُعاد
+        default: '0'
+
+concurrency:
+  group: gbp-big
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: تصغير ورفع
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AGAIN: ${{ inputs.again || '0' }}
+        run: bash scripts/gbp-big.sh

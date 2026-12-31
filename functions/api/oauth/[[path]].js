@@ -324,6 +324,31 @@ async function gbpVideo(t, loc, url, maps) { // Google لا يقبل الفيد�
   // لا نستعمل d.googleUrl: رابط lh3.googleusercontent مؤقت يعطي 404 حتى ينتهي Google من معالجة الفيديو ومراجعته
   return { id: d.name || '', link: maps || 'https://business.google.com/', note: 'تم رفع الفيديو إلى «الصور والفيديو» في ملفك على Maps — يظهر للناس بعد أن يعالجه Google ويراجعه (من ساعات إلى يوم أو يومين)' };
 }
+// ---------- فيديو أكبر من 75 ميغا: تُصغَّر نسخة Maps وحدها في GitHub Actions ثم تُرفع (الأصل لا يتغير) ----------
+// سجل مستقل لكل فيديو (gbpbig:<المفتاح>) — s: q = ينتظر، r = قيد المعالجة، d = رُفع، e = فشل نهائي
+const bigKey = u => 'gbpbig:' + decodeURIComponent(String(u).split('?')[0].split('/').pop()).replace(/[^A-Za-z0-9._-]/g, '_').slice(-120);
+async function bigAdd(env, url, title) {
+  const k = bigKey(url); if (await env.SOCIAL_KV.get(k)) return false;
+  await env.SOCIAL_KV.put(k, JSON.stringify({ url, title: String(title || '').split('|')[0].trim().slice(0, 100), s: 'q', n: 0, at: Date.now() })); return true;
+}
+async function bigList(env) {
+  const l = await env.SOCIAL_KV.list({ prefix: 'gbpbig:' }), out = [];
+  for (const x of l.keys) { const v = JSON.parse(await env.SOCIAL_KV.get(x.name) || 'null'); if (v) out.push({ k: x.name, ...v }); }
+  return out.sort((a, b) => a.at - b.at);
+}
+async function bigDone(env, bd) {
+  const k = String(bd.k || ''); if (!/^gbpbig:[A-Za-z0-9._-]+$/.test(k)) return { ok: false, error: 'bad' };
+  const v = JSON.parse(await env.SOCIAL_KV.get(k) || 'null'); if (!v) return { ok: false, error: 'bad' };
+  if (v.s === 'd') return { ok: true, already: true }; // لا تكرار
+  let err = '';
+  if (bd.ok && GHOUT.test(String(bd.url))) {
+    try { const t = await getTok(env, 'gbp'); if (!t.loc) { const l = await gbpLoc(t.access); t.loc = l.name; t.maps = l.maps || ''; } const r = await gbpVideo(t, t.loc, bd.url, t.maps); v.s = 'd'; v.id = r.id; v.done = Date.now(); delete v.err; }
+    catch (e) { err = clean(e.message || e).slice(0, 200); }
+  } else err = clean(bd.err || 'فشل التصغير').slice(0, 200);
+  if (err) { v.err = err; v.n = (v.n || 0) + 1; v.s = v.n < 3 ? 'q' : 'e'; if (v.s === 'e') await evAdd(env, 'err', v.title || 'فيديو Google Maps', 'تعذر نشره على Google Maps بعد 3 محاولات: ' + err); }
+  await env.SOCIAL_KV.put(k, JSON.stringify(v));
+  return { ok: !err, err, title: v.title };
+}
 async function pubGbp(env, b) {
   const t = await getTok(env, 'gbp');
   let loc = t.loc; if (!loc || t.maps === undefined) { const l = await gbpLoc(t.access); loc = l.name; t.loc = loc; t.name = l.title; t.maps = l.maps || ''; await env.SOCIAL_KV.put('tok:gbp', JSON.stringify(t)); }
@@ -331,7 +356,9 @@ async function pubGbp(env, b) {
   const v = items.find(x => x.type === 'video');
   if (v) {
     try { return await gbpVideo(t, loc, v.url, t.maps); }
-    catch (e) { // إن رفض Google الفيديو: ننشر صورة الغلاف كمنشور بدل ما يفشل كلياً
+    catch (e) {
+      if (/^BIG/.test(String(e.message))) { await bigAdd(env, v.url, b.title); return { id: bigKey(v.url), link: t.maps || 'https://business.google.com/', note: 'الفيديو أكبر من 75 ميغا: تُصغَّر نسخة Google Maps تلقائياً ثم تُرسل خلال ساعة تقريباً' }; }
+      // إن رفض Google الفيديو: ننشر صورة الغلاف كمنشور بدل ما يفشل كلياً
       if (b.cover && ALLOW.test(String(b.cover))) { const r = await gbpPhotoPost(t, loc, b.cover, b.text); return { ...r, note: 'Google رفض الفيديو، فنُشرت صورة الغلاف كمنشور مع زر «اتصال» — السبب: ' + clean(e.message || e).slice(0, 160) }; }
       throw e;
     }
@@ -422,7 +449,7 @@ async function ytqRun(env) {
   return { ok: true, ran: 1, id: due.id || '', err: due.err || '', left: left() };
 }
 
-// ---------- Google Maps: فيديو واحد يومياً من قائمة النشر (بلا تكرار، يتخطى الكبير والعام العنوان) ----------
+// ---------- Google Maps: فيديو واحد يومياً من قائمة النشر (بلا تكرار، الكبير يُحوَّل إلى التصغير، ويتخطى العام العنوان) ----------
 async function gbpRun(env) {
   const st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"done":[],"skip":[]}'), q = await ytqLoad(env), now = Date.now();
   const key = x => String(x.oldUrl || x.url).split('/').pop();
@@ -433,7 +460,7 @@ async function gbpRun(env) {
   let err = '';
   for (const x of todo.slice(0, 3)) {
     try { const r = await gbpVideo(t, loc, x.url, t.maps); st.done.push(key(x)); st.last = { title: String(x.title).split('|')[0].trim(), at: new Date().toISOString(), id: r.id }; await env.SOCIAL_KV.put('gbpst', JSON.stringify(st)); return { ok: true, ran: 1, title: st.last.title, left: todo.length - 1, err: '' }; }
-    catch (e) { const m = clean(e.message || e).slice(0, 200); err = m; if (/^BIG/.test(m)) { st.skip.push(key(x)); continue; } break; }
+    catch (e) { const m = clean(e.message || e).slice(0, 200); err = m; if (/^BIG/.test(m)) { await bigAdd(env, x.url, x.title); st.skip.push(key(x)); err = ''; continue; } break; }
   }
   await env.SOCIAL_KV.put('gbpst', JSON.stringify(st));
   return { ok: true, ran: 0, left: todo.length, err };
@@ -480,7 +507,7 @@ const encLoad = async env => JSON.parse(await env.SOCIAL_KV.get('encq') || '[]')
 const encSave = (env, q) => env.SOCIAL_KV.put('encq', JSON.stringify(q));
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(16).padStart(2, '0')).join('');
 
-const JOB_ROUTES = ['ytq-run', 'ytq-wide-next', 'ytq-wide-apply', 'gbp-run', 'pin-run', 'ytq-mirror-next', 'ytq-mirror-done', 'ytq-heal', 'ytq-retitle-next', 'ytq-retitle', 'enc-retry', 'enc-next', 'enc-done'];
+const JOB_ROUTES = ['ytq-run', 'ytq-wide-next', 'ytq-wide-apply', 'gbp-run', 'gbp-big-next', 'gbp-big-done', 'gbp-big-again', 'pin-run', 'ytq-mirror-next', 'ytq-mirror-done', 'ytq-heal', 'ytq-retitle-next', 'ytq-retitle', 'enc-retry', 'enc-next', 'enc-done'];
 
 export async function onRequest({ request, env, params }) {
   const parts = [].concat(params.path || []); const [a, b] = parts; const url = new URL(request.url);
@@ -526,7 +553,22 @@ export async function onRequest({ request, env, params }) {
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     try { return json(await gbpRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
   }
-  if (a === 'gbp-status' && request.method === 'GET') { const st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"done":[],"skip":[]}'); return json({ ok: true, done: st.done.length, skip: st.skip.length, last: st.last || null, keys: st.done }); }
+  if (a === 'gbp-big-next' && request.method === 'POST') { // يستدعيه GitHub Actions: أقدم فيديو كبير ينتظر التصغير
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const it = (await bigList(env)).find(x => x.s === 'q' || (x.s === 'r' && x.t < Date.now() - 60 * 60e3)); if (!it) return json({ ok: true, item: null });
+    const { k, ...v } = it; v.s = 'r'; v.t = Date.now(); await env.SOCIAL_KV.put(k, JSON.stringify(v)); return json({ ok: true, item: { k, url: v.url } });
+  }
+  if (a === 'gbp-big-done' && request.method === 'POST') { // بعد التصغير: يرفع النسخة الصغيرة إلى Maps
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    try { return json(await bigDone(env, await request.json().catch(() => ({})))); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
+  }
+  if (a === 'gbp-big-again' && request.method === 'POST') { // يعيد آخر n فيديو تُخطّي سابقاً بسبب الحجم إلى طابور التصغير
+    if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
+    const n = Math.min(10, Math.max(0, Number(new URL(request.url).searchParams.get('n')) || 0)), st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"skip":[]}'), q = await ytqLoad(env), added = [];
+    for (const key of n ? st.skip.slice(-n) : []) { const x = q.find(i => String(i.oldUrl || i.url).split('/').pop() === key); if (x && GHOUT.test(String(x.url)) && await bigAdd(env, x.url, x.title)) added.push(String(x.title).split('|')[0].trim()); }
+    return json({ ok: true, added });
+  }
+  if (a === 'gbp-status' && request.method === 'GET') { const st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"done":[],"skip":[]}'); return json({ ok: true, done: st.done.length, skip: st.skip.length, last: st.last || null, keys: st.done, big: (await bigList(env)).map(x => ({ title: x.title, s: x.s, err: x.err || '' })) }); }
   if (a === 'pin-run' && request.method === 'POST') { // يستدعيه GitHub Actions: فيديو واحد إلى Pinterest
     if (!env.SOCIAL_KV) return json({ ok: false, error: 'no-kv' }, 503);
     try { return json(await pinRun(env)); } catch (e) { return json({ ok: false, error: clean(e.message) }, 500); }
