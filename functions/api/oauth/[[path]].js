@@ -427,6 +427,19 @@ function buildMeta(o) {
 async function evAdd(env, type, title, msg) {
   try { const l = JSON.parse(await env.SOCIAL_KV.get('ytev') || '[]'); l.push({ t: Date.now(), type, title: String(title || '').slice(0, 100), msg: String(msg || '').slice(0, 200) }); if (l.length > 60) l.splice(0, l.length - 60); await env.SOCIAL_KV.put('ytev', JSON.stringify(l)); } catch (e) {}
 }
+// نفس اللقطة محفوظة بأكثر من ملف (قورنت المدة وثلاث لقطات): تُنشر نسخة واحدة فقط على كل المنصات
+const DUPS = [["073a6e2e74714149ec-IMG_5961.mp4","sm-mtnjgwzyw2nt0z.mp4"],["0ae7f21e107a9a9cb1-20b3f778-b66d-4694-9107-38249abb3dd4.mp4","sm-mtnkyzsvhj73f6.mp4"],["0aea5aac969a2475a9-IMG_3390.mp4","sm-mtnjnn4v0ze17v.mp4"],["142d9a0a7a14a0a267-IMG_0746.mp4","sm-mtnk3g1z74zpyn.mp4"],["1b776ab38260af92fe-IMG_6114.mp4","sm-mtnkx46affwch2.mp4"],["1d26acfbf2c27cd341-IMG_1676.mp4","sm-mtnjv77bjedh5t.mp4"],["2a2cfe4d94bfeb4b28-37d5856a-8bef-444d-b369-c1d6568e9204.mp4","sm-mtnk4bqhxp1vze.mp4"],["2e60efeb37556c2446-IMG_3341.mp4","sm-mtnjoj9phzwsmx.mp4"],["374fc3bb9c01d005d3-e6e26f257d1af1b30b0d034830a58869_1.mp4","sm-mtnjtncl6xzvk6.mp4"],["455c5770bcf49706c8-IMG_5954.mp4","sm-mtnje0uc8zkn1r.mp4"],["53b2e3f27cfd4ba6b9-IMG_4095.mp4","sm-mtnjjfy6cq7cnk.mp4"],["54e0d6416b1aeb0e5b-9238ecac-cb7d-4548-8386-4d61a2f371f9.mp4","sm-mtnjs36csutqtw.mp4"],["5c526ffb68f28fe4e3-IMG_6189.mp4","sm-mtnkh972drfxar.mp4"],["66bf7b98ceb1527f9c-IMG_1190.mp4","sm-mtnk2clxdwv2et.mp4"],["765eeeb8b34db8805e-607f544a-544f-4585-8ce5-6702ee40ec59.mp4","sm-mtnkpkh9itqisc.mp4"],["818e7ed61a9ad56cec-IMG_4169.mp4","sm-mtnjis5h6u5vt1.mp4"],["92b6291cf447cd7f4d-IMG_6198.mp4","sm-mtnkj0w4j1wnyn.mp4"],["9438fe9ca3efb2c7bc-4584a46c-f8dc-466f-af72-81eaa00b1eac.mp4","sm-mtnkm1ruseix4i.mp4"],["9f9543906fada9afe5-v09044g40000cqkbmk7og65qpb1nubog.mp4","sm-mtnkus5oq4v0pm.mp4"],["a1ff523943ae19250c-d2adef51-9774-49af-898a-70f3244f59a4.mp4","sm-mtnkrztpkq9256.mp4"],["a317aea277700bbfbb-IMG_0691.mp4","sm-mtnk5hqhd8ejdd.mp4"],["b0286dcf4270fbd7bd-b028684e-2ed1-4af7-9fdf-607e7d54cde1.mp4","sm-mtnklhz3ufstzu.mp4"],["cef93b2862da07c941-IMG_3071.mp4","sm-mtnjqgcatop6dh.mp4"],["d2093e83909aa57320-IMG_4174.mp4","sm-mtnjlu6pzcm552.mp4"],["d3a185bdc80de093df-7aefbea3-89ac-4835-b312-d8a9dc664767.mp4","sm-mtnjxzmyumlbwa.mp4"],["d6d47e97c59d563c88-IMG_0951.mp4","sm-mtnk18ur3b9uza.mp4"],["da309ddbe108f86946-VID_20260510_183736.mp4","sm-mtnjwwzejb18fp.mp4"],["de846aad4d5710aa42-c2d4587aa8c8447b82cce8c449930b79.mp4","sm-mtnjr87um6pzmx.mp4"],["ed79ab3d39e4d640b7-f9d58040-48aa-4756-b0c8-0370d973ee2f.mp4","sm-mtnkju7a4ab6zw.mp4"],["f6f2ed091f23dd12cb-2f666e33-4fd2-4650-a224-b26bbac05cb0.mp4","sm-mtnko6y93c6hk5.mp4"],["m443864084d63.mp4","out.mp4","sm-yt-gallerynashryt-1797718135218-3mp4-5.mp4"],["m615aad940693.mp4","sm-yt-gallerynashryt-1797716790368-3mp4-1.mp4"],["m825f2de8cf9c.mp4","sm-yt-gallerynashryt-1797718164865-4mp4-6.mp4"],["ma97439f96422.mp4","sm-yt-gallerynashryt-1797716823190-4mp4-2.mp4"],["me574fdba3e42.mp4","sm-yt-gallerynashryt-1797717073881-5mp4-3.mp4"]];
+const dupKey = f => { const g = DUPS.find(a => a.includes(f)); return g ? g[0] : f; };
+const fileOf = x => String(x.oldUrl || x.url).split('/').pop();
+function dropDups(q) {
+  let n = 0;
+  for (const g of DUPS) {
+    const m = q.filter(x => g.includes(fileOf(x)) && x.s !== 'x'); if (m.length < 2) continue;
+    const keep = m.find(x => x.s === 'd' || x.s === 'r') || [...m].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))[0];
+    for (const x of m) if (x !== keep && (x.s === 'q' || x.s === 'e')) { x.s = 'x'; n++; }
+  }
+  return n;
+}
 async function ytqRun(env) {
   const q = await ytqLoad(env), now = Date.now();
   const left = () => q.filter(x => x.s === 'q' || x.s === 'r').length;
@@ -441,6 +454,7 @@ async function ytqRun(env) {
   for (const x of q) if (x.s === 'd' && gone.includes(x.id)) { x.prevId = x.id; delete x.id; x.s = 'q'; x.n = 0; back++; }
   // ما فشل نشره يعود مرة واحدة إلى القائمة
   for (const x of q) if (x.s === 'e' && !x.again) { x.again = 1; x.s = 'q'; x.n = 0; delete x.err; back++; }
+  back += dropDups(q);
   if (back) await ytqSave(env, q);
   // لا يُنشر شيء قبل موعده: من 11:00 حتى 15:59 صباحًا، ومن 20:00 حتى 02:59 مساءً (تأخر الجدول بعد منتصف الليل يُحسب لمساء اليوم السابق)
   const h = loc(now).getUTCHours();
@@ -459,7 +473,7 @@ async function ytqRun(env) {
 async function gbpRun(env) {
   const st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"done":[],"skip":[]}'), q = await ytqLoad(env), now = Date.now();
   const key = x => String(x.oldUrl || x.url).split('/').pop();
-  const todo = q.filter(x => GHOUT.test(String(x.url || '')) && Date.parse(x.at) <= now && !st.done.includes(key(x)) && !st.skip.includes(key(x)) && !/^\s*رخام وحجر طبيعي\s*$/.test(String(x.title || '').split('|')[0])).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const todo = q.filter(x => GHOUT.test(String(x.url || '')) && Date.parse(x.at) <= now && x.s !== 'x' && !st.done.some(d => dupKey(d) === dupKey(key(x))) && !st.skip.includes(key(x)) && !/^\s*رخام وحجر طبيعي\s*$/.test(String(x.title || '').split('|')[0])).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   if (!todo.length) return { ok: true, ran: 0, left: 0 };
   const t = await getTok(env, 'gbp');
   let loc = t.loc; if (!loc || t.maps === undefined) { const l = await gbpLoc(t.access); loc = l.name; t.loc = loc; t.name = l.title; t.maps = l.maps || ''; await env.SOCIAL_KV.put('tok:gbp', JSON.stringify(t)); }
@@ -477,7 +491,7 @@ const PIN_PAGE = { 'جرون حمامات رخام': 'a3mal-bassin-en-bloc-de-ma
 async function pinRun(env) {
   const st = JSON.parse(await env.SOCIAL_KV.get('pinst') || '{"done":[]}'), q = await ytqLoad(env), now = Date.now();
   const key = x => String(x.oldUrl || x.url).split('/').pop();
-  const todo = q.filter(x => GHOUT.test(String(x.url || '')) && Date.parse(x.at) <= now && !st.done.includes(key(x)) && !/^\s*رخام وحجر طبيعي\s*$/.test(String(x.title || '').split('|')[0])).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const todo = q.filter(x => GHOUT.test(String(x.url || '')) && Date.parse(x.at) <= now && x.s !== 'x' && !st.done.some(d => dupKey(d) === dupKey(key(x))) && !/^\s*رخام وحجر طبيعي\s*$/.test(String(x.title || '').split('|')[0])).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   if (!todo.length) return { ok: true, ran: 0, left: 0 };
   let err = '';
   for (const x of todo.slice(0, 5)) {
@@ -498,6 +512,7 @@ const svCat = t => { const n = svNorm(t); for (const [re, c] of SV_RULES) if (re
 async function siteVideos(env) {
   const q = await ytqLoad(env), now = Date.now(), out = [];
   for (const x of q) {
+    if (x.s === 'x') continue;
     const gh = GHOUT.test(String(x.url || '')); if (!gh && !/^https:\/\/firebasestorage\.googleapis\.com\//.test(String(x.url || ''))) continue;
     const pa = Date.parse(x.at); if (!pa || pa > now) continue;
     const parts = String(x.title || '').split('|'), ar = parts[0].trim();
@@ -681,7 +696,7 @@ export async function onRequest({ request, env, params }) {
     if (a === 'ytq-retry' && request.method === 'POST') { // إعادة محاولة كل ما فشل نشره (يعود للقائمة بحسب موعده)
       const q = await ytqLoad(env); let n = 0; for (const x of q) if (x.s === 'e') { x.s = 'q'; x.n = 0; delete x.err; n++; } if (n) await ytqSave(env, q); return json({ ok: true, n });
     }
-    if (a === 'ytq-list') { const q = await ytqLoad(env); return json({ ok: true, items: q.map(x => ({ title: x.title, at: x.at, s: x.s, id: x.id || '', err: x.err || '', url: x.url })) }); }
+    if (a === 'ytq-list') { const q = await ytqLoad(env); return json({ ok: true, items: q.filter(x => x.s !== 'x').map(x => ({ title: x.title, at: x.at, s: x.s, id: x.id || '', err: x.err || '', url: x.url })) }); }
     if (a === 'status') {
       const out = {}; for (const k of Object.keys(PF)) { const c = configured(env, k); let t = null; if (c) t = JSON.parse(await env.SOCIAL_KV.get('tok:' + k) || 'null'); out[k] = { configured: c, connected: !!(t && (t.refresh || t.exp > Date.now())), name: t ? t.name || '' : '', board: t ? t.board || '' : '', missing: c ? [] : [!env.SOCIAL_KV && 'SOCIAL_KV', !PF[k].id(env) && 'ID', !PF[k].secret(env) && 'SECRET'].filter(Boolean) }; }
       return json({ ok: true, ...out });
