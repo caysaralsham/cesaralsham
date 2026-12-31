@@ -118,6 +118,57 @@ async function getTok(env, pf) {
 
 // ---------- ملف المصدر ----------
 const GHOUT = /^https:\/\/github\.com\/caysaralsham\/cesaralsham\/releases\/download\/ytq-out\/[A-Za-z0-9._-]+$/;
+const PART = 8 * 1024 * 1024; // من مضاعفات 256 كيلوبايت (شرط يوتيوب)
+// قراءة جزء واحد من الملف، مع إعادة المحاولة عند انقطاع الاتصال
+async function readPart(url, a, z, len) {
+  let err; for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(url, { headers: { range: `bytes=${a}-${z}` } });
+      if (r.status !== 206) { try { await r.body.cancel(); } catch (e) {} throw new Error('تعذر قراءة جزء من الفيديو (' + r.status + ')'); }
+      const buf = await r.arrayBuffer(); if (buf.byteLength !== z - a + 1) throw new Error('جزء ناقص من الفيديو');
+      return buf;
+    } catch (e) { err = e; if (i < 2) await sleep(800 * (i + 1)); }
+  }
+  throw err;
+}
+// الملف كتيار واحد معلوم الحجم: جزء واحد فقط في الذاكرة في كل لحظة (head وtail لحقول نموذج Pinterest)
+function partStream(url, len, head, tail) {
+  const h = head ? head.byteLength : 0, e = tail ? tail.byteLength : 0;
+  const { readable, writable } = new FixedLengthStream(h + len + e), w = writable.getWriter();
+  (async () => {
+    try {
+      if (h) await w.write(head);
+      for (let a = 0; a < len; a += PART) await w.write(new Uint8Array(await readPart(url, a, Math.min(a + PART, len) - 1, len)));
+      if (e) await w.write(tail);
+      await w.close();
+    } catch (x) { try { await w.abort(x); } catch (y) {} }
+  })();
+  return readable;
+}
+// رفع يوتيوب على أجزاء (Resumable): بعد كل جزء يخبرنا يوتيوب بما وصله فنكمل منه
+async function ytParts(loc, url, len, type) {
+  let a = 0, bad = 0;
+  while (true) {
+    let up = null;
+    if (a < len) {
+      const z = Math.min(a + PART, len) - 1, buf = await readPart(url, a, z, len);
+      try { up = await fetch(loc, { method: 'PUT', redirect: 'manual', headers: { 'content-length': String(buf.byteLength), 'content-type': type, 'content-range': `bytes ${a}-${z}/${len}` }, body: buf }); } catch (e) { up = null; }
+    }
+    if (!up || up.status >= 500) { // انقطاع أو خطأ مؤقت: نسأل يوتيوب أين وصلنا
+      if (++bad > 4) throw new Error('YouTube: انقطع رفع الفيديو' + (up ? ' (' + up.status + ')' : ''));
+      if (up) { try { await up.body.cancel(); } catch (e) {} }
+      await sleep(1000 * bad);
+      try { up = await fetch(loc, { method: 'PUT', redirect: 'manual', headers: { 'content-length': '0', 'content-range': `bytes */${len}` } }); } catch (e) { continue; }
+      if (up.status >= 500) { try { await up.body.cancel(); } catch (e) {} continue; }
+    }
+    if (up.status !== 308) return up;
+    const m = /(\d+)\s*$/.exec(up.headers.get('range') || ''), next = m ? Number(m[1]) + 1 : 0;
+    try { if (up.body) await up.body.cancel(); } catch (e) {}
+    if (next <= a && ++bad > 4) throw new Error('YouTube: توقف رفع الفيديو عند ' + a);
+    if (next > a) bad = 0;
+    a = next;
+  }
+}
 async function source(url, stream) {
   if (!ALLOW.test(String(url)) && !GHOUT.test(String(url))) throw new Error('رابط ملف غير مسموح');
   const r = await fetch(url); if (!r.ok) throw new Error('تعذر قراءة الملف (' + r.status + ')');
@@ -127,12 +178,16 @@ async function source(url, stream) {
     return { r: { buf, arrayBuffer: async () => buf }, len: buf.byteLength, type: 'video/mp4' };
   }
   const len = Number(r.headers.get('content-length') || 0); if (!len) throw new Error('حجم الملف غير معروف');
+  if (len > PART && /^video\//.test(r.headers.get('content-type') || '')) { // الفيديو الكبير: يُقرأ على أجزاء، فلا تتجاوز الأداة حد الذاكرة (128 ميغا) — تجاوزه كان يعطي HTTP 503
+    try { if (r.body) await r.body.cancel(); } catch (e) {}
+    return { r: { parts: String(url) }, len, type: r.headers.get('content-type') };
+  }
   if (len <= 100e6 && /^video\//.test(r.headers.get('content-type') || '')) { // الفيديو من Firebase أيضاً يُقرأ كاملاً: البث كان ينقطع ("Network connection lost") ويترك فيديوهات فارغة على يوتيوب
     const buf = await r.arrayBuffer(); return { r: { buf, arrayBuffer: async () => buf }, len: buf.byteLength, type: r.headers.get('content-type') };
   }
   return { r, len, type: r.headers.get('content-type') || 'application/octet-stream' };
 }
-const fixed = (r, len) => { if (r.buf) return r.buf; const { readable, writable } = new FixedLengthStream(len); r.body.pipeTo(writable); return readable; };
+const fixed = (r, len) => { if (r.buf) return r.buf; if (r.parts) return partStream(r.parts, len); const { readable, writable } = new FixedLengthStream(len); r.body.pipeTo(writable); return readable; };
 
 // ---------- YouTube ----------
 async function pubYouTube(env, b) {
@@ -147,7 +202,8 @@ async function pubYouTube(env, b) {
   const init = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method: 'POST', headers: { authorization: 'Bearer ' + t.access, 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': src.type.startsWith('video/') ? src.type : 'video/mp4', 'x-upload-content-length': String(src.len) }, body: JSON.stringify(meta) });
   if (!init.ok) throw new Error('YouTube: ' + clean((await init.text()).slice(0, 300)));
   const loc = init.headers.get('location');
-  let up; try { up = await fetch(loc, { method: 'PUT', headers: { 'content-length': String(src.len), 'content-type': src.type.startsWith('video/') ? src.type : 'video/mp4' }, body: fixed(src.r, src.len) }); } catch (e) { throw new Error('YouTube PUT ' + src.len + ': ' + clean(e.message)); }
+  const vt = src.type.startsWith('video/') ? src.type : 'video/mp4';
+  let up; try { up = src.r.parts ? await ytParts(loc, src.r.parts, src.len, vt) : await fetch(loc, { method: 'PUT', headers: { 'content-length': String(src.len), 'content-type': src.type.startsWith('video/') ? src.type : 'video/mp4' }, body: fixed(src.r, src.len) }); } catch (e) { throw new Error('YouTube PUT ' + src.len + ': ' + clean(e.message)); }
   const upT = await up.text(); let d = {}; try { d = JSON.parse(upT); } catch (e) {}
   if (!up.ok || !d.id) throw new Error('YouTube: [' + up.status + ' | ' + src.len + ' | ' + src.type + '] ' + clean((d.error ? JSON.stringify(d.error) : upT).slice(0, 250)));
   let note = '';
@@ -207,9 +263,16 @@ async function pubPinterest(env, b) {
   if (items[0] && items[0].type === 'video') {
     const m = await pinApi(env, t, '/v5/media', { method: 'POST', body: JSON.stringify({ media_type: 'video' }) });
     const src = await source(items[0].url); if (src.len > 95e6) throw new Error('الفيديو أكبر من 95 ميغا — Pinterest عبر هذه الأداة');
-    const fd = new FormData(); for (const [k, v] of Object.entries(m.upload_parameters || {})) fd.append(k, v);
-    fd.append('file', new Blob([await src.r.arrayBuffer()], { type: src.type }), 'video.mp4');
-    const up = await fetch(m.upload_url, { method: 'POST', body: fd }); if (!up.ok && up.status !== 204) throw new Error('Pinterest: تعذر رفع الفيديو (' + up.status + ')');
+    let up;
+    if (src.r.parts) { // نموذج الرفع نفسه، لكن الفيديو يمر جزءاً بعد جزء
+      const bd = '----qaysar' + crypto.randomUUID().replace(/-/g, ''), enc = new TextEncoder();
+      const head = enc.encode(Object.entries(m.upload_parameters || {}).map(([k, v]) => `--${bd}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`).join('') + `--${bd}\r\nContent-Disposition: form-data; name="file"; filename="video.mp4"\r\nContent-Type: ${src.type}\r\n\r\n`), tail = enc.encode(`\r\n--${bd}--\r\n`);
+      up = await fetch(m.upload_url, { method: 'POST', headers: { 'content-type': 'multipart/form-data; boundary=' + bd, 'content-length': String(head.byteLength + src.len + tail.byteLength) }, body: partStream(src.r.parts, src.len, head, tail) });
+    } else {
+      const fd = new FormData(); for (const [k, v] of Object.entries(m.upload_parameters || {})) fd.append(k, v);
+      fd.append('file', new Blob([await src.r.arrayBuffer()], { type: src.type }), 'video.mp4');
+      up = await fetch(m.upload_url, { method: 'POST', body: fd });
+    } if (!up.ok && up.status !== 204) throw new Error('Pinterest: تعذر رفع الفيديو (' + up.status + ')');
     let st = ''; for (let i = 0; i < 40; i++) { await sleep(3000); st = (await pinApi(env, t, '/v5/media/' + m.media_id)).status; if (st === 'succeeded') break; if (st === 'failed') throw new Error('Pinterest: فشلت معالجة الفيديو'); }
     if (st !== 'succeeded') throw new Error('Pinterest: الفيديو ما زال قيد المعالجة — جرّب لاحقاً');
     pin.media_source = { source_type: 'video_id', media_id: m.media_id, cover_image_url: ALLOW.test(String(b.cover || '')) ? b.cover : undefined };

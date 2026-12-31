@@ -53,3 +53,33 @@ test('واتساب: الفيديو يُشارك مع الموسيقى المخت
   expect(r.mixed).toEqual([r.key]);
   expect(errs).toEqual([]);
 });
+
+test('النشر: المنصات واحدة بعد الأخرى، وسبب مفهوم بدل HTTP 503', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(async () => {
+    document.querySelector('#tabs [data-t=video]').click();
+    const src = publish.toString();
+    return { msg: httpMsg(503), other: httpMsg(500), noRaw: !src.includes("'HTTP '+r.status") };
+  });
+  expect(r.msg).toMatch(/[\u0600-\u06FF]/); expect(r.msg).toContain('503'); expect(r.other).toContain('500'); expect(r.noRaw).toBe(true);
+  // تنفيذ النشر الحقيقي مع خادم وهمي: لا يُرسل طلب قبل انتهاء الذي قبله
+  let now = 0, max = 0; const seen = [];
+  await page.route('**/api/oauth/publish/*', async rt => {
+    now++; max = Math.max(max, now); const pf = rt.request().url().split('/').pop(); seen.push(pf);
+    await new Promise(s => setTimeout(s, 150)); now--;
+    if (pf === 'pinterest') return rt.fulfill({ status: 503, body: 'error code: 1102' });
+    return rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, id: 'x' }) });
+  });
+  await page.evaluate(async () => {
+    const f = new File([new Uint8Array(10)], 'clip.mp4', { type: 'video/mp4' }); files = [{ f, hash: 'h1', url: '' }];
+    window.problems = () => []; window.prepare = async () => ({ media: [{ url: 'https://x/v.mp4', type: 'video', ext: 'mp4' }], cover: '' });
+    window.loadLog = async () => {}; window.confirm = () => true;
+    const ref = { set: async () => {}, update: async () => {} };
+    window.__stub = { db: { collection: () => ({ doc: () => ref }) }, A: { currentUser: { getIdToken: async () => 't' } } };
+    try { db = window.__stub.db; } catch (e) {} try { A = window.__stub.A; } catch (e) {}
+    await publish(['pin', 'tk', 'yt', 'gbp']);
+  });
+  expect(seen.slice().sort()).toEqual(['gbp', 'pinterest', 'tiktok', 'youtube']); expect(max).toBe(1);
+  await expect(page.locator('#status')).toContainText('الخادم تجاوز طاقته');
+  await expect(page.locator('#status')).not.toContainText('HTTP 503');
+});

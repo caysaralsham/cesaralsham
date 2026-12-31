@@ -901,6 +901,8 @@ async function publishSite(id,prep){const cat=catVal(),title=$('siteTitle').valu
   await siteAdd('videos_',[v]);return {link:'https://cesar-alcham.com/videos?category='+encodeURIComponent(cat),msg:'الفيديو في قسم «'+cat.split('|')[0].trim()+'» — يظهر في معرض الفيديو'}}
 // ---------- النشر ----------
 const idTok=()=>A.currentUser.getIdToken();
+// سبب مفهوم بدل رمز HTTP وحده (يظهر عندما لا يرسل الخادم سبباً)
+const httpMsg=s=>s===503?'الخادم تجاوز طاقته ولم يُكمل الرفع — تحقق من المنصة ثم أعد المحاولة (503)':s===502||s===504||(s>=520&&s<=527)?'انقطع الخادم قبل أن يصل الرد — تحقق من المنصة قبل الإعادة ('+s+')':s===413?'حجم الملف أكبر من المسموح (413)':s===429?'طلبات كثيرة — انتظر دقيقة ثم أعد المحاولة (429)':s===401||s===403?'انتهت الجلسة — سجّل الدخول من جديد ('+s+')':'خطأ من الخادم ('+s+')';
 try{$('draftMode').checked=localStorage.getItem('nashr_draft')!=='0'}catch(e){$('draftMode').checked=true}
 $('draftMode').onchange=()=>{try{localStorage.setItem('nashr_draft',$('draftMode').checked?'1':'0')}catch(e){}toast($('draftMode').checked?'فيسبوك وإنستغرام ويوتيوب: مسودة لتضيف الأغنية':'فيسبوك وإنستغرام ويوتيوب: نشر مباشر')};
 async function publish(ks){
@@ -945,16 +947,18 @@ async function publish(ks){
         const d=await r.json().catch(()=>({}));
         for(const k of meta){const o=d.out&&d.out[k];
           if(o&&o.ok&&(o.id||o.link)){results[k]={status:'ok',link:o.link||'',id:o.id||''};row(k,'ok','تم النشر',o.link||'')}
-          else{results[k]={status:'fail',error:(o&&o.error)||d.error||('HTTP '+r.status)};row(k,'fail',results[k].error)}}
+          else{results[k]={status:'fail',error:(o&&o.error)||d.error||httpMsg(r.status)};row(k,'fail',results[k].error)}}
       }catch(e){for(const k of meta){results[k]={status:'fail',error:'انقطع الاتصال: '+(e.message||e)};row(k,'fail',results[k].error)}}
       await saveRes()})())}
-    for(const k of run.filter(x=>SKEY[x])){row(k,'run','جارٍ الرفع والنشر…');jobs.push((async()=>{
+    // واحدة بعد الأخرى: إرسال الفيديو إلى كل المنصات معاً كان يتجاوز ذاكرة الخادم (HTTP 503)
+    const seq=run.filter(x=>SKEY[x]);seq.forEach(k=>row(k,'wait','تنتظر دورها'));
+    if(seq.length)jobs.push((async()=>{for(const k of seq){row(k,'run','جارٍ الرفع والنشر…');
       try{const r=await fetch('/api/oauth/publish/'+SKEY[k],{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({items:(k==='tk'&&prep.mediaTk?prep.mediaTk:k==='gbp'&&prep.mediaGbp?prep.mediaGbp:prep.media).map(m=>({url:m.url,type:m.type})),text:txt(k),title:kind==='video'?vTitleEff():'',cover:prep.cover||'',draft:DR&&k==='yt',playlist:k==='yt'?catVal():'',board:$('board').value,boardName:$('board').value?'':pinBoardName(),link:'https://cesar-alcham.com'})});
         const d=await r.json().catch(()=>({}));
         if(d.ok&&(d.id||d.link)){results[k]={status:'ok',link:d.link||'',id:d.id||'',note:d.note||'',draft:!!d.draft};row(k,'ok',d.note?d.note:'تم النشر',d.link||'');if(k==='tk'&&d.draft)tkAfterShow(tkTxt)}
-        else{results[k]={status:'fail',error:d.error||('HTTP '+r.status)};row(k,'fail',results[k].error)}
+        else{results[k]={status:'fail',error:d.error||httpMsg(r.status)};row(k,'fail',results[k].error)}
       }catch(e){results[k]={status:'fail',error:'انقطع الاتصال: '+(e.message||e)};row(k,'fail',results[k].error)}
-      await saveRes()})())}
+      await saveRes()}})());
     if(run.includes('site')){row('site','run','جارٍ الإضافة إلى الموقع…');jobs.push((async()=>{try{const o=await publishSite(id,prep);results.site={status:'ok',link:o.link};row('site','ok',o.msg,o.link)}catch(e){results.site={status:'fail',error:String(e.message||e)};row('site','fail',results.site.error)}await saveRes()})())}
     await Promise.all(jobs);
     const okN=run.filter(k=>results[k].status==='ok').length;toast(okN===run.length?'✓ تم النشر على كل المنصات المحددة':okN?`نُشر على ${okN} من ${run.length} — راجع الحالة`:'فشل النشر — راجع الحالة');
