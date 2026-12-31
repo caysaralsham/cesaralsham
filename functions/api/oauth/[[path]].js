@@ -435,6 +435,9 @@ async function ytqRun(env) {
   // تصحيح لمرة واحدة: الفيديوهات التي نُشرت بإطار أفقي مموه تعود بنسختها العمودية الأصلية إلى القائمة (نفس العنصر، فلا تتكرر على الموقع أو الخرائط أو بنترست)
   let back = 0;
   for (const x of q) if (x.wide && x.s === 'd' && x.oldUrl) { x.prevId = x.id || ''; x.url = x.oldUrl; delete x.oldUrl; delete x.wide; delete x.id; x.s = 'q'; x.n = 0; back++; }
+  // فيديوهات حذفها المالك من القناة لأنها ظهرت كفيديو عادي: تعود إلى القائمة لتُنشر Shorts (لا تتكرر: بعد النشر يتغير المعرّف)
+  const gone = ['qLz0R_py1Go', 'IMbNwM5HRio'];
+  for (const x of q) if (x.s === 'd' && gone.includes(x.id)) { x.prevId = x.id; delete x.id; x.s = 'q'; x.n = 0; back++; }
   if (back) await ytqSave(env, q);
   // لا يُنشر شيء قبل موعده: من 11:00 حتى 15:59 صباحًا، ومن 20:00 حتى منتصف الليل مساءً
   const h = loc(now).getUTCHours();
