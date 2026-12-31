@@ -1,4 +1,5 @@
 // مكتبة عنوان ووصف ووسوم الفيديو من لقطة (Gemini): تستعملها ai-vtitle (حسابك) وقائمة النشر (تحسين العناوين على الخادم)
+import { noWord, BAN_NOTE } from './word-lib.js';
 const MODELS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-2.5-flash'];
 const SCHEMA = {
   type: 'OBJECT',
@@ -18,7 +19,8 @@ const PROMPT = `أنت خبير بالرخام والحجر الطبيعي وت�
 - descAr: جملتان عربيتان. الجملة الأولى تبدأ بنوع القطعة وكلمة البحث وكلمة «الجزائر» (مثال: «شلال جداري من الرخام الطبيعي بتفاصيل منحوتة، من أعمالنا في الجزائر.») لأنها تظهر وحدها في نتائج البحث. الجملة الثانية تصف اللون والخامة وما يميّز القطعة بصرياً فقط. لا تكتب دعوة للتواصل ولا هاتفاً ولا أسعاراً ولا أسماء مدن ولا المعرض ولا المعمل (تضاف تلقائياً).
 - descFr: الجملتان نفسهما بالفرنسي الطبيعي، والجملة الأولى فيها Algérie.
 - tags: من 10 لـ 14 وسماً قصيراً (كلمة لـ ثلاث كلمات) مزيج عربي وفرنسي، بعبارات يبحث بها الجزائريون فعلاً عن هذا الشغل (مثال: رخام الجزائر، واجهات فيلات حجر، ديكور رخام، marbre algérie، pierre naturelle algérie، marbre sur mesure، décoration marbre) مع وسم نوع القطعة.
-لا تخترع شيئاً غير ظاهر بالصورة. عربي فصيح بسيط.`;
+لا تخترع شيئاً غير ظاهر بالصورة. عربي فصيح بسيط.
+${BAN_NOTE}`;
 
 
 export async function geminiMeta(env, img, cats = []) {
@@ -34,7 +36,7 @@ export async function geminiMeta(env, img, cats = []) {
     if (!g.ok) return { ok: false, error: 'gemini-' + g.status, detail: d.error && d.error.message, status: 502 };
     try {
       const o = JSON.parse(d.candidates[0].content.parts.map(p => p.text || '').join(''));
-      const cl = (s, n) => String(s || '').replace(/[|«»"<>#]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+      const cl = (s, n) => noWord(String(s || '')).replace(/[|«»"<>#]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
       const tags = (Array.isArray(o.tags) ? o.tags : []).map(t => cl(t, 40)).filter(Boolean).slice(0, 14);
       return { ok: true, model: m, kind: cl(o.kind, 40), titleAr: cl(o.titleAr, 70), titleFr: cl(o.titleFr, 70), descAr: cl(o.descAr, 400), descFr: cl(o.descFr, 400), tags, cat: cats.includes(String(o.cat || '').trim()) ? String(o.cat).trim() : '' };
     } catch (e) { return { ok: false, error: 'parse', status: 502 }; }

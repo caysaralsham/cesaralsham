@@ -2,6 +2,7 @@
 // المفتاح (Page access token) محفوظ مشفّر في Cloudflare باسم META_PAGE_TOKEN — لا يُكتب في أي ملف ولا يصل للمتصفح.
 // لا يقبل إلا طلبات صاحب الحساب (Firebase ID token + OWNER_UIDS)، ولا يقبل إلا ملفات من مخزن الموقع.
 // لا يوجد هنا أي حذف أو تعديل لمنشورات قديمة: إنشاء منشور جديد فقط.
+import { noWordIn } from './word-lib.js';
 const G = 'https://graph.facebook.com/v21.0';
 const GA = 'https://graph.facebook.com/v22.0'; // Instagram Audio API (أغاني الريلز) تحتاج v22 فما فوق
 const ALLOW = /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/basel-7b29b\.(firebasestorage\.app|appspot\.com)\/o\/gallery%2F[^?]+\?alt=media(&token=[A-Za-z0-9-]+)?$/;
@@ -166,6 +167,7 @@ export async function onRequest({ request, env }) {
     }
     return json({ ok: true, res });
   }
+  noWordIn(b); // كلمات ممنوعة في المنشورات
   const items = (Array.isArray(b.items) ? b.items : []).filter(x => x && ALLOW.test(String(x.url)) && /^(image|video)$/.test(x.type));
   if (!items.length) return json({ ok: false, error: 'no-media' }, 400);
   // نسخة إنستغرام المصحّحة المقاس (إن وُجدت) — وإلا نفس الملفات

@@ -2,6 +2,7 @@
 // بيشوف الصورة (صغيرة ~640 بكسل من متصفحك) وبيرجّع: نوع العمل (من أقسام الصياغة) + اللون/الحجر + تفصيلة + سطور عربية + جملة فرنسية.
 // الهاتف والموقع والهاشتاغات بتنضاف من قوالب الصياغة بالمتصفح (مش من الذكاء الاصطناعي) حتى تبقى دايماً صحيحة.
 // لازم يكون الطلب من حسابك. المفتاح GEMINI_API_KEY محفوظ بـ Cloudflare وما بيطلع للمتصفح.
+import { noWord, BAN_NOTE } from './word-lib.js';
 const MODELS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-2.5-flash'];
 const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
@@ -86,7 +87,8 @@ ${cats.filter(c => c.k !== 'machine').map(c => c.k + ' = ' + c.ar + ' / ' + c.fr
 - fr: جملة أو جملتان بالفرنسية القوية الطبيعية (أغلب الجزائريين بيقروا فرنسي) تصف نفس القطعة.
 - siteTitle: عنوان قصير بالفصحى لموقع الشركة (3 لـ 7 كلمات).
 - ok: false إذا الصورة مش شغل رخام أو حجر.
-ممنوع: ذكر البليدة أو المعمل أو أي مكان غير دالي إبراهيم، وكلمة «المعرض»، أي رقم هاتف أو رابط أو هاشتاغ (بتنضاف لحالها)، وكلمة «يدوي» (النحت عندنا CNC)، والمبالغة الكاذبة.${hint ? '\nملاحظة صاحب الشغل: ' + hint : ''}`;
+ممنوع: ذكر البليدة أو المعمل أو أي مكان غير دالي إبراهيم، وكلمة «المعرض»، أي رقم هاتف أو رابط أو هاشتاغ (بتنضاف لحالها)، وكلمة «يدوي» (النحت عندنا CNC)، والمبالغة الكاذبة.
+${BAN_NOTE}${hint ? '\nملاحظة صاحب الشغل: ' + hint : ''}`;
   const parts = [{ text: prompt }];
   imgs.forEach(d => parts.push({ inline_data: { mime_type: 'image/jpeg', data: d } }));
   const req = { contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: Math.min(1, Math.max(0.2, Number(b.temp) || 0.7)) } };
@@ -105,7 +107,7 @@ ${cats.filter(c => c.k !== 'machine').map(c => c.k + ' = ' + c.ar + ' / ' + c.fr
     if (!g.ok) { last = 'gemini-' + g.status + (d && d.error && d.error.message ? ': ' + String(d.error.message).slice(0, 100) : ''); continue; }
     try {
       const o = JSON.parse(d.candidates[0].content.parts.map(p => p.text || '').join(''));
-      const clean = s => String(s || '').replace(/https?:\/\/\S+|#[^\s#]+|\+?\d[\d\s]{7,}\d/g, '').replace(/المعرض/g, 'محلّنا').replace(/[^.!؟\n]*(البليدة|Blida|المعمل|معملنا|atelier)[^.!؟\n]*[.!؟]?/gi, '').replace(/\s*يدوي(ة)?/g, '').replace(/[ \t]{2,}/g, ' ').trim();
+      const clean = s => noWord(String(s || '')).replace(/https?:\/\/\S+|#[^\s#]+|\+?\d[\d\s]{7,}\d/g, '').replace(/المعرض/g, 'محلّنا').replace(/[^.!؟\n]*(البليدة|Blida|المعمل|معملنا|atelier)[^.!؟\n]*[.!؟]?/gi, '').replace(/\s*يدوي(ة)?/g, '').replace(/[ \t]{2,}/g, ' ').trim();
       const cat = force ? force.k : (cats.some(c => c.k === o.cat) ? o.cat : 'general');
       const um = d.usageMetadata || {}, inT = um.promptTokenCount || 0, outT = (um.candidatesTokenCount || 0) + (um.thoughtsTokenCount || 0);
       const pr = priceOf(m), eur = (inT * pr.i + outT * pr.o) / 1e6 * USD_EUR;

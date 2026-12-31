@@ -12,6 +12,7 @@
 // ---- التحقق أن الطلب من حسابك (نفس طريقة ai-title.js) ----
 import { geminiMeta } from '../vt-lib.js';
 import { verifyJob } from '../job-auth.js';
+import { noWordIn } from '../word-lib.js';
 const FB_PROJECT = 'basel-7b29b';
 let _jwks = null, _jwksAt = 0;
 const _b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -191,6 +192,7 @@ const fixed = (r, len) => { if (r.buf) return r.buf; if (r.parts) return partStr
 
 // ---------- YouTube ----------
 async function pubYouTube(env, b) {
+  noWordIn(b);
   const t = await getTok(env, 'youtube');
   const v = (b.items || []).find(x => x.type === 'video'); if (!v) throw new Error('يوتيوب يقبل الفيديو فقط');
   const src = await source(v.url).catch(e => { throw new Error('مصدر الملف: ' + clean(e.message)); });
@@ -245,6 +247,7 @@ async function pinApi(env, t, path, opt = {}) {
   if (!r.ok) throw new Error('Pinterest: ' + clean(d.message || r.status)); return d;
 }
 async function pubPinterest(env, b) {
+  noWordIn(b);
   const fbId = /^[\w-]{3,60}$/.test(String(b.fbId || '')) ? String(b.fbId) : '';
   const PK = 'pinfb'; let pinned = null;
   if (fbId) { pinned = JSON.parse(await env.SOCIAL_KV.get(PK) || '{}'); if (pinned[fbId]) return { id: pinned[fbId].id, link: 'https://www.pinterest.com/pin/' + pinned[fbId].id + '/', dup: true }; }
@@ -350,6 +353,7 @@ async function bigDone(env, bd) {
   return { ok: !err, err, title: v.title };
 }
 async function pubGbp(env, b) {
+  noWordIn(b);
   const t = await getTok(env, 'gbp');
   let loc = t.loc; if (!loc || t.maps === undefined) { const l = await gbpLoc(t.access); loc = l.name; t.loc = loc; t.name = l.title; t.maps = l.maps || ''; await env.SOCIAL_KV.put('tok:gbp', JSON.stringify(t)); }
   const items = (b.items || []).filter(x => ALLOW.test(String(x.url)));
@@ -376,6 +380,7 @@ async function tkApi(t, path, body) {
 // يعمل بدون مراجعة (Audit) تيك توك. للرجوع للنشر المباشر: متغير البيئة TIKTOK_MODE=direct (يحتاج Audit وإلا يُنشر خاصاً).
 const TK_ERR = { spam_risk_too_many_pending_share: 'وصلت حد 5 مسودات معلّقة خلال 24 ساعة — انشر أو احذف المسودات في تطبيق تيك توك ثم أعد المحاولة', spam_risk_too_many_posts: 'وصلت حد النشر اليومي في تيك توك', scope_not_authorized: 'الربط ينقصه صلاحية video.upload — أعد ربط تيك توك', access_token_invalid: 'انتهى الربط — أعد ربط تيك توك', unaudited_client_can_only_post_to_private_accounts: 'التطبيق غير مُراجَع: النشر المباشر غير مسموح — استعمل وضع المسودة' };
 async function pubTikTok(env, b) {
+  noWordIn(b);
   const t = await getTok(env, 'tiktok');
   const v = (b.items || []).find(x => x.type === 'video'); if (!v) throw new Error('تيك توك: فيديو فقط');
   const draft = String(env.TIKTOK_MODE || 'draft') !== 'direct';
@@ -412,7 +417,7 @@ const page = (msg, ok) => new Response(`<!doctype html><meta charset="utf-8"><me
 
 // ---------- قائمة نشر يوتيوب اليومية: تُملأ من أداة النشر، ويشغّلها GitHub Actions كل يوم فينشر فيديو واحداً مستحقاً ----------
 // s: q = بالانتظار، r = قيد النشر، d = تم، e = فشل نهائي
-const ytqLoad = async env => JSON.parse(await env.SOCIAL_KV.get('ytq') || '[]');
+const ytqLoad = async env => JSON.parse(await env.SOCIAL_KV.get('ytq') || '[]').map(noWordIn);
 const ytqSave = (env, q) => env.SOCIAL_KV.put('ytq', JSON.stringify(q));
 // عنوان ووصف ووسوم يوتيوب من نتيجة Gemini (نفس صيغة صفحة «جدولة يوتيوب والموقع»)
 function buildMeta(o) {
@@ -527,7 +532,7 @@ async function siteVideos(env) {
 }
 
 // ---------- قائمة المعالجة على الخادم (GitHub Actions يضيف الباركود والموسيقى) ----------
-const encLoad = async env => JSON.parse(await env.SOCIAL_KV.get('encq') || '[]');
+const encLoad = async env => JSON.parse(await env.SOCIAL_KV.get('encq') || '[]').map(noWordIn);
 const encSave = (env, q) => env.SOCIAL_KV.put('encq', JSON.stringify(q));
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(16).padStart(2, '0')).join('');
 

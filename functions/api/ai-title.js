@@ -2,6 +2,7 @@
 // المفتاح محفوظ مشفّر بـ Cloudflare (GEMINI_API_KEY) وما بيطلع للمتصفح.
 // محصور بصور معرضنا بس، وكل صورة بتنحلّل مرة وحدة (النتيجة بتنحفظ بالكاش) — حتى ما حدا يقدر يصرف الرصيد.
 const ALLOW = /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/basel-7b29b\.(firebasestorage\.app|appspot\.com)\/o\/gallery%2F[^?]+\?alt=media(&token=[A-Za-z0-9-]+)?$/;
+import { noWord, BAN_NOTE } from './word-lib.js';
 const MODELS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-2.5-flash'];
 const json = (o, st = 200, cache = 0) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache ? `public, max-age=${cache}` : 'no-store' } });
 
@@ -94,7 +95,7 @@ export async function onRequest({ request, env, waitUntil }) {
     const buf = await r.arrayBuffer(); if (buf.byteLength > 15e6) return json({ ok: false, error: 'too-big' }, 413);
     mime = (r.headers.get('content-type') || 'image/jpeg').split(';')[0]; data = b64(buf);
   }
-  const req = { contents: [{ parts: [{ text: prompt(cat) }, { inline_data: { mime_type: mime, data } }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3 } };
+  const req = { contents: [{ parts: [{ text: prompt(cat) + '\n' + BAN_NOTE }, { inline_data: { mime_type: mime, data } }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3 } };
 
   let last = '';
   for (const m of (env.GEMINI_MODEL ? [env.GEMINI_MODEL] : MODELS)) {
@@ -105,7 +106,7 @@ export async function onRequest({ request, env, waitUntil }) {
     if (!g.ok) return json({ ok: false, error: 'gemini-' + g.status, detail: d.error && d.error.message }, 502);
     try {
       const t = d.candidates[0].content.parts.map(p => p.text || '').join('');
-      const o = JSON.parse(t), cl = s => String(s || '').replace(/[|«»"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
+      const o = JSON.parse(t), cl = s => noWord(String(s || '')).replace(/[|«»"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
       const out = { ok: true, model: m }; for (const k of Object.keys(SCHEMA.properties)) out[k] = k === 'kindOk' ? o[k] !== false : cl(o[k]);
       const res = json(out, 200, raw ? 0 : 365 * 86400);
       if (!raw) waitUntil(cache.put(ck, res.clone()));

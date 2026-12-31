@@ -1951,7 +1951,7 @@ function drawBath(s){
   if(sbN)stats.push(['السبالة',sbInfo.join(' | ')]);
   stats.push(['السقف',{flat:'مستقيم',vault:'قوس (عقد) ارتفاعه '+cR+' سم',dome:'قبة ارتفاعها '+cR+' سم'}[ceilT]+' — '+(s.ceil==='marble'?'رخام '+MATS[MATS[s.ceilmat]?s.ceilmat:'italian'].name+'، '+m2(ceilA)+' م²':'دهان')]);if(ccH)stats.push(['كورنيش السقف','عرض '+ccH+' سم، '+(ccLen/100).toFixed(2)+' م.ط']);
   if(cor)stats.push(['الكورنيش','عرض '+corH+'، على ارتفاع '+corY+' سم، على حائط '+[1,2,3,4].filter(corOn).join(' و')]);
-  if(nCount)stats.push(['الطاقات',nCount+' طاقة '+{lobed:'مغربي مفصّص',arch:'قوس',pointed:'مدبّب',rect:'مستطيل'}[s.niShape]+' '+s.niWd+' × '+s.niH+' سم، على ارتفاع '+s.niY+' سم']);
+  if(nCount)stats.push(['الطاقات',nCount+' طاقة '+{lobed:'قوس مفصّص',arch:'قوس',pointed:'مدبّب',rect:'مستطيل'}[s.niShape]+' '+s.niWd+' × '+s.niH+' سم، على ارتفاع '+s.niY+' سم']);
   if(kbLen)stats.push(['حزام المفتاح اليوناني','عرض '+s.kbH+' سم، على ارتفاع '+s.kbY+' سم، الطول '+(kbLen/100).toFixed(2)+' م.ط']);
   if(gobTxt)stats.push(['المصطبة في المنتصف',gobTxt]);
   if(nJ>0){stats.push(['الباسانات',nJ+' باسان '+{oval:'بيضوي',half:'نصف دائرة'}[s.jshape==='half'?'half':'oval']+' '+jL+' × '+jWd+'، ارتفاع '+jH+'، الحافة على '+jY+' سم من الأرض'+(seat?'، وقدّام كل باسان كرسي '+sTxt:'')]);
@@ -2421,7 +2421,7 @@ bathCtrls.splice(bathCtrls.findIndex(c=>c.type==='head'&&c.label.startsWith('ا�
   {id:'tbf'+k,label:'عرض الكادر (0 = بدون)',type:'range',min:0,max:30,step:1,val:0,show:s=>+s['tb'+k]},
   {id:'tbg'+k,label:'بُعد الكادر عن التابلو',type:'range',min:0,max:60,step:1,val:10,show:s=>+s['tb'+k]&&+s['tbf'+k]>0},
   {id:'sb'+k,label:'سبالة على هذا الحائط',type:'seg',options:YN,val:0},
-  {id:'sbT'+k,label:'شكل لوح السبالة',type:'seg',options:[['baroque','كلاسيك بأذنين'],['arch','قوس'],['lobed','مغربي'],['rect','مستطيل']],val:'arch',show:s=>+s['sb'+k]},
+  {id:'sbT'+k,label:'شكل لوح السبالة',type:'seg',options:[['baroque','كلاسيك بأذنين'],['arch','قوس'],['lobed','قوس مفصّص'],['rect','مستطيل']],val:'arch',show:s=>+s['sb'+k]},
   {id:'sbW'+k,label:'عرض اللوح',type:'range',min:30,max:300,step:1,val:70,show:s=>+s['sb'+k]},
   {id:'sbH'+k,label:'الارتفاع الكلي من الأرض',type:'range',min:80,max:350,step:1,val:160,show:s=>+s['sb'+k]},
   {id:'sbB'+k,label:'عرض باسان السبالة',type:'range',min:30,max:300,step:1,val:60,show:s=>+s['sb'+k]},
@@ -2430,10 +2430,10 @@ bathCtrls.splice(bathCtrls.findIndex(c=>c.type==='head'&&c.label.startsWith('ا�
   {id:'sbk'+k,label:'رخام السبالة',type:'mat',val:'beigeL',show:s=>+s['sb'+k]}]});
  bathCtrls.splice(bathCtrls.findIndex(c=>c.type==='head'&&c.label.startsWith('الباسانات')),0,...add)}
 bathCtrls.push(
-    head('طاقات وحزام (حمام مغربي/تركي)',true),
+    head('طاقات وحزام (حمام تركي)',true),
     {id:'niW',label:'طاقات بالحائط',type:'seg',options:[['none','بدون'],['1','حائط 1'],['2','حائط 2'],['3','حائط 3'],['4','حائط 4'],['all','كل الجدران']],val:'none'},
     {id:'niN',label:'عدد الطاقات بالحائط',type:'range',min:1,max:8,step:1,val:2,unit:'',show:s=>s.niW!=='none'},
-    {id:'niShape',label:'شكل الطاقة',type:'seg',options:[['lobed','مغربي مفصّص'],['arch','قوس'],['pointed','مدبّب'],['rect','مستطيل']],val:'lobed',show:s=>s.niW!=='none'},
+    {id:'niShape',label:'شكل الطاقة',type:'seg',options:[['lobed','قوس مفصّص'],['arch','قوس'],['pointed','مدبّب'],['rect','مستطيل']],val:'lobed',show:s=>s.niW!=='none'},
     {id:'niWd',label:'عرض الطاقة',type:'range',min:15,max:120,step:1,val:35,show:s=>s.niW!=='none'},
     {id:'niH',label:'ارتفاع الطاقة',type:'range',min:20,max:200,step:1,val:55,show:s=>s.niW!=='none'},
     {id:'niY',label:'ارتفاعها عن الأرض',type:'range',min:0,max:250,step:1,val:110,show:s=>s.niW!=='none'},
@@ -3235,7 +3235,7 @@ function drawSabil(s){
   o+=dimH(-hw,hw,yT-FS*1.6,'اللوح '+fmt(PW));o+=dimH(-bw,bw,FS*2,'الباسان '+fmt(BW),C_TAB);
   o+=dimV(0,yT,xr+S*.07,'الكلي '+fmt(PH));if(mount!=='behind')o+=dimV(yb,yT,-Math.max(hw,bw)-S*.05,'اللوح '+fmt(Math.round(PH+yb)),C_FR);o+=dimV(bb,bt,xr,'الباسان '+fmt(BH),C_TAB);if(ped)o+=dimV(0,bb,xr,'رجل '+fmt(ped),C_FR);
   if(frame!=='none')o+=dimH(-hw,-hw+fw,yb-(yb-yT)*.3,fmt(fw),C_FR);
-  const TN={rect:'مستطيل',arch:'قوس',baroque:'كلاسيك بأذنين',lobed:'مغربي مفصّص',gable:'جملون مدبّب',wavy:'أطراف مموّجة'},DN={plain:'سادة',carved:'نحت كلاسيك (أكانتس)',geo:'تطعيم هندسي',mosaic:'موزاييك نجوم',rosette:'وردة',waves:'موج (رملي)',lattice:'تفريغ CNC'},
+  const TN={rect:'مستطيل',arch:'قوس',baroque:'كلاسيك بأذنين',lobed:'قوس مفصّص',gable:'جملون مدبّب',wavy:'أطراف مموّجة'},DN={plain:'سادة',carved:'نحت كلاسيك (أكانتس)',geo:'تطعيم هندسي',mosaic:'موزاييك نجوم',rosette:'وردة',waves:'موج (رملي)',lattice:'تفريغ CNC'},
     BN={half:'نصف دائري',petal:'بتلات',trough:'مستطيل (حوض)',wavy:'حوض بحافة مموّجة',pool:'حوض أرضي عريض'},FN={none:'بدون',mold:'كادر بارز',pil:'عضادات بتيجان',vous:'قوس بحجارة ومفتاح'},ON={none:'بدون',tap:'حنفية نحاس',spout:'شفرة شلال ستانلس',shells:'صحون صدف'};
   const panH=Math.round(PH+yb),area=PW*panH/1e4;
   const stats=[['اللوح',TN[top]+'، '+PW+' × '+panH+' سم ('+area.toFixed(2)+' م²)'],['التركيب',mount==='behind'?'اللوح وراء الباسان نازل للأرض':'اللوح راكب فوق الباسان'],['الارتفاع الكلي',fmt(PH)],['الزخرفة',DN[dec]],['الكادر',FN[frame]+(frame!=='none'?'، عرض '+fw+' سم':'')],['الماء',ON[out]+((out==='spout'||out==='shells')?' × '+s.ns:'')],
@@ -3547,7 +3547,7 @@ SCHEMAS.sabil={title:'سبالة وشلال',draw:drawSabil,controls:[
   {id:'kind',label:'النوع',type:'seg',options:[['sabil','سبالة (لوح وباسان)'],['cascade','شلال حائط']],val:'sabil',preset:{
     sabil:{W:80,H:170,bW:70,bH:35,ped:25,top:'baroque',dec:'carved',out:'tap',basin:'half',frame:'mold',mount:'on'},
     cascade:{W:300,H:250,bW:320,bH:45,ped:0,top:'rect',dec:'waves',out:'spout',ns:3,basin:'pool',frame:'mold',mount:'behind'}}},
-  {id:'top',label:'شكل اللوح من فوق',type:'seg',options:[['baroque','كلاسيك بأذنين'],['arch','قوس'],['lobed','مغربي مفصّص'],['gable','جملون مدبّب'],['rect','مستطيل'],['wavy','أطراف مموّجة']],val:'baroque'},
+  {id:'top',label:'شكل اللوح من فوق',type:'seg',options:[['baroque','كلاسيك بأذنين'],['arch','قوس'],['lobed','قوس مفصّص'],['gable','جملون مدبّب'],['rect','مستطيل'],['wavy','أطراف مموّجة']],val:'baroque'},
   {id:'W',label:'عرض اللوح',type:'range',min:30,max:600,step:1,val:80},
   {id:'H',label:'الارتفاع الكلي من الأرض',type:'range',min:60,max:500,step:1,val:170},
   {id:'mount',label:'تركيب اللوح',type:'seg',options:[['on','فوق الباسان'],['behind','وراء الباسان للأرض']],val:'on'},
