@@ -102,12 +102,8 @@ async function publishIG(igId, token, items, caption, audio) {
   return { id: r.id, link };
 }
 
-async function publishFB(pageId, token, items, caption, draft) {
+async function publishFB(pageId, token, items, caption) {
   if (items.length === 1 && items[0].type === 'video') {
-    if (draft) { // مسودة في Meta Business Suite ← المحتوى ← المسودات: لا يراها أحد حتى ينشرها صاحب الصفحة
-      const d = await gpost(`${pageId}/videos`, { file_url: items[0].url, description: caption, published: 'false', unpublished_content_type: 'DRAFT' }, token);
-      return { id: d.id, draft: true, link: `https://business.facebook.com/latest/posts?asset_id=${pageId}` };
-    }
     const r = await gpost(`${pageId}/videos`, { file_url: items[0].url, description: caption }, token);
     return { id: r.id, link: `https://www.facebook.com/${r.id}` };
   }
@@ -132,11 +128,6 @@ export async function onRequest({ request, env }) {
     if (U.has('audio')) { // أغاني إنستغرام (قراءة فقط)
       try { return json({ ok: true, items: await igAudio(token, await ids(token, env), String(U.get('q') || '').trim().slice(0, 80), U.get('type') === 'original_sound' ? 'original_sound' : 'music') }); }
       catch (e) { return json({ ok: false, error: String(e.message || e) }); }
-    }
-    if (U.has('drafts')) { // هل نُشرت مسودات فيسبوك؟ (قراءة فقط)
-      const pub = {}; let I; try { I = await ids(token, env); } catch (e) { return json({ ok: false, error: String(e.message || e) }); }
-      for (const v of String(U.get('drafts')).split(',').filter(x => /^\d+$/.test(x)).slice(0, 15)) { try { pub[v] = (await gget(`${v}?fields=published`, I.token)).published === true; } catch (e) {} }
-      return json({ ok: true, pub });
     }
     try {
       const I = await ids(token, env); let exp = null;
@@ -190,6 +181,6 @@ export async function onRequest({ request, env }) {
     } catch (e) { return json({ ok: false, error: String(e.message || e) }); }
   }
   if (pf.includes('ig')) { try { if (!I.igId) throw new Error('حساب إنستغرام غير مربوط بالصفحة'); out.ig = { ok: true, ...(await publishIG(I.igId, I.token, itemsIg, String(b.captionIg || '').slice(0, 2200), cleanAudio(b.igAudio))) }; } catch (e) { out.ig = { ok: false, error: String(e.message || e) }; } }
-  if (pf.includes('fb')) { try { out.fb = { ok: true, ...(await publishFB(I.pageId, I.token, items, String(b.captionFb || '').slice(0, 60000), b.fbDraft === true)) }; } catch (e) { out.fb = { ok: false, error: String(e.message || e) }; } }
+  if (pf.includes('fb')) { try { out.fb = { ok: true, ...(await publishFB(I.pageId, I.token, items, String(b.captionFb || '').slice(0, 60000))) }; } catch (e) { out.fb = { ok: false, error: String(e.message || e) }; } }
   return json({ ok: true, out });
 }

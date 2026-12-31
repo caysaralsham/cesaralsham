@@ -157,7 +157,7 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
 .tkafter textarea{min-height:150px;background:#fff}.tkafter .acts{margin-top:8px}.tkafter .acts .btn{text-decoration:none}
 #noName[hidden]{display:none!important}
 /* أغنية ريلز إنستغرام: ترند أو بحث */
-.igs{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}.igs[hidden],.igs [hidden]{display:none!important}
+.igs{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}.igs[hidden],.igs [hidden],#mdAfter [hidden]{display:none!important}
 .igs .h{padding:10px 12px 0;font-weight:800;font-size:14px}
 .igs .seg{display:grid;grid-template-columns:1fr 1fr;margin:8px 12px 10px;border:1.5px solid var(--br);border-radius:10px;overflow:hidden}
 .igs .seg button{font:inherit;font-weight:800;font-size:13.5px;min-height:44px;border:0;background:#fff;color:var(--deep);cursor:pointer;white-space:nowrap}
@@ -270,7 +270,7 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
     <div class="card"><h3>معاينة</h3><div class="pvt" id="pvt"></div><div id="pv"><div class="empty">أضف ملفاً ونصاً واختر منصة لترى المعاينة</div></div></div>
     <div class="card"><h3>النشر</h3>
       <div id="checks"></div>
-      <label class="drm" title="فيسبوك: يصل الفيديو إلى المسودات في Meta Business Suite، تضيف الصوت ثم تنشره. يوتيوب: يُرفع خاصاً وتضيف الأغنية من YouTube Studio ثم تجعله عاماً"><input type="checkbox" id="draftMode"> <span>فيسبوك ويوتيوب <b>مسودة</b> — أضيف الأغنية بنفسي</span></label>
+      <label class="drm" title="فيسبوك: لا يُنشر تلقائياً، تحفظ الفيديو وتنشره من التطبيق مع الأغنية. يوتيوب: يُرفع خاصاً وتضيف الأغنية من YouTube Studio ثم تجعله عاماً"><input type="checkbox" id="draftMode"> <span>فيسبوك ويوتيوب: <b>أضيف الأغنية بنفسي</b></span></label>
       <div class="acts"><button class="btn big" id="pubAll">🚀 نشر على الجميع</button></div>
       <div class="acts" style="margin-top:8px"><button class="btn" id="pubSel">نشر على المحدد فقط</button><button class="btn ghost" id="check">فحص قبل النشر</button></div>
       <div class="acts" style="margin-top:8px"><button class="btn ghost" id="waShare" style="width:100%">واتساب: مشاركة إلى الحالة</button></div>
@@ -280,16 +280,12 @@ details.cust summary small{font-weight:600;color:var(--deep);overflow:hidden;tex
         <div class="aguide" id="appGuide" hidden role="status"></div>
         <button type="button" id="igShare" hidden></button></div>
       <div class="upp" id="upProg" hidden role="status"></div><div class="st" id="status" style="margin-top:12px"></div><button type="button" class="btn ghost retry" id="cancelPub" hidden>⛔ إلغاء النشر</button><button type="button" class="btn retry" id="retry" hidden>🔁 أعِد المحاولة على المنصات التي فشلت فقط</button>
-      <div class="tkafter" id="fbAfter" hidden role="status">
-        <b>فيسبوك: الفيديو في المسودات</b>
-        <p>قد يحتاج بضع دقائق حتى يظهر. في تطبيق Meta Business Suite: المحتوى ← المسودات ← افتح الفيديو ← أضف الصوت ← انشر.</p>
-        <div class="acts"><a class="btn" id="fbOpen" href="#" target="_blank" rel="noopener">افتح المسودات</a><button type="button" class="btn ghost" id="fbSong" hidden>نسخ اسم الأغنية</button></div>
-      </div>
       <div class="tkafter" id="mdAfter" hidden role="status">
-        <b>إنستغرام: لم تختر أغنية، فلم يُنشر</b>
-        <p>اختر أغنية من «أغنية إنستغرام» في الخطوة 1 وانشر من جديد، أو أضفها من داخل التطبيق:</p>
-        <ol class="mdsteps"><li>اضغط «حفظ الفيديو في الهاتف» ثم اختر <b>«حفظ الفيديو»</b> من القائمة.</li><li>اضغط «نسخ نص إنستغرام».</li><li>افتح إنستغرام ← ➕ ← <b>ريلز</b> ← اختر الفيديو ← أضف الأغنية ← الصق النص ← نشر.</li></ol>
-        <div class="acts"><button type="button" class="btn" id="mdSave">حفظ الفيديو في الهاتف</button><button type="button" class="btn ghost" id="mdIg">نسخ نص إنستغرام</button></div>
+        <b id="mdT"></b>
+        <p>اختيار الأغنية لا يتم إلا من داخل التطبيق، فانشره بهذه الخطوات:</p>
+        <ol class="mdsteps"><li>اضغط «حفظ الفيديو في الهاتف» ثم اختر <b>«حفظ الفيديو»</b> من القائمة.</li><li>انسخ النص من الزر تحت.</li><li>افتح التطبيق ← ➕ ← <b>ريلز</b> ← اختر الفيديو ← أضف الأغنية ← الصق النص ← نشر.</li></ol>
+        <div class="acts"><button type="button" class="btn" id="mdSave">حفظ الفيديو في الهاتف</button><button type="button" class="btn ghost" id="mdFb">نسخ نص فيسبوك</button><button type="button" class="btn ghost" id="mdIg">نسخ نص إنستغرام</button><button type="button" class="btn ghost" id="mdSong">نسخ اسم الأغنية</button></div>
+        <p class="note" id="mdIgN">لنشر إنستغرام من هنا مباشرة، اختر أغنية من «أغنية إنستغرام» في الخطوة 1 وانشر من جديد.</p>
       </div>
       <div class="tkafter" id="tkAfter" hidden role="status"><div class="trend-pick" id="tkTrendPick" hidden></div>
         <b>تيك توك: الفيديو وصل مسودةً بدون نص</b>
@@ -524,7 +520,7 @@ function renderPreview(){const ks=ORDER.filter(k=>sel.has(k));if(!ks.includes(pv
   $('pv').innerHTML=h}
 $('pvt').onclick=e=>{const b=e.target.closest('button');if(!b)return;pvK=b.dataset.k;renderPreview()};
 // الموسيقى والمسودة للفيديو فقط: تختفي مع منشور الصور
-function videoOnly(){const v=kind==='video';$('appSh').hidden=!v;$('trend').hidden=!v;$('igs').hidden=!v||!sel.has('ig');if(v&&sel.has('ig'))igsInit();else igsStop();$('draftMode').closest('label').hidden=!v;if(!v){$('appGuide').hidden=true;$('mdAfter').hidden=true;$('fbAfter').hidden=true}}
+function videoOnly(){const v=kind==='video';$('appSh').hidden=!v;$('trend').hidden=!v;$('igs').hidden=!v||!sel.has('ig');if(v&&sel.has('ig'))igsInit();else igsStop();$('draftMode').closest('label').hidden=!v;if(!v){$('appGuide').hidden=true;$('mdAfter').hidden=true}}
 function render(){videoOnly();renderThumbs();renderPf();renderGTrim();sugAuto();nameAuto();renderCust();if(document.activeElement!==$('tkText'))$('tkText').value=custom.tk||'';renderPreview();renderChecks()}
 // ---------- نص تيك توك الجاهز (قصير: عربي + فرنسي + الهاتف + الموقع + هاشتاغات) ----------
 $('tkIc').innerHTML=P.tk.ic;
@@ -989,15 +985,15 @@ const idTok=()=>A.currentUser.getIdToken();
 // سبب مفهوم بدل رمز HTTP وحده (يظهر عندما لا يرسل الخادم سبباً)
 const httpMsg=s=>s===503?'الخادم تجاوز طاقته ولم يُكمل الرفع — تحقق من المنصة ثم أعد المحاولة (503)':s===502||s===504||(s>=520&&s<=527)?'انقطع الخادم قبل أن يصل الرد — تحقق من المنصة قبل الإعادة ('+s+')':s===413?'حجم الملف أكبر من المسموح (413)':s===429?'طلبات كثيرة — انتظر دقيقة ثم أعد المحاولة (429)':s===401||s===403?'انتهت الجلسة — سجّل الدخول من جديد ('+s+')':'خطأ من الخادم ('+s+')';
 try{$('draftMode').checked=localStorage.getItem('nashr_draft')!=='0'}catch(e){$('draftMode').checked=true}
-$('draftMode').onchange=()=>{try{localStorage.setItem('nashr_draft',$('draftMode').checked?'1':'0')}catch(e){}toast($('draftMode').checked?'فيسبوك ويوتيوب: مسودة لتضيف الأغنية':'فيسبوك ويوتيوب: نشر مباشر')};
+$('draftMode').onchange=()=>{try{localStorage.setItem('nashr_draft',$('draftMode').checked?'1':'0')}catch(e){}toast($('draftMode').checked?'فيسبوك ويوتيوب: تضيف الأغنية بنفسك':'فيسبوك ويوتيوب: نشر مباشر')};
 async function publish(ks){
   if(busy)return;const DR=kind==='video'&&$('draftMode').checked;const ps=problems(ks).filter(p=>p.bad);if(ps.length){$('check').click();toast('صحّح الملاحظات أولاً');return}
   // تيك توك بياخد الفيديو مسودة بلا نص: منجهّز النص (المكتوب أو المشتق من النص الرئيسي) لينسخه بعد الرفع
   const tkTxt=ks.includes('tk')?((custom.tk&&String(custom.tk).trim())?String(custom.tk).trim():tkFromMain()):'';
   if(tkTxt){try{navigator.clipboard.writeText(tkTxt).catch(()=>{})}catch(e){}}
-  $('tkAfter').hidden=true;$('mdAfter').hidden=true;$('fbAfter').hidden=true;igsStop();
-  // من يأخذ الفيديو الأصلي بلا موسيقى الأداة: تيك توك، ومسودة فيسبوك، وإنستغرام عندما تختار له أغنية
-  const song=kind==='video'?igSong:null;RAW=new Set(['tk',...(DR?['fb']:[]),...(song?['ig']:[])]);
+  $('tkAfter').hidden=true;$('mdAfter').hidden=true;igsStop();
+  // من يأخذ الفيديو الأصلي بلا موسيقى الأداة: تيك توك، وإنستغرام عندما تختار له أغنية
+  const song=kind==='video'?igSong:null;RAW=new Set(['tk',...(song?['ig']:[])]);
   const igAudio=song?{id:song.id,av:+$('igsAv').value,vv:+$('igsVv').value}:null;
   busy=true;['pubAll','pubSel','check'].forEach(b=>$(b).disabled=true);for(const k in S)delete S[k];$('retry').hidden=true;
   // الشاشة تبقى شغّالة أثناء الرفع (قفل الشاشة على الهاتف بيقطع الرفع)
@@ -1019,25 +1015,25 @@ async function publish(ks){
     const saveRes=async()=>{rec.results=results;saveLocalLog(id,rec);try{await ref.update({results})}catch(e){}};
     CANCEL=false;$('cancelPub').hidden=false;$('cancelPub').disabled=false;
     run.forEach(k=>row(k,'wait','بانتظار انتهاء رفع الملفات'));$('upProg').hidden=false;$('upProg').textContent='⬆️ تجهيز الملفات…';
-    const igMan=DR&&!song;const upRun=run.filter(k=>!(igMan&&k==='ig'));
+    const man=DR?run.filter(k=>k==='fb'||(k==='ig'&&!song)):[];const upRun=run.filter(k=>!man.includes(k));
     let prep;try{prep=upRun.length?await prepare(id,m=>{if(!CANCEL)$('upProg').textContent='⬆️ '+m},upRun):{media:[],cover:''}}catch(e){if(CANCEL||(e&&e.code==='cancel')){run.forEach(k=>{results[k]={status:'skip',error:'ألغيته قبل النشر'};row(k,'skip','تم الإلغاء — لم يُنشر شيء')});await saveRes();toast('تم إلغاء النشر');return}run.forEach(k=>{results[k]={status:'fail',error:'تعذر رفع الملفات: '+(e.message||e)};row(k,'fail',results[k].error)});await saveRes();RETRY=run.slice();$('retry').hidden=false;return}
     $('cancelPub').hidden=true;$('upProg').hidden=true;
     if(CANCEL){run.forEach(k=>{results[k]={status:'skip',error:'ألغيته قبل النشر'};row(k,'skip','تم الإلغاء — لم يُنشر شيء')});await saveRes();toast('تم إلغاء النشر');return}
     rec.media=prep.media;rec.cover=prep.cover||'';rec.music=prep.music||'';saveLocalLog(id,rec);try{await ref.update({media:prep.media,cover:prep.cover||'',music:prep.music||''})}catch(e){}
-    // إنستغرام لا يستقبل مسودات: إما أغنية مختارة هنا فيُنشر مباشرة، أو يُترك لينشره من التطبيق
-    if(igMan&&run.includes('ig')){results.ig={status:'skip',error:'لم تختر أغنية'};row('ig','skip','لم تختر أغنية — الخطوات تحت');await saveRes();$('mdAfter').hidden=false}
-    const meta=run.filter(k=>k==='fb'||(k==='ig'&&!igMan));
+    // فيسبوك: لا أغنية من أداة خارجية، ومسودته لا تظهر في تطبيق الهاتف ولا تقبل صوتاً — يُنشر من التطبيق. إنستغرام مثله إن لم تُختر أغنية
+    if(man.length){for(const k of man){results[k]={status:'skip',error:'يُنشر من التطبيق'};row(k,'skip','انشره من التطبيق — الخطوات تحت')}await saveRes();
+      $('mdT').textContent=man.map(k=>P[k].name).join(' و')+': انشره من التطبيق مع الأغنية';$('mdFb').hidden=!man.includes('fb');$('mdIg').hidden=$('mdIgN').hidden=!man.includes('ig');$('mdSong').hidden=!song;$('mdAfter').hidden=false}
+    const meta=run.filter(k=>(k==='fb'||k==='ig')&&!man.includes(k));
     const jobs=[];
-    // الفيديو: طلب مستقل لكل منصة (انتظار معالجة إنستغرام لا يؤخر مسودة فيسبوك)
-    const metaSend=async ks=>{ks.forEach(k=>row(k,'run',k==='fb'&&DR?'جارٍ الإرسال إلى المسودات…':'جارٍ النشر…'));
+    // الفيديو: طلب مستقل لكل منصة (انتظار معالجة إنستغرام لا يؤخر فيسبوك)
+    const metaSend=async ks=>{ks.forEach(k=>row(k,'run','جارٍ النشر…'));
       const src=k=>RAW.has(k)&&prep.mediaTk?prep.mediaTk:prep.media,mp=a=>a.map(m=>({url:m.url,type:m.type}));
       const ig=kind==='video'?src('ig'):prep.mediaIg;
-      try{const r=await fetch('/api/meta-publish',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({platforms:ks,items:mp(kind==='video'?src(ks[0]):prep.media),...(ig?{itemsIg:mp(ig)}:{}),captionFb:txt('fb').slice(0,60000),captionIg:txt('ig'),fbDraft:DR,...(igAudio?{igAudio}:{})})});
+      try{const r=await fetch('/api/meta-publish',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await idTok()},body:JSON.stringify({platforms:ks,items:mp(kind==='video'?src(ks[0]):prep.media),...(ig?{itemsIg:mp(ig)}:{}),captionFb:txt('fb').slice(0,60000),captionIg:txt('ig'),...(igAudio?{igAudio}:{})})});
         const d=await r.json().catch(()=>({}));
         for(const k of ks){const o=d.out&&d.out[k];
-          if(o&&o.ok&&(o.id||o.link)){results[k]={status:'ok',link:o.link||'',id:o.id||'',draft:!!o.draft,...(k==='ig'&&song?{song:song.title}:{})};
-            row(k,'ok',o.draft?'وصل مسودة — أضف الصوت وانشره':k==='ig'&&song?'تم النشر مع «'+song.title+'»':'تم النشر',o.link||'');
-            if(o.draft){$('fbOpen').href=o.link;$('fbSong').hidden=!song;$('fbAfter').hidden=false}}
+          if(o&&o.ok&&(o.id||o.link)){results[k]={status:'ok',link:o.link||'',id:o.id||'',...(k==='ig'&&song?{song:song.title}:{})};
+            row(k,'ok',k==='ig'&&song?'تم النشر مع «'+song.title+'»':'تم النشر',o.link||'');}
           else{results[k]={status:'fail',error:(o&&o.error)||d.error||httpMsg(r.status)};row(k,'fail',results[k].error)}}
       }catch(e){for(const k of ks){results[k]={status:'fail',error:'انقطع الاتصال: '+(e.message||e)};row(k,'fail',results[k].error)}}
       await saveRes()};
@@ -1073,9 +1069,10 @@ $('mdSave').onclick=async()=>{if(!files.length){toast(kind==='image'?'اختر �
       else fl=[files[0].f];
       mdCache={key,fl};if(vq){toast('الفيديو جاهز — اضغط «حفظ الفيديو في الهاتف» مرة ثانية',6000);return}}
     if(!navigator.canShare||!navigator.canShare({files:mdCache.fl})){const a=document.createElement('a');a.href=URL.createObjectURL(mdCache.fl[0]);a.download=mdCache.fl[0].name||'cesar-alcham.mp4';document.body.appendChild(a);a.click();a.remove();toast('تم تنزيل الملف',5000);return}
-    await navigator.share({files:mdCache.fl});toast('إذا اخترت «حفظ الفيديو» فهو الآن في الصور — افتح إنستغرام ← ➕ ← ريلز',8000)
+    await navigator.share({files:mdCache.fl});toast('إذا اخترت «حفظ الفيديو» فهو الآن في الصور — افتح التطبيق ← ➕ ← ريلز',8000)
   }catch(e){if(e&&e.name==='AbortError')return;toast(e&&e.name==='NotAllowedError'?'الملف جاهز — اضغط الزر مرة ثانية':'تعذر الحفظ — '+((e&&e.message)||e),6000)}};
-$('fbSong').onclick=()=>{if(igSong){copyT(igSong.title+' '+igSong.artist);toast('اسم الأغنية منسوخ — الصقه في بحث الصوت')}};
+$('mdFb').onclick=()=>{copyT(appTxt('fb'));toast('نص فيسبوك منسوخ — الصقه في الوصف')};
+$('mdSong').onclick=()=>{if(igSong){copyT(igSong.title);toast('اسم الأغنية منسوخ — الصقه في بحث الصوت')}};
 $('mdIg').onclick=()=>{copyT(appTxt('ig'));toast('نص إنستغرام منسوخ — الصقه في الوصف')};
 let RETRY=[];
 $('retry').onclick=()=>{const ks=RETRY.filter(k=>P[k].ready&&P[k].kinds.includes(kind));if(!ks.length||!files.length){toast('اختر نفس الملفات أولاً');return}
@@ -1128,11 +1125,6 @@ $('igsL').addEventListener('click',e=>{if(e.target.closest('[data-again]')){igsL
 $('igsA').onended=igsStop;
 $('igsX').onclick=()=>{igsPick(null);document.querySelectorAll('#igsL input:checked').forEach(x=>x.checked=false)};
 $('igsAv').oninput=()=>$('igsAo').textContent=$('igsAv').value+'%';$('igsVv').oninput=()=>$('igsVo').textContent=$('igsVv').value+'%';
-// مسودات فيسبوك التي نشرها من Business Suite: تتحول في السجل من «مسودة» إلى «تم النشر»
-async function syncDrafts(){const L=(LOG||[]).filter(r=>r.createdAt>Date.now()-35*864e5&&r.results&&r.results.fb&&r.results.fb.draft&&r.results.fb.id).slice(0,15);if(!L.length)return;
-  try{const r=await fetch('/api/meta-publish?drafts='+L.map(x=>x.results.fb.id).join(','),{headers:{authorization:'Bearer '+await idTok()}});const d=await r.json();if(!d.ok)return;
-    for(const x of L)if(d.pub[x.results.fb.id]){x.results.fb={...x.results.fb,draft:false,link:'https://www.facebook.com/'+x.results.fb.id};const {id,...rec}=x;saveLocalLog(id,rec);try{await db.collection(LOGCOL).doc(id).update({results:x.results})}catch(e){}}
-    render()}catch(e){}}
 // ---------- موسيقى ترند: قائمة أسبوعية (img/music/trend.json) — تختار أغنية والأداة تذكّرك بها في تيك توك وإنستغرام ----------
 let TREND=null,trendPick=null;try{trendPick=JSON.parse(localStorage.getItem('nashr_trend')||'null')}catch(e){}
 const fmtN=n=>n>=1000?(n/1000).toFixed(1)+'k':String(n);
@@ -1217,9 +1209,9 @@ $('pubAll').onclick=()=>{const ks=ORDER.filter(k=>P[k].ready&&P[k].kinds.include
   if(!catVal())drop('site','لم تختر القسم في الخطوة 4');
   ORDER.filter(k=>!P[k].ready&&P[k].kinds.includes(kind)).forEach(k=>skip.push(P[k].name+': غير مربوط'));
   if(!ks.length){toast(skip.length?skip.join(' — '):'لا توجد منصة مربوطة لهذا النوع',6000);return}
-  const DRv=kind==='video'&&$('draftMode').checked,noSong=DRv&&!igSong&&ks.includes('ig');
-  const dr=DRv?ks.filter(k=>k==='fb'||k==='yt'):[],auto=ks.filter(k=>!dr.includes(k)&&!(k==='ig'&&noSong)),list=a=>a.map(k=>P[k].name).join('، ');
-  const msg=[auto.length?'سيُرسل إلى: '+list(auto):'',kind==='video'&&igSong&&ks.includes('ig')?'أغنية إنستغرام: '+igSong.title:'',dr.length?'مسودة تضيف لها الأغنية: '+list(dr):'',noSong?'إنستغرام: لم تختر أغنية، فلن يُنشر عليه':'',skip.length?'لن يُنشر على:\n• '+skip.join('\n• '):''].filter(Boolean).join('\n\n');
+  const DRv=kind==='video'&&$('draftMode').checked,man=DRv?ks.filter(k=>k==='fb'||(k==='ig'&&!igSong)):[];
+  const dr=DRv?ks.filter(k=>k==='yt'):[],auto=ks.filter(k=>!dr.includes(k)&&!man.includes(k)),list=a=>a.map(k=>P[k].name).join('، ');
+  const msg=[auto.length?'سيُرسل إلى: '+list(auto):'',kind==='video'&&igSong&&ks.includes('ig')?'أغنية إنستغرام: '+igSong.title:'',dr.length?'مسودة تضيف لها الأغنية: '+list(dr):'',man.length?'تنشره بنفسك من التطبيق مع الأغنية: '+list(man):'',skip.length?'لن يُنشر على:\n• '+skip.join('\n• '):''].filter(Boolean).join('\n\n');
   if(!confirm(msg+'\n\nمتابعة؟'))return;
   ks.forEach(k=>sel.add(k));render();publish(ks)};
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
@@ -1249,7 +1241,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   firebase.initializeApp({apiKey:"AIzaSyDi1Pn7guMnyc0CetV8Z9IUC-k0gtav2_8",authDomain:"basel-7b29b.firebaseapp.com",projectId:"basel-7b29b",storageBucket:"basel-7b29b.firebasestorage.app",messagingSenderId:"1025769465563",appId:"1:1025769465563:web:53b5c9949dbb26364d8efe"});
   A=firebase.auth();db=firebase.firestore();st=firebase.storage();A.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
   let started=false;
-  A.onAuthStateChanged(u=>{$('login').style.display=u?'none':'block';$('app').style.display=u?'block':'none';if(u&&!started){started=true;setKind('image');checkConn();loadLog().then(syncDrafts)}});
+  A.onAuthStateChanged(u=>{$('login').style.display=u?'none':'block';$('app').style.display=u?'block':'none';if(u&&!started){started=true;setKind('image');checkConn();loadLog()}});
   $('login').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';try{await A.signInWithEmailAndPassword($('em').value.trim(),$('pw').value)}catch(x){$('lerr').textContent='البريد الإلكتروني أو كلمة السر غير صحيحة'}});
 });
 </script><script id="latin-digits">/* أرقام لاتينية دائماً (0-9): أي رقم عربي ٠-٩ أو فارسي ۰-۹ يُكتب أو يُلصق في أي خانة يتحول فوراً */

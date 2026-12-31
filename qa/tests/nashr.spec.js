@@ -84,13 +84,13 @@ test('النشر: المنصات واحدة بعد الأخرى، وسبب مف�
   await expect(page.locator('#status')).not.toContainText('HTTP 503');
 });
 
-test('أغنية إنستغرام: ترند أو بحث، والاختيار يُرسل مع الريلز وفيسبوك يصل مسودة', async ({ page }) => {
+test('أغنية إنستغرام: ترند أو بحث، والاختيار يُرسل مع الريلز، وفيسبوك يُترك للتطبيق', async ({ page }) => {
   const errs = await open(page);
   const r = await page.evaluate(async () => {
     const calls = []; const J = o => new Response(JSON.stringify(o));
     window.fetch = async (u, o) => { u = String(u); if (!u.includes('/api/meta-publish')) return J({});
       if (u.includes('audio=1')) { calls.push(u); return J({ ok: true, items: [{ id: '123456789', title: u.includes('q=') ? 'بحث' : 'ترند', artist: 'x', ms: 9000, play: '', page: '' }] }); }
-      const b = JSON.parse(o.body); calls.push(b); return J({ ok: true, out: { [b.platforms[0]]: { ok: true, id: '1', draft: b.platforms[0] === 'fb' && b.fbDraft } } }); };
+      const b = JSON.parse(o.body); calls.push(b); return J({ ok: true, out: { [b.platforms[0]]: { ok: true, id: '1' } } }); };
     A = { currentUser: { getIdToken: async () => 't' } }; const q = { orderBy: () => q, limit: () => q, get: async () => ({ docs: [] }), doc: () => ({ set: async () => {}, update: async () => {} }) }; db = { collection: () => q };
     upload = async () => 'https://f/v.mp4'; confirm = () => true;
     kind = 'video'; files = [{ f: new File(['x'], 'a.mp4', { type: 'video/mp4' }), hash: 'z', d: 9, w: 1080, h: 1920 }]; $('text').value = 'نص'; $('vqr').checked = false; $('draftMode').checked = true;
@@ -99,7 +99,7 @@ test('أغنية إنستغرام: ترند أو بحث، والاختيار ي�
     document.querySelector('#igsL input').click(); await publish(['fb', 'ig']); return calls;
   });
   expect(r[0]).not.toContain('q='); expect(r[1]).toContain('q=');
-  const fb = r.find(x => x.platforms && x.platforms[0] === 'fb'), ig = r.find(x => x.platforms && x.platforms[0] === 'ig');
-  expect(fb.fbDraft).toBe(true); expect(ig.igAudio.id).toBe('123456789');
+  const fb = r.find(x => x.platforms && x.platforms.includes('fb')), ig = r.find(x => x.platforms && x.platforms[0] === 'ig');
+  expect(fb).toBeUndefined(); await expect(page.locator('#mdFb')).toBeAttached(); expect(await page.evaluate(() => [$('mdAfter').hidden, $('mdFb').hidden, $('mdIg').hidden])).toEqual([false, false, true]); expect(ig.igAudio.id).toBe('123456789');
   expect(errs).toEqual([]);
 });
