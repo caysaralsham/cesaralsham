@@ -54,7 +54,7 @@ async function gpost(path, params, token, base = G) {
 }
 const PAGE_ID = '112512051459689'; // قيصر الشام للحجر والرخام 2
 // المفتاح المحفوظ قد يكون مفتاح صفحة أو مفتاح مستخدم؛ في الحالة الثانية نأخذ منه مفتاح الصفحة
-async function ids(token, env) {
+export async function ids(token, env) {
   let acc = null;
   try { acc = await gget('me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&limit=100', token); } catch (e) {}
   const p = acc && (acc.data || []).find(x => x.id === (env.META_PAGE_ID || PAGE_ID));
