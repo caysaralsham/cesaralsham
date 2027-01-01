@@ -477,13 +477,14 @@ async function ytqRun(env) {
   let ev = []; try { ev = JSON.parse(await env.SOCIAL_KV.get('ytev') || '[]'); } catch (e) {}
   const filled = k => q.some(x => x.slot === k && (x.s === 'd' || (x.s === 'r' && x.t >= now - 30 * 60e3))) || ev.some(e => e.type === 'pub' && period(e.t) === k);
   const h = loc(now).getUTCHours(), open = (h >= 11 && h < 16) || h >= 20 || h < 3;
+  const prio = q.some(x => x.first && x.s === 'q'); // الفيديو المستعجل: يلحق أقرب موعد، وله رفعة إضافية ضمن حصة يوتيوب
   let nx = open && !filled(period(now)) ? { key: period(now), at: 0 } : null;
   for (let d = 0; d <= 3 && !nx; d++) for (const [p, hh] of [['am', '11'], ['pm', '20']]) {
     const date = day(now + d * 86400e3), at = Date.parse(date + 'T' + hh + ':00:00+01:00');
-    if (!nx && at > now + 30 * 60e3 && at <= now + 72 * 3600e3 && !filled(date + p)) nx = { key: date + p, at };
+    if (!nx && at > now + (prio ? 5 : 30) * 60e3 && at <= now + 72 * 3600e3 && !filled(date + p)) nx = { key: date + p, at };
   }
   if (!nx) return { ok: true, ran: 0, left: left(), limit: 'slot' };
-  if (q.filter(x => x.up > now - 24 * 3600e3).length >= 5) return { ok: true, ran: 0, left: left(), limit: 'quota' }; // حصة الرفع اليومية في يوتيوب محدودة
+  if (q.filter(x => x.up > now - 24 * 3600e3).length >= (prio ? 6 : 5)) return { ok: true, ran: 0, left: left(), limit: 'quota' }; // حصة الرفع اليومية في يوتيوب محدودة
   const due = q.filter(x => (x.s === 'q' || (x.s === 'r' && x.t < now - 30 * 60e3))).sort((x, y) => ((x.n || 0) - (y.n || 0)) || (Date.parse(x.at) - Date.parse(y.at)))[0]; // الفيديو الذي فشل يتأخر: لا يحجب غيره
   if (!due) return { ok: true, ran: 0, left: left() };
   due.s = 'r'; due.t = now; due.slot = nx.key; delete due.pub; await ytqSave(env, q);
