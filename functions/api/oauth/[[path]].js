@@ -464,17 +464,30 @@ async function ytqRun(env) {
   for (const x of q) if (x.s === 'e' && !x.again) { x.again = 1; x.s = 'q'; x.n = 0; delete x.err; back++; }
   back += dropDups(q);
   if (back) await ytqSave(env, q);
-  // لا يُنشر شيء قبل موعده: من 11:00 حتى 15:59 صباحًا، ومن 20:00 حتى 02:59 مساءً (تأخر الجدول بعد منتصف الليل يُحسب لمساء اليوم السابق)
-  const h = loc(now).getUTCHours();
-  if (!((h >= 11 && h < 16) || h >= 20 || h < 3)) return { ok: true, ran: 0, left: left(), limit: 'time' };
-  try { const ev = JSON.parse(await env.SOCIAL_KV.get('ytev') || '[]'); if (ev.some(e => e.type === 'pub' && period(e.t) === period(now))) return { ok: true, ran: 0, left: left(), limit: 'slot' }; } catch (e) {}
+  // كل فترة تُملأ مرة واحدة: الفترة الحالية تُنشر فوراً، والقادمة (حتى 3 أيام) تُرفع مسبقاً «مجدولة» فينشرها يوتيوب في موعدها مهما تأخر GitHub
+  let ev = []; try { ev = JSON.parse(await env.SOCIAL_KV.get('ytev') || '[]'); } catch (e) {}
+  const filled = k => q.some(x => x.slot === k && (x.s === 'd' || (x.s === 'r' && x.t >= now - 30 * 60e3))) || ev.some(e => e.type === 'pub' && period(e.t) === k);
+  const h = loc(now).getUTCHours(), open = (h >= 11 && h < 16) || h >= 20 || h < 3;
+  let nx = open && !filled(period(now)) ? { key: period(now), at: 0 } : null;
+  for (let d = 0; d <= 3 && !nx; d++) for (const [p, hh] of [['am', '11'], ['pm', '20']]) {
+    const date = day(now + d * 86400e3), at = Date.parse(date + 'T' + hh + ':00:00+01:00');
+    if (!nx && at > now + 30 * 60e3 && at <= now + 72 * 3600e3 && !filled(date + p)) nx = { key: date + p, at };
+  }
+  if (!nx) return { ok: true, ran: 0, left: left(), limit: 'slot' };
+  if (q.filter(x => x.up > now - 24 * 3600e3).length >= 5) return { ok: true, ran: 0, left: left(), limit: 'quota' }; // حصة الرفع اليومية في يوتيوب محدودة
   const due = q.filter(x => (x.s === 'q' || (x.s === 'r' && x.t < now - 30 * 60e3))).sort((x, y) => ((x.n || 0) - (y.n || 0)) || (Date.parse(x.at) - Date.parse(y.at)))[0]; // الفيديو الذي فشل يتأخر: لا يحجب غيره
   if (!due) return { ok: true, ran: 0, left: left() };
-  due.s = 'r'; due.t = now; await ytqSave(env, q);
-  try { const r = await pubYouTube(env, { items: [{ type: 'video', url: due.url }], title: due.title, text: due.text, tags: due.tags }); due.s = 'd'; due.id = r.id; due.note = r.note || ''; delete due.err; await evAdd(env, 'pub', due.title, r.id ? 'https://youtu.be/' + r.id : ''); }
-  catch (e) { const m = clean(e.message || e).slice(0, 200); const qt = /quota/i.test(m); due.err = m; due.n = (due.n || 0) + (qt ? 0 : 1); const gh = String(due.url || '').includes('/releases/download/'); due.s = (qt || (due.n < 3 && gh)) ? 'q' : 'e'; if (qt) await evAdd(env, 'warn', due.title, 'انتهت حصة يوتيوب اليومية، سيُعاد النشر لاحقاً'); else if (due.s === 'e') await evAdd(env, 'err', due.title, 'فشل النشر بعد 3 محاولات: ' + m); }
+  due.s = 'r'; due.t = now; due.slot = nx.key; delete due.pub; await ytqSave(env, q);
+  const publishAt = nx.at ? new Date(nx.at).toISOString() : '';
+  try {
+    const r = await pubYouTube(env, { items: [{ type: 'video', url: due.url }], title: due.title, text: due.text, tags: due.tags, ...(publishAt ? { publishAt } : {}) });
+    due.s = 'd'; due.id = r.id; due.note = r.note || ''; due.up = now; delete due.err;
+    if (publishAt) { due.pub = publishAt; const w = loc(nx.at).toISOString(); await evAdd(env, 'sch', due.title, 'ينشره يوتيوب يوم ' + w.slice(8, 10) + '/' + w.slice(5, 7) + ' الساعة ' + w.slice(11, 16)); }
+    else await evAdd(env, 'pub', due.title, r.id ? 'https://youtu.be/' + r.id : '');
+  }
+  catch (e) { const m = clean(e.message || e).slice(0, 200); const qt = /quota/i.test(m); delete due.slot; due.err = m; due.n = (due.n || 0) + (qt ? 0 : 1); const gh = String(due.url || '').includes('/releases/download/'); due.s = (qt || (due.n < 3 && gh)) ? 'q' : 'e'; if (qt) await evAdd(env, 'warn', due.title, 'انتهت حصة يوتيوب اليومية، سيُعاد النشر لاحقاً'); else if (due.s === 'e') await evAdd(env, 'err', due.title, 'فشل النشر بعد 3 محاولات: ' + m); }
   await ytqSave(env, q);
-  return { ok: true, ran: 1, id: due.id || '', err: due.err || '', left: left() };
+  return { ok: true, ran: 1, id: due.id || '', err: due.err || '', publishAt: due.pub || '', left: left() };
 }
 
 // ---------- Google Maps: فيديو واحد يومياً من قائمة النشر (بلا تكرار، الكبير يُحوَّل إلى التصغير، ويتخطى العام العنوان) ----------
@@ -704,7 +717,7 @@ export async function onRequest({ request, env, params }) {
     if (a === 'ytq-retry' && request.method === 'POST') { // إعادة محاولة كل ما فشل نشره (يعود للقائمة بحسب موعده)
       const q = await ytqLoad(env); let n = 0; for (const x of q) if (x.s === 'e') { x.s = 'q'; x.n = 0; delete x.err; n++; } if (n) await ytqSave(env, q); return json({ ok: true, n });
     }
-    if (a === 'ytq-list') { const q = await ytqLoad(env); return json({ ok: true, items: q.filter(x => x.s !== 'x').map(x => ({ title: x.title, at: x.at, s: x.s, id: x.id || '', err: x.err || '', url: x.url })) }); }
+    if (a === 'ytq-list') { const q = await ytqLoad(env); return json({ ok: true, items: q.filter(x => x.s !== 'x').map(x => ({ title: x.title, at: x.at, s: x.s, id: x.id || '', pub: x.pub || '', err: x.err || '', url: x.url })) }); }
     if (a === 'status') {
       const out = {}; for (const k of Object.keys(PF)) { const c = configured(env, k); let t = null; if (c) t = JSON.parse(await env.SOCIAL_KV.get('tok:' + k) || 'null'); out[k] = { configured: c, connected: !!(t && (t.refresh || t.exp > Date.now())), name: t ? t.name || '' : '', board: t ? t.board || '' : '', missing: c ? [] : [!env.SOCIAL_KV && 'SOCIAL_KV', !PF[k].id(env) && 'ID', !PF[k].secret(env) && 'SECRET'].filter(Boolean) }; }
       return json({ ok: true, ...out });

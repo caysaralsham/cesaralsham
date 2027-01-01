@@ -284,7 +284,7 @@ function search(q){
   const V=YT.filter(x=>String(x.title||'').toLowerCase().includes(q)).slice(0,8);
   const C=mergeMap(lastDays(31),d=>clkOf(d).cats).filter(r=>r[0].toLowerCase().includes(q)).slice(0,6);
   let h='';
-  if(V.length)h+='<h2>الفيديوهات المجدولة</h2>'+V.map(x=>`<div class="it"><div class="h"><span class="n">${esc(x.title)}</span><span class="m">${x.s==='d'?'نُشر':x.s==='e'?'فشل':'مجدول'}</span></div></div>`).join('');
+  if(V.length)h+='<h2>الفيديوهات المجدولة</h2>'+V.map(x=>`<div class="it"><div class="h"><span class="n">${esc(x.title)}</span><span class="m">${x.s==='d'&&!(Date.parse(x.pub)>Date.now())?'نُشر':x.s==='e'?'فشل':'مجدول'}</span></div></div>`).join('');
   if(C.length)h+='<h2>أعمال طُلب سعرها</h2>'+C.map(r=>`<div class="it"><div class="h"><span class="n">${esc(r[0])}</span><span class="m">${num(r[1])} نقرة</span></div></div>`).join('');
   out.innerHTML=h||'<div class="empty">لا نتائج</div>';
 }

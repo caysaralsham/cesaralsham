@@ -87,11 +87,11 @@ A.onAuthStateChanged(async u=>{const el=document.getElementById('aiUse');if(!u){
     function seen(){try{return +localStorage.getItem('my_ev_seen')||0}catch(e){return 0}}
     function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
     try{var r=await fetch('/api/oauth/ytq-events',{headers:{authorization:'Bearer '+await u.getIdToken()}});var d=await r.json();if(!d.ok)return;items=d.items||[]}catch(e){return}
-    var s=seen(),fresh=items.filter(function(x){return x.t>s}),bad=fresh.filter(function(x){return x.type!=='pub'}).length;
+    var s=seen(),fresh=items.filter(function(x){return x.t>s}),bad=fresh.filter(function(x){return x.type!=='pub'&&x.type!=='sch'}).length;
     b.hidden=false;n.textContent=fresh.length;if(bad)b.style.background='#fde2e0';
     b.onclick=function(){
       if(!p.hidden){p.hidden=true;return}
-      p.innerHTML=items.length?items.map(function(x){var ic=x.type==='pub'?'✅':x.type==='warn'?'⚠️':'❌',tx=x.type==='pub'?'نُشر على يوتيوب':x.type==='warn'?'تنبيه':'مشكلة';
+      p.innerHTML=items.length?items.map(function(x){var ic=x.type==='sch'?'🗓️':x.type==='pub'?'✅':x.type==='warn'?'⚠️':'❌',tx=x.type==='sch'?'جُدول على يوتيوب':x.type==='pub'?'نُشر على يوتيوب':x.type==='warn'?'تنبيه':'مشكلة';
         return '<div style="padding:6px 4px;border-bottom:1px solid #eee"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+ic+' <b>'+tx+'</b> — '+esc(x.title)+'</div><small style="color:#7a6a58">'+fmt(x.t)+(x.msg?' — '+(/^https:/.test(x.msg)?'<a href="'+esc(x.msg)+'" target="_blank" rel="noopener">فتح على يوتيوب</a>':esc(x.msg)):'')+'</small></div>'}).join(''):'<div style="padding:10px">لا توجد تنبيهات بعد. تظهر هنا كل مرة يُنشر فيها فيديو أو تحدث مشكلة.</div>';
       p.hidden=false;try{localStorage.setItem('my_ev_seen',String(Date.now()))}catch(e){}n.textContent='0';b.style.background='#fff'}}
   )}
