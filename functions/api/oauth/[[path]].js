@@ -438,6 +438,14 @@ const dupKey = f => { const g = DUPS.find(a => a.includes(f)); return g ? g[0] :
 const fileOf = x => String(x.oldUrl || x.url).split('/').pop();
 // لقطات طلب المالك سحبها من كل مكان: لا تظهر على الموقع ولا تُنشر من جديد على أي منصة
 const HIDDEN = ['2655f7260fc10b81ca-13028F5D-3F70-45A9-9CB7-BD2563E70BF4.mp4'];
+// استبدال طلبه المالك: نافورة عليها علامة تيك توك تُسحب، ويحل محلها الأصل بأولوية النشر على يوتيوب والخرائط
+const SWAP = { id: 'aHvExgZcHdg', url: 'https://github.com/caysaralsham/cesaralsham/releases/download/ytq-out/nafoura-hadiqa-asli.mp4' };
+function swapOriginal(q) {
+  const old = q.find(x => x.id === SWAP.id && x.s !== 'x'); if (!old) return 0;
+  old.s = 'x';
+  if (!q.some(x => x.url === SWAP.url)) q.push({ url: SWAP.url, title: old.title, text: old.text, tags: old.tags, at: new Date().toISOString(), s: 'q', n: -1, first: 1 });
+  return 1;
+}
 function dropDups(q) {
   let n = 0;
   for (const x of q) if (x.s !== 'x' && HIDDEN.includes(fileOf(x))) { x.s = 'x'; n++; }
@@ -462,6 +470,7 @@ async function ytqRun(env) {
   for (const x of q) if (x.s === 'd' && gone.includes(x.id)) { x.prevId = x.id; delete x.id; x.s = 'q'; x.n = 0; back++; }
   // ما فشل نشره يعود مرة واحدة إلى القائمة
   for (const x of q) if (x.s === 'e' && !x.again) { x.again = 1; x.s = 'q'; x.n = 0; delete x.err; back++; }
+  back += swapOriginal(q);
   back += dropDups(q);
   if (back) await ytqSave(env, q);
   // كل فترة تُملأ مرة واحدة: الفترة الحالية تُنشر فوراً، والقادمة (حتى 3 أيام) تُرفع مسبقاً «مجدولة» فينشرها يوتيوب في موعدها مهما تأخر GitHub
@@ -494,7 +503,7 @@ async function ytqRun(env) {
 async function gbpRun(env) {
   const st = JSON.parse(await env.SOCIAL_KV.get('gbpst') || '{"done":[],"skip":[]}'), q = await ytqLoad(env), now = Date.now();
   const key = x => String(x.oldUrl || x.url).split('/').pop();
-  const todo = q.filter(x => GHOUT.test(String(x.url || '')) && Date.parse(x.at) <= now && x.s !== 'x' && !st.done.some(d => dupKey(d) === dupKey(key(x))) && !st.skip.includes(key(x)) && !/^\s*رخام وحجر طبيعي\s*$/.test(String(x.title || '').split('|')[0])).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const todo = q.filter(x => GHOUT.test(String(x.url || '')) && Date.parse(x.at) <= now && x.s !== 'x' && !st.done.some(d => dupKey(d) === dupKey(key(x))) && !st.skip.includes(key(x)) && !/^\s*رخام وحجر طبيعي\s*$/.test(String(x.title || '').split('|')[0])).sort((a, b) => (b.first || 0) - (a.first || 0) || Date.parse(a.at) - Date.parse(b.at));
   if (!todo.length) return { ok: true, ran: 0, left: 0 };
   const t = await getTok(env, 'gbp');
   let loc = t.loc; if (!loc || t.maps === undefined) { const l = await gbpLoc(t.access); loc = l.name; t.loc = loc; t.name = l.title; t.maps = l.maps || ''; await env.SOCIAL_KV.put('tok:gbp', JSON.stringify(t)); }
